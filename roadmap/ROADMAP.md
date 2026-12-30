@@ -43,9 +43,9 @@ strict output contracts, volume) where a small tuned model beats a large prompte
 ### NOW: today's run (review packet within 4–6h)
 | ID | Deliverable | KRs | Owner | PR | Status |
 |---|---|---|---|---|---|
-| N1 | Gold-gate architecture (spec-first, world→solve→render, per-row gates, quarantine, `generators.gold_gate`, QUALITY_REPORT.md) | KR1.1, KR1.4 | Data run | #1 | [~] |
-| N2 | Fix BLOCKER-002 kestrel_reconcile, 003 vespera_doc_to_json, 004 vespera_tools | KR1.1 | Data run | #1 | [~] |
-| N3 | Migrate all families to the gold gate; support_escalation retrieval <70% | KR1.1, KR1.3 | Data run | #1 | [ ] |
+| N1 | Gold-gate architecture (spec-first, world→solve→render, per-row gates, quarantine, `generators.gold_gate`, QUALITY_REPORT.md) | KR1.1, KR1.4 | Data run | #1 | [x] 3ce5867, independent re-audit pending |
+| N2 | Fix BLOCKER-002 kestrel_reconcile, 003 vespera_doc_to_json, 004 vespera_tools | KR1.1 | Data run | #1 | [x] 3ce5867 (shortcuts 0/0/50%), re-audit pending |
+| N3 | Migrate all families to the gold gate; support_escalation retrieval <70% | KR1.1, KR1.3 | Data run | #1 | [x] 3ce5867: 15/15 pass gold gate; multimodal gating in progress |
 | N4 | Gold sets (50–100 rows/family) + importable independent checkers | KR1.2 | NZChiefy | #2 | [~] |
 | N5 | Full re-audit + determinism on every family | KR1.3 | NZChiefy | #2 | [~] |
 | N6 | Verified job list: promote only gold-gate families; HOLD the rest with reason | KR2.1, KR2.2 | Feldy | #3 | [~] |
