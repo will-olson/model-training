@@ -1,0 +1,48 @@
+{
+  "n": 8,
+  "baseline": 0.5,
+  "candidate": 0.75,
+  "gain": 0.25,
+  "interval": [
+    -0.25,
+    0.75
+  ],
+  "better": 3,
+  "tied": 4,
+  "worse": 1,
+  "by_id": {
+    "nemotron-32": [
+      1,
+      1
+    ],
+    "nemotron-33": [
+      0,
+      1
+    ],
+    "nemotron-34": [
+      1,
+      1
+    ],
+    "nemotron-35": [
+      0,
+      0
+    ],
+    "nemotron-36": [
+      0,
+      1
+    ],
+    "nemotron-37": [
+      1,
+      1
+    ],
+    "nemotron-38": [
+      1,
+      0
+    ],
+    "nemotron-39": [
+      0,
+      1
+    ]
+  },
+  "warning": "Small sample. Use for workflow checks only."
+}

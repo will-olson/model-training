@@ -1,0 +1,12 @@
+{
+  "key": "llama",
+  "name": "Llama 3.2 3B Instruct",
+  "repo": "meta-llama/Llama-3.2-3B-Instruct",
+  "domain": "Support routing",
+  "metric": "exact",
+  "task": "Route incoming tickets",
+  "goal": "Match a queue label",
+  "note": "Requires account access and acceptance of the applicable model terms.",
+  "mode": "LoRA pilot",
+  "flavor": "l4x1"
+}

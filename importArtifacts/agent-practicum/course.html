@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Practicum</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f1;color:#192a30;font:16px/1.55 system-ui,sans-serif}
+header{background:#142c32;color:white}header div,main{max-width:1130px;margin:auto;padding:22px 32px}
+header div,.row{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+b{font-weight:650}small,.tag,label{font:12px/1.6 monospace;letter-spacing:1px;text-transform:uppercase}
+.tag{color:#a8461f}header small{color:#b9e7d6}i{display:inline-block;background:#f68c55;width:10px;height:14px;transform:skew(-18deg);box-shadow:14px 0 #f68c55;margin-right:24px}
+h1,h2,h3,p{margin:0 0 14px}h1,h2{font-weight:550;letter-spacing:-.045em;line-height:1.1}h1{font-size:clamp(32px,5vw,54px);margin:20px 0 12px}h2{font-size:34px;margin-top:12px}h3{font-size:16px;margin-top:22px}p{max-width:72ch;color:#45585d}
+.grid{display:grid;grid-template-columns:265px 1fr;gap:24px;margin:26px 0}
+article,aside{background:white;border:1px solid #dadfda;border-radius:16px;padding:28px;min-width:0}
+nav button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;background:none;font:inherit;font-size:15px;padding:15px 13px;border-radius:9px;cursor:pointer;color:inherit}
+nav button:hover{background:#e9ebe5}nav button[aria-current=true]{background:#173e41;color:white}nav button span{margin-left:auto}
+a{color:#00685d;text-underline-offset:4px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#142c32;color:#dcf6eb;padding:16px;border-radius:9px;font:13px/1.65 monospace}
+aside{background:#edf3ec;border-color:#d5e2d8;margin-top:20px}aside h3{margin:0 0 14px}
+.bar{display:grid;grid-template-columns:105px 1fr 55px;gap:10px;align-items:center;font-size:14px;margin:10px 0}
+.meter{background:#d4e4dc;border-radius:4px}.meter div{height:12px;background:#187666;border-radius:4px}.bar:first-of-type .meter div{background:#728c89}
+.job{border-top:1px solid #ddd;padding:14px 0;font-size:14px;overflow-wrap:anywhere}
+details{margin:14px 0}summary{cursor:pointer;color:#165b54;font-weight:600}footer{font-size:14px;padding:8px 0 24px}
+@media(max-width:750px){.grid{grid-template-columns:1fr;gap:16px}nav{display:grid;grid-template-columns:1fr 1fr}nav button{font-size:13px;padding:10px 6px;gap:5px}article,aside,main,header div{padding:17px}h2{font-size:28px}}
+</style>
+<header><div><b><i></i>Agent Practicum</b><small id="mode">Course preview</small></div></header>
+<main><h1>Train a tool-using agent</h1><p>Follow two small models from their first Python call to a multi-turn data analysis. Explore the experiments or inspect a private run.</p>
+<div class="grid"><nav aria-label="Units"></nav><article></article></div>
+<footer class="row"><a href="https://github.com/huggingface/training-agents-course" target="_blank" rel="noopener">Upstream scripts ↗</a><span>Independent project · Apache 2.0 · No submissions</span></footer></main>
+<script>
+const units=[
+["Setup","Prepare a remote lab","Start with one CPU check. A separate CPU controller coordinates the paid jobs and records each transition in the private Space.","A working Jobs account and an immutable course revision for training runs.","Check that your token can create private repositories, use Jobs and access storage. Start with the CPU check before allocating GPUs.","uv run course.py run --paid --through 0"],
+["Baseline","Measure the untrained agent","Qwen3-1.7B gets six turns to solve each Python problem. Its session preserves variables between calls. The grader runs tests after the agent stops.","A baseline across 257 tasks with three attempts each.","Read a trace as actions and observations. Which parts did the model generate? Track both test score and recovery after an exception.","scripts/unit1/evaluate.py"],
+["Fine-tuning","Learn from passing traces","Qwen3-32B tries each training task four times. Passing traces form a private dataset. The student reads the entire interaction but only its assistant tokens contribute to the loss.","A trace dataset and a supervised Qwen3-1.7B checkpoint.","Compare error frequency with conditional recovery. An agent can make fewer mistakes and still struggle when it makes one.","scripts/unit2/generate_traces.py → train_sft.py"],
+["Distillation","Learn on the student’s own path","The student writes a first turn. Qwen3-8B scores possible next tokens along that attempt, including positions a teacher might never reach on its own.","A distilled checkpoint and a paired evaluation.","What changes when the student chooses the trajectory? The main exercise trains only the first turn. Evaluation still allows six.","scripts/unit3/train_distill.py"],
+["GRPO","Learn from executable tests","Sample several first turns per task and score their code. Group relative policy optimization increases the probability of higher-scoring attempts within each group.","A reinforcement-trained model and its comparison against the original model.","If every solution passes, what preference can the reward teach? Look for groups with no reward variation.","scripts/unit4/train_grpo.py"],
+["Environments","Train across an entire episode","Switch to Qwen3.5-2B. The agent explores data files with pandas, observes tool outputs and submits an answer within ten turns. A grader scores that answer.","A data analyst trained on whole episodes in the course environment.","Trace the first incorrect assumption through to the final answer. Try the separate table environment tutorial to design your own tools and grader.","scripts/unit5/train_grpo_data.py"],
+["Async training","Separate generation and learning","One H200 generates trajectories while another updates the policy. The experiment covers 885 training tasks and evaluates the base, synchronous and asynchronous models together.","An async checkpoint and a three-model comparison across 61 public tasks.","Check how hardware, training set size and token budgets differ before attributing the outcome to scheduling alone.","scripts/unit6/train_async_grpo_data.py"],
+["Final report","Interpret the paired gain","Reuse the full async run as the project candidate. Read the difference against the base model and the uncertainty interval across public tasks.","A private summary of the Unit 6 evaluation. No hidden grading, extra training, leaderboard or certificate.","If the lower bound crosses zero, the evidence for a positive gain is inconclusive. Pick one change for your next experiment.","scripts/unit5/evaluate_data.py → status.json"]
+];
+let data=null,n=0;
+const $=s=>document.querySelector(s),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function render(){
+ const steps=data?.steps||[], rows=steps.filter(s=>s.unit===n);
+ if(data)$('#mode').textContent='Private run · '+steps.filter(s=>s.state==='done').length+' / '+steps.length+' steps complete';
+ $('nav').innerHTML=units.map(([title],j)=>{let a=steps.filter(s=>s.unit===j);return '<button aria-current="'+(j===n)+'" data-id="'+j+'"><small>0'+j+'</small>'+title+'<span>'+(a.length?a.every(s=>s.state==='done')?'✓':a.some(s=>s.state==='failed')?'!':a.some(s=>s.state!=='waiting')?'◉':'○':'')+'</span></button>'}).join('');
+ const [title,h,p,out,check,file]=units[n],ref=n<5?[['Base',48],['SFT',71.9],['Distillation',61.8],['GRPO',63.9]]:[['Base',20.5],['Sync',27.9],['Async',42.8]];
+ let course='https://huggingface.co/learn/training-agents-course/unit'+n+'/';
+ let html='<div class="row"><small class="tag">Unit 0'+n+' / '+(n<5?'Python':'Data analysis')+'</small><a target="_blank" rel="noopener" href="'+course+'introduction">Read lesson ↗</a></div><h2>'+h+'</h2><p>'+p+'</p><h3>What you produce</h3><p>'+out+'</p><pre>'+file+'</pre><p>'+check+'</p>';
+ if(n===5)html+='<a target="_blank" rel="noopener" href="'+course+'build-your-own-environment">Optional OpenEnv build ↗</a>';
+ if(data){
+ html+='<h3>Run activity</h3>'+(rows.length?'':'Outside this run.');
+ for(const r of rows){
+ html+='<div class="job"><div class="row"><b>'+esc(r.name)+'</b><small>'+esc(r.state)+' · '+esc(r.flavor)+'</small></div>';
+ if(r.job)html+='<a target="_blank" rel="noopener" href="https://huggingface.co/jobs/'+encodeURIComponent(data.prefix.split('/')[0])+'/'+encodeURIComponent(r.job)+'">Job logs ↗</a> ';
+ if(r.output&&r.state==='done')html+='<a target="_blank" rel="noopener" href="https://huggingface.co/'+(r.output==='traces'?'datasets/':'')+esc(data.prefix)+'-'+esc(r.output)+'">Artifact ↗</a>';
+ if(r.results?.length)html+='<pre>'+esc(r.results.join('\n'))+'</pre>';
+ html+='</div>'}
+ }else html+='<details open><summary>Launch in your own account</summary><p>From the repository directory, set HF_TOKEN privately, then run the command below. The full run spends HF credits.</p><pre>uv run course.py run --paid</pre></details>';
+ if(n)html+='<aside><h3>Course reference · '+(n<5?'mean test score':'mean reward')+'</h3>'+ref.map(([k,v])=>'<div class="bar">'+k+'<div class="meter"><div style="width:'+v+'%"></div></div><b>'+v+'%</b></div>').join('')+'<a target="_blank" rel="noopener" href="https://huggingface.co/learn/training-agents-course/unit'+(n<5?4:6)+'/evaluate">Published results ↗</a> · Separate from your run</aside>';
+ $('article').innerHTML=html;
+}
+$('nav').onclick=e=>{let b=e.target.closest('button');if(b){n=+b.dataset.id;render()}};
+async function refresh(){try{let r=await fetch('status.json',{cache:'no-store'});if(r.ok){let d=await r.json();if(Array.isArray(d.steps)&&JSON.stringify(d)!==JSON.stringify(data)){data=d;render()}}}catch{}}
+render();if(location.protocol!=='file:'){refresh();setInterval(refresh,45000)}
+</script></html>

@@ -1,0 +1,1 @@
+Eight 2160 x 3840 PNG cards. Commands run from the main repository. Pricing and hardware access vary. The model guides are examples, not evidence of model performance.

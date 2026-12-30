@@ -1,0 +1,13 @@
+name: Verify offline paths
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run --with huggingface_hub==2.8.0 python -m unittest -v
+      - run: python3 build_app.py && git diff --exit-code -- index.html
+      - run: python3 score.py nemotron examples/after.json --baseline examples/before.json

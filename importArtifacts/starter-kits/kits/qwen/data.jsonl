@@ -1,0 +1,40 @@
+{"id": "qwen-00", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then add 2. No markdown.", "target": "def transform(x):\n    return x + 2"}
+{"id": "qwen-01", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then multiply by 2. No markdown.", "target": "def transform(x):\n    return x * 2"}
+{"id": "qwen-02", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then subtract 2. No markdown.", "target": "def transform(x):\n    return x - 2"}
+{"id": "qwen-03", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then take the remainder modulo 2. No markdown.", "target": "def transform(x):\n    return x % 2"}
+{"id": "qwen-04", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then add 3. No markdown.", "target": "def transform(x):\n    return x + 3"}
+{"id": "qwen-05", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then multiply by 3. No markdown.", "target": "def transform(x):\n    return x * 3"}
+{"id": "qwen-06", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then subtract 3. No markdown.", "target": "def transform(x):\n    return x - 3"}
+{"id": "qwen-07", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then take the remainder modulo 3. No markdown.", "target": "def transform(x):\n    return x % 3"}
+{"id": "qwen-08", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then add 4. No markdown.", "target": "def transform(x):\n    return x + 4"}
+{"id": "qwen-09", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then multiply by 4. No markdown.", "target": "def transform(x):\n    return x * 4"}
+{"id": "qwen-10", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then subtract 4. No markdown.", "target": "def transform(x):\n    return x - 4"}
+{"id": "qwen-11", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then take the remainder modulo 4. No markdown.", "target": "def transform(x):\n    return x % 4"}
+{"id": "qwen-12", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then add 5. No markdown.", "target": "def transform(x):\n    return x + 5"}
+{"id": "qwen-13", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then multiply by 5. No markdown.", "target": "def transform(x):\n    return x * 5"}
+{"id": "qwen-14", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then subtract 5. No markdown.", "target": "def transform(x):\n    return x - 5"}
+{"id": "qwen-15", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then take the remainder modulo 5. No markdown.", "target": "def transform(x):\n    return x % 5"}
+{"id": "qwen-16", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then add 6. No markdown.", "target": "def transform(x):\n    return x + 6"}
+{"id": "qwen-17", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then multiply by 6. No markdown.", "target": "def transform(x):\n    return x * 6"}
+{"id": "qwen-18", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then subtract 6. No markdown.", "target": "def transform(x):\n    return x - 6"}
+{"id": "qwen-19", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then take the remainder modulo 6. No markdown.", "target": "def transform(x):\n    return x % 6"}
+{"id": "qwen-20", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then add 7. No markdown.", "target": "def transform(x):\n    return x + 7"}
+{"id": "qwen-21", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then multiply by 7. No markdown.", "target": "def transform(x):\n    return x * 7"}
+{"id": "qwen-22", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then subtract 7. No markdown.", "target": "def transform(x):\n    return x - 7"}
+{"id": "qwen-23", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then take the remainder modulo 7. No markdown.", "target": "def transform(x):\n    return x % 7"}
+{"id": "qwen-24", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then add 8. No markdown.", "target": "def transform(x):\n    return x + 8"}
+{"id": "qwen-25", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then multiply by 8. No markdown.", "target": "def transform(x):\n    return x * 8"}
+{"id": "qwen-26", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then subtract 8. No markdown.", "target": "def transform(x):\n    return x - 8"}
+{"id": "qwen-27", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then take the remainder modulo 8. No markdown.", "target": "def transform(x):\n    return x % 8"}
+{"id": "qwen-28", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then add 9. No markdown.", "target": "def transform(x):\n    return x + 9"}
+{"id": "qwen-29", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then multiply by 9. No markdown.", "target": "def transform(x):\n    return x * 9"}
+{"id": "qwen-30", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then subtract 9. No markdown.", "target": "def transform(x):\n    return x - 9"}
+{"id": "qwen-31", "split": "train", "prompt": "Return only a Python function named transform(x). Start with x, then take the remainder modulo 9. No markdown.", "target": "def transform(x):\n    return x % 9"}
+{"id": "qwen-32", "split": "eval", "prompt": "Return only a Python function named transform(x). Start with x, then add 10. No markdown.", "target": "def transform(x):\n    return x + 10"}
+{"id": "qwen-33", "split": "eval", "prompt": "Return only a Python function named transform(x). Start with x, then multiply by 10. No markdown.", "target": "def transform(x):\n    return x * 10"}
+{"id": "qwen-34", "split": "eval", "prompt": "Return only a Python function named transform(x). Start with x, then subtract 10. No markdown.", "target": "def transform(x):\n    return x - 10"}
+{"id": "qwen-35", "split": "eval", "prompt": "Return only a Python function named transform(x). Start with x, then take the remainder modulo 10. No markdown.", "target": "def transform(x):\n    return x % 10"}
+{"id": "qwen-36", "split": "eval", "prompt": "Return only a Python function named transform(x). Start with x, then add 11. No markdown.", "target": "def transform(x):\n    return x + 11"}
+{"id": "qwen-37", "split": "eval", "prompt": "Return only a Python function named transform(x). Start with x, then multiply by 11. No markdown.", "target": "def transform(x):\n    return x * 11"}
+{"id": "qwen-38", "split": "eval", "prompt": "Return only a Python function named transform(x). Start with x, then subtract 11. No markdown.", "target": "def transform(x):\n    return x - 11"}
+{"id": "qwen-39", "split": "eval", "prompt": "Return only a Python function named transform(x). Start with x, then take the remainder modulo 11. No markdown.", "target": "def transform(x):\n    return x % 11"}

@@ -1,0 +1,12 @@
+{
+  "key": "nemotron",
+  "name": "Nemotron Nano 4B",
+  "repo": "nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1",
+  "domain": "Sales operations",
+  "metric": "crm",
+  "task": "Log a customer follow-up",
+  "goal": "Match account and next action",
+  "note": "A fresh in-memory CRM grades each call. No live records change.",
+  "mode": "LoRA pilot",
+  "flavor": "a100-large"
+}

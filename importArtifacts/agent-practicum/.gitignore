@@ -1,0 +1,11 @@
+.env*
+.venv/
+__pycache__/
+status.json
+runs/
+*.pyc
+*.safetensors
+.env
+*.gguf
+.DS_Store
+.ruff_cache/

@@ -1,0 +1,10 @@
+Measuring baseline
+step 8 loss 2.55483
+step 16 loss 2.50803
+CPU smoke passed. Adapter updated, saved, reloaded and generated. 16 updates
+Measuring baseline
+step 8 loss 0.69306
+step 16 loss 0.69286
+step 24 loss 0.69382
+step 32 loss 0.69361
+DPO miniature passed

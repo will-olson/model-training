@@ -1,0 +1,10 @@
+{
+  "qwen-32": "def transform(x):\n    return x + 10",
+  "qwen-33": "def transform(x):\n    return x * 10",
+  "qwen-34": "def transform(x):\n    return x - 10",
+  "qwen-35": "def transform(x):\n    return x % 10",
+  "qwen-36": "def transform(x):\n    return x + 11",
+  "qwen-37": "def transform(x):\n    return x * 11",
+  "qwen-38": "def transform(x):\n    return x - 11",
+  "qwen-39": "def transform(x):\n    return x % 11"
+}

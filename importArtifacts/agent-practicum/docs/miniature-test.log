@@ -1,0 +1,24 @@
+Measuring baseline
+step 8 loss 2.69001
+step 16 loss 2.66167
+step 24 loss 2.63121
+step 32 loss 2.58944
+qwen 32 8
+Measuring baseline
+step 8 loss 2.61603
+step 16 loss 2.57859
+step 24 loss 2.53722
+step 32 loss 2.49701
+nemotron 32 8
+Measuring baseline
+step 8 loss 2.47442
+step 16 loss 2.44965
+step 24 loss 2.42054
+step 32 loss 2.39259
+llama 32 8
+Measuring baseline
+step 8 loss 2.34235
+step 16 loss 2.32146
+step 24 loss 2.30006
+step 32 loss 2.28173
+liquid 32 8

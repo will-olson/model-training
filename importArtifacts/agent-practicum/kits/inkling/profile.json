@@ -1,0 +1,12 @@
+{
+  "key": "inkling",
+  "name": "Inkling 2 Small",
+  "repo": "thinkingmachines/Inkling-2-Small",
+  "domain": "Chart extraction",
+  "metric": "json",
+  "task": "Extract chart values",
+  "goal": "Match all chart values",
+  "note": "Evaluation only. Use an external multimodal runtime to produce predictions.",
+  "mode": "External evaluation",
+  "flavor": "l4x1"
+}

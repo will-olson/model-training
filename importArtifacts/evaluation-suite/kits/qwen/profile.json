@@ -1,0 +1,12 @@
+{
+  "key": "qwen",
+  "name": "Qwen3-1.7B",
+  "repo": "Qwen/Qwen3-1.7B",
+  "domain": "Python functions",
+  "metric": "python",
+  "task": "Write a Python function",
+  "goal": "Match a reference syntax tree",
+  "note": "Equivalent programs may differ. The course path also runs unit tests.",
+  "mode": "LoRA pilot",
+  "flavor": "l4x1"
+}

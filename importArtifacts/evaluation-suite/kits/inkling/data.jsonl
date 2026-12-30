@@ -1,0 +1,12 @@
+{"id": "inkling-00", "split": "train", "prompt": "Read the two bars. Return a JSON object with keys A and B and numeric values.", "target": "{\"A\": 5, \"B\": 24}", "image": "charts/chart0.png"}
+{"id": "inkling-01", "split": "train", "prompt": "Read the two bars. Return a JSON object with keys A and B and numeric values.", "target": "{\"A\": 6, \"B\": 23}", "image": "charts/chart1.png"}
+{"id": "inkling-02", "split": "train", "prompt": "Read the two bars. Return a JSON object with keys A and B and numeric values.", "target": "{\"A\": 7, \"B\": 22}", "image": "charts/chart2.png"}
+{"id": "inkling-03", "split": "train", "prompt": "Read the two bars. Return a JSON object with keys A and B and numeric values.", "target": "{\"A\": 8, \"B\": 21}", "image": "charts/chart3.png"}
+{"id": "inkling-04", "split": "train", "prompt": "Read the two bars. Return a JSON object with keys A and B and numeric values.", "target": "{\"A\": 9, \"B\": 20}", "image": "charts/chart4.png"}
+{"id": "inkling-05", "split": "train", "prompt": "Read the two bars. Return a JSON object with keys A and B and numeric values.", "target": "{\"A\": 10, \"B\": 19}", "image": "charts/chart5.png"}
+{"id": "inkling-06", "split": "train", "prompt": "Read the two bars. Return a JSON object with keys A and B and numeric values.", "target": "{\"A\": 11, \"B\": 18}", "image": "charts/chart6.png"}
+{"id": "inkling-07", "split": "train", "prompt": "Read the two bars. Return a JSON object with keys A and B and numeric values.", "target": "{\"A\": 12, \"B\": 17}", "image": "charts/chart7.png"}
+{"id": "inkling-08", "split": "eval", "prompt": "Read the two bars. Return a JSON object with keys A and B and numeric values.", "target": "{\"A\": 13, \"B\": 16}", "image": "charts/chart8.png"}
+{"id": "inkling-09", "split": "eval", "prompt": "Read the two bars. Return a JSON object with keys A and B and numeric values.", "target": "{\"A\": 14, \"B\": 15}", "image": "charts/chart9.png"}
+{"id": "inkling-10", "split": "eval", "prompt": "Read the two bars. Return a JSON object with keys A and B and numeric values.", "target": "{\"A\": 15, \"B\": 14}", "image": "charts/chart10.png"}
+{"id": "inkling-11", "split": "eval", "prompt": "Read the two bars. Return a JSON object with keys A and B and numeric values.", "target": "{\"A\": 16, \"B\": 13}", "image": "charts/chart11.png"}

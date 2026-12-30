@@ -1,0 +1,40 @@
+{"id": "llama-00", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 101: Refund my duplicate invoice", "target": "billing", "rejected": "access"}
+{"id": "llama-01", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 102: I cannot sign in", "target": "access", "rejected": "bug"}
+{"id": "llama-02", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 103: Page crashes on export", "target": "bug", "rejected": "sales"}
+{"id": "llama-03", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 104: Can I purchase more seats?", "target": "sales", "rejected": "billing"}
+{"id": "llama-04", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 105: Refund my duplicate invoice", "target": "billing", "rejected": "access"}
+{"id": "llama-05", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 106: I cannot sign in", "target": "access", "rejected": "bug"}
+{"id": "llama-06", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 107: Page crashes on export", "target": "bug", "rejected": "sales"}
+{"id": "llama-07", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 108: Can I purchase more seats?", "target": "sales", "rejected": "billing"}
+{"id": "llama-08", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 109: Refund my duplicate invoice", "target": "billing", "rejected": "access"}
+{"id": "llama-09", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 110: I cannot sign in", "target": "access", "rejected": "bug"}
+{"id": "llama-10", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 111: Page crashes on export", "target": "bug", "rejected": "sales"}
+{"id": "llama-11", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 112: Can I purchase more seats?", "target": "sales", "rejected": "billing"}
+{"id": "llama-12", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 113: Refund my duplicate invoice", "target": "billing", "rejected": "access"}
+{"id": "llama-13", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 114: I cannot sign in", "target": "access", "rejected": "bug"}
+{"id": "llama-14", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 115: Page crashes on export", "target": "bug", "rejected": "sales"}
+{"id": "llama-15", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 116: Can I purchase more seats?", "target": "sales", "rejected": "billing"}
+{"id": "llama-16", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 117: Refund my duplicate invoice", "target": "billing", "rejected": "access"}
+{"id": "llama-17", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 118: I cannot sign in", "target": "access", "rejected": "bug"}
+{"id": "llama-18", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 119: Page crashes on export", "target": "bug", "rejected": "sales"}
+{"id": "llama-19", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 120: Can I purchase more seats?", "target": "sales", "rejected": "billing"}
+{"id": "llama-20", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 121: Refund my duplicate invoice", "target": "billing", "rejected": "access"}
+{"id": "llama-21", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 122: I cannot sign in", "target": "access", "rejected": "bug"}
+{"id": "llama-22", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 123: Page crashes on export", "target": "bug", "rejected": "sales"}
+{"id": "llama-23", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 124: Can I purchase more seats?", "target": "sales", "rejected": "billing"}
+{"id": "llama-24", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 125: Refund my duplicate invoice", "target": "billing", "rejected": "access"}
+{"id": "llama-25", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 126: I cannot sign in", "target": "access", "rejected": "bug"}
+{"id": "llama-26", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 127: Page crashes on export", "target": "bug", "rejected": "sales"}
+{"id": "llama-27", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 128: Can I purchase more seats?", "target": "sales", "rejected": "billing"}
+{"id": "llama-28", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 129: Refund my duplicate invoice", "target": "billing", "rejected": "access"}
+{"id": "llama-29", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 130: I cannot sign in", "target": "access", "rejected": "bug"}
+{"id": "llama-30", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 131: Page crashes on export", "target": "bug", "rejected": "sales"}
+{"id": "llama-31", "split": "train", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 132: Can I purchase more seats?", "target": "sales", "rejected": "billing"}
+{"id": "llama-32", "split": "eval", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 133: Refund my duplicate invoice", "target": "billing"}
+{"id": "llama-33", "split": "eval", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 134: I cannot sign in", "target": "access"}
+{"id": "llama-34", "split": "eval", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 135: Page crashes on export", "target": "bug"}
+{"id": "llama-35", "split": "eval", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 136: Can I purchase more seats?", "target": "sales"}
+{"id": "llama-36", "split": "eval", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 137: Refund my duplicate invoice", "target": "billing"}
+{"id": "llama-37", "split": "eval", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 138: I cannot sign in", "target": "access"}
+{"id": "llama-38", "split": "eval", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 139: Page crashes on export", "target": "bug"}
+{"id": "llama-39", "split": "eval", "prompt": "Return one queue label: access, bug, billing or sales. Ticket 140: Can I purchase more seats?", "target": "sales"}
