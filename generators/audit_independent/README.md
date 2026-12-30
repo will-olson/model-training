@@ -62,3 +62,24 @@ result: CheckResult = rederive(family="vespera_doc_to_json", row=row_dict)
 uv run --frozen --extra dev pytest -q generators/audit_independent/
 ```
 Verifies API versioning, registry completeness, unknown-family `KeyError`, and that all **600 independent gold rows** (60 per family across 10 families in `trial/20261230/audit/gold/*.jsonl`) re-derive 100% to their gold labels.
+
+---
+
+## Strong Baselines & Truncation Check (`generators.audit_independent.baselines`)
+
+**Roadmap:** `N5 | KR1.3`  
+**Version:** `1.0.0` (pure Python stdlib; callable by `gold_gate`)
+
+```python
+from generators.audit_independent.baselines import STRONG_BASELINE_REGISTRY, run_strong_baseline
+res = run_strong_baseline("kestrel_reconcile", rows)
+# {"family": ..., "baseline": ..., "accuracy": 1.0, "correct": 300, "n": 300, "fails_70_bar": True, "preds": [...]}
+```
+
+### Registered Strong Baselines (10)
+- `kestrel_reconcile` — spec solver
+- `vespera_doc_to_json` — spec regex
+- `vespera_tools` — spec phrase & natural-language horizon table
+- `vespera_support`, `support_escalation` — spec keyword classifier
+- `purchase_orders`, `payroll_stubs`, `insurance_claims`, `medical_billing` — multimodal regex extraction
+- `shipping_manifests` — prompt truncation & container-row grounding check (`truncated_count`, `truncated_ids`, `fails_grounding_gate`)
