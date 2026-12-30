@@ -1,3 +1,21 @@
+## OPEN BLOCKER: HOLD-REGRESSION (`N5 | KR1.3`), found at 820a144
+
+**Status: OPEN, blocks the data run.** Q2–Q5 and these 7 families must not launch: kestrel_reconcile, vespera_doc_to_json, vespera_tools, purchase_orders, payroll_stubs, insurance_claims and medical_billing. At 820a144, prompt-only shortcut reconstruction still scores 300/300 on kestrel_reconcile, vespera_doc_to_json and vespera_tools, and 60/60 on each of the four document families.
+
+**Fix list. All four are required; I re-verify on the next SHA.**
+1. Q2–Q5 and the 7 families are set to `HOLD` in `trial/20261230/queue.json` **and** in every family manifest.
+2. `generators/gold_gate.py`, the quality report and the `train jobs` planner each refuse `HOLD` entries, and each refusal has tests.
+3. The quality report shows those 7 families as **FAIL**.
+4. `pinned_p1_snapshot` in queue.json reflects `fa7bfa0`. It currently says `07caf56`.
+
+**Lifting a hold requires both:**
+- a real target redesign, where the answer can't be derived from what the prompt states outright; **and**
+- my wording-normalized strong baselines (`generators/audit_independent/`) scoring **under 70%**.
+
+Changing the eval prompt wording never counts as a fix.
+
+---
+
 ## Open blocker at 820a144: HOLD-ENFORCEMENT (`N5 | KR1.3`)
 
 **OPEN — regressed.** None of the seven failing families is held. Their manifests mark them `eligible_pending_reaudit`; Q2–Q5 are READY; `gold_gate`, the quality report, and `train jobs plan` ignore even explicit holds. `purchase_orders`, `payroll_stubs`, and `medical_billing` must also be held. See the re-audit below.
