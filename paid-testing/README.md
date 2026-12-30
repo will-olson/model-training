@@ -36,6 +36,10 @@ $0.14/minute). These figures do not authorize a run. Prior external studies
 used different data, prompts and configurations; their gains do not transfer
 automatically. Legal and finance outputs require expert review.
 
+## Stanford lecture jobs
+
+These are later experiments, not authorized runs. Start with Qwen3 1.7B, LFM2.5 1.2B and gated Llama 3.2 3B on L4. Six Quick runs cost at most $6.30 at offline rates; six three-hour pilots cost at most $37.80. Each job still needs a live quote and explicit approval. Compare the tuned model with the same base model, prompt and lecture excerpt. Pass only if the gain is at least 10 points, the lecture-grouped 95% interval stays above zero, and `not_covered` accuracy does not drop. Until the 150 locked cards are reviewed, report results as AI-drafted, not human-verified. Lecture data is CC BY-NC-SA 4.0.
+
 ## Plan, approve, run, and evaluate
 
 1. Use the numbered menu to connect for that session, or use

@@ -31,7 +31,9 @@ The grader accepted only the requested action code within six generated tokens. 
 
 Choose either path. Both default to `qwen-small-intent`. You need [Hugging Face Jobs access, billing and a fine-grained token](#hugging-face-fine-grained-access-token-setup). No local GPU is needed.
 
-**Browser** — Run `uv run train ui`, open [Quick mode](http://127.0.0.1:8420/?mode=quick), connect your token and pick a model and task. Try the bundled data or upload your own JSONL or CSV. Review the quote, confirm the paid run and wait for the scores, private Hub links and downloadable evidence. Switch to **Full studio** for additional methods, logs and run history.
+**Browser** — Run `uv run train ui`, open [Quick mode](http://127.0.0.1:8420/?mode=quick), connect your token and pick a model and task. Try the bundled data or upload your own JSONL or CSV. Review the quote, confirm the paid run and wait for the scores, private Hub links and downloadable evidence. Switch to **Stanford** for lecture search, lecture-check and lecture-advisor jobs, and locked-card review, or to **Full studio** for additional methods, logs and run history.
+
+**Stanford mode** — Open [Stanford mode](http://127.0.0.1:8420/?mode=stanford). Search returns cited lecture passages with no model required. The lecture jobs read the excerpt at answer time and are scored with the grounded metric. Cards are AI-drafted, not human-verified, until the 150 locked cards are reviewed. Lecture excerpts are CC BY-NC-SA 4.0; see [the data card](recipes/stanford-cards/DATA_CARD.md). Import and check locally with `uv run train stanford import --json` and `uv run train stanford check --json`.
 
 **Full studio** — Choose a base model, then one of its training jobs. For example, [Nemotron Nano with invoice extraction](http://127.0.0.1:8420/?mode=studio&model=nemotron&job=nemotron-invoice) shows an invoice prompt and the expected JSON. Switching to Mistral keeps invoice extraction selected and loads the Mistral preset. Review the hardware, time limit, scoring rule and price before confirming. **Custom pairing** lets you explore a task without a curated preset for that model.
 

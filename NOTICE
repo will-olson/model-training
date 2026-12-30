@@ -10,3 +10,11 @@ Course scripts are fetched at run time. Third-party models and trademarks are no
 Thinking Machines mark from https://thinkingmachines.ai/images/home.png
 Selected SVG marks from @lobehub/icons-static-svg 1.107.0, https://github.com/lobehub/lobe-icons
 Copyright (c) 2023 LobeHub. MIT license for the icon collection.
+
+Stanford mode refers to Stanford Engineering Everywhere course materials via
+the aiEngineering-DataML-learningPack repository. Stanford's SEE site links
+to CC BY-NC-SA 4.0: https://creativecommons.org/licenses/by-nc-sa/4.0/
+Confirm source-specific rights, attribution, and third-party permissions before
+using or redistributing any content, datasets, or model artifacts. The
+application's Apache-2.0 license does not relicense these materials. Stanford
+University does not sponsor or endorse this project.

@@ -1261,8 +1261,20 @@ function bindDataEvents() {
 async function init() {
   initTheme();
   const requested = new URLSearchParams(location.search).get("mode");
-  const mode = requested || localStorage.getItem("mt-mode") || "quick";
+  const selected = requested || localStorage.getItem("mt-mode") || "quick";
+  const mode = ["quick", "stanford", "studio"].includes(selected) ? selected : "quick";
   localStorage.setItem("mt-mode", mode);
+  document.documentElement.dataset.mode = mode;
+  document.querySelector(`.mode-nav [data-mode="${mode}"]`).setAttribute("aria-current", "page");
+  if (mode === "studio") {
+    $("#mode-link").id = "mode-studio-link";
+    $("#mode-quick-link").id = "mode-link";
+  }
+  if (mode === "stanford") {
+    document.body.classList.add("stanford-mode");
+    const {stanford} = await import("./stanford.js");
+    return stanford();
+  }
   if (mode === "quick") {
     document.body.classList.add("quick-mode");
     const {quick} = await import("./quick.js");

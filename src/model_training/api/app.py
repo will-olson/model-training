@@ -61,6 +61,18 @@ def create_app(service: TrainingService | None = None) -> FastAPI:
     def serve_css():
         return FileResponse(WEB_DIR / "styles.css", media_type="text/css")
 
+    @app.get("/mode-nav.css", include_in_schema=False)
+    def serve_mode_nav_css():
+        return FileResponse(WEB_DIR / "mode-nav.css", media_type="text/css")
+
+    @app.get("/stanford.css", include_in_schema=False)
+    def serve_stanford_css():
+        return FileResponse(WEB_DIR / "stanford.css", media_type="text/css")
+
+    @app.get("/stanford.js", include_in_schema=False)
+    def serve_stanford_js():
+        return FileResponse(WEB_DIR / "stanford.js", media_type="application/javascript")
+
     @app.get("/api.js", include_in_schema=False)
     def serve_api_js():
         return FileResponse(WEB_DIR / "api.js", media_type="application/javascript")

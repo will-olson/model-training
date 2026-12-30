@@ -47,6 +47,12 @@ uv run train jobs export <run_id> --json
 # 9. Run offline evaluation or free local CPU smoke check
 uv run train eval score nemotron examples/after.json --baseline examples/before.json --json
 uv run train smoke --json
+
+# Stanford lecture jobs (AI-drafted until locked cards are reviewed)
+uv run train stanford import --json
+uv run train stanford build --json
+uv run train stanford check --json
+uv run train stanford review --json
 ```
 
 ## Optional MCP Mode
@@ -60,7 +66,8 @@ MCP tools include `auth_status`, `list_recipes`, `validate_dataset`, `plan_job`,
 
 ## Repository Map
 
-- `recipes/<key>/recipe.yaml` — Declarative model and workflow presets, including Quick and Pilot tiers; Inkling is evaluation-only. Model profiles can also live in `catalog/models/`.
+- `recipes/<key>/recipe.yaml` — Declarative model and workflow presets, including Quick and Pilot tiers; Inkling is evaluation-only. Model profiles can also live in `catalog/models/`. Stanford lecture jobs use `collection: stanford` and stay out of Quick mode.
+- `recipes/stanford-cards/` — AI-drafted lecture cards, correction list, licence and data card. The full transcript corpus stays in gitignored `data/stanford/`.
 - `src/model_training/service/training_service.py` — Shared business logic backing CLI, FastAPI UI, and MCP.
 - `src/model_training/backends/` — `hf_jobs.py`, `course.py`, `local_smoke.py`, and PEP 723 workers (`peft_worker.py`, `trl_worker.py`).
 - `src/model_training/eval/` — Reference graders, bounded SQL/formula execution, dataset validation, and paired scoring.

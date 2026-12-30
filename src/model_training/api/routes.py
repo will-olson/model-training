@@ -68,6 +68,21 @@ class CompareRequest(BaseModel):
     prompt: str = Field(..., min_length=1)
 
 
+class StanfordSearchRequest(BaseModel):
+    query: str = Field(..., min_length=1)
+
+
+class StanfordReviewRequest(BaseModel):
+    card_id: str
+    decision: Literal["approve", "edit", "reject"]
+    card: dict[str, Any] = Field(default_factory=dict)
+
+
+class StanfordCompareRequest(BaseModel):
+    prompt: str = Field(..., min_length=1)
+    run_id: str | None = None
+
+
 def _parse_inline_dataset(content: str, filename: str | None = None) -> list[dict[str, Any]]:
     if len(content.encode("utf-8")) > 5_000_000:
         raise ValueError("Uploaded dataset exceeds 5 MB localhost UI preview limit.")
@@ -353,5 +368,43 @@ def build_router(svc: TrainingService) -> APIRouter:
             return svc.run_smoke()
         except Exception as exc:
             raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    @router.get("/stanford/status")
+    def stanford_status():
+        from model_training.stanford.workspace import status
+        return status()
+
+    @router.post("/stanford/search")
+    def stanford_search(body: StanfordSearchRequest):
+        from model_training.stanford.workspace import search
+        try:
+            return search(body.query)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @router.get("/stanford/review")
+    def stanford_review_list():
+        from model_training.stanford.workspace import review_list
+        try:
+            return review_list()
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    @router.post("/stanford/review")
+    def stanford_review_save(body: StanfordReviewRequest):
+        from model_training.stanford.workspace import apply_review
+        try:
+            return apply_review(body.card_id, body.decision, body.card)
+        except (ValueError, FileNotFoundError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @router.post("/stanford/compare")
+    def stanford_compare(body: StanfordCompareRequest):
+        if not body.run_id:
+            raise HTTPException(status_code=400, detail="Export a finished Stanford adapter before comparing.")
+        try:
+            return svc.compare_adapter(body.run_id, body.prompt)
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     return router

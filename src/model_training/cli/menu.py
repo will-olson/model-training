@@ -69,6 +69,7 @@ def connect(svc):
 
 def _jobs(svc):
     return [(spec, preset) for spec in filtered_recipes(svc, trainable_only=True)
+            if spec.collection != "stanford"
             for preset in spec.presets]
 
 

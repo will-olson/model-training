@@ -1,0 +1,90 @@
+key: lecture-check
+default_model: qwen
+logo: task.svg
+metric: grounded
+collection: stanford
+mode: trainable
+gated: false
+default_flavor: l4x1
+default_dataset: data.jsonl
+oracle: oracle.json
+name: Lecture check
+domain: Stanford lectures
+task: Check a claim against a lecture excerpt
+goal: Return supported, contradicted or not_covered with a verbatim quote and citation.
+note: AI-drafted, not human-verified. Compare against the same base model, prompt
+  and excerpt. Adapters are labelled non-commercial.
+generation_limit: 128
+presets:
+- id: qwen-lecture-check-quick
+  model_id: qwen
+  name: "Lecture check \xB7 Qwen3-1.7B \xB7 Quick"
+  summary: AI-drafted lecture-backed rows; not human-verified. Non-commercial source
+    licence.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
+  flavor: l4x1
+  minutes: 30
+  budget_usd: 5.0
+  epochs: 2
+- id: qwen-lecture-check-pilot
+  model_id: qwen
+  name: "Lecture check \xB7 Qwen3-1.7B \xB7 Pilot"
+  summary: AI-drafted lecture-backed rows; not human-verified. Non-commercial source
+    licence.
+  tier: pilot
+  template: chat
+  dataset: pilot.jsonl
+  flavor: l4x1
+  minutes: 180
+  budget_usd: 25.0
+  epochs: 2
+- id: liquid-lecture-check-quick
+  model_id: liquid
+  name: "Lecture check \xB7 LFM2.5-1.2B \xB7 Quick"
+  summary: AI-drafted lecture-backed rows; not human-verified. Non-commercial source
+    licence.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
+  flavor: l4x1
+  minutes: 30
+  budget_usd: 5.0
+  epochs: 2
+- id: liquid-lecture-check-pilot
+  model_id: liquid
+  name: "Lecture check \xB7 LFM2.5-1.2B \xB7 Pilot"
+  summary: AI-drafted lecture-backed rows; not human-verified. Non-commercial source
+    licence.
+  tier: pilot
+  template: chat
+  dataset: pilot.jsonl
+  flavor: l4x1
+  minutes: 180
+  budget_usd: 25.0
+  epochs: 2
+- id: llama-lecture-check-quick
+  model_id: llama
+  name: "Lecture check \xB7 Llama-3.2-3B \xB7 Quick"
+  summary: AI-drafted lecture-backed rows; not human-verified. Non-commercial source
+    licence.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
+  flavor: l4x1
+  minutes: 30
+  budget_usd: 5.0
+  epochs: 2
+- id: llama-lecture-check-pilot
+  model_id: llama
+  name: "Lecture check \xB7 Llama-3.2-3B \xB7 Pilot"
+  summary: AI-drafted lecture-backed rows; not human-verified. Non-commercial source
+    licence.
+  tier: pilot
+  template: chat
+  dataset: pilot.jsonl
+  flavor: l4x1
+  minutes: 180
+  budget_usd: 25.0
+  epochs: 2

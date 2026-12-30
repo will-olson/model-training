@@ -1093,6 +1093,119 @@ def catalog_command():
     _emit(_svc().capabilities(), True)
 
 
+stanford_app = typer.Typer(
+    help=(
+        "Import Stanford lectures, build gold cards, check datasets and review locked cards.\n\n"
+        "Examples:\n"
+        "  uv run train stanford import --json\n"
+        "  uv run train stanford build --json\n"
+        "  uv run train stanford check --json\n"
+        "  uv run train stanford review --json"
+    ),
+    no_args_is_help=True,
+)
+app.add_typer(stanford_app, name="stanford")
+
+
+@stanford_app.command("import")
+def stanford_import(
+    source: Optional[Path] = typer.Option(None, "--source", help="Optional local learning-pack or data/ask directory."),
+    as_json: bool = typer.Option(False, "--json", help="Emit structured JSON to stdout."),
+) -> None:
+    """Import the pinned lecture corpus into gitignored data/stanford/."""
+    import json as jsonlib
+    import shutil
+    import tempfile
+
+    from model_training.stanford.corpus import DEFAULT_OUTPUT, PINNED_SHA256, RAW, import_corpus, validate_import
+    from model_training.stanford.corrections import resolved_corrections
+
+    try:
+        if DEFAULT_OUTPUT.exists():
+            payload = {"imported": False, "already_present": True, **validate_import(DEFAULT_OUTPUT)}
+        else:
+            if source is None:
+                tmp = Path(tempfile.mkdtemp(prefix="stanford-src-"))
+                try:
+                    from urllib.request import urlopen
+                    for name in PINNED_SHA256:
+                        with urlopen(f"{RAW}/{name}", timeout=60) as response:
+                            (tmp / name).write_bytes(response.read())
+                    chunks = [jsonlib.loads(line) for line in (tmp / "chunks.jsonl").read_text().splitlines()]
+                    manifest = import_corpus(tmp, expected_sha256=PINNED_SHA256, corrections=resolved_corrections(chunks))
+                finally:
+                    shutil.rmtree(tmp, ignore_errors=True)
+            else:
+                directory = source / "data" / "ask" if (source / "data" / "ask").is_dir() else source
+                chunks = [jsonlib.loads(line) for line in (directory / "chunks.jsonl").read_text().splitlines()]
+                manifest = import_corpus(source, expected_sha256=PINNED_SHA256, corrections=resolved_corrections(chunks))
+            payload = {"imported": True, **manifest}
+    except Exception as exc:
+        _fail(str(exc), as_json=as_json)
+    if as_json:
+        _emit(payload, True)
+        return
+    typer.echo(json.dumps(payload, indent=2))
+
+
+@stanford_app.command("build")
+def stanford_build(as_json: bool = typer.Option(False, "--json", help="Emit structured JSON to stdout.")) -> None:
+    """Draft lecture cards and write lecture-check and lecture-advisor datasets."""
+    from model_training.stanford.corpus import DEFAULT_OUTPUT
+    from model_training.stanford.draft import build_cards
+    from model_training.stanford.workspace import write_datasets
+
+    try:
+        if not DEFAULT_OUTPUT.exists():
+            raise FileNotFoundError("Import the lecture corpus first: uv run train stanford import --json")
+        drafted = build_cards()
+        payload = {"drafted": drafted, "datasets": write_datasets()}
+    except Exception as exc:
+        _fail(str(exc), as_json=as_json)
+    if as_json:
+        _emit(payload, True)
+        return
+    typer.echo(json.dumps(payload, indent=2))
+
+
+@stanford_app.command("check")
+def stanford_check(as_json: bool = typer.Option(False, "--json", help="Emit structured JSON to stdout.")) -> None:
+    """Run quote, split and grounded-metric checks on the drafted cards."""
+    from model_training.stanford.workspace import check_cards
+
+    try:
+        payload = check_cards()
+    except Exception as exc:
+        _fail(str(exc), as_json=as_json)
+    if as_json:
+        _emit(payload, True)
+        return
+    typer.echo(json.dumps(payload, indent=2))
+
+
+@stanford_app.command("review")
+def stanford_review(
+    card_id: Optional[str] = typer.Option(None, "--card", help="Locked card ID to review."),
+    decision: Optional[str] = typer.Option(None, "--decision", help="approve, edit or reject."),
+    as_json: bool = typer.Option(False, "--json", help="Emit structured JSON to stdout."),
+) -> None:
+    """List locked cards or record a local review decision."""
+    from model_training.stanford.workspace import apply_review, review_list
+
+    try:
+        if card_id and decision:
+            payload = apply_review(card_id, decision, {})
+        else:
+            payload = review_list()
+            payload["count"] = len(payload["cards"])
+    except Exception as exc:
+        _fail(str(exc), as_json=as_json)
+    if as_json:
+        _emit(payload, True)
+        return
+    typer.echo(json.dumps(payload, indent=2)[:4000])
+
+
 def run() -> None:
     app()
 

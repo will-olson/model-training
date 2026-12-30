@@ -53,3 +53,14 @@ Run the offline miniature Qwen3 CPU smoke test to verify dependencies and worker
 ```bash
 uv run train smoke --json
 ```
+
+## Stanford lecture jobs
+
+Stanford mode is separate from Quick mode. Import the pinned lectures, check the drafted cards, and treat results as AI-drafted until the locked cards are reviewed:
+```bash
+uv run train stanford import --json
+uv run train stanford build --json
+uv run train stanford check --json
+uv run train stanford review --json
+```
+Do not submit a paid Stanford job without a live quote and explicit approval. Adapters trained on the lecture excerpts are labelled non-commercial.

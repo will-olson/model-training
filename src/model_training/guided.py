@@ -218,7 +218,10 @@ def _checked(svc, run, *, check_weights=True):
     # Recompute the paired statistics from raw flags before displaying the result.
     result = paired({k: v[0] for k, v in report.by_id.items()}, {k: v[1] for k, v in report.by_id.items()})
     if report.metric == "grounded":
+        from model_training.stanford.gate import grouped_verdict
         result["warning"] += " Grounded checks are lexical diagnostics, not proof of factual correctness."
+        result["stanford_gate"] = grouped_verdict(report.by_id)
+        result["review_status"] = "ai_drafted_not_human_verified"
     if any(
         getattr(report, k) != result[k] for k in ("baseline", "candidate", "gain", "better", "worse", "tied")
     ):

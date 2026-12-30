@@ -1,0 +1,227 @@
+[
+  {
+    "chunk_id": "stanford-cs223a-l05__c029",
+    "start": 631,
+    "end": 641,
+    "original": "risk point",
+    "replacement": "wrist point",
+    "reason": "Robotics lectures refer to the wrist point, not a risk point.",
+    "evidence": "CS223A Denavit-Hartenberg wrist-frame discussion."
+  },
+  {
+    "chunk_id": "stanford-cs223a-l06__c010",
+    "start": 106,
+    "end": 116,
+    "original": "risk point",
+    "replacement": "wrist point",
+    "reason": "Robotics lectures refer to the wrist point, not a risk point.",
+    "evidence": "CS223A Jacobian discussion of the wrist point."
+  },
+  {
+    "chunk_id": "stanford-ee261-l01__c011",
+    "start": 434,
+    "end": 462,
+    "original": "the interval of the function",
+    "replacement": "the integral of the function",
+    "reason": "Speech-to-text often writes interval for integral in EE261.",
+    "evidence": "Fourier lectures use integrals of functions and transforms."
+  },
+  {
+    "chunk_id": "stanford-ee261-l02__c022",
+    "start": 967,
+    "end": 1006,
+    "original": "the interval from zero to one, e to the",
+    "replacement": "the integral from zero to one, e to the",
+    "reason": "Speech-to-text often writes interval for integral in EE261.",
+    "evidence": "Fourier lectures use integrals of functions and transforms."
+  },
+  {
+    "chunk_id": "stanford-ee261-l02__c022",
+    "start": 1045,
+    "end": 1068,
+    "original": "the interval of the sum",
+    "replacement": "the integral of the sum",
+    "reason": "Speech-to-text often writes interval for integral in EE261.",
+    "evidence": "Fourier lectures use integrals of functions and transforms."
+  },
+  {
+    "chunk_id": "stanford-ee261-l02__c022",
+    "start": 1072,
+    "end": 1095,
+    "original": "the sum of the interval",
+    "replacement": "the sum of the integral",
+    "reason": "Speech-to-text often writes interval for integral in EE261.",
+    "evidence": "Fourier lectures use integrals of functions and transforms."
+  },
+  {
+    "chunk_id": "stanford-ee261-l02__c022",
+    "start": 1214,
+    "end": 1253,
+    "original": "the interval from zero to one, e to the",
+    "replacement": "the integral from zero to one, e to the",
+    "reason": "Speech-to-text often writes interval for integral in EE261.",
+    "evidence": "Fourier lectures use integrals of functions and transforms."
+  },
+  {
+    "chunk_id": "stanford-ee261-l03__c001",
+    "start": 945,
+    "end": 984,
+    "original": "the interval from zero to one, E to the",
+    "replacement": "the integral from zero to one, E to the",
+    "reason": "Speech-to-text often writes interval for integral in EE261.",
+    "evidence": "Fourier lectures use integrals of functions and transforms."
+  },
+  {
+    "chunk_id": "stanford-ee261-l03__c020",
+    "start": 195,
+    "end": 221,
+    "original": "the interval of the square",
+    "replacement": "the integral of the square",
+    "reason": "Speech-to-text often writes interval for integral in EE261.",
+    "evidence": "Fourier lectures use integrals of functions and transforms."
+  },
+  {
+    "chunk_id": "stanford-ee261-l03__c020",
+    "start": 1984,
+    "end": 2007,
+    "original": "the interval of the sum",
+    "replacement": "the integral of the sum",
+    "reason": "Speech-to-text often writes interval for integral in EE261.",
+    "evidence": "Fourier lectures use integrals of functions and transforms."
+  },
+  {
+    "chunk_id": "stanford-ee261-l03__c022",
+    "start": 833,
+    "end": 863,
+    "original": "that interval for a finite sum",
+    "replacement": "that integral for a finite sum",
+    "reason": "Speech-to-text often writes interval for integral in EE261.",
+    "evidence": "Fourier lectures use integrals of functions and transforms."
+  },
+  {
+    "chunk_id": "stanford-ee261-l05__c005",
+    "start": 1628,
+    "end": 1667,
+    "original": "the interval from zero to one, E to the",
+    "replacement": "the integral from zero to one, E to the",
+    "reason": "Speech-to-text often writes interval for integral in EE261.",
+    "evidence": "Fourier lectures use integrals of functions and transforms."
+  },
+  {
+    "chunk_id": "stanford-ee261-l05__c011",
+    "start": 123,
+    "end": 162,
+    "original": "the interval from zero to one, E to the",
+    "replacement": "the integral from zero to one, E to the",
+    "reason": "Speech-to-text often writes interval for integral in EE261.",
+    "evidence": "Fourier lectures use integrals of functions and transforms."
+  },
+  {
+    "chunk_id": "stanford-ee261-l06__c004",
+    "start": 447,
+    "end": 490,
+    "original": "the interval for minus infinity to infinity",
+    "replacement": "the integral from minus infinity to infinity",
+    "reason": "Speech-to-text often writes interval for integral in EE261.",
+    "evidence": "Fourier lectures use integrals of functions and transforms."
+  },
+  {
+    "chunk_id": "stanford-ee261-l06__c008",
+    "start": 1344,
+    "end": 1387,
+    "original": "the interval for minus infinity to infinity",
+    "replacement": "the integral from minus infinity to infinity",
+    "reason": "Speech-to-text often writes interval for integral in EE261.",
+    "evidence": "Fourier lectures use integrals of functions and transforms."
+  },
+  {
+    "chunk_id": "stanford-ee261-l06__c009",
+    "start": 1641,
+    "end": 1684,
+    "original": "the interval for minus infinity to infinity",
+    "replacement": "the integral from minus infinity to infinity",
+    "reason": "Speech-to-text often writes interval for integral in EE261.",
+    "evidence": "Fourier lectures use integrals of functions and transforms."
+  },
+  {
+    "chunk_id": "stanford-ee261-l06__c009",
+    "start": 2033,
+    "end": 2061,
+    "original": "the interval of the function",
+    "replacement": "the integral of the function",
+    "reason": "Speech-to-text often writes interval for integral in EE261.",
+    "evidence": "Fourier lectures use integrals of functions and transforms."
+  },
+  {
+    "chunk_id": "stanford-ee261-l06__c010",
+    "start": 61,
+    "end": 89,
+    "original": "the interval of the function",
+    "replacement": "the integral of the function",
+    "reason": "Speech-to-text often writes interval for integral in EE261.",
+    "evidence": "Fourier lectures use integrals of functions and transforms."
+  },
+  {
+    "chunk_id": "stanford-ee261-l06__c010",
+    "start": 332,
+    "end": 375,
+    "original": "the interval for minus infinity to infinity",
+    "replacement": "the integral from minus infinity to infinity",
+    "reason": "Speech-to-text often writes interval for integral in EE261.",
+    "evidence": "Fourier lectures use integrals of functions and transforms."
+  },
+  {
+    "chunk_id": "stanford-ee261-l06__c010",
+    "start": 500,
+    "end": 543,
+    "original": "the interval for minus infinity to infinity",
+    "replacement": "the integral from minus infinity to infinity",
+    "reason": "Speech-to-text often writes interval for integral in EE261.",
+    "evidence": "Fourier lectures use integrals of functions and transforms."
+  },
+  {
+    "chunk_id": "stanford-ee261-l06__c014",
+    "start": 1195,
+    "end": 1238,
+    "original": "the interval for minus infinity to infinity",
+    "replacement": "the integral from minus infinity to infinity",
+    "reason": "Speech-to-text often writes interval for integral in EE261.",
+    "evidence": "Fourier lectures use integrals of functions and transforms."
+  },
+  {
+    "chunk_id": "stanford-ee261-l06__c017",
+    "start": 1060,
+    "end": 1103,
+    "original": "the interval for minus infinity to infinity",
+    "replacement": "the integral from minus infinity to infinity",
+    "reason": "Speech-to-text often writes interval for integral in EE261.",
+    "evidence": "Fourier lectures use integrals of functions and transforms."
+  },
+  {
+    "chunk_id": "stanford-ee261-l13__c006",
+    "start": 1936,
+    "end": 1979,
+    "original": "the interval for minus infinity to infinity",
+    "replacement": "the integral from minus infinity to infinity",
+    "reason": "Speech-to-text often writes interval for integral in EE261.",
+    "evidence": "Fourier lectures use integrals of functions and transforms."
+  },
+  {
+    "chunk_id": "stanford-ee261-l13__c009",
+    "start": 1552,
+    "end": 1595,
+    "original": "the interval for minus infinity to infinity",
+    "replacement": "the integral from minus infinity to infinity",
+    "reason": "Speech-to-text often writes interval for integral in EE261.",
+    "evidence": "Fourier lectures use integrals of functions and transforms."
+  },
+  {
+    "chunk_id": "stanford-ee364a-l05__c015",
+    "start": 1893,
+    "end": 1908,
+    "original": "(x)T(y – x) = 0",
+    "replacement": "(x)T(y – x) >= 0",
+    "reason": "Convex optimality requires a supporting inequality, not equality.",
+    "evidence": "Boyd EE364A lecture notes: grad f(x)^T (y-x) >= 0 for feasible y."
+  }
+]

@@ -1,0 +1,103 @@
+/* Loaded alongside styles.css; all visual changes are limited to this view. */
+body.stanford-mode {
+  background: #140c0e;
+  color: #fffaf8;
+}
+
+[data-theme="light"] body.stanford-mode {
+  background: #f7f1ef;
+  color: #29181c;
+}
+
+.stanford-view {
+  --sf-bg: #1b1013;
+  --sf-surface: #291a1e;
+  --sf-inset: #211418;
+  --sf-border: #65464c;
+  --sf-text: #fffaf8;
+  --sf-muted: #e0cfd1;
+  --sf-primary: #7a1f2b;
+  --sf-green: #2f6b4a;
+  --sf-selected: #2f6b4a;
+  --sf-focus: #f5ce71;
+  color: var(--sf-text);
+}
+
+[data-theme="light"] .stanford-view {
+  --sf-bg: #f9f4f2;
+  --sf-surface: #fff;
+  --sf-inset: #f7eeec;
+  --sf-border: #b9a2a3;
+  --sf-text: #29181c;
+  --sf-muted: #59464a;
+  --sf-primary: #7a1f2b;
+  --sf-green: #245c3e;
+  --sf-selected: #e3f1e7;
+  --sf-focus: #814900;
+}
+
+.stanford-view .sf-shell {
+  background: var(--sf-bg);
+  color: var(--sf-text);
+  border: 1px solid var(--sf-border);
+  border-radius: 18px;
+  padding: clamp(20px, 4vw, 48px);
+  margin-bottom: 32px;
+}
+
+.stanford-view :is(h1, h2, h3, h4, p) { color: inherit; }
+.stanford-view h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; margin: 0 0 14px; }
+.stanford-view h2 { font-size: 1.35rem; line-height: 1.25; margin: 0; }
+.stanford-view h3 { font-size: 1.05rem; margin: 0; overflow-wrap: anywhere; }
+.stanford-view h4 { font-size: .9rem; margin: 18px 0 8px; }
+.stanford-view p { max-width: 74ch; }
+.stanford-view .sf-header > p:last-child { color: var(--sf-muted); margin: 0; }
+.stanford-view .sf-eyebrow { color: var(--sf-muted); font-size: .75rem; font-weight: 700; letter-spacing: .12em; margin: 0 0 8px; text-transform: uppercase; }
+.stanford-view .sf-overview { margin-top: 32px; }
+.stanford-view .sf-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.stanford-view #sf-status-message, .stanford-view #sf-search-message, .stanford-view #sf-review-message, .stanford-view .sf-card-feedback { color: var(--sf-muted); min-height: 1.5em; overflow-wrap: anywhere; }
+.stanford-view .sf-readiness { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.stanford-view .sf-readiness-card { display: flex; flex-direction: column; gap: 5px; background: var(--sf-surface); border: 1px solid var(--sf-border); border-radius: 10px; padding: 14px; min-width: 0; }
+.stanford-view .sf-readiness-label, .stanford-view .sf-readiness-card small { color: var(--sf-muted); overflow-wrap: anywhere; }
+.stanford-view .sf-ready { color: #b6e4c5; }
+[data-theme="light"] .stanford-view .sf-ready { color: var(--sf-green); }
+.stanford-view .sf-not-ready { color: var(--sf-text); }
+.stanford-view .sf-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--sf-border); margin-top: 32px; overflow-x: auto; }
+.stanford-view .sf-tabs button { appearance: none; color: var(--sf-text); background: transparent; border: 0; border-bottom: 3px solid transparent; border-radius: 6px 6px 0 0; padding: 12px 20px; font: inherit; font-weight: 700; cursor: pointer; }
+.stanford-view .sf-tabs button[aria-selected="true"] { background: var(--sf-selected); border-bottom-color: var(--sf-green); color: var(--sf-text); }
+.stanford-view .sf-panel { padding-top: 28px; }
+.stanford-view [hidden] { display: none !important; }
+.stanford-view .sf-panel > p:not(.sf-eyebrow) { color: var(--sf-muted); }
+.stanford-view label { display: block; font-weight: 650; }
+.stanford-view .sf-search-row { display: flex; align-items: stretch; gap: 10px; margin-top: 8px; }
+.stanford-view :is(input, textarea) { width: 100%; min-width: 0; padding: 11px 12px; font: inherit; color: var(--sf-text); background: var(--sf-surface); border: 1px solid var(--sf-border); border-radius: 7px; }
+.stanford-view input::placeholder { color: var(--sf-muted); opacity: 1; }
+.stanford-view textarea { resize: vertical; }
+.stanford-view .sf-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 9px 16px; border: 1px solid transparent; border-radius: 8px; font: inherit; font-weight: 700; line-height: 1.35; text-align: center; text-decoration: none; cursor: pointer; }
+.stanford-view .sf-button-primary { background: var(--sf-primary); color: #fff; border-color: #a85b64; }
+.stanford-view .sf-button-secondary { background: #fff; color: #34191f; border-color: #d3bfc0; }
+.stanford-view .sf-button:hover:not(:disabled) { filter: brightness(.92); }
+.stanford-view .sf-button:disabled { cursor: wait; opacity: .7; }
+.stanford-view :is(button, input, textarea, a):focus-visible { outline: 3px solid var(--sf-focus); outline-offset: 3px; }
+.stanford-view .sf-results { display: grid; gap: 14px; }
+.stanford-view .sf-result { background: var(--sf-surface); border: 1px solid var(--sf-border); border-radius: 12px; padding: 20px; min-width: 0; }
+.stanford-view .sf-citation { color: var(--sf-muted); font-size: .9rem; margin: 5px 0 0; overflow-wrap: anywhere; }
+.stanford-view .sf-quote { white-space: pre-wrap; overflow-wrap: anywhere; margin: 16px 0; padding: 12px 16px; border-left: 3px solid var(--sf-green); background: var(--sf-inset); }
+.stanford-view .sf-source-link, .stanford-view a { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+[data-theme="light"] .stanford-view .sf-source-link, [data-theme="light"] .stanford-view a { color: #34191f; }
+.stanford-view .sf-train-grid { display: grid; gap: 12px; max-width: 42rem; }
+.stanford-view select { width: 100%; min-height: 44px; padding: 8px 10px; font: inherit; color: var(--sf-text); background: var(--sf-surface); border: 1px solid var(--sf-border); border-radius: 7px; }
+.stanford-view .sf-card-form { display: grid; gap: 14px; margin-top: 20px; }
+.stanford-view .sf-field span { display: block; margin-bottom: 6px; }
+.stanford-view .sf-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.stanford-view .sf-card-feedback { margin: 0; }
+
+@media (max-width: 760px) {
+  .stanford-view .sf-readiness { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .stanford-view .sf-shell { padding: 18px 14px; }
+  .stanford-view .sf-search-row { flex-direction: column; }
+  .stanford-view .sf-tabs button { padding-inline: 14px; }
+  .stanford-view .sf-result { padding: 15px; }
+}

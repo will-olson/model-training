@@ -27,11 +27,8 @@ def test_fastapi_endpoints_security_and_sse(tmp_path: Path, monkeypatch):
     assert "model-training" in client.get("/").text
     assert client.get("/styles.css").status_code == 200
     assert client.get("/app.js").status_code == 200
-    assert client.get("/railway.js").status_code == 200
-    for asset in ("engine-flat", "horizon", "tunnel", "face-shock", "station"):
-        response = client.get(f"/assets/railway/{asset}.webp")
-        assert response.status_code == 200
-        assert response.headers["content-type"].startswith("image/webp")
+    assert client.get("/stanford.js").status_code == 200
+    assert client.get("/stanford.css").status_code == 200
     assert client.get("/assets/qwen-color.svg").status_code == 200
 
     # Loopback security guard rejects cross-origin mutation and foreign host
