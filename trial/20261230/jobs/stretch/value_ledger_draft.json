@@ -1,0 +1,389 @@
+{
+  "schema_source": "src/model_training/cli/finetune/value.py (calculate: investment = billed + other_cost; reported_net = realized - investment; forecast only after non-exploratory locked 'passed')",
+  "draft": true,
+  "applied": false,
+  "entries": [
+    {
+      "candidate_id": "P1-vespera-support-private-policy-llama3b",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 1.05,
+        "c_old_arm": 1.05,
+        "pair": 2.1
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0092,
+        "large_prompted_usd_per_1k_calls": 0.293,
+        "payback_days": 0.74
+      }
+    },
+    {
+      "candidate_id": "P2-vespera-doc-private-schema-qwen06b",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 1.05,
+        "c_old_arm": 1.05,
+        "pair": 2.1
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0099,
+        "large_prompted_usd_per_1k_calls": 0.1334,
+        "payback_days": 1.7
+      }
+    },
+    {
+      "candidate_id": "P3-kestrel-reconcile-house-rules-mistral",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 6.3,
+        "c_old_arm": 6.3,
+        "pair": 12.6
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0209,
+        "large_prompted_usd_per_1k_calls": 0.1715,
+        "payback_days": 8.36
+      }
+    },
+    {
+      "candidate_id": "P4-vespera-tools-private-catalog-nemotron4b",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 6.3,
+        "c_old_arm": 6.3,
+        "pair": 12.6
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0136,
+        "large_prompted_usd_per_1k_calls": 0.114,
+        "payback_days": 12.55
+      }
+    },
+    {
+      "candidate_id": "C5-reconcile-messy-mistral-quick-newdata",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 6.3,
+        "c_old_arm": 6.3,
+        "pair": 12.6
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0313,
+        "large_prompted_usd_per_1k_calls": 0.0956,
+        "payback_days": 19.6
+      }
+    },
+    {
+      "candidate_id": "C3-lecture-advisor-llama3b-quick-newdata",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 1.05,
+        "c_old_arm": 1.05,
+        "pair": 2.1
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0243,
+        "large_prompted_usd_per_1k_calls": 0.1795,
+        "payback_days": 1.35
+      }
+    },
+    {
+      "candidate_id": "C6-docs-invoices-doc-to-json-qwen06b-quick",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 1.05,
+        "c_old_arm": 1.05,
+        "pair": 2.1
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0353,
+        "large_prompted_usd_per_1k_calls": 0.1698,
+        "payback_days": 1.56
+      }
+    },
+    {
+      "candidate_id": "C9-clauses-contracts-mistral-quick",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 6.3,
+        "c_old_arm": 6.3,
+        "pair": 12.6
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0459,
+        "large_prompted_usd_per_1k_calls": 0.1127,
+        "payback_days": 18.84
+      }
+    },
+    {
+      "candidate_id": "C1-support-llama3b-quick-newdata",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 1.05,
+        "c_old_arm": 1.05,
+        "pair": 2.1
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0155,
+        "large_prompted_usd_per_1k_calls": 0.0739,
+        "payback_days": 3.59
+      }
+    },
+    {
+      "candidate_id": "C2-tools-nemotron-nano4b-quick-newdata",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 6.3,
+        "c_old_arm": 6.3,
+        "pair": 12.6
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0309,
+        "large_prompted_usd_per_1k_calls": 0.0682,
+        "payback_days": 33.81
+      }
+    },
+    {
+      "candidate_id": "C10-sdk-mistral-newdata",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 6.3,
+        "c_old_arm": 6.3,
+        "pair": 12.6
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.033,
+        "large_prompted_usd_per_1k_calls": 0.1393,
+        "payback_days": 11.85
+      }
+    },
+    {
+      "candidate_id": "C8-sql-llama3b-quick-baseline",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": null,
+        "c_old_arm": 1.05,
+        "pair": null
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0129,
+        "large_prompted_usd_per_1k_calls": 0.0822,
+        "payback_days": 1.51
+      }
+    },
+    {
+      "candidate_id": "C4-lecture-advisor-mistral-warmstart-clauses",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 6.3,
+        "c_old_arm": 6.3,
+        "pair": 12.6
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0486,
+        "large_prompted_usd_per_1k_calls": 0.1795,
+        "payback_days": 9.62
+      }
+    },
+    {
+      "candidate_id": "M1-muse-glimmer-workflows-base-eval",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": "unknown",
+        "c_old_arm": null,
+        "pair": null
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": null,
+      "serving_estimate": {}
+    },
+    {
+      "candidate_id": "M2-muse-glimmer-page-image-base-eval",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": "unknown",
+        "c_old_arm": null,
+        "pair": null
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": null,
+      "serving_estimate": {}
+    }
+  ]
+}

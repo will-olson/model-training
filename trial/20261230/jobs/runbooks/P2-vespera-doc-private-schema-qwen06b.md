@@ -1,0 +1,48 @@
+# Runbook: P2-vespera-doc-private-schema-qwen06b
+
+Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
+
+## Data
+
+- New arm: `/workspace/mt-run/out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl` (sha256 209113fda7dade2e3b923816943c46c38bfaf6499f38edb527994cfc68af9b18; 64 train / 32 eval)
+- Challenge: `/workspace/mt-run/out/high_roi_private/vespera_doc_to_json/challenge.jsonl` (sha256 fb81f3ffb60f1f1aed88c365d9042bc53f5fb5b1c42f56eb3f9e0ac4fdb63f94)
+- Rule spec: `/workspace/mt-run/generators/rule_specs/doc_schema_v2.yaml`
+- Old arm: `recipes/doc-to-json/data.jsonl (64/32)`
+- Base: Qwen/Qwen3-0.6B; preset `qwen-small-doc-to-json-quick`
+
+## Step (a): base eval, go/no-go
+
+1. Check data: `sha256sum /workspace/mt-run/out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl /workspace/mt-run/out/high_roi_private/vespera_doc_to_json/challenge.jsonl` and compare with the hashes above.
+2. No repo command runs a base-only eval on a challenge set. Draft route: local inference of the pinned base on the challenge rows, twice: zero-shot, and with the rule spec pasted into the prompt. Save predictions as {id: prediction} JSON.
+3. Score each pass:
+   `cd /workspace/mt-jobs/repo && uv run --offline python /workspace/mt-jobs/scoring/score_challenge.py --task doc-to-json --challenge /workspace/mt-run/out/high_roi_private/vespera_doc_to_json/challenge.jsonl --predictions <base_preds.json>`
+4. Decision: base with schema in prompt reaches exact JSON match >= 0.90 -> do not fund (b).
+   - If zero-shot passes: stop, no fine-tune.
+   - If only the spec-in-prompt pass passes: fine-tune is optional and only an economic choice; William decides.
+   - If both miss: go to (b) and (c), after William approves.
+
+## Step (b): new-data fine-tune (paid, only if (a) misses and William approves)
+
+1. Plan: `uv run train jobs plan --preset qwen-small-doc-to-json-quick --dataset /workspace/mt-run/out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl --json`. Record plan_id. Offline ceiling $1.05, <= 30 min timeout.
+2. William runs quote.
+3. Run: `uv run train jobs run --recipe doc-to-json --budget 5.0 --preset qwen-small-doc-to-json-quick --dataset /workspace/mt-run/out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl --model qwen-small --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID --idempotency-key datarun-vespera-doc-quick-new-20261230-01`
+   Idempotency key: `datarun-vespera-doc-quick-new-20261230-01`
+
+## Step (c): old-data ablation (paid, same approval)
+
+- `uv run train jobs run --recipe doc-to-json --budget 5.0 --preset qwen-small-doc-to-json-quick --dataset recipes/doc-to-json/data.jsonl --model qwen-small --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID --idempotency-key datarun-vespera-doc-quick-old-20261230-01`
+  Idempotency key: `datarun-vespera-doc-quick-old-20261230-01`; offline ceiling $1.05.
+
+## What to watch
+
+- Job status and billed time; stop if the job passes its timeout or the budget.
+- Score (b) and (c) adapters on the same challenge set with score_challenge.py, passing the other arm as `--baseline`.
+- Pass line for (b) vs (c): (b) >= (a best) and >= (c) + 10 pts exact JSON match on the 200-row challenge.
+
+## Stop conditions
+
+- (a) meets the pass line: stop, do not train.
+- Any safety failure: invalid JSON or wrong canonical fields.
+- Data hash differs from the values above: stop and refresh.
+- Cost above the offline ceiling or budget: stop and report.
+- Results are exploratory: train jobs runs are not eligible for finetune verify.

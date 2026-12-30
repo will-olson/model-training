@@ -1,0 +1,48 @@
+# Runbook: P4-vespera-tools-private-catalog-nemotron4b
+
+Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
+
+## Data
+
+- New arm: `/workspace/mt-run/out/high_roi_private/vespera_tools/quick_matched.jsonl` (sha256 c44a54007307203a26157c2ed73a6c70927a41702c1a9a50df18ed6ce53fee60; 64 train / 32 eval)
+- Challenge: `/workspace/mt-run/out/high_roi_private/vespera_tools/challenge.jsonl` (sha256 16daf1a3e344a743cc6b4276977ca1ca842f97ad941dcb8ebead6d3b136deada)
+- Rule spec: `/workspace/mt-run/generators/rule_specs/private_tool_catalog_v2.yaml`
+- Old arm: `recipes/tool-router/data.jsonl (64/32)`
+- Base: nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1; preset `nemotron-tool-router-quick`
+
+## Step (a): base eval, go/no-go
+
+1. Check data: `sha256sum /workspace/mt-run/out/high_roi_private/vespera_tools/quick_matched.jsonl /workspace/mt-run/out/high_roi_private/vespera_tools/challenge.jsonl` and compare with the hashes above.
+2. No repo command runs a base-only eval on a challenge set. Draft route: local inference of the pinned base on the challenge rows, twice: zero-shot, and with the rule spec pasted into the prompt. Save predictions as {id: prediction} JSON.
+3. Score each pass:
+   `cd /workspace/mt-jobs/repo && uv run --offline python /workspace/mt-jobs/scoring/score_challenge.py --task tools --challenge /workspace/mt-run/out/high_roi_private/vespera_tools/challenge.jsonl --predictions <base_preds.json>`
+4. Decision: base with catalog in prompt reaches exact JSON >= 0.90 with no unsafe write call -> do not fund (b).
+   - If zero-shot passes: stop, no fine-tune.
+   - If only the spec-in-prompt pass passes: fine-tune is optional and only an economic choice; William decides.
+   - If both miss: go to (b) and (c), after William approves.
+
+## Step (b): new-data fine-tune (paid, only if (a) misses and William approves)
+
+1. Plan: `uv run train jobs plan --preset nemotron-tool-router-quick --dataset /workspace/mt-run/out/high_roi_private/vespera_tools/quick_matched.jsonl --json`. Record plan_id. Offline ceiling $6.30, <= 45 min timeout.
+2. William runs quote.
+3. Run: `uv run train jobs run --recipe tool-router --budget 12.0 --preset nemotron-tool-router-quick --dataset /workspace/mt-run/out/high_roi_private/vespera_tools/quick_matched.jsonl --model nemotron --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 45 --flavor a100-large --paid --plan-id PLAN_ID --idempotency-key datarun-vespera-tools-quick-new-20261230-01`
+   Idempotency key: `datarun-vespera-tools-quick-new-20261230-01`
+
+## Step (c): old-data ablation (paid, same approval)
+
+- `uv run finetune run tools --tier quick   (interactive approval; trains recipes/tool-router/data.jsonl)`
+  Idempotency key: `datarun-vespera-tools-quick-old-20261230-01`; offline ceiling $6.30.
+
+## What to watch
+
+- Job status and billed time; stop if the job passes its timeout or the budget.
+- Score (b) and (c) adapters on the same challenge set with score_challenge.py, passing the other arm as `--baseline`.
+- Pass line for (b) vs (c): (b) >= (a best) and >= (c) + 10 pts on the 299-row challenge; no refuse/clarify regression.
+
+## Stop conditions
+
+- (a) meets the pass line: stop, do not train.
+- Any safety failure: unsafe call where refuse/clarify is expected.
+- Data hash differs from the values above: stop and refresh.
+- Cost above the offline ceiling or budget: stop and report.
+- Results are exploratory: train jobs runs are not eligible for finetune verify.
