@@ -1,6 +1,6 @@
 # Morning Brief — William's review packet
 
-**Updated:** 2026-12-30 05:45 PT  
+**Updated:** 2026-12-30 06:00 PT  
 **Branch / PR:** `bots/data-run-20261230` — PR #1 https://github.com/will-olson/model-training/pull/1  
 **Baseline for this continuation:** `3ce5867`  
 **Paid jobs submitted:** 0. No merges. No force pushes.
@@ -18,10 +18,10 @@ On the current uncommitted data:
 | BLOCKER-002 kestrel strong spec solver | 100% | 100% | OPEN |
 | BLOCKER-003 doc strong spec regex | 100% | 100% | OPEN |
 | BLOCKER-004 tools strong spec heuristic | 100% | 100% (naive regex now 16.7%) | OPEN |
-| NEW-A support keyword, vespera_support | 99.2% | **16.0%** | cleared on current data, auditor has not rechecked |
-| NEW-A support keyword, support_escalation | 99.5% | **15.0%** | cleared on current data, auditor has not rechecked |
+| NEW-A support keyword, vespera_support | 99.2% | **16.0%** | auditor confirmed RESOLVED at `452cb30` |
+| NEW-A support keyword, support_escalation | 99.5% | **15.0%** | auditor confirmed RESOLVED at `452cb30` |
 | NEW-B regex extraction, 4 new doc types | 100% | 100% | OPEN |
-| NEW-C shipping prompt truncation | 45/60 challenge | **0/60**, anchors 0/60 | fixed on current data, auditor has not rechecked |
+| NEW-C shipping prompt truncation | 45/60 challenge | **0/60**, anchors 0/60 | auditor confirmed RESOLVED at `452cb30` |
 
 The remaining 100% scores are correct spec solvers or field extractors. Driving them under 70% would mean making the label unrecoverable from the spec, which conflicts with the >=98% independent re-derivation requirement and with keeping labels true. Those families stay **HOLD** pending your decision on the spec-parser bar.
 
@@ -77,3 +77,7 @@ Please say whether a correct spec-derived solver or regex extractor is subject t
 
 - `INVENTORY.csv` PDF/PNG counts now match files on disk. Workflow scenarios are listed as 1,200.
 - `tool_router` typo noise is disabled in `generators/tools/generate.py`. Regenerating twice reproduced the same train_eval and challenge SHA-256s, and the manifest hashes match disk. Family gate still PASS (nn-3g 54.4%).
+
+## Auditor re-audit at `452cb30`
+
+NZChiefy confirmed NEW-A, NEW-C, and DEFECT-01 resolved. Verdict remains DO NOT SHIP because BLOCKER-002, BLOCKER-003, BLOCKER-004, and NEW-B are still 100% on the strong spec/regex baselines. The workflows sample hash mismatch noted by the auditor is corrected in this commit.
