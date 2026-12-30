@@ -38,5 +38,6 @@
     }
   },
   "eligibility": "hold_pending_reaudit",
-  "eligibility_note": "HOLD until NZChiefy re-audits the reconstructed strong baseline. Local reconstructed baseline is below 70%, but the previous auditor verdict was FAIL."
+  "eligibility_note": "HOLD until NZChiefy re-audits the reconstructed strong baseline. Local reconstructed baseline is below 70%, but the previous auditor verdict was FAIL.",
+  "data_snapshot_commit": "1285fe4ff9f69a19e1ac413206e4784e65644fae"
 }
