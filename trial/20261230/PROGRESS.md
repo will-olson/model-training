@@ -154,3 +154,14 @@
 - NZChiefy withdrew P1 SHIP-OK at 07:37 PT (`PHRASEBANK-P1`): train-only fuzzy lookup + spec = 90.25% challenge / 91.67% anchors; n-gram lookup = 87.25% / 86.67%.
 - Set Q1 to `HOLD` in `trial/20261230/queue.json` and updated `trial/20261230/MORNING_BRIEF.md` to `READY = 0`. Pinned P1 files untouched.
 - Next: mirror NZChiefy's three lookups + leak metric in `generators/audit_local/`, rebuild `vespera_support_v3` and the 3 policy families from multi-factor hidden state with zero leak and all three lookups < 70%.
+
+## 2026-12-30 07:49 PT — PHRASEBANK-P1 local audit mirror, vespera_support_v3, and 0-leak policy families
+
+- **P1 HOLD commit:** `5f3b8e8` (Q1 set to HOLD in `queue.json`, READY = 0 in `MORNING_BRIEF.md`).
+- **Data & generator commit for NZChiefy re-audit:** `93d58fe`.
+  - Added `generators/audit_local/phrase_audit.py` mirroring NZChiefy's exact, fuzzy-NN, and 1..7-gram train-only lookups + sentence leak check (reproduces P1 fuzzy-NN 90.25% ch / 91.67% anc).
+  - Built `vespera_support_v3` (`generators/rule_specs/support_policy_v3.yaml`, `generators/gold_core/support_v3.py`) with zero v1 imports and 5 interacting hidden factors.
+  - Tightened `disjoint_surfaces.py` and regenerated `kestrel_refund_adjudication`, `vespera_access_approval`, and `insurance_claim_triage`.
+  - All 4 candidates: 0 leaked sentences on challenge & anchors (against own train + P1 train), all 3 lookups < 70% on challenge & anchors, gold gate PASS (100% hidden-state agreement), AST v1-import check CLEAN.
+  - Hold tests: 7/7 passed. Spec-lint: 9/9 passed. Pinned P1 files untouched.
+  - READY = 0 until NZChiefy clears a rebuilt family.

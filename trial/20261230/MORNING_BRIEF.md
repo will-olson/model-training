@@ -1,8 +1,8 @@
 # Morning Brief — William's review packet
 
-**Updated:** 2026-12-30 07:42 PT  
+**Updated:** 2026-12-30 07:49 PT  
 **Branch / PR:** `bots/data-run-20261230` — PR #1 https://github.com/will-olson/model-training/pull/1  
-**Head:** `77fc8ba`  
+**Data snapshot:** `93d58fe` (see `git log -1` for docs head)  
 **Paid jobs submitted:** 0. No merges. No force pushes.
 
 ## One-screen summary
@@ -94,3 +94,22 @@ NZChiefy prompt checkers, run from the audit package, agree 100% on access, insu
 **READY = 0. P1/Q1 is HOLD (`PHRASEBANK-P1`). No job is READY until NZChiefy clears a rebuilt family.**
 
 Data milestone: `ced2c5b`.
+
+## PHRASEBANK-P1 audit and rebuilt multi-factor families (`93d58fe`)
+
+**READY = 0.** P1/Q1 (`vespera_support` @ `fa7bfa0`) is **HOLD** in `queue.json` after NZChiefy withdrew SHIP-OK at 07:37 PT (`PHRASEBANK-P1`). Pinned P1 files are untouched (quick `be4649ca97e1`, pilot `493e5694b2cf`, full `705012c2e69d`, challenge `397584bc5f3b`).
+
+`generators/audit_local/phrase_audit.py` mirrors NZChiefy's three train-only lookups (exact, fuzzy-NN with no threshold, and 1..7-gram, each followed by spec priority tie-break) plus the sentence-leak check (word 5-gram Jaccard >= 0.70 or combined IDF word cosine / char-4gram cosine mean >= 0.80, checked against both own train and P1 train). On P1 it reproduces NZChiefy's fuzzy-NN score exactly (**90.25%** challenge / **91.67%** anchors).
+
+`vespera_support_v3` is rebuilt from scratch with **zero v1/P1 imports** and five interacting hidden factors (`support_policy_v3.yaml`) so no single phrase maps to a label. The three policy families (`kestrel_refund_adjudication`, `vespera_access_approval`, `insurance_claim_triage`) were regenerated with lexically disjoint wrapper/surface banks so challenge and anchor leak counts are **0**. All four pass local `audit_local` and `gold_gate` (100% hidden-state agreement) and are **pending NZChiefy re-audit (not READY)**.
+
+| Family | Exact (ch / anc) | Fuzzy-NN (ch / anc) | N-gram (ch / anc) | Leaks (ch / anc) | Oracle (ch / anc) | Local bar |
+|---|---:|---:|---:|---:|---:|---|
+| `vespera_support` (pinned P1) | 29.5% / 25.0% | 90.2% / 91.7% | 84.0% / 83.3% | 7 / 6 | 100.0% / 100.0% | **FAIL (HOLD)** |
+| `vespera_support_v2` (superseded) | 0.0% / 16.7% | 68.2% / 25.0% | 100.0% / 65.0% | 7 / 5 | 74.5% / 88.3% | **FAIL (superseded)** |
+| `vespera_support_v3` (new) | 17.8% / 10.0% | 6.5% / 16.7% | 17.8% / 10.0% | **0 / 0** | 100.0% / 100.0% | **PASS (pending NZChiefy)** |
+| `kestrel_refund_adjudication` | 43.3% / 36.7% | 20.0% / 13.3% | 43.3% / 36.7% | **0 / 0** | 90.3% / 93.3% | **PASS (pending NZChiefy)** |
+| `vespera_access_approval` | 54.7% / 30.0% | 54.7% / 30.0% | 54.7% / 30.0% | **0 / 0** | 100.0% / 100.0% | **PASS (pending NZChiefy)** |
+| `insurance_claim_triage` | 45.3% / 33.3% | 36.7% / 31.7% | 45.3% / 33.3% | **0 / 0** | 100.0% / 100.0% | **PASS (pending NZChiefy)** |
+
+Oracle (generator access) is expected to be high and does not block. Hold tests: 7/7 passed. Spec-lint: 9/9 passed.
