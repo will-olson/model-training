@@ -177,3 +177,13 @@
 - v3 challenge covers all 11 classes.
 - Structural issue left open: a spec parser on the fixed templates scores 100% on the 3 judgment families. William is deciding. Not solved here.
 - READY = 0.
+
+## 2026-12-30 08:17 PT — GATE-BYPASS and Q1-HOLD-GAP (READY = 0)
+
+- Code commit: `46aadaa`.
+- gold_gate hard-fails a family with no independent checker.
+- Strict bar fails pinned vespera_support for PHRASEBANK-P1, and fails refund, access, insurance, and support_v3 because the prompt+spec parser is 100% on challenge.
+- vespera_support manifest set to HOLD. train jobs plan and train jobs run preview refuse Q1 with exit 1.
+- phrase_audit.py marked advisory only.
+- Tests: 11 passed.
+- Waiting on William's choice of paraphrase pass, relaxed bar, real benchmarks, or all three.

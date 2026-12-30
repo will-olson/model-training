@@ -1,8 +1,8 @@
 # Morning Brief — William's review packet
 
-**Updated:** 2026-12-30 08:02 PT  
+**Updated:** 2026-12-30 08:17 PT
 **Branch / PR:** `bots/data-run-20261230` — PR #1 https://github.com/will-olson/model-training/pull/1  
-**Data snapshot:** `bd675cd` (see `git log -1` for docs head)  
+**Data snapshot:** `46aadaa` (see `git log -1` for docs head)  
 **Paid jobs submitted:** 0. No merges. No force pushes.
 
 ## One-screen summary
@@ -140,3 +140,28 @@ Refund agreement against the strict spec is 100% on train_eval, challenge, and a
 5. vespera_support_v2 is deleted and removed from the gold-gate registry and the local phrase audit. vespera_support_v3 challenge covers all 11 classes (400 rows): bug/P3/tier2-eng 71, access/P2/identity-ops 67, bug/P2/tier2-eng 56, billing/P2/billing-ops 45, compliance/P1/fed-compliance 36, sales/P2/enterprise-sales 32, sales/P2/account-exec 30, security/P0/secops-incident 20, billing/P3/billing-ops 20, billing/P1/vip-finance 20, bug/P1/tier2-vip-eng 3.
 
 Pinned P1 files are untouched. No paid jobs. No merge.
+
+
+## NZChiefy 5f3b8e8 re-audit: gate bypass and Q1 hold gap (`46aadaa`)
+
+**READY = 0. NO LAUNCHABLE JOBS.**
+
+Waiting on William's choice of paraphrase pass, relaxed bar, real benchmarks, or all three. Until then the strict bar applies.
+
+The strict gold gate now FAILs every candidate:
+
+| Family | Strict verdict | Reason |
+|---|---|---|
+| vespera_support (pinned P1) | FAIL | phrasebank_p1 (NZChiefy fuzzy-NN 90.25% challenge) and manifest_hold(HOLD) |
+| vespera_support_v3 | FAIL | prompt_spec_parser_ge_70pct(1.0000) |
+| kestrel_refund_adjudication | FAIL | prompt_spec_parser_ge_70pct(1.0000) |
+| vespera_access_approval | FAIL | prompt_spec_parser_ge_70pct(1.0000) |
+| insurance_claim_triage | FAIL | prompt_spec_parser_ge_70pct(1.0000) |
+
+A family with no independent checker is a hard FAIL (`no_independent_checker`), never a PASS.
+
+`vespera_support` manifest is HOLD. `train jobs plan` and the `train jobs run` preview both refuse Q1 with exit 1 and `HOLD: refusing to plan or run held dataset`. Pinned P1 data files are unchanged (quick `be4649ca97e1`, pilot `493e5694b2cf`, full `705012c2e69d`, challenge `397584bc5f3b`).
+
+`generators/audit_local/phrase_audit.py` is advisory only. It must never stand in for NZChiefy's tools and must never weaken them. A local pass there is not an NZChiefy clearance.
+
+Tests: hold enforcement plus gate bypass, 11 passed.
