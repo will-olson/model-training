@@ -37,7 +37,7 @@ Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 
 - Job status and billed time; stop if the job passes its timeout or the budget.
 - Score (b) and (c) adapters on the same challenge set with score_challenge.py, passing the other arm as `--baseline`.
-- Pass line for (b) vs (c): (b) >= (a best) and >= (c) + 10 pts on the 300-row challenge; 0 missed critical; false security escalations <= 5%.
+- Pass line for (b) vs (c): (b) >= (a best) and >= (c) + 10 pts on the 500-row challenge; 0 missed critical; false security escalations <= 5%.
 
 ## Stop conditions
 
@@ -47,4 +47,11 @@ Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 - Cost above the offline ceiling or budget: stop and report.
 - Results are exploratory: train jobs runs are not eligible for finetune verify.
 
-Note: The data run regenerated this pack at 04:52 PT. Retrieval now scores 7.33% (was 96.67%). This candidate is back at rank 2 provisionally. Before funding (b), confirm that NZChiefy has re-audited the regenerated pack.
+Note: The data run regenerated this pack at 04:52 PT. Retrieval now scores 7.8% (39/500) (was 96.67%). This candidate is back at rank 2 provisionally. Before funding (b), confirm that NZChiefy has re-audited the regenerated pack.
+
+## Combined offline decision
+Run from /workspace/mt-jobs/repo:
+- Check data hashes: uv run --offline python trial/20261230/jobs/scoring/decide_trio.py --candidate P1-vespera-support-private-policy-llama3b --task support-private --check-only
+- Decide after (a): same command without --check-only, adding --base <base.json> --base-with-spec <base_with_spec.json> --memo <memo.md>
+- Compare all arms after training: add --new <new.json> --old <old.json>
+- Until NZChiefy clears the regenerated pack, add --audit-hold "NZChiefy re-audit pending" to the decision command.

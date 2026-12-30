@@ -37,7 +37,7 @@ Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 
 - Job status and billed time; stop if the job passes its timeout or the budget.
 - Score (b) and (c) adapters on the same challenge set with score_challenge.py, passing the other arm as `--baseline`.
-- Pass line for (b) vs (c): (b) >= (a best) and >= (c) + 10 pts on the 299-row challenge; no refuse/clarify regression.
+- Pass line for (b) vs (c): (b) >= (a best) and >= (c) + 10 pts on the 498-row challenge; no refuse/clarify regression.
 
 ## Stop conditions
 
@@ -46,3 +46,9 @@ Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 - Data hash differs from the values above: stop and refresh.
 - Cost above the offline ceiling or budget: stop and report.
 - Results are exploratory: train jobs runs are not eligible for finetune verify.
+
+## Combined offline decision
+Run from /workspace/mt-jobs/repo:
+- Check data hashes: uv run --offline python trial/20261230/jobs/scoring/decide_trio.py --candidate P4-vespera-tools-private-catalog-nemotron4b --task tools --check-only
+- Decide after (a): same command without --check-only, adding --base <base.json> --base-with-spec <base_with_spec.json> --memo <memo.md>
+- Compare all arms after training: add --new <new.json> --old <old.json>

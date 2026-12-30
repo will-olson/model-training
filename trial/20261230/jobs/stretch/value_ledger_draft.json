@@ -25,9 +25,21 @@
       "assumed_daily_volume_for_estimates": 10000,
       "serving_estimate": {
         "small_finetuned_usd_per_1k_calls": 0.0099,
-        "large_prompted_usd_per_1k_calls": 0.1334,
+        "large_prompted_usd_per_1k_calls": 0.1333,
         "payback_days": 1.7
-      }
+      },
+      "data_hashes": {
+        "sha256": "209113fda7dade2e3b923816943c46c38bfaf6499f38edb527994cfc68af9b18",
+        "challenge_sha256": "91771645913df7a53b5bc35d30e3a013142b772b97c6bc76bdc991362ec18f5a",
+        "manifest_sha256": "0188d99eacd1d23571a437435d709c001ea71c88beba46f07515d9e482c942a4"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 170.18,
+        "1000": 17.02,
+        "10000": 1.7,
+        "50000": 0.34
+      },
+      "break_even_30_days_calls_per_day": 568
     },
     {
       "candidate_id": "P1-vespera-support-private-policy-llama3b",
@@ -53,7 +65,19 @@
         "small_finetuned_usd_per_1k_calls": 0.0088,
         "large_prompted_usd_per_1k_calls": 0.2916,
         "payback_days": 0.74
-      }
+      },
+      "data_hashes": {
+        "sha256": "5d2ff63bc621a4c271850b8f60397d06c0a61283e6b0ddecfe387cc11c092c48",
+        "challenge_sha256": "ddf724264846bfafd53396e8b7937515721c6712a0e1d4ef00f36ba16f7d905c",
+        "manifest_sha256": "8c7b63da3f84c40331d09b2ce4da2afbaaf25edbe805f8833b5ad75e8f097642"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 74.26,
+        "1000": 7.43,
+        "10000": 0.74,
+        "50000": 0.15
+      },
+      "break_even_30_days_calls_per_day": 248
     },
     {
       "candidate_id": "P3-kestrel-reconcile-house-rules-mistral",
@@ -77,9 +101,21 @@
       "assumed_daily_volume_for_estimates": 10000,
       "serving_estimate": {
         "small_finetuned_usd_per_1k_calls": 0.0209,
-        "large_prompted_usd_per_1k_calls": 0.1715,
+        "large_prompted_usd_per_1k_calls": 0.1716,
         "payback_days": 8.36
-      }
+      },
+      "data_hashes": {
+        "sha256": "e7dd509ebdff65603a2e8a64f8d576d186b277aa9253b839c028ceb60fdbf152",
+        "challenge_sha256": "e7b46dfb993a7dd8bea97992a292fa5788c0e7ded4fc0fa6e0c805b75288f73d",
+        "manifest_sha256": "56c20cc698a84072cabf54bedf6f74b4878d122b1f42f25fc3c646fb74b759b8"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 836.1,
+        "1000": 83.61,
+        "10000": 8.36,
+        "50000": 1.67
+      },
+      "break_even_30_days_calls_per_day": 2787
     },
     {
       "candidate_id": "P4-vespera-tools-private-catalog-nemotron4b",
@@ -103,9 +139,21 @@
       "assumed_daily_volume_for_estimates": 10000,
       "serving_estimate": {
         "small_finetuned_usd_per_1k_calls": 0.0136,
-        "large_prompted_usd_per_1k_calls": 0.114,
-        "payback_days": 12.55
-      }
+        "large_prompted_usd_per_1k_calls": 0.1141,
+        "payback_days": 12.54
+      },
+      "data_hashes": {
+        "sha256": "c44a54007307203a26157c2ed73a6c70927a41702c1a9a50df18ed6ce53fee60",
+        "challenge_sha256": "7bf224e33b9942014884e6d942ca9a200e248b7695241de2a05f24dd7fb9ca78",
+        "manifest_sha256": "b1d7e10dbec3f0c0ee04de1209ffc35a9d9c7a1bc7eee32db276ffe361ebcad3"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 1253.73,
+        "1000": 125.37,
+        "10000": 12.54,
+        "50000": 2.51
+      },
+      "break_even_30_days_calls_per_day": 4180
     },
     {
       "candidate_id": "C5-reconcile-messy-mistral-quick-newdata",
@@ -131,7 +179,19 @@
         "small_finetuned_usd_per_1k_calls": 0.0313,
         "large_prompted_usd_per_1k_calls": 0.0956,
         "payback_days": 19.6
-      }
+      },
+      "data_hashes": {
+        "sha256": "c14881e8fbe1d2b2e1cedac5c0e4659e1c73d6e9f800c9162bfaa1ff3e9c6746",
+        "challenge_sha256": "64596f635d656d2edf929c05ca8355440d55e0abf6f4163d3a4cd33b4ae8eb73",
+        "manifest_sha256": "856dd6bf0e783a97a5a5985c3805effa5f4fa070cbc2571610f42814e7785294"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 1959.56,
+        "1000": 195.96,
+        "10000": 19.6,
+        "50000": 3.92
+      },
+      "break_even_30_days_calls_per_day": 6532
     },
     {
       "candidate_id": "C3-lecture-advisor-llama3b-quick-newdata",
@@ -157,7 +217,19 @@
         "small_finetuned_usd_per_1k_calls": 0.0243,
         "large_prompted_usd_per_1k_calls": 0.1795,
         "payback_days": 1.35
-      }
+      },
+      "data_hashes": {
+        "sha256": "96a52273c76da685ea9bf28a4e60ae04f6133c30748a08025b6a3c5fb2ebf105",
+        "challenge_sha256": "130450f404203db1a12e6182802ec310f8ba33b67e76696d7b731d21066241cb",
+        "manifest_sha256": "5d122efba268eb24e3f18e1ae3ff99360931e43a6b45078934621f31938fe2e2"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 135.22,
+        "1000": 13.52,
+        "10000": 1.35,
+        "50000": 0.27
+      },
+      "break_even_30_days_calls_per_day": 451
     },
     {
       "candidate_id": "C6-docs-invoices-doc-to-json-qwen06b-quick",
@@ -183,7 +255,19 @@
         "small_finetuned_usd_per_1k_calls": 0.0353,
         "large_prompted_usd_per_1k_calls": 0.1698,
         "payback_days": 1.56
-      }
+      },
+      "data_hashes": {
+        "sha256": "1bc2b5fcf03ff85a9dcea6ab672cc67ff9b70cb9403bc705952e74beb069bd0a",
+        "challenge_sha256": "8a145e7d0dba87b711cf055976cb95d5840d4713de62b23fe078526212fbf554",
+        "manifest_sha256": "8b22e7a9c04282debf1651122ef72a89f7310cc750bb7ae5a278ea7d88d10b3c"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 156.13,
+        "1000": 15.61,
+        "10000": 1.56,
+        "50000": 0.31
+      },
+      "break_even_30_days_calls_per_day": 521
     },
     {
       "candidate_id": "C9-clauses-contracts-mistral-quick",
@@ -209,7 +293,19 @@
         "small_finetuned_usd_per_1k_calls": 0.0459,
         "large_prompted_usd_per_1k_calls": 0.1127,
         "payback_days": 18.84
-      }
+      },
+      "data_hashes": {
+        "sha256": "696cf49394e5771010d53afb68ab82fb44edc67aae6411107c84735fe666836d",
+        "challenge_sha256": "403305ccc6bb73f6cef09bc21b4a0ec00d20c8b5f49e4c9e707b82920a09c7e2",
+        "manifest_sha256": "430e6d5a2e5b7b4139b2efcc2c02c6f9e62941eb51de8a48ad9804cafca7e7b1"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 1883.41,
+        "1000": 188.34,
+        "10000": 18.83,
+        "50000": 3.77
+      },
+      "break_even_30_days_calls_per_day": 6279
     },
     {
       "candidate_id": "C1-support-llama3b-quick-newdata",
@@ -235,7 +331,19 @@
         "small_finetuned_usd_per_1k_calls": 0.0155,
         "large_prompted_usd_per_1k_calls": 0.0739,
         "payback_days": 3.59
-      }
+      },
+      "data_hashes": {
+        "sha256": "04879537fc4e27de7cf83cf63d85e1bf916acd4e2708c19ccd5a1e6de67c33cc",
+        "challenge_sha256": "0e4f0dcbddac7bc55ccd2fd4a86cbdc39a24d7e2ff6b62acd6719cd6ba7136f0",
+        "manifest_sha256": "99e32d03663598eac30ce2f88414300d3270620ec6e09c96217b455e6497ad77"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 358.97,
+        "1000": 35.9,
+        "10000": 3.59,
+        "50000": 0.72
+      },
+      "break_even_30_days_calls_per_day": 1197
     },
     {
       "candidate_id": "C2-tools-nemotron-nano4b-quick-newdata",
@@ -261,7 +369,19 @@
         "small_finetuned_usd_per_1k_calls": 0.0309,
         "large_prompted_usd_per_1k_calls": 0.0682,
         "payback_days": 33.81
-      }
+      },
+      "data_hashes": {
+        "sha256": "39f2270d7cef73db1818f8cd747dd987f8280a20da77caf08a1454c9bd026ac6",
+        "challenge_sha256": "6197dab01203e60860789d22ca68c67da57c829450882bcb27795e467597aaa7",
+        "manifest_sha256": "e6103b9369e0e34c71cd16e8d7b06559038d2e055c1ee814e91bbc81bf74a9ca"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 3378.02,
+        "1000": 337.8,
+        "10000": 33.78,
+        "50000": 6.76
+      },
+      "break_even_30_days_calls_per_day": 11261
     },
     {
       "candidate_id": "C10-sdk-mistral-newdata",
@@ -287,7 +407,19 @@
         "small_finetuned_usd_per_1k_calls": 0.033,
         "large_prompted_usd_per_1k_calls": 0.1393,
         "payback_days": 11.85
-      }
+      },
+      "data_hashes": {
+        "sha256": "fd24d3ce6221e7daa56ea83598bcac197e7d7ec254e7b0f2b165a4e502a0af11",
+        "challenge_sha256": "6e7d6aee3cb13e5fbcc976e342e9bbd3b14e15d55053c98f4503cc70c2444ff7",
+        "manifest_sha256": "1b248b6bc8e485b5292817ac7df41b54daaef0d5fe0851ba3b6897ab19aff529"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 1184.21,
+        "1000": 118.42,
+        "10000": 11.84,
+        "50000": 2.37
+      },
+      "break_even_30_days_calls_per_day": 3948
     },
     {
       "candidate_id": "C8-sql-llama3b-quick-baseline",
@@ -313,7 +445,18 @@
         "small_finetuned_usd_per_1k_calls": 0.0129,
         "large_prompted_usd_per_1k_calls": 0.0822,
         "payback_days": 1.51
-      }
+      },
+      "data_hashes": {
+        "challenge_sha256": "d32633bbf7e50ffd603c4a8afb7c52dd7fda171e6eec351586ac335b3141253e",
+        "manifest_sha256": "b95c25284f8ab92c2f7fc4a4775e34f81a7eed74fdc76fc24d2afe5575f249d5"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 151.52,
+        "1000": 15.15,
+        "10000": 1.52,
+        "50000": 0.3
+      },
+      "break_even_30_days_calls_per_day": 506
     },
     {
       "candidate_id": "C4-lecture-advisor-mistral-warmstart-clauses",
@@ -339,7 +482,15 @@
         "small_finetuned_usd_per_1k_calls": 0.0486,
         "large_prompted_usd_per_1k_calls": 0.1795,
         "payback_days": 9.62
-      }
+      },
+      "data_hashes": {},
+      "payback_days_by_assumed_volume": {
+        "100": 961.83,
+        "1000": 96.18,
+        "10000": 9.62,
+        "50000": 1.92
+      },
+      "break_even_30_days_calls_per_day": 3207
     },
     {
       "candidate_id": "M1-muse-glimmer-workflows-base-eval",
@@ -361,7 +512,10 @@
       "qualifying_locked_pass": false,
       "expected_status_until_locked_pass": "No qualifying held-out gain",
       "assumed_daily_volume_for_estimates": null,
-      "serving_estimate": {}
+      "serving_estimate": {},
+      "data_hashes": {
+        "manifest_sha256": "11df428fbeec04ad726cf4f8e8d9dbd68fe1006bfd686445e2abec81a80580fc"
+      }
     },
     {
       "candidate_id": "M2-muse-glimmer-page-image-base-eval",
@@ -383,7 +537,8 @@
       "qualifying_locked_pass": false,
       "expected_status_until_locked_pass": "No qualifying held-out gain",
       "assumed_daily_volume_for_estimates": null,
-      "serving_estimate": {}
+      "serving_estimate": {},
+      "data_hashes": {}
     }
   ]
 }

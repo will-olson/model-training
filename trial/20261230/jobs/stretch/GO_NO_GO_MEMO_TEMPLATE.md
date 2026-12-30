@@ -8,6 +8,10 @@ Date (PT): ____  Prepared by: ____  Decision owner: William
 - Challenge set and sha256: ____
 - Rule spec (if private): ____
 
+## Data and audit checks
+- [ ] Recorded hashes match the files on disk (scoring/decide_trio.py --check-only).
+- [ ] No open audit blocker; non-model retrieval and rule baselines are below the 95% line. Baseline scores: ____
+
 ## Step (a) base eval
 | Pass | Accuracy | Safety | Pass line | Result |
 |---|---|---|---|---|
@@ -26,6 +30,15 @@ Scoring command and output file: ____
 - (b) command, plan_id, idempotency key, offline ceiling: ____
 - (c) command, idempotency key, offline ceiling: ____
 - Live quote: William runs quote
+
+## After (b) and (c)
+| Comparison | Accuracy gain | Required | Paired result |
+|---|---|---|---|
+| (b) vs best (a) | | >= 0 | |
+| (b) vs (c), old-data ablation | | >= +10 pts | |
+| (b) safety | | meets task gates | |
+
+A passing trio is exploratory until a locked verification run passes.
 
 ## Economics (ESTIMATE)
 - Assumed daily volume: ____
