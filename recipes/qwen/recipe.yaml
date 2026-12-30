@@ -1,0 +1,65 @@
+key: qwen
+name: Qwen3-1.7B
+repo: Qwen/Qwen3-1.7B
+logo: qwen-color.svg
+domain: Python functions
+metric: python
+task: Write a Python function
+goal: Match a reference syntax tree
+note: Equivalent programs may differ. The course path also runs executable unit tests.
+mode: trainable
+gated: false
+default_flavor: l4x1
+default_dataset: data.jsonl
+preferences_dataset: preferences.jsonl
+oracle: oracle.json
+presets:
+  - id: qwen-lora-quick
+    name: Quick LoRA Pilot
+    summary: Completion-only rank-8 LoRA on synthetic Python function tasks.
+    kind: adapter
+    method: lora
+    backend: peft
+    flavor: l4x1
+    epochs: 2
+    minutes: 30
+    budget_usd: 5.0
+    dataset: data.jsonl
+  - id: qwen-dpo-align
+    name: Preference Alignment (DPO)
+    summary: Direct Preference Optimization on chosen vs. rejected Python functions.
+    kind: adapter
+    method: dpo
+    backend: peft
+    flavor: l4x1
+    epochs: 2
+    minutes: 45
+    budget_usd: 5.0
+    dataset: preferences.jsonl
+  - id: qwen-trl-sft
+    name: Scalable TRL SFT
+    summary: Batched TRL SFTTrainer with LoRA and optional Trackio monitoring.
+    kind: adapter
+    method: lora
+    backend: trl
+    flavor: l4x1
+    epochs: 2
+    minutes: 45
+    budget_usd: 5.0
+    dataset: data.jsonl
+  - id: qwen-course-u02
+    name: Course Pipeline (Units 0-2)
+    summary: Official HF Training Agents baseline, teacher trace collection, SFT, and eval (~$3 est.).
+    kind: course
+    through: 2
+    flavor: h200
+    minutes: 120
+    budget_usd: 10.0
+  - id: qwen-course-full
+    name: Full Course Pipeline (Units 0-7)
+    summary: Complete 13-job course sequence through distillation, GRPO, and async RL (~$21-23 est.).
+    kind: course
+    through: 7
+    flavor: h200x2
+    minutes: 720
+    budget_usd: 35.0

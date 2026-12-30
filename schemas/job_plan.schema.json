@@ -1,0 +1,202 @@
+{
+  "$defs": {
+    "HardwareQuote": {
+      "properties": {
+        "flavor": {
+          "title": "Flavor",
+          "type": "string"
+        },
+        "unit_label": {
+          "default": "minute",
+          "title": "Unit Label",
+          "type": "string"
+        },
+        "unit_cost_usd": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit Cost Usd"
+        },
+        "minutes": {
+          "title": "Minutes",
+          "type": "integer"
+        },
+        "estimated_max_usd": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Estimated Max Usd"
+        },
+        "budget_usd": {
+          "title": "Budget Usd",
+          "type": "number"
+        },
+        "within_budget": {
+          "title": "Within Budget",
+          "type": "boolean"
+        },
+        "live": {
+          "default": false,
+          "title": "Live",
+          "type": "boolean"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "flavor",
+        "minutes",
+        "budget_usd",
+        "within_budget"
+      ],
+      "title": "HardwareQuote",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "recipe": {
+      "title": "Recipe",
+      "type": "string"
+    },
+    "preset_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Preset Id"
+    },
+    "kind": {
+      "default": "adapter",
+      "enum": [
+        "adapter",
+        "course"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "model_repo": {
+      "title": "Model Repo",
+      "type": "string"
+    },
+    "method": {
+      "default": "lora",
+      "enum": [
+        "lora",
+        "dpo",
+        "qlora"
+      ],
+      "title": "Method",
+      "type": "string"
+    },
+    "backend": {
+      "default": "peft",
+      "enum": [
+        "peft",
+        "trl"
+      ],
+      "title": "Backend",
+      "type": "string"
+    },
+    "metric": {
+      "enum": [
+        "exact",
+        "python",
+        "json",
+        "crm"
+      ],
+      "title": "Metric",
+      "type": "string"
+    },
+    "flavor": {
+      "title": "Flavor",
+      "type": "string"
+    },
+    "epochs": {
+      "title": "Epochs",
+      "type": "integer"
+    },
+    "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+    },
+    "budget_usd": {
+      "title": "Budget Usd",
+      "type": "number"
+    },
+    "dataset": {
+      "title": "Dataset",
+      "type": "string"
+    },
+    "train_rows": {
+      "title": "Train Rows",
+      "type": "integer"
+    },
+    "eval_rows": {
+      "title": "Eval Rows",
+      "type": "integer"
+    },
+    "quote": {
+      "$ref": "#/$defs/HardwareQuote"
+    },
+    "cli_command": {
+      "title": "Cli Command",
+      "type": "string"
+    },
+    "paid_cli_command": {
+      "title": "Paid Cli Command",
+      "type": "string"
+    },
+    "course_steps": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Course Steps",
+      "type": "array"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "recipe",
+    "model_repo",
+    "metric",
+    "flavor",
+    "epochs",
+    "minutes",
+    "budget_usd",
+    "dataset",
+    "train_rows",
+    "eval_rows",
+    "quote",
+    "cli_command",
+    "paid_cli_command"
+  ],
+  "title": "JobPlan",
+  "type": "object"
+}

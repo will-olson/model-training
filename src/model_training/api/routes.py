@@ -1,0 +1,308 @@
+"""REST and Server-Sent Events (SSE) routes backed directly by TrainingService."""
+
+from __future__ import annotations
+
+import csv
+import io
+import json
+from typing import Any
+
+from fastapi import APIRouter, HTTPException
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+
+from model_training.core.config import REPO_ROOT
+from model_training.core.models import (
+    BackendKind,
+    MethodKind,
+    MetricKind,
+    PairedReport,
+    PersistMode,
+)
+from model_training.service import TrainingService
+
+
+class SetTokenRequest(BaseModel):
+    token: str = Field(..., min_length=1)
+    persist: PersistMode = "env"
+    verify: bool = True
+
+
+class ValidateDataRequest(BaseModel):
+    recipe: str
+    method: MethodKind = "lora"
+    metric: MetricKind | None = None
+    content: str | None = None
+    filename: str | None = None
+
+
+class PlanJobRequest(BaseModel):
+    recipe: str | None = None
+    preset_id: str | None = None
+    method: MethodKind | None = None
+    backend: BackendKind | None = None
+    metric: MetricKind | None = None
+    flavor: str | None = None
+    epochs: int | None = Field(default=None, ge=1, le=5)
+    minutes: int | None = Field(default=None, ge=5, le=720)
+    budget_usd: float | None = Field(default=None, gt=0)
+    through: int | None = Field(default=None, ge=0, le=7)
+    custom_content: str | None = None
+    custom_filename: str | None = None
+
+
+class RunJobRequest(PlanJobRequest):
+    paid: bool = False
+    idempotency_key: str | None = None
+    trackio_project: str | None = None
+    slug: str | None = None
+    sha: str | None = None
+
+
+class CompareRequest(BaseModel):
+    target: str
+    prompt: str = Field(..., min_length=1)
+
+
+def _parse_inline_dataset(content: str, filename: str | None = None) -> list[dict[str, Any]]:
+    if len(content.encode("utf-8")) > 5_000_000:
+        raise ValueError("Uploaded dataset exceeds 5 MB localhost UI preview limit.")
+    is_csv = bool(filename and filename.lower().endswith(".csv"))
+    if is_csv:
+        reader = csv.DictReader(io.StringIO(content))
+        return [{k: v for k, v in row.items() if v is not None and v != ""} for row in reader]
+    return [json.loads(line) for line in content.splitlines() if line.strip()]
+
+
+def build_router(svc: TrainingService) -> APIRouter:
+    router = APIRouter()
+
+    @router.get("/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    # ── Auth ──────────────────────────────────────────────────────────────
+
+    @router.get("/auth/status")
+    def auth_status():
+        return svc.auth_status().model_dump(mode="json")
+
+    @router.post("/auth/token")
+    def auth_set_token(body: SetTokenRequest):
+        try:
+            status = svc.auth_set(body.token, persist=body.persist, verify=body.verify)
+            return status.model_dump(mode="json")
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @router.delete("/auth/token")
+    def auth_clear_token():
+        return svc.auth_clear().model_dump(mode="json")
+
+    # ── Recipes & Data ────────────────────────────────────────────────────
+
+    @router.get("/recipes")
+    def list_recipes(trainable_only: bool = False):
+        return [r.model_dump(mode="json") for r in svc.list_recipes(trainable_only=trainable_only)]
+
+    @router.get("/recipes/{key}")
+    def get_recipe(key: str):
+        try:
+            return svc.get_recipe(key).model_dump(mode="json")
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    @router.get("/recipes/{key}/samples")
+    def get_recipe_samples(key: str, limit: int = 50):
+        try:
+            rows = svc.get_recipe_samples(key, limit=min(limit, 200))
+            return {"recipe": key, "rows": rows}
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    @router.post("/data/validate")
+    def validate_data(body: ValidateDataRequest):
+        rows_override = None
+        if body.content is not None:
+            try:
+                rows_override = _parse_inline_dataset(body.content, body.filename)
+            except Exception as exc:
+                return {
+                    "valid": False,
+                    "recipe": body.recipe,
+                    "metric": body.metric or "exact",
+                    "method": body.method,
+                    "dataset": body.filename or "<uploaded>",
+                    "total_rows": 0,
+                    "train_rows": 0,
+                    "eval_rows": 0,
+                    "errors": [f"Failed to parse dataset file: {exc}"],
+                }
+        try:
+            res = svc.validate_dataset(
+                body.recipe,
+                metric=body.metric,
+                method=body.method,
+                rows_override=rows_override,
+            )
+            return res.model_dump(mode="json")
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    # ── Jobs ──────────────────────────────────────────────────────────────
+
+    @router.post("/jobs/plan")
+    def plan_job(body: PlanJobRequest):
+        rows_override = None
+        if body.custom_content is not None:
+            try:
+                rows_override = _parse_inline_dataset(body.custom_content, body.custom_filename)
+            except Exception as exc:
+                raise HTTPException(status_code=400, detail=f"Invalid custom dataset: {exc}") from exc
+        try:
+            plan = svc.plan_job(
+                recipe_key=body.recipe,
+                preset_id=body.preset_id,
+                method=body.method,
+                backend=body.backend,
+                metric=body.metric,
+                flavor=body.flavor,
+                epochs=body.epochs,
+                minutes=body.minutes,
+                budget_usd=body.budget_usd,
+                through=body.through,
+                rows_override=rows_override,
+            )
+            return plan.model_dump(mode="json")
+        except (KeyError, ValueError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @router.post("/jobs/run")
+    def run_job(body: RunJobRequest):
+        rows_override = None
+        if body.custom_content is not None:
+            try:
+                rows_override = _parse_inline_dataset(body.custom_content, body.custom_filename)
+            except Exception as exc:
+                raise HTTPException(status_code=400, detail=f"Invalid custom dataset: {exc}") from exc
+        try:
+            rec = svc.submit_job(
+                recipe_key=body.recipe,
+                preset_id=body.preset_id,
+                method=body.method,
+                backend=body.backend,
+                metric=body.metric,
+                flavor=body.flavor,
+                epochs=body.epochs,
+                minutes=body.minutes,
+                budget_usd=body.budget_usd,
+                through=body.through,
+                paid=body.paid,
+                idempotency_key=body.idempotency_key,
+                trackio_project=body.trackio_project,
+                slug=body.slug,
+                sha=body.sha,
+                rows_override=rows_override,
+            )
+            return rec.model_dump(mode="json")
+        except PermissionError as exc:
+            raise HTTPException(status_code=403, detail=str(exc)) from exc
+        except (KeyError, ValueError, RuntimeError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @router.get("/jobs")
+    def list_jobs(sync: bool = False, status: str | None = None, recipe: str | None = None, limit: int = 100):
+        runs = svc.list_runs(sync=sync, status=status, recipe=recipe, limit=min(limit, 500))
+        return [r.model_dump(mode="json") for r in runs]
+
+    @router.get("/jobs/{run_id}")
+    def get_job(run_id: str, refresh: bool = True):
+        try:
+            return svc.get_run(run_id, refresh=refresh).model_dump(mode="json")
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @router.get("/jobs/{run_id}/logs")
+    def get_job_logs(run_id: str, tail: int | None = 200):
+        try:
+            lines = svc.get_logs(run_id, tail=tail)
+            return {"run_id": run_id, "lines": lines}
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except PermissionError as exc:
+            raise HTTPException(status_code=401, detail=str(exc)) from exc
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @router.get("/jobs/{run_id}/logs/stream")
+    def stream_job_logs(run_id: str):
+        def event_gen():
+            try:
+                for line in svc.stream_logs(run_id):
+                    yield f"data: {json.dumps({'line': line})}\n\n"
+                rec = svc.get_run(run_id, refresh=True)
+                yield f"event: done\ndata: {json.dumps({'stage': rec.stage})}\n\n"
+            except Exception as exc:
+                yield f"event: error\ndata: {json.dumps({'error': str(exc)})}\n\n"
+
+        return StreamingResponse(event_gen(), media_type="text/event-stream")
+
+    @router.post("/jobs/{run_id}/cancel")
+    def cancel_job(run_id: str):
+        try:
+            return svc.cancel_run(run_id).model_dump(mode="json")
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except PermissionError as exc:
+            raise HTTPException(status_code=401, detail=str(exc)) from exc
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @router.post("/jobs/{run_id}/export")
+    def export_job(run_id: str):
+        try:
+            return svc.export_run(run_id).model_dump(mode="json")
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except PermissionError as exc:
+            raise HTTPException(status_code=401, detail=str(exc)) from exc
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @router.get("/jobs/{run_id}/report")
+    def get_job_report(run_id: str):
+        try:
+            return svc.load_report(run_id).model_dump(mode="json")
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    # ── Eval & Smoke ──────────────────────────────────────────────────────
+
+    @router.get("/eval/example-report")
+    def example_report():
+        sample = REPO_ROOT / "examples" / "report.json"
+        if not sample.is_file():
+            raise HTTPException(status_code=404, detail="Sample report.json not found.")
+        return svc.load_report(sample).model_dump(mode="json")
+
+    @router.post("/eval/parse-report")
+    def parse_report(report: PairedReport):
+        return report.model_dump(mode="json")
+
+    @router.post("/eval/compare")
+    def compare_adapter(body: CompareRequest):
+        try:
+            return svc.compare_adapter(body.target, body.prompt)
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @router.post("/smoke")
+    def trigger_smoke():
+        try:
+            return svc.run_smoke()
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    return router

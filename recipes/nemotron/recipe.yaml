@@ -1,0 +1,49 @@
+key: nemotron
+name: Nemotron Nano 4B
+repo: nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1
+logo: nvidia-color.svg
+domain: Sales operations
+metric: crm
+task: Log a customer follow-up
+goal: Match account ID and next action in structured JSON
+note: A fresh in-memory CRM grades each log_note tool call. No live records change.
+mode: trainable
+gated: false
+default_flavor: a100-large
+default_dataset: data.jsonl
+preferences_dataset: preferences.jsonl
+oracle: oracle.json
+presets:
+  - id: nemotron-lora-crm
+    name: CRM Tool-Calling LoRA
+    summary: Fine-tune structured JSON log_note tool calls on synthetic sales notes.
+    kind: adapter
+    method: lora
+    backend: peft
+    flavor: a100-large
+    epochs: 2
+    minutes: 30
+    budget_usd: 5.0
+    dataset: data.jsonl
+  - id: nemotron-dpo-crm
+    name: CRM Preference Alignment (DPO)
+    summary: Align tool-calling accuracy against rejected account/action pairs.
+    kind: adapter
+    method: dpo
+    backend: peft
+    flavor: a100-large
+    epochs: 2
+    minutes: 45
+    budget_usd: 8.0
+    dataset: preferences.jsonl
+  - id: nemotron-trl-sft
+    name: Scalable TRL SFT
+    summary: Batched TRL SFTTrainer with LoRA for larger custom CRM datasets.
+    kind: adapter
+    method: lora
+    backend: trl
+    flavor: a100-large
+    epochs: 2
+    minutes: 45
+    budget_usd: 8.0
+    dataset: data.jsonl

@@ -1,0 +1,131 @@
+{
+  "properties": {
+    "n": {
+      "title": "N",
+      "type": "integer"
+    },
+    "baseline": {
+      "title": "Baseline",
+      "type": "number"
+    },
+    "candidate": {
+      "title": "Candidate",
+      "type": "number"
+    },
+    "gain": {
+      "title": "Gain",
+      "type": "number"
+    },
+    "interval": {
+      "items": {
+        "type": "number"
+      },
+      "title": "Interval",
+      "type": "array"
+    },
+    "better": {
+      "title": "Better",
+      "type": "integer"
+    },
+    "tied": {
+      "title": "Tied",
+      "type": "integer"
+    },
+    "worse": {
+      "title": "Worse",
+      "type": "integer"
+    },
+    "by_id": {
+      "additionalProperties": {
+        "items": {
+          "type": "integer"
+        },
+        "type": "array"
+      },
+      "title": "By Id",
+      "type": "object"
+    },
+    "warning": {
+      "title": "Warning",
+      "type": "string"
+    },
+    "metric": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Metric"
+    },
+    "model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Model"
+    },
+    "method": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Method"
+    },
+    "loss": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Loss"
+    },
+    "config": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Config"
+    }
+  },
+  "required": [
+    "n",
+    "baseline",
+    "candidate",
+    "gain",
+    "interval",
+    "better",
+    "tied",
+    "worse",
+    "by_id",
+    "warning"
+  ],
+  "title": "PairedReport",
+  "type": "object"
+}

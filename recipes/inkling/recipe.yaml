@@ -1,0 +1,15 @@
+key: inkling
+name: Inkling 2 Small
+repo: thinkingmachines/Inkling-2-Small
+logo: thinking.png
+domain: Chart extraction
+metric: json
+task: Extract chart values
+goal: Match all chart values as canonical JSON
+note: Evaluation only. Use an external multimodal runtime to produce predictions, then score with train eval score.
+mode: eval_only
+gated: false
+default_flavor: l4x1
+default_dataset: data.jsonl
+oracle: oracle.json
+presets: []

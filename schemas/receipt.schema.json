@@ -1,0 +1,214 @@
+{
+  "properties": {
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "recipe": {
+      "title": "Recipe",
+      "type": "string"
+    },
+    "preset_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Preset Id"
+    },
+    "kind": {
+      "default": "adapter",
+      "enum": [
+        "adapter",
+        "course"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "model_repo": {
+      "title": "Model Repo",
+      "type": "string"
+    },
+    "method": {
+      "default": "lora",
+      "title": "Method",
+      "type": "string"
+    },
+    "backend": {
+      "default": "peft",
+      "title": "Backend",
+      "type": "string"
+    },
+    "metric": {
+      "default": "exact",
+      "title": "Metric",
+      "type": "string"
+    },
+    "flavor": {
+      "default": "l4x1",
+      "title": "Flavor",
+      "type": "string"
+    },
+    "stage": {
+      "default": "staging",
+      "title": "Stage",
+      "type": "string"
+    },
+    "job_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Job Id"
+    },
+    "job_url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Job Url"
+    },
+    "output_repo": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Output Repo"
+    },
+    "output_url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Output Url"
+    },
+    "space_url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Space Url"
+    },
+    "timeout_minutes": {
+      "default": 60,
+      "title": "Timeout Minutes",
+      "type": "integer"
+    },
+    "admission_usd": {
+      "default": "5",
+      "title": "Admission Usd",
+      "type": "string"
+    },
+    "estimated_max_compute_usd": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Estimated Max Compute Usd"
+    },
+    "idempotency_key": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Idempotency Key"
+    },
+    "receipt_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Receipt Path"
+    },
+    "adapter_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Adapter Path"
+    },
+    "report_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Report Path"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "integer"
+    },
+    "updated_at": {
+      "title": "Updated At",
+      "type": "integer"
+    },
+    "config": {
+      "additionalProperties": true,
+      "title": "Config",
+      "type": "object"
+    }
+  },
+  "required": [
+    "run_id",
+    "recipe",
+    "model_repo",
+    "created_at",
+    "updated_at"
+  ],
+  "title": "RunRecord",
+  "type": "object"
+}

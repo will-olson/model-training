@@ -1,0 +1,49 @@
+key: llama
+name: Llama 3.2 3B Instruct
+repo: meta-llama/Llama-3.2-3B-Instruct
+logo: meta-color.svg
+domain: Support routing
+metric: exact
+task: Route incoming tickets
+goal: Match exact queue label (access, bug, billing, sales)
+note: Gated model. Requires accepting Meta Llama terms on Hugging Face and enabling public gated repo read on your token.
+mode: trainable
+gated: true
+default_flavor: l4x1
+default_dataset: data.jsonl
+preferences_dataset: preferences.jsonl
+oracle: oracle.json
+presets:
+  - id: llama-lora-triage
+    name: Support Triage LoRA
+    summary: Fine-tune deterministic multi-class support queue routing.
+    kind: adapter
+    method: lora
+    backend: peft
+    flavor: l4x1
+    epochs: 2
+    minutes: 30
+    budget_usd: 5.0
+    dataset: data.jsonl
+  - id: llama-dpo-triage
+    name: Triage Preference Alignment (DPO)
+    summary: Reinforce exact queue labels over misrouted preference pairs.
+    kind: adapter
+    method: dpo
+    backend: peft
+    flavor: l4x1
+    epochs: 2
+    minutes: 45
+    budget_usd: 5.0
+    dataset: preferences.jsonl
+  - id: llama-trl-sft
+    name: Scalable TRL SFT
+    summary: Batched TRL SFTTrainer with LoRA for custom support ticket datasets.
+    kind: adapter
+    method: lora
+    backend: trl
+    flavor: l4x1
+    epochs: 2
+    minutes: 45
+    budget_usd: 5.0
+    dataset: data.jsonl

@@ -1,0 +1,49 @@
+key: liquid
+name: LFM2.5 1.2B
+repo: LiquidAI/LFM2.5-1.2B-Instruct
+logo: liquid.svg
+domain: Local notes
+metric: exact
+task: Extract an action item
+goal: Match a concise "Name - task" action line
+note: Built for compact edge/local extraction. Measure target-device latency separately.
+mode: trainable
+gated: false
+default_flavor: l4x1
+default_dataset: data.jsonl
+preferences_dataset: preferences.jsonl
+oracle: oracle.json
+presets:
+  - id: liquid-lora-notes
+    name: Edge Action Extraction LoRA
+    summary: Compact LoRA adapter for deterministic owner-and-task extraction.
+    kind: adapter
+    method: lora
+    backend: peft
+    flavor: l4x1
+    epochs: 2
+    minutes: 30
+    budget_usd: 5.0
+    dataset: data.jsonl
+  - id: liquid-qlora-4bit
+    name: 4-bit QLoRA Pilot
+    summary: Memory-efficient NF4 4-bit quantized LoRA training on CUDA GPU.
+    kind: adapter
+    method: qlora
+    backend: peft
+    flavor: l4x1
+    epochs: 2
+    minutes: 45
+    budget_usd: 5.0
+    dataset: data.jsonl
+  - id: liquid-dpo-notes
+    name: Extraction Preference Alignment (DPO)
+    summary: DPO alignment favoring exact owner-task formatting.
+    kind: adapter
+    method: dpo
+    backend: peft
+    flavor: l4x1
+    epochs: 2
+    minutes: 45
+    budget_usd: 5.0
+    dataset: preferences.jsonl

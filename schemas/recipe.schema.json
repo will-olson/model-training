@@ -1,0 +1,211 @@
+{
+  "$defs": {
+    "JobPreset": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "kind": {
+          "default": "adapter",
+          "enum": [
+            "adapter",
+            "course"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "method": {
+          "default": "lora",
+          "enum": [
+            "lora",
+            "dpo",
+            "qlora"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "backend": {
+          "default": "peft",
+          "enum": [
+            "peft",
+            "trl"
+          ],
+          "title": "Backend",
+          "type": "string"
+        },
+        "flavor": {
+          "default": "l4x1",
+          "title": "Flavor",
+          "type": "string"
+        },
+        "epochs": {
+          "default": 2,
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Epochs",
+          "type": "integer"
+        },
+        "minutes": {
+          "default": 45,
+          "maximum": 720,
+          "minimum": 5,
+          "title": "Minutes",
+          "type": "integer"
+        },
+        "budget_usd": {
+          "default": 5.0,
+          "exclusiveMinimum": 0,
+          "title": "Budget Usd",
+          "type": "number"
+        },
+        "dataset": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dataset"
+        },
+        "through": {
+          "anyOf": [
+            {
+              "maximum": 7,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Through"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "summary"
+      ],
+      "title": "JobPreset",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "key": {
+      "title": "Key",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "repo": {
+      "title": "Repo",
+      "type": "string"
+    },
+    "logo": {
+      "title": "Logo",
+      "type": "string"
+    },
+    "domain": {
+      "title": "Domain",
+      "type": "string"
+    },
+    "metric": {
+      "enum": [
+        "exact",
+        "python",
+        "json",
+        "crm"
+      ],
+      "title": "Metric",
+      "type": "string"
+    },
+    "task": {
+      "title": "Task",
+      "type": "string"
+    },
+    "goal": {
+      "title": "Goal",
+      "type": "string"
+    },
+    "note": {
+      "title": "Note",
+      "type": "string"
+    },
+    "mode": {
+      "default": "trainable",
+      "enum": [
+        "trainable",
+        "eval_only"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "gated": {
+      "default": false,
+      "title": "Gated",
+      "type": "boolean"
+    },
+    "default_flavor": {
+      "default": "l4x1",
+      "title": "Default Flavor",
+      "type": "string"
+    },
+    "default_dataset": {
+      "default": "data.jsonl",
+      "title": "Default Dataset",
+      "type": "string"
+    },
+    "preferences_dataset": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Preferences Dataset"
+    },
+    "oracle": {
+      "default": "oracle.json",
+      "title": "Oracle",
+      "type": "string"
+    },
+    "presets": {
+      "items": {
+        "$ref": "#/$defs/JobPreset"
+      },
+      "title": "Presets",
+      "type": "array"
+    }
+  },
+  "required": [
+    "key",
+    "name",
+    "repo",
+    "logo",
+    "domain",
+    "metric",
+    "task",
+    "goal",
+    "note"
+  ],
+  "title": "RecipeSpec",
+  "type": "object"
+}

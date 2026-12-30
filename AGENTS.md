@@ -1,0 +1,73 @@
+# AGENTS.md — Cross-Agent Operating Manual
+
+This repository is an out-of-the-box open-source model training platform with a minimalist localhost UI (`uv run train ui`), an agent-native CLI (`uv run train ...`), and an optional stdio MCP server (`uv run train mcp`).
+
+It is designed to be operated reliably by **Claude Code**, **OpenAI Codex**, **Antigravity**, **Cursor**, and any shell- or MCP-capable coding agent.
+
+## Non-Negotiable Safety Rules
+
+1. **Never read, echo, print, or commit `HF_TOKEN` or `.env`.** Authentication is handled automatically by `train` (precedence: `HF_TOKEN` env var -> gitignored `.env` (`0600`) -> `~/.cache/huggingface/token`).
+2. **Never submit paid GPU compute without explicit user approval.** Always run `uv run train jobs plan ... --json` first and report the quoted max USD cost, hardware flavor, timeout, and model repo to the user before passing `--paid`.
+3. **Always pass `--idempotency-key <unique-slug>` on `jobs run --paid`** so retries never spawn duplicate paid Hugging Face Jobs.
+4. **Keep artifacts private by default.** The platform verifies private dataset and model Hub repos before uploading data or launching training.
+
+## Standard Agent Workflow (CLI-First with `--json`)
+
+Every CLI command supports `--json` for structured machine output on `stdout` and actionable diagnostics on `stderr`.
+
+```bash
+# 1. Verify authentication, HF Jobs reachability, and gated model consent
+uv run train auth status --json
+
+# 2. Discover pre-built models and job presets
+uv run train recipes list --trainable-only --json
+
+# 3. Validate bundled or custom JSONL/CSV dataset before spending GPU time
+uv run train data validate --recipe nemotron --method lora --json
+uv run train data validate --recipe llama --dataset path/to/data.jsonl --method dpo --json
+
+# 4. Preview cost quote and exact job plan (zero spend)
+uv run train jobs plan --preset nemotron-lora-crm --budget 5 --json
+
+# 5. Submit paid job (ONLY after user confirms budget & scope)
+uv run train jobs run --preset nemotron-lora-crm --budget 5 --paid --idempotency-key crm-pilot-01 --json
+
+# 6. Monitor asynchronously (prefer status/logs over tight polling loops)
+uv run train jobs status <run_id> --json
+uv run train jobs logs <run_id> --tail 100 --json
+uv run train jobs wait <run_id> --poll 30 --json
+
+# 7. Cancel immediately if misconfigured or user requests stop
+uv run train jobs cancel <run_id> --yes --json
+
+# 8. Export SHA-verified adapter & paired evaluation report
+uv run train jobs export <run_id> --json
+
+# 9. Run offline evaluation or free local CPU smoke check
+uv run train eval score nemotron examples/after.json --baseline examples/before.json --json
+uv run train smoke --json
+```
+
+## Optional MCP Mode
+
+If your harness supports MCP, register the local stdio server:
+- Command: `uv`
+- Args: `["run", "train", "mcp"]`
+- Working directory: repository root
+
+Available MCP tools mirror the CLI 1:1: `auth_status`, `list_recipes`, `validate_dataset`, `plan_job`, `submit_job`, `list_jobs`, `job_status`, `job_logs`, `cancel_job`, `export_job`, `score_predictions`, `run_smoke`.
+
+## Repository Map
+
+- `recipes/<key>/recipe.yaml` — Declarative model & job preset manifests (`qwen`, `nemotron`, `llama`, `liquid`, `inkling`). Add a new model by adding a folder here.
+- `src/model_training/service/training_service.py` — Shared business logic backing CLI, FastAPI UI, and MCP.
+- `src/model_training/backends/` — `hf_jobs.py`, `course.py`, `local_smoke.py`, and PEP 723 workers (`peft_worker.py`, `trl_worker.py`).
+- `src/model_training/eval/` — Pluggable reference graders (`python`, `crm`, `json`, `exact`), dataset validator, and paired bootstrap scorer.
+- `schemas/` — JSON Schemas for recipes, receipts, and paired reports.
+- `runs/` — Gitignored local SQLite registry (`runs/registry.db`) and per-run receipts, exported adapters, and reports.
+
+## Testing
+
+```bash
+uv run --extra dev pytest -v
+```

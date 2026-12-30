@@ -1,0 +1,543 @@
+"""Unified TrainingService orchestrating auth, recipes, validation, quotes, jobs, logs, and eval."""
+
+from __future__ import annotations
+
+import json
+import secrets
+import time
+from decimal import Decimal
+from pathlib import Path
+from typing import Any, Iterator
+
+from model_training.backends.course import build_course_plan, submit_course_pipeline
+from model_training.backends.hf_jobs import TERMINAL_STAGES, HFJobsProvider
+from model_training.backends.local_smoke import run_local_compare, run_local_smoke
+from model_training.core.auth import AuthManager
+from model_training.core.models import (
+    AuthStatus,
+    BackendKind,
+    JobPlan,
+    MethodKind,
+    MetricKind,
+    PairedReport,
+    PersistMode,
+    RecipeSpec,
+    RunRecord,
+    ValidationResult,
+)
+from model_training.eval import canonical, digest, evaluate, load_rows, paired, validate_rows
+from model_training.recipes import RecipeRegistry
+from model_training.state import RunStore
+
+
+class TrainingService:
+    """Single source of truth behind the localhost UI, CLI, and MCP server."""
+
+    def __init__(
+        self,
+        *,
+        registry: RecipeRegistry | None = None,
+        auth: AuthManager | None = None,
+        store: RunStore | None = None,
+    ) -> None:
+        self.registry = registry or RecipeRegistry()
+        self.auth = auth or AuthManager()
+        self.store = store or RunStore()
+        self.provider = HFJobsProvider(self.store)
+
+    # ── Authentication ────────────────────────────────────────────────────
+
+    def auth_status(self) -> AuthStatus:
+        return self.auth.check_status(recipes=self.registry.list())
+
+    def auth_set(
+        self,
+        token: str,
+        *,
+        persist: PersistMode = "env",
+        verify: bool = True,
+    ) -> AuthStatus:
+        return self.auth.set_token(
+            token,
+            persist=persist,
+            verify=verify,
+            recipes=self.registry.list(),
+        )
+
+    def auth_clear(self) -> AuthStatus:
+        self.auth.clear_token()
+        return self.auth.check_status(recipes=self.registry.list())
+
+    # ── Recipes & Data ────────────────────────────────────────────────────
+
+    def list_recipes(self, *, trainable_only: bool = False) -> list[RecipeSpec]:
+        return self.registry.list(trainable_only=trainable_only)
+
+    def get_recipe(self, key: str) -> RecipeSpec:
+        return self.registry.get(key)
+
+    def get_recipe_samples(self, key: str, *, limit: int = 50) -> list[dict[str, Any]]:
+        return self.registry.load_sample_rows(key, limit=limit)
+
+    def validate_dataset(
+        self,
+        recipe_key: str,
+        *,
+        dataset_path: str | Path | None = None,
+        metric: MetricKind | None = None,
+        method: MethodKind = "lora",
+        rows_override: list[dict[str, Any]] | None = None,
+    ) -> ValidationResult:
+        spec = self.registry.get(recipe_key)
+        effective_metric: MetricKind = metric or spec.metric
+        resolved_path = (
+            "<uploaded>"
+            if rows_override is not None
+            else str(self.registry.dataset_path(recipe_key, method=method, explicit=dataset_path))
+        )
+        try:
+            if rows_override is not None:
+                rows = validate_rows(rows_override, effective_metric, method=method)
+            else:
+                rows = load_rows(resolved_path, effective_metric, method=method)
+        except Exception as exc:
+            return ValidationResult(
+                valid=False,
+                recipe=recipe_key,
+                metric=effective_metric,
+                method=method,
+                dataset=resolved_path,
+                errors=[str(exc)],
+            )
+
+        encoded = ("\n".join(map(canonical, rows)) + "\n").encode("utf-8")
+        train_n = sum(1 for r in rows if r["split"] == "train")
+        eval_n = sum(1 for r in rows if r["split"] == "eval")
+        return ValidationResult(
+            valid=True,
+            recipe=recipe_key,
+            metric=effective_metric,
+            method=method,
+            dataset=resolved_path,
+            total_rows=len(rows),
+            train_rows=train_n,
+            eval_rows=eval_n,
+            data_sha256=digest(encoded),
+        )
+
+    # ── Job Planning & Submission ─────────────────────────────────────────
+
+    def _resolve_job_params(
+        self,
+        *,
+        recipe_key: str | None = None,
+        preset_id: str | None = None,
+        dataset_path: str | Path | None = None,
+        metric: MetricKind | None = None,
+        method: MethodKind | None = None,
+        backend: BackendKind | None = None,
+        flavor: str | None = None,
+        epochs: int | None = None,
+        minutes: int | None = None,
+        budget_usd: float | None = None,
+        through: int | None = None,
+    ) -> dict[str, Any]:
+        preset = None
+        if preset_id:
+            spec, preset = self.registry.find_preset(preset_id)
+            if recipe_key and recipe_key != spec.key:
+                raise ValueError(f"Preset '{preset_id}' belongs to recipe '{spec.key}', not '{recipe_key}'.")
+        elif recipe_key:
+            spec = self.registry.get(recipe_key)
+            if spec.presets:
+                preset = spec.presets[0]
+        else:
+            raise ValueError("Specify either --recipe or --preset.")
+
+        kind = preset.kind if preset else "adapter"
+        eff_method: MethodKind = method or (preset.method if preset else "lora")
+        eff_backend: BackendKind = backend or (preset.backend if preset else "peft")
+        eff_metric: MetricKind = metric or spec.metric
+        eff_flavor = flavor or (preset.flavor if preset else spec.default_flavor)
+        eff_epochs = epochs if epochs is not None else (preset.epochs if preset else 2)
+        eff_minutes = minutes if minutes is not None else (preset.minutes if preset else 45)
+        eff_budget = budget_usd if budget_usd is not None else (preset.budget_usd if preset else 5.0)
+        eff_through = through if through is not None else (preset.through if preset else None)
+        explicit_dataset = dataset_path or (preset.dataset if (preset and preset.dataset) else None)
+        return {
+            "spec": spec,
+            "preset": preset,
+            "preset_id": preset.id if preset else None,
+            "kind": kind,
+            "method": eff_method,
+            "backend": eff_backend,
+            "metric": eff_metric,
+            "flavor": eff_flavor,
+            "epochs": eff_epochs,
+            "minutes": eff_minutes,
+            "budget_usd": eff_budget,
+            "through": eff_through,
+            "dataset_explicit": explicit_dataset,
+        }
+
+    def _build_cli_commands(self, params: dict[str, Any], dataset_label: str | None) -> tuple[str, str]:
+        spec: RecipeSpec = params["spec"]
+        parts = [f"--recipe {spec.key}"]
+        if params["preset_id"]:
+            parts.append(f"--preset {params['preset_id']}")
+        if params["kind"] == "adapter":
+            parts.extend(
+                [
+                    f"--method {params['method']}",
+                    f"--backend {params['backend']}",
+                    f"--epochs {params['epochs']}",
+                    f"--minutes {params['minutes']}",
+                    f"--budget {params['budget_usd']}",
+                ]
+            )
+            if dataset_label and not dataset_label.endswith(
+                (spec.default_dataset, spec.preferences_dataset or "")
+            ):
+                parts.append(f"--dataset {dataset_label}")
+        elif params["through"] is not None:
+            parts.append(f"--through {params['through']}")
+        arg_str = " ".join(parts)
+        return f"uv run train jobs plan {arg_str}", f"uv run train jobs run {arg_str} --paid"
+
+    def plan_job(
+        self,
+        *,
+        recipe_key: str | None = None,
+        preset_id: str | None = None,
+        dataset_path: str | Path | None = None,
+        metric: MetricKind | None = None,
+        method: MethodKind | None = None,
+        backend: BackendKind | None = None,
+        flavor: str | None = None,
+        epochs: int | None = None,
+        minutes: int | None = None,
+        budget_usd: float | None = None,
+        through: int | None = None,
+        rows_override: list[dict[str, Any]] | None = None,
+    ) -> JobPlan:
+        params = self._resolve_job_params(
+            recipe_key=recipe_key,
+            preset_id=preset_id,
+            dataset_path=dataset_path,
+            metric=metric,
+            method=method,
+            backend=backend,
+            flavor=flavor,
+            epochs=epochs,
+            minutes=minutes,
+            budget_usd=budget_usd,
+            through=through,
+        )
+        spec: RecipeSpec = params["spec"]
+        if spec.mode != "trainable":
+            raise ValueError(
+                f"Recipe '{spec.key}' is evaluation-only. Use `uv run train eval score {spec.key} <predictions.json>`."
+            )
+
+        token, _ = self.auth.resolve_token()
+        api = self.auth.get_api(token) if token else None
+        warnings: list[str] = []
+
+        if params["kind"] == "course":
+            eff_through = params["through"] if params["through"] is not None else 2
+            steps = build_course_plan("you/mt-course", eff_through)
+            quote = self.provider.quote(
+                api,
+                params["flavor"],
+                params["minutes"],
+                Decimal(str(params["budget_usd"])),
+                strict=False,
+            )
+            warnings.append(
+                "Course runs launch sequential child HF Jobs via a private Space controller and do not enforce a hard billing cap."
+            )
+            plan_cmd, paid_cmd = self._build_cli_commands(params, None)
+            return JobPlan(
+                recipe=spec.key,
+                preset_id=params["preset_id"],
+                kind="course",
+                model_repo=spec.repo,
+                method="lora",
+                backend="peft",
+                metric=params["metric"],
+                flavor=params["flavor"],
+                epochs=params["epochs"],
+                minutes=params["minutes"],
+                budget_usd=params["budget_usd"],
+                dataset="upstream-course",
+                train_rows=0,
+                eval_rows=257,
+                quote=quote,
+                cli_command=plan_cmd,
+                paid_cli_command=paid_cmd,
+                course_steps=steps,
+                warnings=warnings,
+            )
+
+        val = self.validate_dataset(
+            spec.key,
+            dataset_path=dataset_path if dataset_path is not None else params["dataset_explicit"],
+            metric=params["metric"],
+            method=params["method"],
+            rows_override=rows_override,
+        )
+        if not val.valid:
+            raise ValueError("Dataset validation failed: " + "; ".join(val.errors))
+
+        quote = self.provider.quote(
+            api,
+            params["flavor"],
+            params["minutes"],
+            Decimal(str(params["budget_usd"])),
+            strict=False,
+        )
+        if not quote.within_budget:
+            warnings.append(
+                f"Estimated max timeout cost (${quote.estimated_max_usd}) exceeds admission budget (${quote.budget_usd})."
+            )
+        if spec.gated:
+            warnings.append(
+                f"Gated model ({spec.repo}): ensure terms are accepted on Hugging Face and token has canReadGatedRepos."
+            )
+        if params["method"] == "qlora":
+            warnings.append("QLoRA requires a CUDA GPU with bitsandbytes support.")
+
+        plan_cmd, paid_cmd = self._build_cli_commands(params, val.dataset)
+        return JobPlan(
+            recipe=spec.key,
+            preset_id=params["preset_id"],
+            kind="adapter",
+            model_repo=spec.repo,
+            method=params["method"],
+            backend=params["backend"],
+            metric=params["metric"],
+            flavor=params["flavor"],
+            epochs=params["epochs"],
+            minutes=params["minutes"],
+            budget_usd=params["budget_usd"],
+            dataset=val.dataset,
+            train_rows=val.train_rows,
+            eval_rows=val.eval_rows,
+            quote=quote,
+            cli_command=plan_cmd,
+            paid_cli_command=paid_cmd,
+            warnings=warnings,
+        )
+
+    def submit_job(
+        self,
+        *,
+        recipe_key: str | None = None,
+        preset_id: str | None = None,
+        dataset_path: str | Path | None = None,
+        metric: MetricKind | None = None,
+        method: MethodKind | None = None,
+        backend: BackendKind | None = None,
+        flavor: str | None = None,
+        epochs: int | None = None,
+        minutes: int | None = None,
+        budget_usd: float | None = None,
+        through: int | None = None,
+        paid: bool = False,
+        idempotency_key: str | None = None,
+        trackio_project: str | None = None,
+        slug: str | None = None,
+        sha: str | None = None,
+        rows_override: list[dict[str, Any]] | None = None,
+    ) -> RunRecord:
+        if not paid:
+            raise PermissionError(
+                "Paid Hugging Face compute requires explicit confirmation (`--paid` in CLI or paid=true in API)."
+            )
+
+        params = self._resolve_job_params(
+            recipe_key=recipe_key,
+            preset_id=preset_id,
+            dataset_path=dataset_path,
+            metric=metric,
+            method=method,
+            backend=backend,
+            flavor=flavor,
+            epochs=epochs,
+            minutes=minutes,
+            budget_usd=budget_usd,
+            through=through,
+        )
+        token = self.auth.require_token()
+        api = self.auth.get_api(token)
+
+        if params["kind"] == "course":
+            return submit_course_pipeline(
+                api,
+                token,
+                self.store,
+                through=params["through"] if params["through"] is not None else 2,
+                slug=slug,
+                sha=sha,
+                preset_id=params["preset_id"],
+                idempotency_key=idempotency_key,
+            )
+
+        spec: RecipeSpec = params["spec"]
+        if rows_override is not None:
+            rows = validate_rows(rows_override, params["metric"], method=params["method"])
+        else:
+            resolved = self.registry.dataset_path(
+                spec.key,
+                method=params["method"],
+                explicit=dataset_path if dataset_path is not None else params["dataset_explicit"],
+            )
+            rows = load_rows(resolved, params["metric"], method=params["method"])
+
+        settings: dict[str, Any] = {
+            "metric": params["metric"],
+            "epochs": params["epochs"],
+            "method": params["method"],
+            "backend": params["backend"],
+            "flavor": params["flavor"],
+        }
+        if trackio_project:
+            settings["trackio_project"] = trackio_project
+
+        return self.provider.submit_adapter(
+            api,
+            token,
+            spec,
+            rows,
+            settings,
+            minutes=params["minutes"],
+            budget=Decimal(str(params["budget_usd"])),
+            preset_id=params["preset_id"],
+            idempotency_key=idempotency_key,
+        )
+
+    # ── Job Monitoring, Logs, Cancel, Export ──────────────────────────────
+
+    def list_runs(
+        self,
+        *,
+        sync: bool = False,
+        status: str | None = None,
+        recipe: str | None = None,
+        limit: int = 100,
+    ) -> list[RunRecord]:
+        if sync:
+            token, _ = self.auth.resolve_token()
+            if token:
+                api = self.auth.get_api(token)
+                self.provider.sync_remote_jobs(api)
+        return self.store.list(status=status, recipe=recipe, limit=limit)
+
+    def get_run(self, identifier: str, *, refresh: bool = True) -> RunRecord:
+        record = self.store.get(identifier)
+        if record is None:
+            raise KeyError(f"Run '{identifier}' not found. Run `uv run train jobs list` to inspect runs.")
+        if refresh and record.job_id and record.stage.upper() not in TERMINAL_STAGES:
+            token, _ = self.auth.resolve_token()
+            if token:
+                api = self.auth.get_api(token)
+                record = self.provider.refresh_status(api, record)
+        return record
+
+    def get_logs(self, identifier: str, *, tail: int | None = None) -> list[str]:
+        record = self.get_run(identifier, refresh=False)
+        api = self.auth.get_api()
+        return self.provider.fetch_logs(api, record, tail=tail)
+
+    def stream_logs(self, identifier: str) -> Iterator[str]:
+        record = self.get_run(identifier, refresh=False)
+        api = self.auth.get_api()
+        yield from self.provider.stream_logs(api, record)
+
+    def wait_for_run(self, identifier: str, *, poll_seconds: int = 30) -> RunRecord:
+        record = self.get_run(identifier, refresh=True)
+        while record.stage.upper() not in TERMINAL_STAGES:
+            time.sleep(max(1, poll_seconds))
+            record = self.get_run(identifier, refresh=True)
+        return record
+
+    def cancel_run(self, identifier: str) -> RunRecord:
+        record = self.get_run(identifier, refresh=False)
+        api = self.auth.get_api()
+        return self.provider.cancel(api, record)
+
+    def export_run(self, identifier: str) -> RunRecord:
+        record = self.get_run(identifier, refresh=False)
+        api = self.auth.get_api()
+        return self.provider.export(api, record)
+
+    # ── Evaluation, Comparison & Smoke Test ───────────────────────────────
+
+    def load_report(self, identifier_or_path: str | Path) -> PairedReport:
+        p = Path(identifier_or_path)
+        if p.is_file():
+            data = json.loads(p.read_text(encoding="utf-8"))
+            return PairedReport.model_validate(data)
+        record = self.store.get(str(identifier_or_path))
+        if record and record.report_path and Path(record.report_path).is_file():
+            data = json.loads(Path(record.report_path).read_text(encoding="utf-8"))
+            return PairedReport.model_validate(data)
+        raise FileNotFoundError(
+            f"No report.json found for '{identifier_or_path}'. Export a completed run first (`uv run train jobs export <run_id>`)."
+        )
+
+    def score_predictions(
+        self,
+        recipe_key: str,
+        predictions_path: str | Path,
+        *,
+        baseline_path: str | Path | None = None,
+        dataset_path: str | Path | None = None,
+        metric: MetricKind | None = None,
+    ) -> dict[str, Any]:
+        spec = self.registry.get(recipe_key)
+        eff_metric = metric or spec.metric
+        ds_path = self.registry.dataset_path(recipe_key, explicit=dataset_path)
+        rows = load_rows(ds_path, eff_metric)
+        cand_preds = json.loads(Path(predictions_path).read_text(encoding="utf-8"))
+        cand_flags = evaluate(rows, cand_preds, eff_metric)
+        if baseline_path:
+            base_preds = json.loads(Path(baseline_path).read_text(encoding="utf-8"))
+            base_flags = evaluate(rows, base_preds, eff_metric)
+            out = paired(base_flags, cand_flags)
+            out["metric"] = eff_metric
+            out["recipe"] = recipe_key
+            return out
+        return {
+            "recipe": recipe_key,
+            "metric": eff_metric,
+            "n": len(cand_flags),
+            "passed": sum(cand_flags.values()),
+            "score": sum(cand_flags.values()) / len(cand_flags) if cand_flags else 0.0,
+            "by_id": cand_flags,
+        }
+
+    def compare_adapter(self, identifier_or_dir: str | Path, prompt: str) -> dict[str, Any]:
+        p = Path(identifier_or_dir)
+        if p.is_dir() and (p / "report.json").is_file():
+            return run_local_compare(p, prompt)
+        record = self.store.get(str(identifier_or_dir))
+        if record and record.adapter_path and Path(record.adapter_path).is_dir():
+            return run_local_compare(record.adapter_path, prompt)
+        raise FileNotFoundError(
+            f"Exported adapter directory not found for '{identifier_or_dir}'. Run `uv run train jobs export <run_id>` first."
+        )
+
+    def run_smoke(self, output_dir: str | Path | None = None) -> dict[str, Any]:
+        target = Path(output_dir) if output_dir else (self.store.runs_dir / f"smoke-{secrets.token_hex(4)}")
+        return run_local_smoke(target)
+
+
+_DEFAULT_SERVICE: TrainingService | None = None
+
+
+def get_service() -> TrainingService:
+    global _DEFAULT_SERVICE
+    if _DEFAULT_SERVICE is None:
+        _DEFAULT_SERVICE = TrainingService()
+    return _DEFAULT_SERVICE

@@ -1,0 +1,12 @@
+model-training · Open-Source Model Training Platform
+Licensed under Apache License 2.0.
+
+Includes starter kits, evaluation graders, and workflow foundations derived from:
+Agent Practicum · independent educational project (Apache-2.0)
+Official course and examples by Hugging Face:
+https://github.com/huggingface/training-agents-course
+
+Course scripts are fetched at run time. Third-party models and trademarks are not relicensed.
+Thinking Machines mark from https://thinkingmachines.ai/images/home.png
+Selected SVG marks from @lobehub/icons-static-svg 1.107.0, https://github.com/lobehub/lobe-icons
+Copyright (c) 2023 LobeHub. MIT license for the icon collection.

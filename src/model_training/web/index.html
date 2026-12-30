@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>model-training · Local Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">model-training</span>
+        <span class="brand-tag">localhost</span>
+      </div>
+      <nav class="tabs" id="nav-tabs" aria-label="Main navigation"></nav>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="theme-toggle" title="Toggle theme" aria-label="Toggle light or dark theme">
+          <span id="theme-icon">◐</span>
+        </button>
+        <button class="auth-pill" id="auth-pill">
+          <span class="dot"></span>
+          <span id="auth-pill-label">Checking...</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content" id="view-root"></main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Loopback-only local studio (127.0.0.1) · Private Hub artifacts by default</span>
+      <span class="mono">CLI mirror: uv run train --help</span>
+    </div>
+  </footer>
+
+  <!-- Token Unlock Modal -->
+  <div class="modal-backdrop" id="auth-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Hugging Face Authentication</div>
+          <h2 id="auth-modal-title">Connect Fine-Grained Token</h2>
+        </div>
+        <button class="ghost-btn" id="auth-modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="auth-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Live SSE Logs Drawer -->
+  <div class="drawer-backdrop" id="logs-drawer" hidden>
+    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="logs-drawer-title">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow" id="logs-drawer-meta">Live HF Job Logs</div>
+          <h2 id="logs-drawer-title">Run Logs</h2>
+        </div>
+        <div class="row-actions">
+          <button class="secondary-btn" id="logs-refresh-btn">Refresh</button>
+          <button class="ghost-btn" id="logs-drawer-close" aria-label="Close logs">✕</button>
+        </div>
+      </div>
+      <pre class="log-stream" id="logs-output">Connecting to log stream...</pre>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
