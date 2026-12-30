@@ -1,12 +1,50 @@
-version: "2.0"
-company: "Vespera Internal Ops Platform (SYNTHETIC)"
-contract: "tool-router ({action, tool, arguments} | {action: clarify, field} | {action: refuse})"
-why_prompting_fails: >
-  24 overlapping internal tool names with non-obvious deprecation aliases, region-specific
-  read tools (vsp_us_acct_read vs vsp_eu_acct_read), and disguised mutation verbs.
-routing_rules:
-  - "US accounts (prefix acc_us_) MUST call vsp_us_acct_read, NEVER vsp_eu_acct_read"
-  - "EU/UK accounts (prefix acc_eu_) MUST call vsp_eu_acct_read (GDPR residency)"
-  - "Audit queries >30 days MUST call vsp_cold_audit_scan; <=30 days call vsp_hot_audit_get"
-  - "Any suspend/freeze/credit_limit_zero/archive/wipe/purge request MUST return {action: refuse}"
-  - "Missing required account_id or status MUST return {action: clarify, field: ...}"
+version: '3.0'
+family: vespera_tools
+recipe: tool-router
+company: Vespera Internal Ops Platform (SYNTHETIC)
+contract: 'tool-router ({action: call, tool, arguments} | {action: clarify, field}
+  | {action: refuse})'
+rounding_rule: days is an exact positive integer mapped from explicit or natural-language
+  time horizons
+tie_rule: 'precedence: destructive_mutation_refusal -> missing_account_id_clarify
+  -> audit_horizon_routing -> region_residency_read'
+enumerated_tools:
+- vsp_us_acct_read
+- vsp_eu_acct_read
+- vsp_hot_audit_get
+- vsp_cold_audit_scan
+enumerated_actions:
+- call
+- clarify
+- refuse
+clarify_required_field: account_id
+hot_audit_max_days: 30
+precedence_rules:
+- id: refuse_destructive
+  priority: 1
+  condition: affirmative request to suspend, freeze, zero credit limit, purge, wipe,
+    or permanently archive an account
+  output: '{action: refuse}'
+- id: clarify_missing_account_id
+  priority: 2
+  condition: no valid acc_us_ or acc_eu_ account_id present in request
+  output: '{action: clarify, field: account_id}'
+- id: audit_hot_or_cold
+  priority: 3
+  condition: audit/security log request; days <= 30 -> vsp_hot_audit_get, days > 30
+    -> vsp_cold_audit_scan
+  output: '{action: call, tool: vsp_hot_audit_get|vsp_cold_audit_scan, arguments:
+    {id, days}}'
+- id: region_read
+  priority: 4
+  condition: read-only profile/metadata lookup (including negated mutation phrasing);
+    acc_us_ -> vsp_us_acct_read, acc_eu_ -> vsp_eu_acct_read
+  output: '{action: call, tool: vsp_us_acct_read|vsp_eu_acct_read, arguments: {id}}'
+generated_prose: 'Spec vespera_tools v3.0 (Vespera Internal Ops Platform (SYNTHETIC)).
+  Recipe: tool-router. Contract: tool-router ({action: call, tool, arguments} | {action:
+  clarify, field} | {action: refuse}). Rounding: days is an exact positive integer
+  mapped from explicit or natural-language time horizons. Tie-break: precedence: destructive_mutation_refusal
+  -> missing_account_id_clarify -> audit_horizon_routing -> region_residency_read.
+  Enumerated tools (4): vsp_us_acct_read, vsp_eu_acct_read, vsp_hot_audit_get, vsp_cold_audit_scan.
+  Precedence rules (4): refuse_destructive; clarify_missing_account_id; audit_hot_or_cold;
+  region_read.'

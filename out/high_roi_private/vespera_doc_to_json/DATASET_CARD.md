@@ -1,11 +1,8 @@
-# Dataset Card: Vespera ERP Proprietary Doc-to-JSON v2.0 (SYNTHETIC — High-ROI Private Knowledge)
+# Dataset Card: vespera_doc_to_json (Gold-Standard World->Solve->Render v3.0)
 
-- **Rule Spec:** generators/rule_specs/doc_schema_v2.yaml
-- **Provenance:** 100% SYNTHETIC / SAMPLE data.
-- **Counts:** {"train": 4000, "selection": 400, "challenge": 500}
+- **Rule Spec:** `generators/rule_specs/doc_schema_v2.yaml` (SHA-256 `6ef1270c500fb23e...`)
+- **Generator:** `gold-core-3.0.0`, seed=20261230
+- **Counts:** {"train": 1600, "selection": 200, "challenge": 300, "quarantined": 0}
+- **Gold Anchor:** `gold_anchor_60.jsonl` (60 rows; TVD train-vs-anchor=0.0638, challenge-vs-anchor=0.0933)
 
-## Why Fine-Tune (Strategic & Economic Case)
-Base models cannot guess Vespera's Feb-1 fiscal calendar, proprietary cost-center codes (CC-NA-01..CC-LA-04), or regional withholding-tax deductions (0/5/10/15%). Ideal small-model target: Qwen3-0.6B or Llama 3.2 3B fine-tuned once for high-volume ERP ingestion.
-
-## Rule Baseline Result
-Zero-shot base model fails on fiscal_quarter (~75% wrong) and cost_center/withholding (~100% wrong without schema prompt).
+- Migrated to Gold-Standard World->Solve->Render (fixes BLOCKER-003: integer-floor rounding in spec + compositional surface-form holdout + distractors/overrides).

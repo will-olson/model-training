@@ -1,22 +1,57 @@
-version: "2.0"
-company: "Vespera ERP Proprietary Extraction Schema (SYNTHETIC)"
-contract: "doc-to-json (strict canonical JSON)"
-why_prompting_fails: >
-  Vespera uses a Feb-1 fiscal calendar (Feb-Apr=FY_Q1, May-Jul=FY_Q2, Aug-Oct=FY_Q3,
-  Nov-Jan=FY_Q4), proprietary cost-center codes (CC-NA-01..CC-AP-04), and net-of-withholding
-  integer minor units. Zero-shot base models consistently emit calendar quarters and gross amounts.
+version: '3.0'
+family: vespera_doc_to_json
+recipe: doc-to-json
+company: Vespera ERP (SYNTHETIC)
+contract: 'doc-to-json (strict canonical JSON: cost_center, currency, doc_id, fiscal_quarter,
+  net_after_withholding_minor)'
+rounding_rule: 'integer floor: withholding_minor = (gross_minor * withholding_bps)
+  // 10000; net_after_withholding_minor = gross_minor - withholding_minor'
+tie_rule: latest explicit correction overrides earlier draft values in the same voucher
+enumerated_fields:
+- cost_center
+- currency
+- doc_id
+- fiscal_quarter
+- net_after_withholding_minor
+enumerated_currencies:
+- USD
+- EUR
+- GBP
 fiscal_calendar:
-  Q1: [2, 3, 4]
-  Q2: [5, 6, 7]
-  Q3: [8, 9, 10]
-  Q4: [11, 12, 1]
-cost_centers:
-  North_America: "CC-NA-01"
-  EMEA: "CC-EU-02"
-  APAC: "CC-AP-03"
-  LATAM: "CC-LA-04"
-withholding_bps_by_region:
-  North_America: 0
-  EMEA: 500
-  APAC: 1000
-  LATAM: 1500
+  FY_Q1:
+  - 2
+  - 3
+  - 4
+  FY_Q2:
+  - 5
+  - 6
+  - 7
+  FY_Q3:
+  - 8
+  - 9
+  - 10
+  FY_Q4:
+  - 11
+  - 12
+  - 1
+regions:
+  North_America:
+    cost_center: CC-NA-01
+    withholding_bps: 0
+  EMEA:
+    cost_center: CC-EU-02
+    withholding_bps: 500
+  APAC:
+    cost_center: CC-AP-03
+    withholding_bps: 1000
+  LATAM:
+    cost_center: CC-LA-04
+    withholding_bps: 1500
+generated_prose: 'Spec vespera_doc_to_json v3.0 (Vespera ERP (SYNTHETIC)). Recipe:
+  doc-to-json. Contract: doc-to-json (strict canonical JSON: cost_center, currency,
+  doc_id, fiscal_quarter, net_after_withholding_minor). Rounding: integer floor: withholding_minor
+  = (gross_minor * withholding_bps) // 10000; net_after_withholding_minor = gross_minor
+  - withholding_minor. Tie-break: latest explicit correction overrides earlier draft
+  values in the same voucher. Enumerated fields (5): cost_center, currency, doc_id,
+  fiscal_quarter, net_after_withholding_minor. Regions (4): North_America->CC-NA-01
+  (0bps), EMEA->CC-EU-02 (500bps), APAC->CC-AP-03 (1000bps), LATAM->CC-LA-04 (1500bps).'
