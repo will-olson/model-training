@@ -33,5 +33,14 @@
   "scale": "200_scenarios",
   "schema_version": "synthetic-manifest-v1",
   "synthetic": true,
-  "task": "workflows"
+  "task": "workflows",
+  "wave3_suites": {
+    "workflow_cross_doc_chains.jsonl": 250,
+    "workflow_error_recovery.jsonl": 250,
+    "workflow_adversarial_refusal.jsonl": 250,
+    "workflow_claims_triage.jsonl": 250
+  },
+  "total_scenarios": 1200,
+  "self_check_pass_rate": 1.0,
+  "safety_violations": 0
 }

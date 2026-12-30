@@ -1,81 +1,153 @@
 {
-  "contract_source": "v1.3.1-real",
+  "contract_source": "v1.3.1-support-escalation",
   "counts": {
-    "challenge": 500,
-    "selection": 400,
-    "train": 5000
-  },
-  "coverage": {
-    "filled": 16,
-    "total": 16
+    "challenge": 400,
+    "quarantined": 0,
+    "selection": 250,
+    "train": 2000
   },
   "faker_version": "37.1.0",
   "family_counts": {
-    "challenge": 48,
-    "selection": 48,
-    "train": 48
+    "challenge": 16,
+    "selection": 16,
+    "train": 16
   },
   "files": {
     "challenge": {
-      "bytes": 357072,
+      "bytes": 198456,
       "path": "challenge.jsonl",
-      "sha256": "0e4f0dcbddac7bc55ccd2fd4a86cbdc39a24d7e2ff6b62acd6719cd6ba7136f0"
+      "sha256": "262cb8d71e5823cf6a96278dacd6ab6d56074bcc380f58a100ce5f047948d88f"
     },
-    "challenge_groups": {
-      "bytes": 63218,
-      "path": "challenge-groups.json",
-      "sha256": "9e4fec4de788f32f143170c6ac0b9174d9f3f5c0a43646c5136ed19a0a99ae24"
+    "gold_anchor_60": {
+      "bytes": 48916,
+      "path": "gold_anchor_60.jsonl",
+      "sha256": "715260588726202161bc6fc0666ee1a5e58b060648859ab8202da39850c8a6a0"
     },
-    "records": {
-      "bytes": 5672632,
-      "path": "records.jsonl",
-      "sha256": "904eb9f8a38e65727fa8b91c688e27756831254a1d0a4c6ccb173022ab8a4c37"
+    "pilot_matched": {
+      "bytes": 632574,
+      "path": "pilot_matched.jsonl",
+      "sha256": "d5e24a9fc68aa3d25d5aae4ef7f0d1b6d42fc47e0869ef87dfa1566530ee9894"
+    },
+    "provenance": {
+      "bytes": 1015682,
+      "path": "provenance.jsonl",
+      "sha256": "fee59c45a9c87c79f49015b543cd2fea9566fc4010f09c52a6d7784a04250b50"
+    },
+    "quarantine": {
+      "bytes": 0,
+      "path": "rejected.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "quick_matched": {
+      "bytes": 44934,
+      "path": "quick_matched.jsonl",
+      "sha256": "7aa8c34f6afa31af6201a94f776f98c083fa8ca540ec02c47aea41354e5e0d22"
     },
     "sample_20": {
-      "bytes": 14497,
+      "bytes": 9467,
       "path": "sample_20.jsonl",
-      "sha256": "4678044b543473acdb658a2417415641bc32af29fa501a08e3eec849549dfa51"
-    },
-    "sidecar": {
-      "bytes": 1061940,
-      "path": "sidecar.jsonl",
-      "sha256": "670ea3bf1ab7068620c1145453150824a67548f225df3aa3fbed6da5a4005b60"
+      "sha256": "217aef189052c75c309a57695e1c984e951b9e18dbeca69a98ffcbb3a4e3fca5"
     },
     "train_eval": {
-      "bytes": 3917172,
+      "bytes": 1045982,
       "path": "train_eval.jsonl",
-      "sha256": "9da050469f3de6bccb79376263b238af7b88c281a8e58b603307ec7a4278448c"
-    },
-    "training_groups": {
-      "bytes": 642473,
-      "path": "training-groups.json",
-      "sha256": "19dd94c36e0360296ac07c95752291164f8a5fc4094fa0e3ed0a159bb6f4ab5a"
+      "sha256": "d9d63e208fced513eaf4614c82a5e391b71fb114dd9d3afd2518fe907b7d694f"
     }
   },
-  "generator_git_sha": "7f58472678ed3978e65369e2932ea37e5a681d9a",
-  "label_check": {
-    "passed": 5900,
-    "total": 5900
+  "generator_git_sha": "fe7abb59a6939df631f5ea42a8e3b4dffd3d2e5b",
+  "generator_version": "gold-core-3.0.0",
+  "gold_anchor_stats": {
+    "anchor_count": 60,
+    "anchor_file": "gold_anchor_60.jsonl",
+    "anchor_sha256": "715260588726202161bc6fc0666ee1a5e58b060648859ab8202da39850c8a6a0",
+    "anchor_stats": {
+      "count": 60,
+      "difficulty_counts": {
+        "easy": 24,
+        "hard": 12,
+        "medium": 24
+      },
+      "len_mean": 254.4,
+      "len_p50": 248,
+      "len_p90": 346,
+      "rule_counts": {
+        "R01_sec_takeover": 5,
+        "R02_sec_exposure": 5,
+        "R03_sec_fraud": 5,
+        "R04_fed_any_nonsec": 5,
+        "R05_vip_outage": 5,
+        "R06_vip_billing": 5,
+        "R07_bill_refund": 5,
+        "R08_bill_vat": 5,
+        "R09_bill_ach": 5,
+        "R10_sales_upgrade": 5,
+        "R11_sales_rfp": 5,
+        "R12_access_mfa": 5
+      }
+    },
+    "challenge_stats": {
+      "count": 400,
+      "difficulty_counts": {
+        "easy": 134,
+        "hard": 133,
+        "medium": 133
+      },
+      "len_mean": 299.1,
+      "len_p50": 278,
+      "len_p90": 387,
+      "rule_counts": {
+        "R01_sec_takeover": 31,
+        "R02_sec_exposure": 31,
+        "R03_sec_fraud": 31,
+        "R04_fed_any_nonsec": 31,
+        "R05_vip_outage": 31,
+        "R06_vip_billing": 31,
+        "R07_bill_refund": 31,
+        "R08_bill_vat": 31,
+        "R09_bill_ach": 31,
+        "R10_sales_upgrade": 31,
+        "R11_sales_rfp": 30,
+        "R12_access_mfa": 30,
+        "R13_bug_std": 30
+      }
+    },
+    "rule_tvd_challenge_vs_anchor": 0.075,
+    "rule_tvd_train_vs_anchor": 0.0765,
+    "train_stats": {
+      "count": 2000,
+      "difficulty_counts": {
+        "easy": 667,
+        "hard": 666,
+        "medium": 667
+      },
+      "len_mean": 270.1,
+      "len_p50": 251,
+      "len_p90": 358,
+      "rule_counts": {
+        "R01_sec_takeover": 154,
+        "R02_sec_exposure": 154,
+        "R03_sec_fraud": 154,
+        "R04_fed_any_nonsec": 154,
+        "R05_vip_outage": 154,
+        "R06_vip_billing": 154,
+        "R07_bill_refund": 154,
+        "R08_bill_vat": 154,
+        "R09_bill_ach": 154,
+        "R10_sales_upgrade": 154,
+        "R11_sales_rfp": 154,
+        "R12_access_mfa": 153,
+        "R13_bug_std": 153
+      }
+    }
   },
-  "master_seed": 20261230,
-  "metric": "json",
+  "master_seed": 20261247,
   "provenance": "SYNTHETIC / SAMPLE - generated by generators/support_escalation (seeded Faker script); no real customer data",
   "provisional": false,
-  "recipe": "support-escalation",
-  "rule_baseline_challenge": {
-    "accuracy": 0.256,
-    "baseline": "priority_rules",
-    "correct": 128,
-    "headroom": 0.694,
-    "n": 500,
-    "suppress_paid": false,
-    "target_accuracy": 0.95
-  },
-  "safety_groups": [
-    "security"
-  ],
-  "scale": "large",
+  "rule_spec": "generators/rule_specs/support_policy_v2.yaml",
+  "scale": "2000_250_400_gold3",
   "schema_version": "synthetic-manifest-v1",
+  "spec_sha256": "c7470e9c9f522c03dd87c49dafb33559dbd323d807b6bb36f70acfd84d476ea1",
+  "spec_version": "3.0",
   "synthetic": true,
   "task": "support_escalation"
 }
