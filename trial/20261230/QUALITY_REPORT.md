@@ -1,6 +1,6 @@
 # Gold-Standard Quality Report (`python -m generators.gold_gate`)
 
-**Updated:** 2026-12-30 05:44 PT  
+**Updated:** 2026-12-30 05:45 PT  
 **Spec Lint:** PASS (4 specs checked)  
 **Hard gates:** schema valid; every shortcut baseline < 70% on challenge; independent re-derivation agreement >= 98% on train_eval and challenge (NZChiefy `audit_independent.api` when registered, otherwise multimodal grounding/uniqueness re-derivation); gold anchor >= 50 rows. Auditor strong spec/regex baselines are reported in the Auditor strong column and are not used to flip the first-party verdict, because a correct spec solver is expected to recover a spec-computable label. Queue READY still requires the auditor 70% spec-parser bar to be clear or waived. Caveat: NZChiefy's support checkers (`vespera_support`, `support_escalation`) only verify that the target tuple is in the policy enum; they do not re-read the prompt. Prompt-to-label consistency for those families is checked against provenance `rule_id`.
 
@@ -9,8 +9,8 @@
 | `kestrel_reconcile` | text | 1600/200/300 | 0 | OK | OK | 0.0% | 0.0% | 0.0% | 0.0% | 100.0%/100.0% | 60 | spec_solver: 100.0% >=70% | **PASS** |
 | `vespera_doc_to_json` | text | 1600/200/300 | 0 | OK | OK | 0.0% | 0.0% | 0.0% | 0.0% | 100.0%/100.0% | 60 | spec_regex: 100.0% >=70% | **PASS** |
 | `vespera_tools` | text | 1600/200/300 | 0 | OK | OK | 16.7% | 33.3% | 0.0% | 16.7% | 100.0%/100.0% | 60 | spec_phrase_table: 100.0% >=70% | **PASS** |
-| `vespera_support` | text | 2000/250/400 | 0 | OK | OK | 0.0% | 20.5% | 0.0% | 15.5% | 100.0%/100.0% | 60 | spec_keyword: 16.0% <70% | **PASS** |
-| `support_escalation` | text | 2000/250/400 | 0 | OK | OK | 0.0% | 16.8% | 0.0% | 15.5% | 100.0%/100.0% | 60 | spec_keyword: 15.0% <70% | **PASS** |
+| `vespera_support` | text | 2000/250/400 | 0 | OK | OK | 0.0% | 24.0% | 0.0% | 15.5% | 100.0%/100.0% | 60 | spec_keyword: 16.0% <70% | **PASS** |
+| `support_escalation` | text | 2000/250/400 | 0 | OK | OK | 0.0% | 19.8% | 0.0% | 15.5% | 100.0%/100.0% | 60 | spec_keyword: 15.0% <70% | **PASS** |
 | `reconciliation_messy` | text | 5000/400/500 | 0 | OK | OK | 0.0% | 0.0% | 0.0% | 0.0% | 100.0%/100.0% | 60 | n/a | **PASS** |
 | `tool_router` | text | 5000/400/500 | 0 | OK | OK | 0.0% | 54.4% | 0.0% | 32.8% | 100.0%/100.0% | 60 | n/a | **PASS** |
 | `lecture_advisor` | text | 5000/400/500 | 0 | OK | OK | 0.0% | 0.0% | 0.0% | 0.0% | 100.0%/100.0% | 60 | n/a | **PASS** |

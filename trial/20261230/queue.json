@@ -15,7 +15,7 @@
     "why_finetune": "Private fictional company escalation precedence & compliance overlays withheld from prompt; baselines.py=18.6%, nn_ngram_3=6.60% (BLOCKER-001 fixed).",
     "feldy_alignment": "Feldy P1 (#1 rank)",
     "dataset_quick_sha256": "4bd292517f9bcf90ca5bde892d65bc6dbb9fd7a42eb0b0d5ddbfc88d2fab22fe",
-    "challenge_sha256": "320a42ca98d8d3cf0dc1b6b65265e920b427d6d8c02db6faf5c30faad95dd54d",
+    "challenge_sha256": "397584bc5f3b0a208e2139f9934f3318c2ff9559f886e9d23e189b74cc697ef1",
     "gold_gate_status": "READY: First-party gold gate PASS. NZChiefy spec-keyword baseline on current challenge is 64/400 = 16.0% (<70%). Independent checker for this family is enum-only (target tuple membership), so prompt-to-label consistency was checked against provenance rule_id (0 mismatches). Paid submit still needs William GO.",
     "offline_plan_verified": true,
     "hardware": "l4x1",
