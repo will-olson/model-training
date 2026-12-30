@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-29",
+  "kind": "offline fallback estimate, not approval",
+  "source": "pilot-sweep.yaml",
+  "live": false,
+  "estimated_total_timeout_usd": 21.0,
+  "candidates": [
+    {"model": "Qwen/Qwen3-1.7B", "flavor": "l4x1", "minutes": 60, "estimated_max_usd": 2.1},
+    {"model": "Qwen/Qwen3-0.6B", "flavor": "l4x1", "minutes": 60, "estimated_max_usd": 2.1},
+    {"model": "nvidia/Nemotron-Orchestrator-8B", "flavor": "a100-large", "minutes": 120, "estimated_max_usd": 16.8}
+  ],
+  "limitations": "Fallback rates may be stale; timeouts have not been verified for these workloads. Obtain a fresh live quote and explicit approval before paid submission. The estimate is not a provider billing cap."
+}

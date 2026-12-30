@@ -9,8 +9,9 @@ from pathlib import Path
 from typing import Any
 
 from .graders import canonical, normalize
+from .task_graders import TASK_METRICS, grade, validated_context
 
-ALLOWED_COLUMNS = {"id", "split", "prompt", "target", "image", "rejected"}
+ALLOWED_COLUMNS = {"id", "split", "prompt", "target", "image", "rejected", "context"}
 REQUIRED_COLUMNS = {"id", "split", "prompt", "target"}
 SECRET_PATTERN = re.compile(
     r"hf_[A-Za-z0-9]{12,}|sk-[a-zA-Z0-9_-]{18,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}"
@@ -54,7 +55,18 @@ def validate_rows(
         if len(encoded) > 32768 or SECRET_PATTERN.search(encoded):
             raise ValueError(f"Oversized row or possible secret at row {idx}")
         try:
-            normalize(row["target"], metric)
+            if metric in TASK_METRICS:
+                context = validated_context(metric, row["context"])
+                if metric == "grounded" and (
+                    context["excerpt"] not in row["prompt"] or context["citation"] not in row["prompt"]
+                ):
+                    raise ValueError("Grounding excerpt and citation must appear in the prompt")
+                if not grade(TASK_METRICS[metric], row["target"], row["target"], context):
+                    raise ValueError("Reference does not execute")
+            else:
+                if "context" in row:
+                    raise ValueError("Context is only supported for executable metrics")
+                normalize(row["target"], metric)
         except Exception:
             raise ValueError(f"Invalid reference target for metric '{metric}' at row {idx}") from None
 
@@ -91,7 +103,7 @@ def load_rows(path: str | Path, metric: str, *, method: str = "lora") -> list[di
     return validate_rows(list(iter_rows(path)), metric, method=method)
 
 
-def profile_rows(path, metric, method="lora", tokenizer=None):
+def profile_rows(path, metric, method="lora", tokenizer=None, answer_limit=128):
     import hashlib
     from collections import Counter
     tok = None
@@ -114,6 +126,6 @@ def profile_rows(path, metric, method="lora", tokenizer=None):
             head = len(tok.encode("### Task\n" + row["prompt"] + "\n### Answer\n", add_special_tokens=False).ids)
             tail = max(len(tok.encode(row[k], add_special_tokens=False).ids) + 1
                        for k in ("target", "rejected") if k in row)
-            counts["over_limit"] += int(head + tail > 1024 or tail > 128)
+            counts["over_limit"] += int(head + tail > 1024 or tail > answer_limit)
             counts["longest"] = max(counts["longest"], head + tail)
     return dict(counts, data_sha256=fingerprint.hexdigest(), both_splits=bool(counts["train"] and counts["eval"]))

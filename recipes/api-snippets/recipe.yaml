@@ -1,0 +1,27 @@
+key: api-snippets
+name: Python request builders
+domain: Coding
+task: Write an offline Python request-building function.
+default_model: mistral
+logo: task.svg
+metric: python
+goal: Match the held-out reference using python scoring.
+note: Synthetic Quick wiring check, not a deployment evaluation.
+generation_limit: 128
+presets:
+- id: mistral-api-snippets
+  model_id: mistral
+  name: Python request builders · mistral
+  summary: Write an offline Python request-building function.
+  flavor: a100-large
+  minutes: 45
+  epochs: 2
+  budget_usd: 8.0
+- id: qwen-api-snippets
+  model_id: qwen
+  name: Python request builders · qwen
+  summary: Write an offline Python request-building function.
+  flavor: l4x1
+  minutes: 30
+  epochs: 2
+  budget_usd: 3.0

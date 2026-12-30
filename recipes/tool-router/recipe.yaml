@@ -1,0 +1,84 @@
+key: tool-router
+name: Tool routing
+domain: Tools
+task: Tool routing
+default_model: qwen
+logo: task.svg
+metric: json
+goal: Match the JSON reference; execution graders are separate offline checks.
+note: 'Shared synthetic templates: Quick and Pilot are wiring checks, not valid pilot
+  evidence.'
+generation_limit: 128
+presets:
+- id: qwen-tool-router-quick
+  model_id: qwen
+  name: Tool routing · qwen · Quick
+  summary: Synthetic quick tool routing wiring check, not valid for pilot evidence;
+    JSON reference scoring.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
+  flavor: l4x1
+  minutes: 30
+  budget_usd: 5.0
+  epochs: 2
+- id: qwen-tool-router-pilot
+  model_id: qwen
+  name: Tool routing · qwen · Pilot
+  summary: Synthetic pilot tool routing wiring check, not valid for pilot evidence;
+    JSON reference scoring.
+  tier: pilot
+  template: chat
+  dataset: pilot.jsonl
+  flavor: l4x1
+  minutes: 180
+  budget_usd: 25.0
+  epochs: 2
+- id: nemotron-tool-router-quick
+  model_id: nemotron
+  name: Tool routing · nemotron · Quick
+  summary: Synthetic quick tool routing wiring check, not valid for pilot evidence;
+    JSON reference scoring.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
+  flavor: a100-large
+  minutes: 45
+  budget_usd: 12.0
+  epochs: 2
+- id: nemotron-tool-router-pilot
+  model_id: nemotron
+  name: Tool routing · nemotron · Pilot
+  summary: Synthetic pilot tool routing wiring check, not valid for pilot evidence;
+    JSON reference scoring.
+  tier: pilot
+  template: chat
+  dataset: pilot.jsonl
+  flavor: a100-large
+  minutes: 240
+  budget_usd: 65.0
+  epochs: 2
+- id: orchestrator-tool-router-quick
+  model_id: orchestrator
+  name: Tool routing · orchestrator · Quick
+  summary: Synthetic quick tool routing wiring check, not valid for pilot evidence;
+    JSON reference scoring. Model license is research and development only.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
+  flavor: a100-large
+  minutes: 45
+  budget_usd: 12.0
+  epochs: 2
+- id: orchestrator-tool-router-pilot
+  model_id: orchestrator
+  name: Tool routing · orchestrator · Pilot
+  summary: Synthetic pilot tool routing wiring check, not valid for pilot evidence;
+    JSON reference scoring. Model license is research and development only.
+  tier: pilot
+  template: chat
+  dataset: pilot.jsonl
+  flavor: a100-large
+  minutes: 240
+  budget_usd: 65.0
+  epochs: 2

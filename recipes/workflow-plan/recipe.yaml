@@ -1,0 +1,36 @@
+key: workflow-plan
+name: Workflow planning
+domain: Tools
+task: Workflow planning
+default_model: orchestrator
+logo: task.svg
+metric: json
+goal: Match the JSON reference; execution graders are separate offline checks.
+note: 'Shared synthetic templates: Quick and Pilot are wiring checks, not valid pilot
+  evidence.'
+generation_limit: 128
+presets:
+- id: orchestrator-workflow-plan-quick
+  model_id: orchestrator
+  name: Workflow planning · orchestrator · Quick
+  summary: Synthetic quick workflow planning wiring check, not valid for pilot evidence;
+    JSON reference scoring. Model license is research and development only.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
+  flavor: a100-large
+  minutes: 45
+  budget_usd: 12.0
+  epochs: 2
+- id: orchestrator-workflow-plan-pilot
+  model_id: orchestrator
+  name: Workflow planning · orchestrator · Pilot
+  summary: Synthetic pilot workflow planning wiring check, not valid for pilot evidence;
+    JSON reference scoring. Model license is research and development only.
+  tier: pilot
+  template: chat
+  dataset: pilot.jsonl
+  flavor: a100-large
+  minutes: 240
+  budget_usd: 65.0
+  epochs: 2

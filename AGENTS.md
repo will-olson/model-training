@@ -6,7 +6,7 @@ It is designed to be operated reliably by **Claude Code**, **OpenAI Codex**, **A
 
 ## Non-Negotiable Safety Rules
 
-1. **Never read, echo, print, or commit `HF_TOKEN` or `.env`.** Authentication is handled automatically by `train` (precedence: `HF_TOKEN` env var -> gitignored `.env` (`0600`) -> `~/.cache/huggingface/token`).
+1. **Never read, echo, print, or commit `HF_TOKEN` or `.env`.** Authentication is handled automatically by `train` (precedence: process-memory override -> `HF_TOKEN` env var -> gitignored `.env` (`0600`) -> `~/.cache/huggingface/token`). `train auth set` defaults to memory only: a standalone command's token disappears when it exits. For a credential explicitly saved for later processes, use `train auth set --persist env` in a private terminal, or inject a secret through the environment.
 2. **Never submit paid GPU compute without explicit user approval.** Always run `uv run train jobs plan ... --json` first and report the quoted max USD cost, hardware flavor, timeout, and model repo to the user before passing `--paid`.
 3. **Always pass `--idempotency-key <unique-slug>` on `jobs run --paid`** so retries never spawn duplicate paid Hugging Face Jobs.
 4. **Keep artifacts private by default.** The platform verifies private dataset and model Hub repos before uploading data or launching training.
@@ -21,6 +21,7 @@ uv run train auth status --json
 
 # 2. Discover pre-built models and job presets
 uv run train recipes list --trainable-only --json
+uv run train recipes list --model qwen-small --size quick --json
 
 # 3. Validate bundled or custom JSONL/CSV dataset before spending GPU time
 uv run train data validate --recipe nemotron --method lora --json
@@ -55,14 +56,14 @@ If your harness supports MCP, register the local stdio server:
 - Args: `["run", "train", "mcp"]`
 - Working directory: repository root
 
-Available MCP tools mirror the CLI 1:1: `auth_status`, `list_recipes`, `validate_dataset`, `plan_job`, `submit_job`, `list_jobs`, `job_status`, `job_logs`, `cancel_job`, `export_job`, `score_predictions`, `run_smoke`.
+MCP tools include `auth_status`, `list_recipes`, `validate_dataset`, `plan_job`, `submit_job`, `list_jobs`, `job_status`, `job_logs`, `cancel_job`, `export_job`, `score_predictions`, `task_select_baseline`, `task_locked_score`, and `run_smoke`. The seven-task tools use a separately frozen manifest hash and supplied prediction files; their results do not verify prediction provenance or establish a pilot pass.
 
 ## Repository Map
 
-- `recipes/<key>/recipe.yaml` — Declarative model & job preset manifests (`qwen`, `nemotron`, `llama`, `liquid`, `inkling`). Add a new model by adding a folder here.
+- `recipes/<key>/recipe.yaml` — Declarative model and workflow presets, including Quick and Pilot tiers; Inkling is evaluation-only. Model profiles can also live in `catalog/models/`.
 - `src/model_training/service/training_service.py` — Shared business logic backing CLI, FastAPI UI, and MCP.
 - `src/model_training/backends/` — `hf_jobs.py`, `course.py`, `local_smoke.py`, and PEP 723 workers (`peft_worker.py`, `trl_worker.py`).
-- `src/model_training/eval/` — Pluggable reference graders (`python`, `crm`, `json`, `exact`), dataset validator, and paired bootstrap scorer.
+- `src/model_training/eval/` — Reference graders, bounded SQL/formula execution, dataset validation, and paired scoring.
 - `schemas/` — JSON Schemas for recipes, receipts, and paired reports.
 - `runs/` — Gitignored local SQLite registry (`runs/registry.db`) and per-run receipts, exported adapters, and reports.
 

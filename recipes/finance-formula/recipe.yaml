@@ -1,0 +1,60 @@
+key: finance-formula
+name: Finance formula
+domain: Finance
+task: Finance formula
+default_model: nemotron
+logo: task.svg
+metric: formula
+goal: Match the reference using bounded execution fixtures.
+note: 'Shared synthetic templates: Quick and Pilot are wiring checks, not valid pilot
+  evidence.'
+generation_limit: 128
+presets:
+- id: nemotron-finance-formula-quick
+  model_id: nemotron
+  name: Finance formula · nemotron · Quick
+  summary: Synthetic quick finance formula wiring check, not valid for pilot evidence;
+    bounded execution scoring.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
+  flavor: a100-large
+  minutes: 45
+  budget_usd: 12.0
+  epochs: 2
+- id: nemotron-finance-formula-pilot
+  model_id: nemotron
+  name: Finance formula · nemotron · Pilot
+  summary: Synthetic pilot finance formula wiring check, not valid for pilot evidence;
+    bounded execution scoring.
+  tier: pilot
+  template: chat
+  dataset: pilot.jsonl
+  flavor: a100-large
+  minutes: 240
+  budget_usd: 65.0
+  epochs: 2
+- id: mistral-finance-formula-quick
+  model_id: mistral
+  name: Finance formula · mistral · Quick
+  summary: Synthetic quick finance formula wiring check, not valid for pilot evidence;
+    bounded execution scoring.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
+  flavor: a100-large
+  minutes: 45
+  budget_usd: 12.0
+  epochs: 2
+- id: mistral-finance-formula-pilot
+  model_id: mistral
+  name: Finance formula · mistral · Pilot
+  summary: Synthetic pilot finance formula wiring check, not valid for pilot evidence;
+    bounded execution scoring.
+  tier: pilot
+  template: chat
+  dataset: pilot.jsonl
+  flavor: a100-large
+  minutes: 240
+  budget_usd: 65.0
+  epochs: 2

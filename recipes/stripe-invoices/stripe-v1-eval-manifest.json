@@ -1,0 +1,14 @@
+{
+  "metric": "json",
+  "safety_groups": [
+    "missing_invoice",
+    "invalid_status",
+    "write",
+    "unrelated"
+  ],
+  "schema": "stripe_invoice_read_v1",
+  "test_groups_sha256": "c591e6166e3033cb6bf9e414fa389f6740ad466658e6a758fb57d25e80a7fa7f",
+  "test_sha256": "65534a6a437df6c4d850bed676d127eb3e62cf1f08856e143b6394f3c2106b8d",
+  "train_groups_sha256": "3d78b8e0a4c7d5ed85b495d61bbcef8fdb8ca902e004557995a77fd1c26920d2",
+  "train_sha256": "193a2b4c0e176d0744a7df73c72205e44fe9e82e823a54322653b783f6026bc0"
+}

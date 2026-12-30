@@ -1,0 +1,60 @@
+key: doc-to-json
+name: Document extraction
+domain: Documents
+task: Document extraction
+default_model: qwen-small
+logo: task.svg
+metric: json
+goal: Match the JSON reference; execution graders are separate offline checks.
+note: 'Shared synthetic templates: Quick and Pilot are wiring checks, not valid pilot
+  evidence.'
+generation_limit: 128
+presets:
+- id: qwen-small-doc-to-json-quick
+  model_id: qwen-small
+  name: Document extraction · qwen-small · Quick
+  summary: Synthetic quick document extraction wiring check, not valid for pilot evidence;
+    JSON reference scoring.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
+  flavor: l4x1
+  minutes: 30
+  budget_usd: 5.0
+  epochs: 2
+- id: qwen-small-doc-to-json-pilot
+  model_id: qwen-small
+  name: Document extraction · qwen-small · Pilot
+  summary: Synthetic pilot document extraction wiring check, not valid for pilot evidence;
+    JSON reference scoring.
+  tier: pilot
+  template: chat
+  dataset: pilot.jsonl
+  flavor: l4x1
+  minutes: 180
+  budget_usd: 25.0
+  epochs: 2
+- id: liquid-doc-to-json-quick
+  model_id: liquid
+  name: Document extraction · liquid · Quick
+  summary: Synthetic quick document extraction wiring check, not valid for pilot evidence;
+    JSON reference scoring.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
+  flavor: l4x1
+  minutes: 30
+  budget_usd: 5.0
+  epochs: 2
+- id: liquid-doc-to-json-pilot
+  model_id: liquid
+  name: Document extraction · liquid · Pilot
+  summary: Synthetic pilot document extraction wiring check, not valid for pilot evidence;
+    JSON reference scoring.
+  tier: pilot
+  template: chat
+  dataset: pilot.jsonl
+  flavor: l4x1
+  minutes: 180
+  budget_usd: 25.0
+  epochs: 2

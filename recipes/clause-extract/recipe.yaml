@@ -1,0 +1,60 @@
+key: clause-extract
+name: Clause extraction
+domain: Documents
+task: Clause extraction
+default_model: llama
+logo: task.svg
+metric: json
+goal: Match the JSON reference; execution graders are separate offline checks.
+note: 'Shared synthetic templates: Quick and Pilot are wiring checks, not valid pilot
+  evidence.'
+generation_limit: 128
+presets:
+- id: llama-clause-extract-quick
+  model_id: llama
+  name: Clause extraction · llama · Quick
+  summary: Synthetic quick clause extraction wiring check, not valid for pilot evidence;
+    JSON reference scoring.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
+  flavor: l4x1
+  minutes: 30
+  budget_usd: 5.0
+  epochs: 2
+- id: llama-clause-extract-pilot
+  model_id: llama
+  name: Clause extraction · llama · Pilot
+  summary: Synthetic pilot clause extraction wiring check, not valid for pilot evidence;
+    JSON reference scoring.
+  tier: pilot
+  template: chat
+  dataset: pilot.jsonl
+  flavor: l4x1
+  minutes: 180
+  budget_usd: 25.0
+  epochs: 2
+- id: mistral-clause-extract-quick
+  model_id: mistral
+  name: Clause extraction · mistral · Quick
+  summary: Synthetic quick clause extraction wiring check, not valid for pilot evidence;
+    JSON reference scoring.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
+  flavor: a100-large
+  minutes: 45
+  budget_usd: 12.0
+  epochs: 2
+- id: mistral-clause-extract-pilot
+  model_id: mistral
+  name: Clause extraction · mistral · Pilot
+  summary: Synthetic pilot clause extraction wiring check, not valid for pilot evidence;
+    JSON reference scoring.
+  tier: pilot
+  template: chat
+  dataset: pilot.jsonl
+  flavor: a100-large
+  minutes: 240
+  budget_usd: 65.0
+  epochs: 2

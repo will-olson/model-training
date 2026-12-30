@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import json
+import re
 import secrets
 import time
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Iterator
+
+from pydantic import ValidationError
 
 from model_training import catalog, guided
 from model_training.backends.base import ComputeProvider
@@ -237,6 +240,8 @@ class TrainingService:
         through: int | None = None,
         rows_override: list[dict[str, Any]] | None = None,
         model_id: str | None = None,
+        template_override: str | None = None,
+        lora_override: dict[str, Any] | None = None,
         seed: int = 42,
         trackio_project: str | None = None,
         sha: str | None = None,
@@ -267,7 +272,8 @@ class TrainingService:
 
         owner = api.whoami()["name"] if api else None
         if params["kind"] == "course":
-            if seed != 42 or model_id or dataset_path or rows_override is not None or trackio_project:
+            if (seed != 42 or model_id or dataset_path or rows_override is not None or trackio_project
+                    or template_override is not None or lora_override is not None):
                 raise ValueError("Course uses a fixed model, dataset and monitoring configuration")
             eff_through = params["through"] if params["through"] is not None else 2
             if not 0 <= eff_through <= 7:
@@ -319,6 +325,41 @@ class TrainingService:
             self.registry, model_id or (params["preset"].model_id if params["preset"] else None)
             or spec.default_model or spec.key, params["backend"], params["method"]
         )
+        if params["preset"] and params["preset"].template is not None:
+            settings["template"] = params["preset"].template
+        if template_override is not None:
+            if template_override not in ("task", "chat"):
+                raise ValueError("Unsupported prompt template")
+            settings.update(template=template_override, template_override=template_override)
+        elif not params["preset"] and any(
+            preset.template is not None and preset.template != settings["template"]
+            for preset in spec.presets if preset.kind == "adapter"
+        ):
+            warnings.append(
+                f"No preset selected; using model template '{settings['template']}'. "
+                "Choose a preset or explicitly override the template if needed."
+            )
+        if (params["preset"] and model_id and params["preset"].model_id
+                and model_id != params["preset"].model_id):
+            warnings.append("Model differs from the preset; its dataset and template still apply.")
+        if settings["template"] == "chat" and not re.search(
+            r"(?:^|/)qwen3(?:[-_/]|$)", profile.repo, re.IGNORECASE
+        ):
+            warnings.append(
+                "Automatic Qwen3 thinking-off is recognized by repository name; verify renamed Qwen3 models separately."
+            )
+        if lora_override is not None:
+            try:
+                override = catalog.LoraOverride.model_validate(lora_override).model_dump()
+            except ValidationError:
+                raise ValueError(
+                    "Invalid LoRA override: provide integer r and alpha and unique module names."
+                ) from None
+            settings.update(
+                lora_override=override, lora_r=override["r"], lora_alpha=override["alpha"],
+                target_modules=override["target_modules"],
+            )
+            warnings.append("Explicit LoRA targets are validated against the loaded model before evaluation or training.")
         if not 0 <= seed <= 2147483647:
             raise ValueError("Invalid seed")
         settings.update(seed=seed, limit=spec.generation_limit)
@@ -408,6 +449,8 @@ class TrainingService:
         through: int | None = None,
         plan_id: str | None = None,
         model_id: str | None = None,
+        template_override: str | None = None,
+        lora_override: dict[str, Any] | None = None,
         seed: int = 42,
         paid: bool = False,
         idempotency_key: str | None = None,
@@ -435,6 +478,8 @@ class TrainingService:
             through=through,
             rows_override=rows_override,
             model_id=model_id,
+            template_override=template_override,
+            lora_override=lora_override,
             seed=seed,
             sha=sha,
             slug=slug,

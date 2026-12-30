@@ -51,6 +51,14 @@ def seal(plan, **details):
         args.extend(["--dataset", plan.dataset, "--model", details["settings"]["model_id"], "--seed", str(details["settings"]["seed"])])
         for key in ("method", "backend", "metric", "epochs", "minutes", "flavor"):
             args.extend(["--" + key, str(getattr(plan, key))])
+        settings = details["settings"]
+        if "template_override" in settings:
+            args.extend(["--template-override", settings["template_override"]])
+        if "lora_override" in settings:
+            override = settings["lora_override"]
+            args.extend(["--lora-r", str(override["r"]), "--lora-alpha", str(override["alpha"])])
+            for target in override["target_modules"]:
+                args.extend(["--lora-target", target])
         if details["settings"].get("trackio_project"):
             args.extend(["--trackio-project", details["settings"]["trackio_project"]])
     else:

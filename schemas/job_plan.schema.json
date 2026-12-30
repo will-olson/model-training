@@ -144,7 +144,10 @@
         "exact",
         "python",
         "json",
-        "crm"
+        "crm",
+        "sql",
+        "formula",
+        "grounded"
       ],
       "title": "Metric",
       "type": "string"

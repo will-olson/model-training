@@ -12,6 +12,8 @@ from model_training.core.config import PACKAGE_DIR, TRAIN_REQUIREMENTS
 WORKERS_DIR = Path(__file__).resolve().parent
 EVAL_DIR = PACKAGE_DIR / "eval"
 EMBED_MARKER = "# __EMBED_EVALUATION__"
+PROMPTS_MARKER = "# __EMBED_PROMPTS__"
+LORA_MARKER = "# __EMBED_LORA_TARGETS__"
 
 _RELATIVE_IMPORT_RE = re.compile(r"^from\s+\.\w+\s+import\s+.*$", re.MULTILINE)
 _FUTURE_IMPORT_RE = re.compile(r"^from\s+__future__\s+import\s+annotations\s*$", re.MULTILINE)
@@ -36,7 +38,7 @@ def _strip_module_boilerplate(source: str) -> str:
 def _inline_evaluation_source() -> str:
     parts = [
         _strip_module_boilerplate((EVAL_DIR / name).read_text(encoding="utf-8"))
-        for name in ("graders.py", "validator.py", "bootstrap.py")
+        for name in ("graders.py", "task_graders.py", "validator.py", "bootstrap.py")
     ]
     return "\n\n".join(parts)
 
@@ -65,11 +67,17 @@ def bundle_worker(
 
     worker_file = WORKERS_DIR / ("trl_worker.py" if backend == "trl" else "peft_worker.py")
     worker_src = _FUTURE_IMPORT_RE.sub("", worker_file.read_text(encoding="utf-8"))
-    if EMBED_MARKER not in worker_src:
-        raise RuntimeError(f"Missing {EMBED_MARKER} marker in {worker_file}")
+    if any(marker not in worker_src for marker in (EMBED_MARKER, PROMPTS_MARKER, LORA_MARKER)):
+        raise RuntimeError(f"Missing worker embedding marker in {worker_file}")
 
     worker_src = _remove_package_imports(worker_src)
     inlined = worker_src.replace(EMBED_MARKER, _inline_evaluation_source(), 1)
+    inlined = inlined.replace(
+        PROMPTS_MARKER, _strip_module_boilerplate((WORKERS_DIR / "prompts.py").read_text(encoding="utf-8")), 1
+    )
+    inlined = inlined.replace(
+        LORA_MARKER, _strip_module_boilerplate((WORKERS_DIR / "lora_targets.py").read_text(encoding="utf-8")), 1
+    )
 
     header = (
         "# /// script\n"

@@ -7,6 +7,45 @@
           "title": "Model Id",
           "type": "string"
         },
+        "preset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Preset Id"
+        },
+        "template_override": {
+          "anyOf": [
+            {
+              "enum": [
+                "task",
+                "chat"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Template Override"
+        },
+        "lora_override": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LoraOverride"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "method": {
           "default": "lora",
           "title": "Method",
@@ -54,7 +93,7 @@
           "type": "number"
         },
         "minimum_gain": {
-          "default": 0,
+          "default": 0.1,
           "maximum": 1,
           "minimum": -1,
           "title": "Minimum Gain",
@@ -75,6 +114,40 @@
         }
       },
       "title": "Gate",
+      "type": "object"
+    },
+    "LoraOverride": {
+      "additionalProperties": false,
+      "description": "Explicit, model-specific targets; the worker validates the loaded model.",
+      "properties": {
+        "r": {
+          "maximum": 256,
+          "minimum": 1,
+          "title": "R",
+          "type": "integer"
+        },
+        "alpha": {
+          "maximum": 1024,
+          "minimum": 1,
+          "title": "Alpha",
+          "type": "integer"
+        },
+        "target_modules": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Target Modules",
+          "type": "array"
+        }
+      },
+      "required": [
+        "r",
+        "alpha",
+        "target_modules"
+      ],
+      "title": "LoraOverride",
       "type": "object"
     }
   },
@@ -110,11 +183,24 @@
       "title": "Candidates",
       "type": "array"
     },
+    "selection_rule": {
+      "anyOf": [
+        {
+          "const": "worker_score",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Selection Rule"
+    },
     "gate": {
       "$ref": "#/$defs/Gate",
       "default": {
         "minimum_score": 0.0,
-        "minimum_gain": 0.0,
+        "minimum_gain": 0.1,
         "max_regression": 1.0,
         "min_rows": 30
       }

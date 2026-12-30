@@ -1,0 +1,27 @@
+key: contract-renewal
+name: Contract renewal extraction
+domain: Documents
+task: Extract renewal terms from text.
+default_model: llama
+logo: task.svg
+metric: json
+goal: Match the held-out reference using json scoring.
+note: Synthetic Quick wiring check, not a deployment evaluation.
+generation_limit: 128
+presets:
+- id: llama-contract-renewal
+  model_id: llama
+  name: Contract renewal extraction · llama
+  summary: Extract renewal terms from text.
+  flavor: l4x1
+  minutes: 30
+  epochs: 2
+  budget_usd: 3.0
+- id: liquid-contract-renewal
+  model_id: liquid
+  name: Contract renewal extraction · liquid
+  summary: Extract renewal terms from text.
+  flavor: l4x1
+  minutes: 30
+  epochs: 2
+  budget_usd: 3.0

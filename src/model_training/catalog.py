@@ -3,7 +3,7 @@
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class ModelProfile(BaseModel):
@@ -17,6 +17,28 @@ class ModelProfile(BaseModel):
     lora_alpha: int = Field(default=16, ge=1)
     template: Literal["task", "chat"] = "task"
     methods: list[Literal["lora", "qlora", "dpo"]] = ["lora", "qlora", "dpo"]
+
+
+class LoraOverride(BaseModel):
+    """Explicit, model-specific targets; the worker validates the loaded model."""
+
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+    r: int = Field(ge=1, le=256, strict=True)
+    alpha: int = Field(ge=1, le=1024, strict=True)
+    target_modules: list[str] = Field(min_length=1, max_length=64)
+
+    @field_validator("target_modules")
+    @classmethod
+    def valid_targets(cls, targets):
+        import re
+
+        if len(set(targets)) != len(targets) or any(
+            not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", target)
+            or re.search(r"hf_[A-Za-z0-9]{8,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}", target)
+            for target in targets
+        ):
+            raise ValueError("Targets must be unique module names, not patterns, paths, or credentials")
+        return targets
 
 
 STRATEGIES = {

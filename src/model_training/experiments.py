@@ -3,34 +3,39 @@
 import json
 from decimal import Decimal
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from model_training.catalog import LoraOverride
 from model_training.eval import canonical, digest
 
 
 class Gate(BaseModel):
     model_config = ConfigDict(extra="forbid")
     minimum_score: float = Field(default=0, ge=0, le=1)
-    minimum_gain: float = Field(default=0, ge=-1, le=1)
+    minimum_gain: float = Field(default=0.1, ge=-1, le=1)
     max_regression: float = Field(default=1, ge=0, le=1)
     min_rows: int = Field(default=30, ge=1)
 
     def assess(self, report):
-        if report.n < self.min_rows:
-            return "inconclusive"
-        if (
+        # Training reports use a row bootstrap and have no frozen safety groups
+        # or selection-only best-baseline evidence. They cannot establish a pilot pass.
+        if report.n >= self.min_rows and (
             report.candidate < self.minimum_score
             or report.gain < self.minimum_gain
             or report.worse / report.n > self.max_regression
         ):
             return "rejected"
-        return "accepted"
+        return "inconclusive"
 
 
 class Candidate(BaseModel):
     model_config = ConfigDict(extra="forbid")
     model_id: str
+    preset_id: str | None = None
+    template_override: Literal["task", "chat"] | None = None
+    lora_override: LoraOverride | None = None
     method: str = "lora"
     backend: str = "peft"
     epochs: int = Field(default=2, ge=1, le=5)
@@ -44,6 +49,7 @@ class Experiment(BaseModel):
     dataset_path: str | None = None
     budget_usd: float = Field(gt=0, allow_inf_nan=False)
     candidates: list[Candidate] = Field(min_length=1, max_length=100)
+    selection_rule: Literal["worker_score"] | None = None
     gate: Gate = Gate()
     stop_on_accept: bool = False
 
@@ -53,7 +59,7 @@ class Experiment(BaseModel):
                 recipe_key=self.recipe_key,
                 dataset_path=self.dataset_path,
                 budget_usd=self.budget_usd,
-                **item.model_dump(),
+                **item.model_dump(exclude_none=True),
             )
             for item in self.candidates
         ]
@@ -92,13 +98,36 @@ def compare(svc, identifiers, gate=None):
 
 def sweep(svc, spec, *, paid=False, approval=None):
     requests = spec.requests()
+    for candidate in spec.candidates:
+        if candidate.preset_id:
+            recipe, preset = svc.registry.find_preset(candidate.preset_id)
+            if (preset.kind != "adapter" or recipe.key != spec.recipe_key
+                    or (preset.model_id and preset.model_id != candidate.model_id)):
+                raise ValueError("Candidate preset must match its recipe and model")
     plans = [svc.plan_job(**request) for request in requests]
     if len({(p.metric, p.data_sha256) for p in plans}) != 1:
         raise ValueError("Use one common dataset and metric across candidates")
+    if spec.selection_rule == "worker_score":
+        if len(plans) < 2:
+            raise ValueError("Selection requires at least two candidates")
+        cohort = {
+            (p.model_repo, p.manifest["revision"], p.manifest["settings"]["template"],
+             p.manifest["settings"]["limit"], p.manifest["eval_ids_sha256"])
+            for p in plans
+        }
+        if len(cohort) != 1:
+            raise ValueError("Selection candidates must use the same model, revision, template and evaluation rows")
     if any(p.quote.unit_cost_usd is None for p in plans):
         raise ValueError("Unknown hardware rate")
     total = sum(Decimal(str(p.quote.unit_cost_usd)) * p.minutes for p in plans)
-    manifest = dict(experiment=spec.model_dump(), plans=[p.manifest for p in plans])
+    experiment = spec.model_dump()
+    if experiment["selection_rule"] is None:
+        del experiment["selection_rule"]
+    for candidate in experiment["candidates"]:
+        for key in ("preset_id", "template_override", "lora_override"):
+            if candidate[key] is None:
+                del candidate[key]
+    manifest = dict(experiment=experiment, plans=[p.manifest for p in plans])
     key = digest(canonical(manifest).encode())
     result = dict(
         approval=key,
@@ -107,6 +136,9 @@ def sweep(svc, spec, *, paid=False, approval=None):
         live=all(p.quote.live for p in plans),
         **manifest,
     )
+    warnings = list(dict.fromkeys(warning for plan in plans for warning in plan.warnings))
+    if warnings:
+        result["warnings"] = warnings
     if not paid:
         return result
     if approval != key or not result["live"] or not result["within_budget"]:
@@ -128,6 +160,17 @@ def sweep(svc, spec, *, paid=False, approval=None):
         result["selected"] = accepted[0]["run"] if accepted else None
         if accepted and spec.stop_on_accept:
             break
+    if spec.selection_rule == "worker_score" and len(completed) == len(plans):
+        winner = result["ranking"][0]
+        result["selection"] = {
+            "run": winner["run"],
+            "score": winner["score"],
+            "metric": plans[0].metric,
+            "selection_ids_sha256": plans[0].manifest["eval_ids_sha256"],
+            "rule": "highest worker score; ties use lower estimated cost, then candidate order",
+            "warning": "Selection only, not a locked test or a pilot pass; worker grading may differ from task grading.",
+        }
+        (directory / "selection.json").write_text(json.dumps(result["selection"], indent=2))
     return result
 
 
@@ -141,6 +184,8 @@ def replan(svc, identifier, dataset=None, model=None, epochs=None):
                                        "minutes", "budget_usd")}
     plan = svc.plan_job(**inputs, recipe_key=run.recipe, dataset_path=dataset,
                         model_id=model or original["settings"]["model_id"],
+                        template_override=original["settings"].get("template_override"),
+                        lora_override=original["settings"].get("lora_override"),
                         seed=original["settings"].get("seed", 42),
                         trackio_project=original["settings"].get("trackio_project"),
                         epochs=epochs if epochs is not None else original["epochs"])

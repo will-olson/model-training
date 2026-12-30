@@ -28,9 +28,17 @@ def create_mcp_server(service: TrainingService | None = None) -> FastMCP:
         return svc.auth_status().model_dump(mode="json")
 
     @mcp.tool()
-    def list_recipes(trainable_only: bool = False) -> list[dict[str, Any]]:
-        """List all pre-built open-source model recipes and job presets."""
-        return [r.model_dump(mode="json") for r in svc.list_recipes(trainable_only=trainable_only)]
+    def list_recipes(
+        trainable_only: bool = False,
+        model: str | None = None,
+        workflow: str | None = None,
+        size: str | None = None,
+    ) -> list[dict[str, Any]]:
+        """List recipes and matching presets; size matches explicitly declared tiers."""
+        from model_training.guided import filtered_recipes
+        return [r.model_dump(mode="json") for r in filtered_recipes(
+            svc, trainable_only=trainable_only, model=model, workflow=workflow, size=size
+        )]
 
     @mcp.tool()
     def validate_dataset(
@@ -55,9 +63,13 @@ def create_mcp_server(service: TrainingService | None = None) -> FastMCP:
     @mcp.tool()
     def plan_job(
         trackio_project: str | None = None,
+        sha: str | None = None,
+        slug: str | None = None,
         recipe: str | None = None,
         preset_id: str | None = None,
         model_id: str | None = None,
+        template_override: str | None = None,
+        lora_override: dict[str, Any] | None = None,
         seed: int = 42,
         dataset_path: str | None = None,
         method: MethodKind | None = None,
@@ -69,9 +81,10 @@ def create_mcp_server(service: TrainingService | None = None) -> FastMCP:
         budget_usd: float | None = None,
         through: int | None = None,
     ) -> dict[str, Any]:
-        """Preview a training job plan and live USD cost quote without spending compute."""
+        """Preview a job. lora_override has integer r, alpha and a target_modules string list."""
         return svc.plan_job(
-            seed=seed, model_id=model_id, trackio_project=trackio_project,
+            seed=seed, model_id=model_id, trackio_project=trackio_project, sha=sha, slug=slug,
+            template_override=template_override, lora_override=lora_override,
             recipe_key=recipe,
             preset_id=preset_id,
             dataset_path=dataset_path,
@@ -93,6 +106,8 @@ def create_mcp_server(service: TrainingService | None = None) -> FastMCP:
         recipe: str | None = None,
         preset_id: str | None = None,
         model_id: str | None = None,
+        template_override: str | None = None,
+        lora_override: dict[str, Any] | None = None,
         seed: int = 42,
         dataset_path: str | None = None,
         method: MethodKind | None = None,
@@ -104,10 +119,13 @@ def create_mcp_server(service: TrainingService | None = None) -> FastMCP:
         budget_usd: float | None = None,
         through: int | None = None,
         trackio_project: str | None = None,
+        sha: str | None = None,
+        slug: str | None = None,
     ) -> dict[str, Any]:
-        """Submit a paid Hugging Face training job. Requires paid=True and a unique idempotency_key."""
+        """Submit an approved paid job; reuse the plan's template_override and lora_override."""
         return svc.submit_job(
             seed=seed, model_id=model_id, plan_id=plan_id,
+            template_override=template_override, lora_override=lora_override,
             recipe_key=recipe,
             preset_id=preset_id,
             dataset_path=dataset_path,
@@ -121,7 +139,7 @@ def create_mcp_server(service: TrainingService | None = None) -> FastMCP:
             through=through,
             paid=paid,
             idempotency_key=idempotency_key,
-            trackio_project=trackio_project,
+            trackio_project=trackio_project, sha=sha, slug=slug,
         ).model_dump(mode="json")
 
     @mcp.tool()
@@ -195,6 +213,79 @@ def create_mcp_server(service: TrainingService | None = None) -> FastMCP:
             dataset_path=dataset_path,
             metric=metric,
         )
+
+    @mcp.tool()
+    def task_select_baseline(pack: str, manifest_sha256: str, predictions: str) -> dict[str, Any]:
+        """Rank supplied selection predictions only; their provenance is unverified."""
+        from model_training.eval.task_commands import select_baseline
+        return select_baseline(pack, manifest_sha256, predictions)
+
+    @mcp.tool()
+    def task_locked_score(
+        pack: str, manifest_sha256: str, baseline: str, candidate: str
+    ) -> dict[str, Any]:
+        """Score locked predictions descriptively; results cannot establish a pilot pass."""
+        from model_training.eval.task_commands import score_locked
+        return score_locked(pack, manifest_sha256, baseline, candidate)
+
+    @mcp.tool()
+    def heldout_select_baseline(
+        manifest: str,
+        test: str,
+        train: str,
+        test_groups: str,
+        train_groups: str,
+        predictions: str,
+    ) -> dict[str, Any]:
+        """Rank supplied selection predictions; their provenance is unverified."""
+        from model_training.eval.portfolio import prepare
+        from model_training.eval.portfolio_commands import select
+        prepared = prepare(manifest, test, train, test_groups, train_groups)
+        return select(prepared, predictions)
+
+    @mcp.tool()
+    def heldout_score(
+        manifest: str,
+        test: str,
+        train: str,
+        test_groups: str,
+        train_groups: str,
+        baseline: str,
+        candidate: str,
+        adapter: str | None = None,
+        baseline_selection: str | None = None,
+    ) -> dict[str, Any]:
+        """Score local prediction files using the same frozen held-out evaluator as the CLI."""
+        from pathlib import Path
+        from model_training.eval.portfolio import adapter_config, prepare, score_files
+        prepared = prepare(*(Path(p) for p in (manifest, test, train, test_groups, train_groups)))
+        if adapter:
+            adapter_config(prepared, Path(adapter))
+        if baseline_selection is not None:
+            from model_training.eval.portfolio_commands import score
+            return score(prepared, baseline, candidate, baseline_selection)
+        return score_files(prepared, Path(baseline), Path(candidate))
+
+    @mcp.tool()
+    def heldout_run(
+        manifest: str,
+        test: str,
+        train: str,
+        test_groups: str,
+        train_groups: str,
+        adapter: str,
+        python: str | None = None,
+        baseline_selection: str | None = None,
+    ) -> dict[str, Any]:
+        """Run offline adapter inference; an optional selection report remains unverified."""
+        from pathlib import Path
+        from model_training.eval.portfolio import generate, prepare
+        prepared = prepare(manifest, test, train, test_groups, train_groups)
+        interpreter = Path(python) if python else None
+        if baseline_selection is not None:
+            from model_training.eval.portfolio_commands import run
+            return run(prepared, adapter, interpreter, baseline_selection)
+        return generate(prepared, adapter, python=interpreter)
 
     @mcp.tool()
     def run_smoke(output_dir: str | None = None) -> dict[str, Any]:

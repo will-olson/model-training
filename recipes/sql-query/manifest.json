@@ -1,0 +1,27 @@
+{
+  "counts": {
+    "locked": 200,
+    "quick_eval": 32,
+    "quick_train": 64,
+    "selection": 160,
+    "train": 1200
+  },
+  "evaluation_purpose": "Wiring and descriptive checks only; not valid for pilot evidence or generalization claims.",
+  "external_datasets": [],
+  "grouping": "Fictional organization identifiers are disjoint between partitions but are not independent scenario, schema, API or template families. SQL tables share the same columns and API resources share the same specification.",
+  "license": "Apache-2.0",
+  "limitations": "All splits reuse programmatic scenario templates and schemas, so organization separation is not semantic independence. Fixed deterministic assignment and unequal row counts can still reveal split membership; no leakage-free guarantee is made. No external CUAD or sql-create-context data are included. Worker and standalone graders use bounded execution on the same fixtures. Token lengths and real hardware remain unverified.",
+  "pilot_evidence_valid": false,
+  "provenance": "Entirely fabricated by codex/scripts/seven_task_jobs.py; no external dataset, customer data, or model-generated answers.",
+  "selection_policy": "pilot.jsonl eval rows are selection only; locked.jsonl is excluded from all training and selection.",
+  "sha256": {
+    "README.md": "673cdcf43061fe6e46a879d0874c0eb777f5f15ce78a1964ad12812a40d25930",
+    "data.jsonl": "25988e5a6cfcf36053d48c52568ae3352cdc980585acccf0c62da6ab5ac0e9a6",
+    "locked.jsonl": "a3c4dd57e92bc7459babfb3194e431406167251283d81d39e17064701097503f",
+    "metadata.json": "2a24715a8cf812a4f042ef0f9e8874613afd4e2a98ef30758433ad111cadf211",
+    "oracle.json": "d7f28a1d708624f9d516991c7a4c322f131003a94c707b6e3e38358d9e096f5c",
+    "pilot.jsonl": "2942e7510469c7dec3001d44e7ced04b50f6adacde7efb9f42e7a2b03e467db3",
+    "recipe.yaml": "52e3da622e2bb98693dacf8f42b4124aba6616a2139615c66df7cfafe4fba4ac"
+  },
+  "version": "seven-task-synthetic-v1"
+}

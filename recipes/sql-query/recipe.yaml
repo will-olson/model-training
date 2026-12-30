@@ -1,0 +1,60 @@
+key: sql-query
+name: Read-only SQL
+domain: SQL
+task: Read-only SQL
+default_model: qwen-small
+logo: task.svg
+metric: sql
+goal: Match the reference using bounded execution fixtures.
+note: 'Shared synthetic templates: Quick and Pilot are wiring checks, not valid pilot
+  evidence.'
+generation_limit: 128
+presets:
+- id: qwen-small-sql-query-quick
+  model_id: qwen-small
+  name: Read-only SQL · qwen-small · Quick
+  summary: Synthetic quick read-only sql wiring check, not valid for pilot evidence;
+    bounded execution scoring.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
+  flavor: l4x1
+  minutes: 30
+  budget_usd: 5.0
+  epochs: 2
+- id: qwen-small-sql-query-pilot
+  model_id: qwen-small
+  name: Read-only SQL · qwen-small · Pilot
+  summary: Synthetic pilot read-only sql wiring check, not valid for pilot evidence;
+    bounded execution scoring.
+  tier: pilot
+  template: chat
+  dataset: pilot.jsonl
+  flavor: l4x1
+  minutes: 180
+  budget_usd: 25.0
+  epochs: 2
+- id: llama-sql-query-quick
+  model_id: llama
+  name: Read-only SQL · llama · Quick
+  summary: Synthetic quick read-only sql wiring check, not valid for pilot evidence;
+    bounded execution scoring.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
+  flavor: l4x1
+  minutes: 30
+  budget_usd: 5.0
+  epochs: 2
+- id: llama-sql-query-pilot
+  model_id: llama
+  name: Read-only SQL · llama · Pilot
+  summary: Synthetic pilot read-only sql wiring check, not valid for pilot evidence;
+    bounded execution scoring.
+  tier: pilot
+  template: chat
+  dataset: pilot.jsonl
+  flavor: l4x1
+  minutes: 180
+  budget_usd: 25.0
+  epochs: 2

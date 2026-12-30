@@ -19,6 +19,33 @@ class Predictions(BaseModel):
     candidate: dict[str, str]
 
 
+def filtered_recipes(svc, *, trainable_only=False, model=None, workflow=None, size=None):
+    """Return recipe copies containing only matching presets, without mutating the registry."""
+    items = svc.list_recipes(trainable_only=trainable_only)
+    if not any((model, workflow, size)):
+        return items
+    known_models = profiles(svc.registry) if model else {}
+    matches = []
+    for spec in items:
+        if workflow and workflow.casefold() not in {spec.key.casefold(), spec.name.casefold()}:
+            continue
+        presets = []
+        for preset in spec.presets:
+            model_id = preset.model_id or spec.default_model or spec.key
+            profile = known_models.get(model_id)
+            if model and model.casefold() not in {
+                model_id.casefold(), (profile.repo if profile else spec.repo).casefold()
+            }:
+                continue
+            tier = getattr(preset, "tier", None)
+            if size and (tier or "").casefold() != size.casefold():
+                continue
+            presets.append(preset)
+        if presets:
+            matches.append(spec.model_copy(update={"presets": presets}))
+    return matches
+
+
 def external_models(registry):
     path = registry.recipes_dir.parent / "catalog/external.yaml"
     return yaml.safe_load(path.read_text()) if path.exists() else []
@@ -61,11 +88,15 @@ def replay(registry, key="intent"):
     return dict(source="Recorded CPU pilot, recomputed from paired flags", **pilot)
 
 
-def menu(svc):
+def menu(svc, collection="general"):
+    if collection not in ("general", "stanford"):
+        raise ValueError("Unknown job collection")
     jobs = defaultdict(list)
     for task in svc.registry.list(trainable_only=True):
+        if task.collection != collection:
+            continue
         for preset in task.presets:
-            if preset.kind != "adapter" or not preset.model_id:
+            if preset.kind != "adapter" or not preset.model_id or preset.tier == "pilot":
                 continue
             estimate = svc.provider.quote(
                 None, preset.flavor, preset.minutes, Decimal(str(preset.budget_usd))
@@ -99,7 +130,7 @@ def menu(svc):
         for m in profiles(svc.registry).values()
         if jobs[m.id]
     ]
-    for model in external_models(svc.registry):
+    for model in external_models(svc.registry) if collection == "general" else ():
         options = []
         for key in model["tasks"]:
             task = svc.registry.get(key)
@@ -186,6 +217,8 @@ def _checked(svc, run, *, check_weights=True):
         raise ValueError("Invalid held-out row count or flags")
     # Recompute the paired statistics from raw flags before displaying the result.
     result = paired({k: v[0] for k, v in report.by_id.items()}, {k: v[1] for k, v in report.by_id.items()})
+    if report.metric == "grounded":
+        result["warning"] += " Grounded checks are lexical diagnostics, not proof of factual correctness."
     if any(
         getattr(report, k) != result[k] for k in ("baseline", "candidate", "gain", "better", "worse", "tied")
     ):

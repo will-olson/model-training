@@ -6,6 +6,7 @@ import random
 from typing import Any
 
 from .graders import normalize
+from .task_graders import TASK_METRICS, grade, validated_context
 
 
 def evaluate(
@@ -19,11 +20,16 @@ def evaluate(
             continue
         try:
             value = predictions[row["id"]]
-            flags[row["id"]] = int(
-                isinstance(value, str)
-                and len(value) <= 32768
-                and normalize(value, metric) == normalize(row["target"], metric)
-            )
+            if metric in TASK_METRICS:
+                context = validated_context(metric, row["context"])
+                flags[row["id"]] = int(isinstance(value, str) and len(value) <= 32768
+                                       and grade(TASK_METRICS[metric], value, row["target"], context))
+            else:
+                flags[row["id"]] = int(
+                    isinstance(value, str)
+                    and len(value) <= 32768
+                    and normalize(value, metric) == normalize(row["target"], metric)
+                )
         except (ValueError, TypeError, SyntaxError, KeyError, RecursionError, AttributeError):
             flags[row["id"]] = 0
     return flags

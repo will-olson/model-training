@@ -35,7 +35,7 @@ Choose either path. Both default to `qwen-small-intent`. You need [Hugging Face 
 
 **Full studio** — Choose a base model, then one of its training jobs. For example, [Nemotron Nano with invoice extraction](http://127.0.0.1:8420/?mode=studio&model=nemotron&job=nemotron-invoice) shows an invoice prompt and the expected JSON. Switching to Mistral keeps invoice extraction selected and loads the Mistral preset. Review the hardware, time limit, scoring rule and price before confirming. **Custom pairing** lets you explore a task without a curated preset for that model.
 
-**Terminal** — Pick one command. The hidden prompt keeps the token in this process. Use `--connect` to override an existing credential.
+**Terminal** — Run `uv run train` in a terminal for the numbered menu, or pick one command below. The hidden prompt keeps the token in this process. Use `--connect` to override an existing credential.
 
 ```bash
 uv run train quick                             # live quote only
@@ -43,7 +43,7 @@ uv run train quick --paid                      # quote, confirm, train, wait, ex
 uv run train quick --preset mistral-invoice --dataset invoices.jsonl --budget 8 --paid
 ```
 
-**With a chat agent** — Configure `HF_TOKEN` through the agent environment's secret settings or use `uv run train auth set` privately in your terminal for a saved local credential. Keep tokens out of chat, command arguments, screenshots and Git. A Quick UI session token stays in the server process and cannot authenticate a separate CLI process.
+**With a chat agent** — Configure `HF_TOKEN` through the agent environment's secret settings or use `uv run train auth set --persist env` privately in your terminal for a saved local credential. Keep tokens out of chat, command arguments, screenshots and Git. A Quick UI session token stays in the server process and cannot authenticate a separate CLI process.
 
 > Plan `qwen-small-intent` with a $3 admission budget. Show me the account, model revision, GPU, timeout, live estimate and split counts. Wait for my approval. Then use the approved command once, track the job, export it and show the private adapter URL, before/after scores and regression IDs.
 
@@ -53,7 +53,7 @@ The CLI and UI check the live compute rate times the timeout against the admissi
 
 ## Pick a model and a measurable job
 
-These are the 21 Quick preset IDs. Each uses two LoRA epochs, 64 synthetic training rows and 32 held-out rows. Substitute an ID after `--preset` in `uv run train quick --preset nemotron-tools`. The model names link to the labs' Hub cards and license terms.
+These are the original 21 Quick preset IDs. The [training job portfolio](#training-job-portfolio) adds nine more across four tasks; seven further synthetic tasks add 14 model pairings with Quick and Pilot presets. Each Quick preset uses two LoRA epochs, 64 synthetic training rows and 32 held-out rows. Substitute an ID after `--preset` in `uv run train quick --preset nemotron-tools`. The model names link to the labs' Hub cards and license terms.
 
 | Lab and base checkpoint | Training jobs and expected outputs | Offline compute at timeout |
 |---|---|---|
@@ -67,7 +67,7 @@ These are the 21 Quick preset IDs. Each uses two LoRA epochs, 64 synthetic train
 
 **Thinking Machines** [Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) and [Inkling 2 Small](https://huggingface.co/thinkingmachines/Inkling-2-Small) support external chart and invoice packs. Use a compatible multimodal trainer elsewhere and import predictions for scoring. The text worker cannot launch these models.
 
-**Validation coverage** — All 21 pairings passed miniature training checks. [18 passed real configuration and tokenizer checks](codex/artifacts/domain-preflight.txt). The gated Meta checkpoint needs authorized verification. The device-command pilot above is the only real-weight result in this set. Hosted workflow tests use a simulated Hub. Treat the other pairings as starting points for experiments. [Paid rollout checklist](codex/paid-rollout.md).
+**Validation coverage** — All 21 original pairings and nine portfolio pairings passed miniature training checks. Of the original pairings, [18 passed real configuration and tokenizer checks](codex/artifacts/domain-preflight.txt). The gated Meta checkpoint needs authorized verification. The device-command pilot above is the only real-weight result in the original set. Portfolio pairings do not inherit those results and require their own tokenizer and real-weight checks. Hosted workflow tests use a simulated Hub. Treat the other pairings as starting points for experiments. [Paid rollout checklist](codex/paid-rollout.md).
 
 ## Where the adapter lives
 
@@ -147,7 +147,7 @@ If you prefer configuring the token manually:
 
 ### Credential storage
 
-Quick mode and the hidden prompt in `train quick` use memory only. For reuse across processes, `uv run train auth set` prompts privately and writes a local `.env` by default. The resolver checks a session override, the environment, the project's saved token, then the local Hugging Face cache. For noninteractive use, inject the credential through a secret manager.
+Quick mode and the hidden prompt in `train quick` use memory only. `uv run train auth set` also defaults to memory: its token is lost when that command exits and cannot authenticate a later CLI process. For reuse across processes, `uv run train auth set --persist env` prompts privately and writes a local `.env` only when explicitly selected. The resolver checks a session override, the environment, the project's saved token, then the local Hugging Face cache. For noninteractive use, inject the credential through a secret manager.
 
 ### Token Hygiene & Revocation
 - `.env` is written atomically with `0600` (owner read/write only) permissions and is listed in `.gitignore`.
@@ -155,6 +155,64 @@ Quick mode and the hidden prompt in `train quick` use memory only. For reuse acr
 - Disconnect locally anytime with `uv run train auth clear` (or **Disconnect** in the UI) and revoke/rotate unused tokens at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens).
 
 ---
+
+## Training job portfolio
+
+The [paid testing guide](paid-testing/README.md) lists additional proposed
+model/task pairings, safety checks and offline cost estimates. Their synthetic
+datasets are wiring fixtures, not proof of independently measured gains.
+
+The [job portfolio](codex/artifacts/job-portfolio/README.md) develops four
+measurable workflows across the available text models:
+
+- **Stripe invoice reads:** propose a read-only retrieve/list action or ask for
+  missing information. No API call or payment action is performed.
+- **Reconciliation:** classify matching, mismatched and incomplete invoice and
+  payment facts for human review.
+- **Contract renewals:** extract dates, terms and notice periods from text,
+  explicitly identifying missing fields.
+- **Python API integration:** generate small request-building functions for a
+  mocked contract, including pagination or input handling.
+
+Each recipe separates the task and reference answers from the chosen base model.
+Jobs train a small LoRA adapter on examples, then score the original and adapted
+model on the same held-out cases. The result is a task-specific adapter, not
+retrained base weights; the original checkpoint and its license remain required.
+Multiple model presets let operators compare absolute performance and the
+before/after change, rather than assuming that a larger gain means a better
+model. Additional tasks can reuse these recipe, validation, planning, training
+and evaluation primitives.
+
+The 64/32 Quick fixtures check the workflow, not production quality. The Stripe
+pilot also defines larger synthetic selection and locked-test splits. Keep
+scenarios independent, evaluate both the adapted model and a strong prompted
+baseline, and inspect subgroup regressions before considering deployment.
+Python AST matches are not functional tests. Any generated-code execution must
+use a separately configured isolated evaluator, never the main app process.
+
+For the seven synthetic task packs, select from predeclared baseline predictions
+on the pilot selection split and score paired predictions on locked rows:
+
+```bash
+uv run train eval task-select-baseline --pack recipes/sql-query --manifest-sha256 FROZEN_SHA256 --predictions selection.json --json
+uv run train eval task-locked-score --pack recipes/sql-query --manifest-sha256 FROZEN_SHA256 --baseline before.json --candidate after.json --json
+```
+
+Obtain and freeze the manifest hash independently before evaluation. Selection
+is only among the supplied predictions, whose provenance is unverified.
+Locked scores are descriptive and inconclusive: declared groups are not proven
+independent and training and locked graders may differ. These commands do not
+verify that locked baseline predictions came from the selected prompt or prove
+a training gain. MCP provides `task_select_baseline` and `task_locked_score`
+with the same inputs and outputs.
+
+The portfolio records **hypothesized**, not proven, benefits: faster support
+lookups, reduced reconciliation review, easier renewal tracking and less
+repetitive integration work. The forecasts are not measured model scores or
+guarantees of business value. Validate with authorized data, human review,
+cost/latency measurements and relevant operational controls. Private datasets,
+receipts, predictions and adapters stay in ignored `runs/`; public evidence
+summaries must be sanitized.
 
 ## Pre-Built Models & Demonstrative Use Cases
 
@@ -189,7 +247,7 @@ Every screen in the localhost UI calls the exact same `TrainingService` as the C
 | Action | Localhost UI (`uv run train ui`) | Mirrored CLI (`uv run train ...`) |
 |---|---|---|
 | Verify token & model access | Top-right **Connect HF Token** pill | `uv run train auth status --json` |
-| Save token | **Verify & Unlock** modal | `uv run train auth set` |
+| Save token | **Verify & Unlock** modal | `uv run train auth set --persist env` |
 | Browse models & presets | **Launch** model and job lists | `uv run train recipes list --trainable-only --json` |
 | Validate custom dataset | **Data & Smoke** file validator | `uv run train data validate --recipe llama --dataset my.jsonl --json` |
 | Preview plan & live USD quote | **Launch** live quote panel | `uv run train jobs plan --preset nemotron-lora-crm --json` |

@@ -1,0 +1,18 @@
+recipe_key: stripe-invoices
+budget_usd: 20
+gate:
+  minimum_score: 0.85
+  minimum_gain: 0.05
+  max_regression: 0.05
+  min_rows: 30
+stop_on_accept: false
+candidates:
+  - model_id: qwen
+    flavor: l4x1
+    minutes: 30
+  - model_id: qwen-small
+    flavor: l4x1
+    minutes: 30
+  - model_id: orchestrator
+    flavor: a100-large
+    minutes: 45

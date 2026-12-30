@@ -1,0 +1,15 @@
+recipe_key: reconciliation
+budget_usd: 20
+gate:
+  minimum_score: 0.85
+  minimum_gain: 0.05
+  max_regression: 0.05
+  min_rows: 30
+stop_on_accept: false
+candidates:
+  - model_id: mistral
+    flavor: a100-large
+    minutes: 45
+  - model_id: nemotron
+    flavor: a100-large
+    minutes: 45

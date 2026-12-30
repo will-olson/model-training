@@ -28,15 +28,132 @@ class BrowserHub(FakeHfApi):
         path.write_text(json.dumps(report))
 
 
+def collect_errors(page, errors):
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
+
+
+def check_railway(browser, url, errors):
+    context = browser.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
+    page = context.new_page()
+    collect_errors(page, errors)
+    images = []
+    page.on("request", lambda request: images.append(request.url) if "/assets/railway/" in request.url else None)
+    page.goto(url + "/?mode=quick")
+    page.wait_for_selector(".q-stats")
+    assert page.locator("#railway-toggle").is_hidden()
+    assert not page.locator("#railway-stage").count() and not images
+
+    # Mouse dwell and keyboard focus independently reveal the control after four seconds.
+    page.hover("#theme-toggle")
+    page.wait_for_timeout(500)
+    assert page.locator("#railway-toggle").is_hidden()
+    page.wait_for_selector("#railway-toggle:visible", timeout=5000)
+    page.mouse.move(0, 0)
+    page.reload()
+    page.wait_for_selector(".q-stats")
+    page.focus("#theme-toggle")
+    page.wait_for_timeout(500)
+    assert page.locator("#railway-toggle").is_hidden()
+    page.wait_for_selector("#railway-toggle:visible", timeout=5000)
+
+    # The shortcut reveals the control immediately, without changing the theme.
+    page.reload()
+    page.wait_for_selector(".q-stats")
+    original_theme = page.locator("html").get_attribute("data-theme")
+    page.focus("#theme-toggle")
+    page.keyboard.press("Shift+R")
+    toggle = page.locator("#railway-toggle")
+    assert toggle.is_visible() and toggle.get_attribute("aria-pressed") == "false"
+    assert page.locator("html").get_attribute("data-theme") == original_theme
+    toggle.click()
+    assert toggle.get_attribute("aria-pressed") == "true"
+    assert page.evaluate("localStorage.getItem('mt-railway')") == "on"
+    assert page.locator("#railway-stage").get_attribute("aria-hidden") == "true"
+    assert page.locator("#railway-stage").get_attribute("data-phase") == "idle"
+    page.click("#theme-toggle")
+    assert page.locator("html").get_attribute("data-theme") != original_theme
+    assert toggle.get_attribute("aria-pressed") == "true"
+    page.reload()
+    page.wait_for_selector(".q-stats")
+    assert toggle.is_visible() and toggle.get_attribute("aria-pressed") == "true"
+    assert page.locator("html").get_attribute("data-theme") != original_theme
+    assert page.evaluate("getComputedStyle(document.querySelector('#railway-stage')).pointerEvents") == "none"
+
+    # Synthetic phase events exercise visual states that may be too brief in the fake workflow.
+    for phase, selector, asset in (
+        ("running", ".railway-tunnel", "tunnel.webp"),
+        ("completed", ".railway-station", "station.webp"),
+        ("error", ".railway-surprise", "face-shock.webp"),
+    ):
+        page.evaluate("phase => document.dispatchEvent(new CustomEvent('mt-quick-phase', {detail: {phase}}))", phase)
+        assert page.locator("#railway-stage").get_attribute("data-phase") == phase
+        assert asset in page.locator(selector).evaluate("el => getComputedStyle(el).backgroundImage")
+        assert page.locator(selector).evaluate("el => parseFloat(getComputedStyle(el).opacity)") > 0
+    page.evaluate("document.dispatchEvent(new CustomEvent('mt-quick-phase', {detail: {phase: 'invalid'}}))")
+    assert page.locator("#railway-stage").get_attribute("data-phase") == "error"
+    assert page.locator(".railway-engine").evaluate("el => getComputedStyle(el).animationName") == "none"
+    assert page.locator(".railway-surprise").evaluate("el => getComputedStyle(el).animationName") == "none"
+    assert page.locator(".railway-tunnel").evaluate("el => getComputedStyle(el).transitionDuration") == "0s"
+    page.set_viewport_size({"width": 320, "height": 840})
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert page.locator(".railway-engine").evaluate("el => getComputedStyle(el).display") == "none"
+    page.select_option("#q-model", "inkling-mini")
+    page.wait_for_selector("#q-pack")
+    toggle.click()
+    assert toggle.get_attribute("aria-pressed") == "false"
+    assert page.evaluate("localStorage.getItem('mt-railway')") == "off"
+    assert not page.locator("#railway-stage").count()
+    page.reload()
+    page.wait_for_selector("#q-model")
+    assert page.locator("#railway-toggle").is_hidden()
+    context.close()
+
+    # Touch contexts advertise hover: none, exposing the opt-in without dwell.
+    touch = browser.new_context(viewport={"width": 375, "height": 812}, has_touch=True, is_mobile=True)
+    page = touch.new_page()
+    collect_errors(page, errors)
+    page.goto(url + "/?mode=quick")
+    page.wait_for_selector(".q-stats")
+    assert page.evaluate("matchMedia('(hover: none)').matches")
+    assert page.locator("#railway-toggle").is_visible()
+    page.tap("#railway-toggle")
+    assert page.locator("#railway-toggle").get_attribute("aria-pressed") == "true"
+    page.tap("#railway-toggle")
+    assert page.locator("#railway-toggle").get_attribute("aria-pressed") == "false"
+    touch.close()
+
+    # A saved Quick preference must not initialize scenery in Studio.
+    studio = browser.new_context(viewport={"width": 1280, "height": 900})
+    studio.add_init_script("localStorage.setItem('mt-railway', 'on')")
+    page = studio.new_page()
+    collect_errors(page, errors)
+    studio_requests = []
+    page.on("request", lambda request: studio_requests.append(request.url) if "/railway" in request.url else None)
+    page.goto(url + "/?mode=studio")
+    page.wait_for_selector(".studio-price")
+    assert not page.locator("#railway-toggle").count()
+    assert not page.locator("#railway-stage").count() and not studio_requests
+    studio.close()
+
+
 def check(url, hub):
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
-        page = browser.new_page(viewport={"width": 375, "height": 840})
         errors = []
-        page.on("pageerror", lambda e: errors.append(str(e)))
+        check_railway(browser, url, errors)
+        page = browser.new_page(viewport={"width": 375, "height": 840})
+        collect_errors(page, errors)
+        page.add_init_script("""document.addEventListener('mt-quick-phase', event => {
+          (window.testPhases ||= []).push(event.detail.phase);
+        });""")
         page.goto(url)
         page.wait_for_selector(".q-stats")
         assert page.is_visible("#q-pilot")
+        page.focus("#theme-toggle")
+        page.keyboard.press("Shift+R")
+        page.click("#railway-toggle")
+        assert page.locator("#railway-stage").get_attribute("data-phase") == "idle"
         for width in [320, 375, 768, 1280]:
             page.set_viewport_size({"width": width, "height": 900})
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), width
@@ -50,6 +167,8 @@ def check(url, hub):
         assert not hub.submitted_jobs
         page.click("#q-start")
         page.wait_for_selector("#q-results h2")
+        assert page.locator("#railway-stage").get_attribute("data-phase") == "completed"
+        assert {"planning", "idle", "running", "completed"} <= set(page.evaluate("window.testPhases"))
         assert len(hub.submitted_jobs) == 1 and "75.0%" in page.inner_text("#q-results")
         assert "/tester/mt-intent-" in page.get_by_text("Open Hub adapter").get_attribute("href")
         assert "/datasets/tester/" in page.get_by_text("Open Hub dataset").get_attribute("href")
@@ -57,6 +176,7 @@ def check(url, hub):
         page.wait_for_function("""document.querySelector('#q-review').innerText.includes('Seed 43')""")
         page.click("#mode-link")
         page.wait_for_selector(".studio-price")
+        assert not page.locator("#railway-stage").count() and not page.locator("#railway-toggle").count()
         assert page.locator(".model-card").count() == 7
         assert page.locator('[data-job="qwen-small-intent"]').get_attribute("aria-pressed") == "true"
         # Verify every Quick pairing is also reachable under the same model in Studio.

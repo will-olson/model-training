@@ -7,20 +7,18 @@ import os
 from pathlib import Path
 
 # __EMBED_EVALUATION__
+# __EMBED_PROMPTS__
+# __EMBED_LORA_TARGETS__
 if __package__:
     from model_training.eval import digest, evaluate, load_rows, paired
-
-
-def format_prompt(tok, prompt: str) -> str:
-    if getattr(tok, "_training_template", None) == "chat":
-        return tok.apply_chat_template([{"role": "user", "content": prompt}], tokenize=False, add_generation_prompt=True)
-    return "### Task\n" + prompt + "\n### Answer\n"
+    from model_training.backends.workers.lora_targets import validate_lora_targets
+    from model_training.backends.workers.prompts import configure_prompt, encode_prompt, format_prompt
 
 
 def generate(model, tok, prompt: str, limit: int = 128) -> str:
     import torch
 
-    ids = tok.encode(format_prompt(tok, prompt), add_special_tokens=False)
+    ids = encode_prompt(tok, prompt)
     model.eval()
     with torch.inference_mode():
         x = torch.tensor([ids], device=model.device)
@@ -32,6 +30,20 @@ def generate(model, tok, prompt: str, limit: int = 128) -> str:
             pad_token_id=tok.eos_token_id,
         )
     return tok.decode(y[0, len(ids) :], skip_special_tokens=True).strip()
+
+
+def check_lengths(rows, tok, answer_limit: int = 128, maxlen: int = 1024) -> None:
+    """Reject oversized examples before TRL can silently truncate them."""
+    if tok.eos_token_id is None or not 1 <= answer_limit <= 256:
+        raise ValueError("Tokenizer needs an EOS token and an answer limit between 1 and 256")
+    for row in rows:
+        head = encode_prompt(tok, row["prompt"])
+        for field in ("target", "rejected"):
+            if field not in row:
+                continue
+            tail = tok.encode(row[field], add_special_tokens=False) + [tok.eos_token_id]
+            if not head or len(head) + len(tail) > maxlen or len(tail) > answer_limit:
+                raise ValueError(f"Example exceeds context ({maxlen}) or answer ({answer_limit}) token limit")
 
 
 def remote(local=None) -> None:
@@ -61,9 +73,10 @@ def remote(local=None) -> None:
 
     opts: dict = {"revision": config["revision"], "trust_remote_code": False}
     tok = AutoTokenizer.from_pretrained(config["model"], **opts)
-    tok._training_template = config.get("template", "task")
+    configure_prompt(tok, config)
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
+    check_lengths(rows, tok, answer_limit=max(128, int(config.get("limit", 128))))
 
     model = AutoModelForCausalLM.from_pretrained(
         config["model"],
@@ -71,6 +84,7 @@ def remote(local=None) -> None:
         use_safetensors=True,
         dtype=torch.bfloat16 if gpu else torch.float32,
     ).to("cuda" if gpu else "cpu")
+    validate_lora_targets(model, config)
 
     def assess(net):
         pred = {
@@ -164,6 +178,8 @@ def remote(local=None) -> None:
 
     print("Measuring fine-tuned adapter", flush=True)
     result = paired(base_flags, assess(trainer.model))
+    if config["metric"] == "grounded":
+        result["warning"] += " Grounded checks are lexical diagnostics, not proof of factual correctness."
     result.update(
         config,
         loss=losses,

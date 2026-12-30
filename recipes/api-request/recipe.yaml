@@ -1,0 +1,60 @@
+key: api-request
+name: Typed API request
+domain: API
+task: Typed API request
+default_model: qwen
+logo: task.svg
+metric: json
+goal: Match the JSON reference; execution graders are separate offline checks.
+note: 'Shared synthetic templates: Quick and Pilot are wiring checks, not valid pilot
+  evidence.'
+generation_limit: 128
+presets:
+- id: qwen-api-request-quick
+  model_id: qwen
+  name: Typed API request · qwen · Quick
+  summary: Synthetic quick typed api request wiring check, not valid for pilot evidence;
+    JSON reference scoring.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
+  flavor: l4x1
+  minutes: 30
+  budget_usd: 5.0
+  epochs: 2
+- id: qwen-api-request-pilot
+  model_id: qwen
+  name: Typed API request · qwen · Pilot
+  summary: Synthetic pilot typed api request wiring check, not valid for pilot evidence;
+    JSON reference scoring.
+  tier: pilot
+  template: chat
+  dataset: pilot.jsonl
+  flavor: l4x1
+  minutes: 180
+  budget_usd: 25.0
+  epochs: 2
+- id: liquid-api-request-quick
+  model_id: liquid
+  name: Typed API request · liquid · Quick
+  summary: Synthetic quick typed api request wiring check, not valid for pilot evidence;
+    JSON reference scoring.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
+  flavor: l4x1
+  minutes: 30
+  budget_usd: 5.0
+  epochs: 2
+- id: liquid-api-request-pilot
+  model_id: liquid
+  name: Typed API request · liquid · Pilot
+  summary: Synthetic pilot typed api request wiring check, not valid for pilot evidence;
+    JSON reference scoring.
+  tier: pilot
+  template: chat
+  dataset: pilot.jsonl
+  flavor: l4x1
+  minutes: 180
+  budget_usd: 25.0
+  epochs: 2

@@ -1,0 +1,35 @@
+key: stripe-invoices
+name: Stripe invoice read
+domain: Vendor tools
+task: Produce an offline Stripe invoice-read action.
+default_model: qwen
+logo: task.svg
+metric: json
+goal: Match the held-out reference using json scoring.
+note: Synthetic Quick wiring check, not a deployment evaluation.
+generation_limit: 128
+presets:
+- id: qwen-stripe-invoices
+  model_id: qwen
+  name: Stripe invoice read · qwen
+  summary: Produce an offline Stripe invoice-read action.
+  flavor: l4x1
+  minutes: 30
+  epochs: 2
+  budget_usd: 3.0
+- id: qwen-small-stripe-invoices
+  model_id: qwen-small
+  name: Stripe invoice read · qwen-small
+  summary: Produce an offline Stripe invoice-read action.
+  flavor: l4x1
+  minutes: 30
+  epochs: 2
+  budget_usd: 3.0
+- id: orchestrator-stripe-invoices
+  model_id: orchestrator
+  name: Stripe invoice read · orchestrator
+  summary: Produce an offline Stripe invoice-read action.
+  flavor: a100-large
+  minutes: 45
+  epochs: 2
+  budget_usd: 8.0

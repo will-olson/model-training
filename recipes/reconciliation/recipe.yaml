@@ -1,0 +1,27 @@
+key: reconciliation
+name: Reconciliation triage
+domain: Finance
+task: Classify invoice/payment agreement using supplied evidence.
+default_model: mistral
+logo: task.svg
+metric: json
+goal: Match the held-out reference using json scoring.
+note: Synthetic Quick wiring check, not a deployment evaluation.
+generation_limit: 128
+presets:
+- id: mistral-reconciliation
+  model_id: mistral
+  name: Reconciliation triage · mistral
+  summary: Classify invoice/payment agreement using supplied evidence.
+  flavor: a100-large
+  minutes: 45
+  epochs: 2
+  budget_usd: 8.0
+- id: nemotron-reconciliation
+  model_id: nemotron
+  name: Reconciliation triage · nemotron
+  summary: Classify invoice/payment agreement using supplied evidence.
+  flavor: a100-large
+  minutes: 45
+  epochs: 2
+  budget_usd: 8.0

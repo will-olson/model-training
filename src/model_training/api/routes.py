@@ -5,7 +5,7 @@ from __future__ import annotations
 import csv
 import io
 import json
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse, Response
@@ -82,8 +82,8 @@ def build_router(svc: TrainingService) -> APIRouter:
     router = APIRouter()
 
     @router.get("/guided")
-    def guided_menu():
-        return guided.menu(svc)
+    def guided_menu(collection: Literal["general", "stanford"] = "general"):
+        return guided.menu(svc, collection=collection)
 
     @router.get("/guided/{model}/{task}/pack")
     def download_pack(model: str, task: str):

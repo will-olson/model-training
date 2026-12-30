@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 MethodKind = Literal["lora", "dpo", "qlora"]
 BackendKind = Literal["peft", "trl"]
-MetricKind = Literal["exact", "python", "json", "crm"]
+MetricKind = Literal["exact", "python", "json", "crm", "sql", "formula", "grounded"]
 RecipeMode = Literal["trainable", "eval_only"]
 PresetKind = Literal["adapter", "course"]
 TokenSource = Literal["env", "dotenv", "hf_cache", "memory", "none"]
@@ -17,6 +17,8 @@ PersistMode = Literal["env", "hf", "memory"]
 
 class JobPreset(BaseModel):
     model_id: str | None = None
+    template: Literal["task", "chat"] | None = None
+    tier: Literal["quick", "pilot"] | None = None
     id: str
     name: str
     summary: str
@@ -32,11 +34,18 @@ class JobPreset(BaseModel):
 
 
 class RecipeSpec(BaseModel):
-    generation_limit: int = Field(default=128, ge=1, le=128)
-    default_model: str | None = None
+    model_config = ConfigDict(json_schema_extra={
+        "anyOf": [
+            {"required": ["repo"], "properties": {"repo": {"type": "string", "pattern": r"\S"}}},
+            {"required": ["default_model"], "properties": {"default_model": {"type": "string", "pattern": r"\S"}}},
+        ],
+    })
+    generation_limit: int = Field(default=128, ge=1, le=256)
+    collection: Literal["general", "stanford"] = "general"
+    default_model: str | None = Field(default=None, pattern=r"^[a-z0-9][a-z0-9_-]*$")
     key: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]*$")
     name: str
-    repo: str
+    repo: str = ""
     logo: str
     domain: str
     metric: MetricKind
@@ -50,6 +59,12 @@ class RecipeSpec(BaseModel):
     preferences_dataset: str | None = None
     oracle: str = "oracle.json"
     presets: list[JobPreset] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def require_model_source(self):
+        if not self.repo.strip() and not self.default_model:
+            raise ValueError("A recipe requires repo or default_model")
+        return self
 
 
 class ModelAccessCheck(BaseModel):

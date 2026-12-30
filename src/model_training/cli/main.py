@@ -31,7 +31,8 @@ app = typer.Typer(
         "  uv run train jobs plan --preset qwen-lora-quick --json\n"
         "  uv run train jobs run --preset nemotron-lora-crm --paid --plan-id PLAN_ID --idempotency-key run-1 --json"
     ),
-    no_args_is_help=True,
+    no_args_is_help=False,
+    invoke_without_command=True,
     add_completion=False,
 )
 
@@ -83,6 +84,8 @@ eval_app = typer.Typer(
         "Offline paired evaluation and local base-vs-adapter inference comparison.\n\n"
         "Examples:\n"
         "  uv run train eval score nemotron examples/after.json --baseline examples/before.json --json\n"
+        "  uv run train eval task-select-baseline --pack recipes/sql-query --manifest-sha256 SHA256 --predictions selection.json --json\n"
+        "  uv run train eval task-locked-score --pack recipes/sql-query --manifest-sha256 SHA256 --baseline before.json --candidate after.json --json\n"
         "  uv run train eval compare <run_id> --prompt \"Your task here\" --json"
     ),
     no_args_is_help=True,
@@ -119,6 +122,47 @@ def _fail(message: str, *, hint: str | None = None, as_json: bool = False, code:
 
 def _svc() -> TrainingService:
     return get_service()
+
+
+def _lora_override(r: str | None, alpha: str | None, targets: list[str] | None) -> dict | None:
+    """Parse the three all-or-nothing CLI options without echoing their contents."""
+    import re
+
+    from pydantic import ValidationError
+    from model_training.catalog import LoraOverride
+
+    if r is None and alpha is None and not targets:
+        return None
+    message = "Provide --lora-r, --lora-alpha, and at least one valid --lora-target together."
+    if r is None or alpha is None or not targets or not re.fullmatch(r"[0-9]+", r) or not re.fullmatch(r"[0-9]+", alpha):
+        raise ValueError(message)
+    try:
+        return LoraOverride(r=int(r), alpha=int(alpha), target_modules=targets).model_dump()
+    except (ValidationError, ValueError):
+        raise ValueError(message) from None
+
+
+@app.callback()
+def main_callback(ctx: typer.Context) -> None:
+    """Run the interactive menu in a terminal, or show help in scripts."""
+    if ctx.invoked_subcommand is None:
+        from model_training.cli.menu import is_terminal
+        if is_terminal():
+            cmd_menu()
+        else:
+            typer.echo(ctx.get_help())
+
+
+@app.command("menu")
+def cmd_menu() -> None:
+    """Open the numbered interactive launcher."""
+    from model_training.cli.menu import run
+    try:
+        run(_svc(), lambda: cmd_ui(port=DEFAULT_UI_PORT, no_open=False))
+    except (typer.Abort, KeyboardInterrupt, EOFError):
+        typer.echo("\nMenu closed. Remote jobs continue until canceled.")
+    except ValueError as exc:
+        _fail(str(exc))
 
 
 # ── UI & MCP Entrypoints ──────────────────────────────────────────────────
@@ -250,7 +294,7 @@ def cmd_auth_status(
     if not status.authenticated:
         typer.echo("authenticated: false")
         typer.echo(f"create_token_url: {PREFILLED_HF_TOKEN_URL}")
-        typer.echo("next: uv run train auth set --stdin  (or launch `uv run train ui`)")
+        typer.echo("next: uv run train menu (session only), or pipe a token to train auth set --stdin --persist env")
         return
     typer.echo("authenticated: true")
     typer.echo(f"username: {status.username}")
@@ -267,18 +311,22 @@ def cmd_auth_status(
 
 @auth_app.command("set")
 def cmd_auth_set(
-    token: Optional[str] = typer.Option(None, "--token", help="Hugging Face token (prefer --stdin or HF_TOKEN)."),
+    token: Optional[str] = typer.Option(None, "--token", hidden=True),
     stdin: bool = typer.Option(False, "--stdin", help="Read token securely from stdin."),
-    persist: PersistMode = typer.Option("env", "--persist", help="Storage mode: env (.env 0600), hf (.env + HF cache), or memory."),
+    persist: PersistMode = typer.Option("memory", "--persist", help="Storage mode: memory (session only), env, or hf."),
     no_verify: bool = typer.Option(False, "--no-verify", help="Skip live Hub verification."),
     as_json: bool = typer.Option(False, "--json", help="Emit structured JSON to stdout."),
 ) -> None:
-    """Configure and verify HF_TOKEN for both CLI and localhost UI.
+    """Configure and verify a token; saving it for later requires --persist env or hf.
 
     Examples:
-      printf '%s' "$HF_TOKEN" | uv run train auth set --stdin
+      printf '%s' "$HF_TOKEN" | uv run train auth set --stdin --persist env
       uv run train auth set --stdin --persist hf --json
     """
+    if token is not None:
+        typer.echo("Warning: --token may expose credentials in shell history and process lists; prefer --stdin.", err=True)
+    if token is not None and stdin:
+        _fail("Choose either --token or --stdin.", as_json=as_json)
     raw = token
     if stdin:
         raw = sys.stdin.read().strip()
@@ -296,11 +344,14 @@ def cmd_auth_set(
     try:
         status = _svc().auth_set(raw, persist=persist, verify=not no_verify)
     except Exception as exc:
-        _fail(str(exc), hint=f"Create a fine-grained token at {PREFILLED_HF_TOKEN_URL}", as_json=as_json)
+        from model_training.core.auth import redact_secrets
+        _fail(redact_secrets(str(exc).replace(raw, "[redacted]")), hint=f"Create a fine-grained token at {PREFILLED_HF_TOKEN_URL}", as_json=as_json)
     if as_json:
         _emit(status, True)
     else:
         typer.echo(f"connected: {status.username} (source: {status.source}, jobs: {status.jobs_available})")
+    if persist == "memory":
+        typer.echo("Session-only token is not available after this command exits. Use --persist env to save it.", err=True)
 
 
 @auth_app.command("clear")
@@ -325,6 +376,9 @@ def cmd_auth_clear(
 @recipes_app.command("list")
 def cmd_recipes_list(
     trainable_only: bool = typer.Option(False, "--trainable-only", help="Only show GPU-trainable recipes."),
+    model: Optional[str] = typer.Option(None, "--model", help="Filter by model ID or Hub repository."),
+    workflow: Optional[str] = typer.Option(None, "--workflow", help="Filter by workflow recipe key or name."),
+    size: Optional[str] = typer.Option(None, "--size", help="Filter by explicitly declared preset tier."),
     as_json: bool = typer.Option(False, "--json", help="Emit structured JSON to stdout."),
 ) -> None:
     """List all pre-built model recipes and their job presets.
@@ -333,7 +387,8 @@ def cmd_recipes_list(
       uv run train recipes list
       uv run train recipes list --trainable-only --json
     """
-    items = _svc().list_recipes(trainable_only=trainable_only)
+    from model_training.guided import filtered_recipes
+    items = filtered_recipes(_svc(), trainable_only=trainable_only, model=model, workflow=workflow, size=size)
     if as_json:
         _emit(items, True)
         return
@@ -414,6 +469,10 @@ def cmd_jobs_plan(
     slug: Optional[str] = typer.Option(None, "--slug"),
     sha: Optional[str] = typer.Option(None, "--sha"),
     model_id: Optional[str] = typer.Option(None, "--model"),
+    template_override: Optional[str] = typer.Option(None, "--template-override", help="Use task or native chat formatting."),
+    lora_r: Optional[str] = typer.Option(None, "--lora-r", help="Explicit LoRA rank; requires alpha and targets."),
+    lora_alpha: Optional[str] = typer.Option(None, "--lora-alpha", help="Explicit LoRA alpha; requires rank and targets."),
+    lora_targets: Optional[list[str]] = typer.Option(None, "--lora-target", help="Target module name; repeat for each target."),
     seed: int = typer.Option(42, "--seed", min=0, max=2147483647),
     recipe: Optional[str] = typer.Option(None, "--recipe", "-r", help="Recipe key (qwen, nemotron, llama, liquid)."),
     preset: Optional[str] = typer.Option(None, "--preset", "-p", help="Pre-built preset ID (e.g., qwen-lora-quick)."),
@@ -433,11 +492,13 @@ def cmd_jobs_plan(
     Examples:
       uv run train jobs plan --preset nemotron-lora-crm
       uv run train jobs plan --recipe llama --method dpo --budget 5 --json
+      uv run train jobs plan --preset qwen-small-doc-to-json-pilot --lora-r 16 --lora-alpha 32 --lora-target q_proj --lora-target v_proj --json
     """
     try:
         plan = _svc().plan_job(
             sha=sha, slug=slug, trackio_project=trackio_project,
             recipe_key=recipe, model_id=model_id, seed=seed,
+            template_override=template_override, lora_override=_lora_override(lora_r, lora_alpha, lora_targets),
             preset_id=preset,
             dataset_path=dataset,
             metric=metric,
@@ -470,6 +531,10 @@ def cmd_jobs_plan(
 def cmd_jobs_run(
     plan_id: Optional[str] = typer.Option(None, "--plan-id"),
     model_id: Optional[str] = typer.Option(None, "--model"),
+    template_override: Optional[str] = typer.Option(None, "--template-override", help="Use task or native chat formatting."),
+    lora_r: Optional[str] = typer.Option(None, "--lora-r", help="Explicit LoRA rank; requires alpha and targets."),
+    lora_alpha: Optional[str] = typer.Option(None, "--lora-alpha", help="Explicit LoRA alpha; requires rank and targets."),
+    lora_targets: Optional[list[str]] = typer.Option(None, "--lora-target", help="Target module name; repeat for each target."),
     seed: int = typer.Option(42, "--seed", min=0, max=2147483647),
     recipe: Optional[str] = typer.Option(None, "--recipe", "-r", help="Recipe key (qwen, nemotron, llama, liquid)."),
     preset: Optional[str] = typer.Option(None, "--preset", "-p", help="Pre-built preset ID."),
@@ -500,6 +565,7 @@ def cmd_jobs_run(
             plan = _svc().plan_job(
                 sha=sha, slug=slug, trackio_project=trackio_project,
                 recipe_key=recipe, model_id=model_id, seed=seed,
+                template_override=template_override, lora_override=_lora_override(lora_r, lora_alpha, lora_targets),
                 preset_id=preset,
                 dataset_path=dataset,
                 metric=metric,
@@ -524,6 +590,7 @@ def cmd_jobs_run(
         rec = _svc().submit_job(
             plan_id=plan_id,
             recipe_key=recipe, model_id=model_id, seed=seed,
+            template_override=template_override, lora_override=_lora_override(lora_r, lora_alpha, lora_targets),
             preset_id=preset,
             dataset_path=dataset,
             metric=metric,
@@ -715,6 +782,169 @@ def cmd_jobs_export(
 # ── Evaluation Commands ───────────────────────────────────────────────────
 
 
+@eval_app.command("task-select-baseline")
+def task_select_baseline(
+    pack: Path = typer.Option(..., "--pack", help="Seven-task pack directory."),
+    manifest_sha256: str = typer.Option(..., "--manifest-sha256", help="Separately frozen manifest SHA-256."),
+    predictions: Path = typer.Option(..., "--predictions", help="JSON mapping baseline names to selection predictions."),
+    as_json: bool = typer.Option(False, "--json", help="Output is always JSON."),
+) -> None:
+    """Rank supplied baselines on selection rows only; provenance is unverified.
+
+    Example: uv run train eval task-select-baseline --pack recipes/sql-query --manifest-sha256 SHA256 --predictions selection.json --json
+    """
+    from model_training.eval.task_commands import select_baseline
+    try:
+        result = select_baseline(pack, manifest_sha256, predictions)
+    except Exception as exc:
+        _fail(str(exc) if isinstance(exc, ValueError) else "Cannot read or evaluate task selection files.", as_json=as_json)
+    _emit(result, True)
+
+
+@eval_app.command("task-locked-score")
+def task_locked_score(
+    pack: Path = typer.Option(..., "--pack", help="Seven-task pack directory."),
+    manifest_sha256: str = typer.Option(..., "--manifest-sha256", help="Separately frozen manifest SHA-256."),
+    baseline: Path = typer.Option(..., "--baseline", help="JSON mapping locked IDs to baseline predictions."),
+    candidate: Path = typer.Option(..., "--candidate", help="JSON mapping locked IDs to candidate predictions."),
+    as_json: bool = typer.Option(False, "--json", help="Output is always JSON."),
+) -> None:
+    """Score paired locked predictions descriptively; this cannot establish a pilot pass.
+
+    Example: uv run train eval task-locked-score --pack recipes/sql-query --manifest-sha256 SHA256 --baseline before.json --candidate after.json --json
+    """
+    from model_training.eval.task_commands import score_locked
+    try:
+        result = score_locked(pack, manifest_sha256, baseline, candidate)
+    except Exception as exc:
+        _fail(str(exc) if isinstance(exc, ValueError) else "Cannot read or evaluate locked task files.", as_json=as_json)
+    _emit(result, True)
+
+
+@eval_app.command("heldout-select-baseline")
+def heldout_select_baseline(
+    manifest: Path = typer.Option(..., "--manifest", help="Frozen JSON manifest of input hashes."),
+    test: Path = typer.Option(..., "--test", help="Separate eval-only test set."),
+    train: Path = typer.Option(..., "--train", help="Training and selection dataset."),
+    test_groups: Path = typer.Option(..., "--test-groups", help="Test ID-to-family/groups JSON."),
+    train_groups: Path = typer.Option(..., "--train-groups", help="Training/selection ID-to-family/groups JSON."),
+    predictions: Path = typer.Option(..., "--predictions", help="JSON mapping candidate names to selection predictions."),
+    as_json: bool = typer.Option(False, "--json", help="Output is always JSON."),
+) -> None:
+    """Rank supplied baselines on selection rows; prediction provenance is unverified."""
+    from model_training.eval.portfolio import prepare
+    from model_training.eval.portfolio_commands import select
+    try:
+        prepared = prepare(manifest, test, train, test_groups, train_groups)
+        result = select(prepared, predictions)
+    except Exception as exc:
+        _fail(str(exc) if isinstance(exc, ValueError) else "Baseline selection failed", as_json=as_json)
+    _emit(result, True)
+
+
+@eval_app.command("heldout-score")
+def heldout_score(
+    manifest: Path = typer.Option(..., "--manifest", help="Frozen JSON manifest of metric and input SHA-256 hashes."),
+    test: Path = typer.Option(..., "--test", help="Separate eval-only JSONL or CSV test set."),
+    train: Path = typer.Option(..., "--train", help="Original training and selection dataset."),
+    test_groups: Path = typer.Option(..., "--test-groups", help="Test ID-to-family/groups JSON sidecar."),
+    train_groups: Path = typer.Option(..., "--train-groups", help="Training/selection ID-to-family/groups JSON sidecar."),
+    baseline: Path = typer.Option(..., "--baseline", help="JSON ID-to-prediction mapping."),
+    candidate: Path = typer.Option(..., "--candidate", help="JSON ID-to-prediction mapping."),
+    adapter: Optional[Path] = typer.Option(None, "--adapter", help="Optionally check adapter report and artifact integrity."),
+    baseline_selection: Optional[Path] = typer.Option(None, "--baseline-selection", help="Unverified selection report JSON."),
+    as_json: bool = typer.Option(False, "--json", help="Output is always JSON."),
+) -> None:
+    """Score paired predictions; selection reports and prediction provenance are unverified."""
+    from model_training.eval.portfolio import adapter_config, prepare, score_files
+    try:
+        prepared = prepare(manifest, test, train, test_groups, train_groups)
+        if adapter:
+            adapter_config(prepared, adapter)
+        if baseline_selection is None:
+            result = score_files(prepared, baseline, candidate)
+        else:
+            from model_training.eval.portfolio_commands import score
+            result = score(prepared, baseline, candidate, baseline_selection)
+    except Exception as exc:
+        _fail(str(exc) if isinstance(exc, ValueError) else "Held-out evaluation failed", as_json=as_json)
+    _emit(result, True)
+
+
+@eval_app.command("heldout-run")
+def heldout_run(
+    manifest: Path = typer.Option(..., "--manifest", help="Frozen JSON manifest of metric and input SHA-256 hashes."),
+    test: Path = typer.Option(..., "--test", help="Separate eval-only JSONL or CSV test set."),
+    train: Path = typer.Option(..., "--train", help="Original training and selection dataset."),
+    test_groups: Path = typer.Option(..., "--test-groups", help="Test ID-to-family/groups JSON sidecar."),
+    train_groups: Path = typer.Option(..., "--train-groups", help="Training/selection ID-to-family/groups JSON sidecar."),
+    adapter: Path = typer.Option(..., "--adapter", help="Local exported adapter directory."),
+    python: Optional[Path] = typer.Option(None, "--python", help="Python with local inference dependencies."),
+    baseline_selection: Optional[Path] = typer.Option(None, "--baseline-selection", help="Unverified selection report JSON."),
+    as_json: bool = typer.Option(False, "--json", help="Output is always JSON."),
+) -> None:
+    """Run offline pinned-base and adapter inference; selection reports are unverified."""
+    from model_training.eval.portfolio import generate, prepare
+    try:
+        prepared = prepare(manifest, test, train, test_groups, train_groups)
+        if baseline_selection is None:
+            result = generate(prepared, adapter, python=python)
+        else:
+            from model_training.eval.portfolio_commands import run
+            result = run(prepared, adapter, python, baseline_selection)
+    except Exception as exc:
+        _fail(str(exc) if isinstance(exc, ValueError) else "Held-out evaluation failed", as_json=as_json)
+    _emit(result, True)
+
+
+@eval_app.command("heldout-code")
+def heldout_code(
+    manifest: Path = typer.Option(..., "--manifest", help="Frozen JSON manifest of input SHA-256 hashes."),
+    test: Path = typer.Option(..., "--test", help="Separate eval-only api-snippets JSONL or CSV."),
+    train: Path = typer.Option(..., "--train", help="Original training and selection dataset."),
+    test_groups: Path = typer.Option(..., "--test-groups", help="Test ID-to-family/groups JSON sidecar."),
+    train_groups: Path = typer.Option(..., "--train-groups", help="Training/selection ID-to-family/groups JSON sidecar."),
+    baseline: Path = typer.Option(..., "--baseline", help="JSON ID-to-generated-code mapping."),
+    candidate: Path = typer.Option(..., "--candidate", help="JSON ID-to-generated-code mapping."),
+    image: str = typer.Option(..., "--image", help="Trusted local Docker image pinned by SHA-256 digest."),
+    as_json: bool = typer.Option(False, "--json", help="Output is always JSON."),
+) -> None:
+    """Explicitly run paired untrusted code in isolated containers; results are advisory."""
+    from model_training.eval.portfolio import _json, _read, prepare
+    from model_training.eval.portfolio_code import compare_predictions
+    try:
+        prepared = prepare(manifest, test, train, test_groups, train_groups)
+        result = compare_predictions(prepared, _json(_read(baseline)), _json(_read(candidate)), image=image)
+    except Exception as exc:
+        _fail(str(exc) if isinstance(exc, ValueError) else "Isolated code evaluation failed", as_json=as_json)
+    _emit(result, True)
+
+
+@eval_app.command("heldout-code-run")
+def heldout_code_run(
+    manifest: Path = typer.Option(..., "--manifest", help="Frozen JSON manifest of input SHA-256 hashes."),
+    test: Path = typer.Option(..., "--test", help="Separate eval-only api-snippets JSONL or CSV."),
+    train: Path = typer.Option(..., "--train", help="Original training and selection dataset."),
+    test_groups: Path = typer.Option(..., "--test-groups", help="Test ID-to-family/groups JSON sidecar."),
+    train_groups: Path = typer.Option(..., "--train-groups", help="Training/selection ID-to-family/groups JSON sidecar."),
+    adapter: Path = typer.Option(..., "--adapter", help="Local exported adapter directory."),
+    image: str = typer.Option(..., "--image", help="Trusted local Docker image pinned by SHA-256 digest."),
+    python: Optional[Path] = typer.Option(None, "--python", help="Python with local inference dependencies."),
+    as_json: bool = typer.Option(False, "--json", help="Output is always JSON."),
+) -> None:
+    """Run offline pinned-model inference, then explicitly test code in isolated containers."""
+    from model_training.eval.portfolio import infer, prepare
+    from model_training.eval.portfolio_code import compare_predictions
+    try:
+        prepared = prepare(manifest, test, train, test_groups, train_groups)
+        predictions, metadata = infer(prepared, adapter, python=python)
+        result = compare_predictions(prepared, predictions["baseline"], predictions["candidate"],
+                                     image=image, metadata=metadata)
+    except Exception as exc:
+        _fail(str(exc) if isinstance(exc, ValueError) else "Isolated code evaluation failed", as_json=as_json)
+    _emit(result, True)
+
+
 @eval_app.command("score")
 def cmd_eval_score(
     recipe: str = typer.Argument(..., help="Recipe key (qwen, nemotron, llama, liquid, inkling)."),
@@ -771,7 +1001,8 @@ app.add_typer(experiments_app, name="experiments")
 
 @experiments_app.command("sweep")
 def experiment_sweep(config: Path, paid: bool = typer.Option(False, "--paid"),
-                     approval: Optional[str] = typer.Option(None, "--approval")):
+                     approval: Optional[str] = typer.Option(None, "--approval"),
+                     as_json: bool = typer.Option(False, "--json", help="Output is always JSON.")):
     """Preview a YAML sweep. Repeat with approval and --paid to run or resume it."""
     import yaml
 
@@ -814,7 +1045,8 @@ def data_profile(recipe: str, dataset: Optional[Path] = None, method: MethodKind
     try:
         svc = _svc()
         path = svc.registry.dataset_path(recipe, method, dataset)
-        _emit(profile_rows(path, svc.registry.get(recipe).metric, method, tokenizer), True)
+        spec = svc.registry.get(recipe)
+        _emit(profile_rows(path, spec.metric, method, tokenizer, max(128, spec.generation_limit)), True)
     except Exception as exc:
         _fail(str(exc), as_json=True)
 

@@ -15,7 +15,10 @@ from model_training.core.models import RunRecord
 from model_training.eval import canonical, digest, load_rows
 
 
-def train_local(svc, recipe, model_id, revision, dataset, backend, method, epochs, python=None, seed=42):
+def train_local(
+    svc, recipe, model_id, revision, dataset, backend, method, epochs, python=None, seed=42, *,
+    template_override=None,
+):
     import re
 
     if not re.fullmatch("[a-f0-9]{40}", revision):
@@ -24,6 +27,19 @@ def train_local(svc, recipe, model_id, revision, dataset, backend, method, epoch
     if task.mode != "trainable":
         raise ValueError("Text training requires a trainable task")
     profile, settings = resolve(svc.registry, model_id or task.default_model or recipe, backend, method)
+    if template_override is not None:
+        if template_override not in ("task", "chat"):
+            raise ValueError("Unsupported prompt template")
+        settings.update(template=template_override, template_override=template_override)
+    elif any(
+        preset.template is not None and preset.template != settings["template"]
+        for preset in task.presets if preset.kind == "adapter"
+    ):
+        print(
+            f"No preset selected for local training; using model template '{settings['template']}'. "
+            "The local CLI cannot select a preset template.",
+            file=sys.stderr,
+        )
     rows = load_rows(svc.registry.dataset_path(recipe, method, dataset), task.metric, method=method)
     if any("image" in row for row in rows):
         raise ValueError("Text-only worker cannot consume images")

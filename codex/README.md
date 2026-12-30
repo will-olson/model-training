@@ -2,6 +2,8 @@
 
 Start with the [implementation log](updates/implementation.md), [verification record](artifacts/verification.json) and [sample sweep](artifacts/sweep.yaml). This directory contains shareable evidence and scripts. Private run receipts, datasets and adapters belong in the ignored runs directory.
 
+The [training job portfolio](artifacts/job-portfolio/README.md) records new task contracts, model forecasts, evaluation protocols and sanitized evidence separately from private runtime artifacts.
+
 ## Reproduce verification
 
 From the repository root, with uv, Node and Bash available, run
@@ -45,11 +47,12 @@ Course admission includes 23 hours of controller time and every child timeout. T
 
 ## Quick mode validation
 
-The Quick menu reads the same model profiles and recipe presets as the planner. Each adapter preset with an explicit `model_id` joins the menu. Use a unique preset ID and pick a realistic GPU, budget, timeout, epoch count and answer token limit. For new architectures, verify worker support before publishing a preset. External packs are configured separately in `catalog/external.yaml`.
+The Quick menu reads the same model profiles and recipe presets as the planner. Adapter presets with an explicit `model_id` join it unless marked `tier: pilot`; the numbered CLI can also browse pilot presets. Use a unique preset ID and pick a realistic GPU, budget, timeout, epoch count and answer token limit. For new architectures, verify worker support before publishing a preset. External packs are configured separately in `catalog/external.yaml`.
 
 - `uv run python codex/scripts/domain_jobs.py` regenerates the eight synthetic task fixtures. It overwrites their YAML, data and reference answers. Keep the pilot file only while the inputs match.
 - `bash codex/scripts/verify.sh --workers` tests scoring and plan resolution and performs one optimizer update per pairing on tiny random models. Those runs validate execution only.
 - In a worker environment with PyYAML, run `python codex/scripts/preflight.py qwen-small=/path/to/snapshot`. Supply more ID=directory arguments to check other cached snapshots. The [recorded checks](artifacts/domain-preflight.txt) cover six public model configurations, projection layers, tokenizers and token limits on all 96 rows per preset. Gated Llama still requires access and its own preflight.
+- To check new preset and locked rows without loading weights, run `PYTHONPATH=src:. uv run --no-project --with 'transformers==4.57.3' --with 'pydantic>=2.9,<3' --with 'pyyaml>=6,<7' --with 'jinja2>=3.1' --with 'sentencepiece==0.2.1' --with 'protobuf==6.33.5' python codex/scripts/tokenizer_fits.py --model qwen-small --revision MODEL_COMMIT --download`. Repeat for each model and pin its approved revision; repeat `--dataset PATH` to include additional JSONL files. This checks lengths, not GPU compatibility or quality.
 - With Chromium installed, run `PYTHONPATH=. uv run --extra dev --with playwright python codex/scripts/quick_browser.py`. The test uses a temporary store and a simulated Hub. It checks responsive widths, switching views, approval, export and repeat review.
 
 ### Repeat the Qwen3 device-command pilot

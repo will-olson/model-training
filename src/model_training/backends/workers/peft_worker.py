@@ -9,25 +9,29 @@ import sys
 from pathlib import Path
 
 # __EMBED_EVALUATION__
+# __EMBED_PROMPTS__
+# __EMBED_LORA_TARGETS__
 if __package__:
     from model_training.eval import digest, evaluate, load_rows, paired
+    from model_training.backends.workers.lora_targets import validate_lora_targets
+    from model_training.backends.workers.prompts import configure_prompt, encode_prompt
 
 
 def encode(tok, prompt: str) -> list[int]:
-    if getattr(tok, "_training_template", None) == "chat":
-        return tok.apply_chat_template([{"role": "user", "content": prompt}], tokenize=True, add_generation_prompt=True)
-    return tok.encode("### Task\n" + prompt + "\n### Answer\n", add_special_tokens=False)
+    return encode_prompt(tok, prompt)
 
 
-def batches(rows, tok, maxlen: int = 1024):
+def batches(rows, tok, maxlen: int = 1024, answer_limit: int = 128):
     examples = []
     if tok.eos_token_id is None:
         raise ValueError("Tokenizer needs an EOS token")
+    if not 1 <= answer_limit <= 256:
+        raise ValueError("Answer token limit must be between 1 and 256")
     for row in rows:
         head = encode(tok, row["prompt"])
         tail = tok.encode(row["target"], add_special_tokens=False) + [tok.eos_token_id]
-        if not head or len(head) + len(tail) > maxlen or len(tail) > 128:
-            raise ValueError("Example exceeds context (1024) or answer (128) token limit")
+        if not head or len(head) + len(tail) > maxlen or len(tail) > answer_limit:
+            raise ValueError(f"Example exceeds context ({maxlen}) or answer ({answer_limit}) token limit")
         if row["split"] == "train":
             examples.append((head + tail, [-100] * len(head) + tail))
     return examples
@@ -58,8 +62,10 @@ def train(model, tok, rows, config: dict, out: str | Path) -> dict:
     import transformers
     from peft import LoraConfig, get_peft_model
 
+    validate_lora_targets(model, config)
     model.requires_grad_(False)
-    examples = batches(rows, tok)
+    answer_limit = max(128, int(config.get("limit", 128)))
+    examples = batches(rows, tok, answer_limit=answer_limit)
     rng = random.Random(config.get("seed", 42))
     out_dir = Path(out)
     out_dir.mkdir(parents=True, exist_ok=False)
@@ -79,7 +85,8 @@ def train(model, tok, rows, config: dict, out: str | Path) -> dict:
         model = peft.prepare_model_for_kbit_training(model, use_gradient_checkpointing=False)
     if method == "dpo":
         rejected = batches(
-            [dict(r, target=r["rejected"]) for r in rows if r["split"] == "train"], tok
+            [dict(r, target=r["rejected"]) for r in rows if r["split"] == "train"], tok,
+            answer_limit=answer_limit,
         )
         examples = list(zip(examples, rejected))
 
@@ -132,6 +139,8 @@ def train(model, tok, rows, config: dict, out: str | Path) -> dict:
 
     print("Measuring fine-tuned adapter", flush=True)
     result = paired(base, assess(adapted))
+    if config["metric"] == "grounded":
+        result["warning"] += " Grounded checks are lexical diagnostics, not proof of factual correctness."
     result.update(
         config,
         loss=losses,
@@ -233,7 +242,7 @@ def base_model(config: dict):
 
     opts: dict = {"revision": config["revision"], "trust_remote_code": False}
     tok = AutoTokenizer.from_pretrained(config["model"], **opts)
-    tok._training_template = config.get("template", "task")
+    configure_prompt(tok, config)
     if config.get("method") == "qlora":
         from transformers import BitsAndBytesConfig
 
@@ -305,8 +314,9 @@ if __name__ == "__main__":
         config = json.loads((folder / "report.json").read_text(encoding="utf-8"))
         model, tok = base_model(config)
         prompt = sys.argv[3]
-        baseline_text = generate(model, tok, prompt)
-        adapter_text = generate(PeftModel.from_pretrained(model, str(folder)), tok, prompt)
+        limit = config.get("limit", 128)
+        baseline_text = generate(model, tok, prompt, limit)
+        adapter_text = generate(PeftModel.from_pretrained(model, str(folder)), tok, prompt, limit)
         print(json.dumps({"prompt": prompt, "baseline": baseline_text, "adapter": adapter_text}), flush=True)
     else:
         remote()

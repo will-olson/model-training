@@ -15,7 +15,7 @@ Operate this repository headlessly and safely across Claude Code, OpenAI Codex, 
    ```
    If `authenticated` is `false`, do NOT ask the user to paste their token into chat. Instruct them to either:
    - Run `uv run train ui` and paste the token into the **Connect HF Token** modal (which includes a 1-click prefilled fine-grained token link), or
-   - Run `read -rs "HF_TOKEN?HF token: " && printf '%s' "$HF_TOKEN" | uv run train auth set --stdin` in their terminal.
+   - Run `uv run train auth set --persist env` in a private terminal to save it for later processes. Without `--persist env`, `auth set` defaults to memory and its token disappears when the standalone command exits.
 2. Inspect available pre-built models and presets:
    ```bash
    uv run train recipes list --trainable-only --json

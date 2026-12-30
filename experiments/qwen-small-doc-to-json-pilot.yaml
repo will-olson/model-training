@@ -1,0 +1,26 @@
+# Selection only: compare candidates on pilot.jsonl eval rows, never locked.jsonl.
+# Preview: uv run train experiments sweep experiments/qwen-small-doc-to-json-pilot.yaml
+# Selection uses the worker's JSON-reference score, not the standalone task grader.
+# A selection score is not a pilot pass or evidence of locked-set improvement.
+recipe_key: doc-to-json
+budget_usd: 25.0
+selection_rule: worker_score
+candidates:
+  - model_id: qwen-small
+    preset_id: qwen-small-doc-to-json-pilot
+    method: lora
+    backend: peft
+    epochs: 2
+    minutes: 180
+    flavor: l4x1
+  - model_id: qwen-small
+    preset_id: qwen-small-doc-to-json-pilot
+    method: lora
+    backend: peft
+    epochs: 2
+    minutes: 180
+    flavor: l4x1
+    lora_override:
+      r: 16
+      alpha: 32
+      target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]

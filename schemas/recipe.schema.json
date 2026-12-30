@@ -14,6 +14,38 @@
           "default": null,
           "title": "Model Id"
         },
+        "template": {
+          "anyOf": [
+            {
+              "enum": [
+                "task",
+                "chat"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Template"
+        },
+        "tier": {
+          "anyOf": [
+            {
+              "enum": [
+                "quick",
+                "pilot"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tier"
+        },
         "id": {
           "title": "Id",
           "type": "string"
@@ -115,17 +147,51 @@
       "type": "object"
     }
   },
+  "anyOf": [
+    {
+      "properties": {
+        "repo": {
+          "pattern": "\\S",
+          "type": "string"
+        }
+      },
+      "required": [
+        "repo"
+      ]
+    },
+    {
+      "properties": {
+        "default_model": {
+          "pattern": "\\S",
+          "type": "string"
+        }
+      },
+      "required": [
+        "default_model"
+      ]
+    }
+  ],
   "properties": {
     "generation_limit": {
       "default": 128,
-      "maximum": 128,
+      "maximum": 256,
       "minimum": 1,
       "title": "Generation Limit",
       "type": "integer"
     },
+    "collection": {
+      "default": "general",
+      "enum": [
+        "general",
+        "stanford"
+      ],
+      "title": "Collection",
+      "type": "string"
+    },
     "default_model": {
       "anyOf": [
         {
+          "pattern": "^[a-z0-9][a-z0-9_-]*$",
           "type": "string"
         },
         {
@@ -145,6 +211,7 @@
       "type": "string"
     },
     "repo": {
+      "default": "",
       "title": "Repo",
       "type": "string"
     },
@@ -161,7 +228,10 @@
         "exact",
         "python",
         "json",
-        "crm"
+        "crm",
+        "sql",
+        "formula",
+        "grounded"
       ],
       "title": "Metric",
       "type": "string"
@@ -230,7 +300,6 @@
   "required": [
     "key",
     "name",
-    "repo",
     "logo",
     "domain",
     "metric",
