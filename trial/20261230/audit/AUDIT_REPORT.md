@@ -1,4 +1,66 @@
-## Re-audit 820a144 (`N5 | KR1.3`)
+## Re-audit b9f6f25 (`N5 | KR1.3`)
+
+**Target:** `b9f6f253d692caa5096828818173c285b9d67b05` (parent `1285fe4ff9f69a19e1ac413206e4784e65644fae`), audited in a separate clean export against `820a144`.
+
+**P1: SHIP-OK for Q1 alone**, using the `fa7bfa0` pin. **Full run: DO NOT SHIP.** All seven holds remain necessary. The recorded holds now make `gold_gate` and the quality report fail those families, but the training planner still plans them.
+
+**HOLD-REGRESSION: OPEN — partially fixed.** HOLD-ENFORCEMENT also remains open for the same reason.
+
+### HOLD-REGRESSION fix list
+
+| Item | Status | Evidence |
+|---|---|---|
+| 1. Queue and manifests record holds | **FIXED** | Q2–Q5 are `queue_status: HOLD`. All seven family manifests are `eligibility: hold_pending_reaudit`, including purchase orders, payroll stubs, and medical billing. Q1 remains READY. |
+| 2. Gate, quality report, and training planner refuse holds, with tests | **PARTIAL — NOT FIXED** | `gold_gate` exited 1 and failed exactly the seven held families, reason `manifest_hold(hold_pending_reaudit)`; it generated a matching quality report. `train jobs plan` exited 0 and created plans for Q2–Q5 and for purchase orders, payroll stubs, and medical billing, with no hold warning. Q1 also planned successfully. No tests for refusing holds were found for any of the three components. Both commits changed no files under `src/` or `tests/`. |
+| 3. Quality report shows seven as FAIL | **FIXED** | Committed and regenerated `QUALITY_REPORT.md` and `quality_report.json` show all seven as **FAIL**, and the other 13 families as PASS. |
+| 4. `pinned_p1_snapshot` reflects `fa7bfa0` | **FIXED** | Every queue entry records `fa7bfa05154ad6d0cf1f222a155cf958a904784e`. `07caf56` is retained as `earlier_p1_snapshot`. |
+
+Required remaining fix: make the `train jobs` planner refuse held families, and add refusal tests for `gold_gate`, the quality report, and the training planner. The current gate matches `eligibility` values beginning with lowercase `hold` or `ineligible`; it does not read the queue's `queue_status`.
+
+### Per-family pass/fail
+
+| Family | Changes since `820a144` | Targets changed | Strict gate | Previous reconstructed baseline | Fresh normalized baseline | Exact retrieval (`--exact`) | Label agreement, challenge | Leakage: exact prompt / pair / near-dup | Audit verdict |
+|---|---|---|---|---:|---:|---:|---:|---|---|
+| `kestrel_reconcile` | challenge, anchors, samples | no | FAIL (hold) | 0/300 | **300/300 = 100%** | 0/300 | 300/300 | 0 / 0 / 0 | **FAIL — BLOCKER-002; HOLD (blocked in gate, not in training planner)** |
+| `vespera_doc_to_json` | challenge, anchors, samples | no | FAIL (hold) | 0/300 | **300/300 = 100%** | 0/300 | 300/300 | 0 / 0 / 0 | **FAIL — BLOCKER-003; HOLD (blocked in gate, not in training planner)** |
+| `vespera_tools` | challenge, anchors, samples | no | FAIL (hold) | 163/300 = 54.33% | **300/300 = 100%** | 103/300 = 34.33% | 300/300 | 0 / 0 / 0 | **FAIL — BLOCKER-004; HOLD (blocked in gate, not in training planner)** |
+| `purchase_orders` | challenge, anchors | no | FAIL (hold) | 0/60 | **60/60 = 100%** | 0/60 | 60/60 | 0 / 0 / 0 | **FAIL — NEW-B; HOLD (blocked in gate, not in training planner)** |
+| `payroll_stubs` | challenge, anchors | no | FAIL (hold) | 0/60 | **60/60 = 100%** | 0/60 | 60/60 | 0 / 0 / 0 | **FAIL — NEW-B; HOLD (blocked in gate, not in training planner)** |
+| `insurance_claims` | challenge, anchors | no | FAIL (hold) | 0/60 | **60/60 = 100%** | 0/60 | 60/60 | 0 / 0 / 0 | **FAIL — NEW-B; HOLD (blocked in gate, not in training planner)** |
+| `medical_billing` | challenge, anchors | no | FAIL (hold) | 0/60 | **60/60 = 100%** | 0/60 | 60/60 | 0 / 0 / 0 | **FAIL — NEW-B; HOLD (blocked in gate, not in training planner)** |
+| `vespera_support` | no | no | PASS | — | — | previous result | previous result | previous result | **PASS — SHIP-OK for P1 alone** |
+| `support_escalation` | no | no | PASS | — | — | previous result | previous result | previous result | **PASS — eligible independently** |
+| `shipping_manifests` | no | no | PASS | — | — | previous result | previous result | previous result | **PASS — eligible independently** |
+| `reconciliation_messy` | no | no | PASS | — | — | previous result | previous result | previous result | **PASS — eligible independently** |
+| `tool_router` | no | no | PASS | — | — | previous result | previous result | previous result | **PASS — eligible independently** |
+| `lecture_advisor` | no | no | PASS | — | — | previous result | previous result | previous result | **PASS — eligible independently** |
+| `api_snippets` | no | no | PASS | — | — | previous result | previous result | previous result | **PASS — eligible independently** |
+| `sql_challenge` | no | no | PASS | — | — | previous result | previous result | previous result | **PASS — eligible independently** |
+| `mm_invoices` | no | no | PASS | — | — | previous result | previous result | previous result | **PASS — eligible independently** |
+| `mm_bank_statements` | no | no | PASS | — | — | previous result | previous result | previous result | **PASS — eligible independently** |
+| `mm_contracts_clauses` | no | no | PASS | — | — | previous result | previous result | previous result | **PASS — eligible independently** |
+| `mm_quarterly_reports` | no | no | PASS | — | — | previous result | previous result | previous result | **PASS — eligible independently** |
+| `mm_messy_tables` | no | no | PASS | — | — | previous result | previous result | previous result | **PASS — eligible independently** |
+
+### Changes and checks
+
+- Only evaluation **prompts** changed. Challenge prompt changes: kestrel 300/300, doc-to-json 300/300, tools 137/300, and 60/60 for each document family. In every changed split, all IDs and **targets are unchanged**. Training data is unchanged.
+- Kestrel added a leading note containing fake advice. Doc-to-json renamed `superseded draft` to `earlier worksheet` in its trailing note. Tools changed time phrases and the negated suspension phrase. The four document families renamed summary fields, insurance coverage labels, or medical line-item labels.
+- Fresh normalization in `generators/audit_independent/normalized_b9f6f25.py` reverses those prompt changes and calculates missing totals without using targets. It scores **100% on every challenge and every anchor set** of the seven families. The earlier `surface_baselines.py` scores tools at 150/300 and the other six at 0.
+- **Lift condition not met for any family.** No target was redesigned, the prompts still state the information needed to derive the answers, and every fresh baseline is above 70%. BLOCKER-002, BLOCKER-003, BLOCKER-004, and NEW-B remain open.
+- Independent API label checks agree on 1,800 train_eval + 300 challenge + 60 anchor rows for each of kestrel, doc-to-json, and tools. The fresh prompt-only extraction agrees on 540 train_eval + 60 challenge + 60 anchor rows for each document family.
+- Leakage: zero exact prompts, exact prompt-target pairs, near duplicates, and near-duplicate warnings across 9,120 train_eval, challenge, and anchor rows, plus 60 sample rows. All 63 indexed locked/eval source files match the target export.
+- Reproduce: `cd /workspace/mt-audit && python3 generators/audit_independent/normalized_b9f6f25.py <out-directory>`.
+
+### Snapshot
+
+All queue entries record data snapshot `1285fe4`. All 20 queue hashes match the actual files, current manifests, and `1285fe4`. **Q1 is still byte-identical to `fa7bfa0`**: quick `be4649ca97e1`, pilot `493e5694b2cf`, full `705012c2e69d`, and challenge `397584bc5f3b`. Q2–Q5 challenge files differ from `fa7bfa0`; their training files do not.
+
+QUEUE-002 remains resolved for offline planning; its nine planner and scorer tests passed.
+
+---
+
+## Historical: Re-audit 820a144 (`N5 | KR1.3`)
 
 **Target:** `820a1447f4c18b4c6d63230a8195613a5ef4d979` (parent `c73ef656306f3e2036f238942418a28e71676e65`), audited in a separate clean export. Compared with the previous audit at `1a619c8`.
 
