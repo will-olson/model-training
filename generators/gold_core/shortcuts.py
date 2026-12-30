@@ -17,21 +17,36 @@ def _ng3(text: str) -> set[tuple[str, str, str]]:
     return set(zip(w, w[1:], w[2:]))
 
 
-def eval_nn_ngram3(train_rows: list[dict[str, Any]], challenge_rows: list[dict[str, Any]], max_train: int = 1500) -> float:
-    tr_ng = [(_ng3(r["prompt"]), r["target"]) for r in train_rows[:max_train]]
+def eval_nn_ngram3(train_rows: list[dict[str, Any]], challenge_rows: list[dict[str, Any]]) -> float:
+    """Exact word 3-gram Jaccard nearest-neighbor retrieval over 100% of train rows (zero truncation)."""
+    if not train_rows or not challenge_rows:
+        return 0.0
+    tr_sets: list[tuple[int, str]] = []
+    inv: dict[tuple[str, str, str], list[int]] = {}
+    for idx, r in enumerate(train_rows):
+        s = _ng3(r["prompt"])
+        tr_sets.append((len(s), r["target"]))
+        for g in s:
+            inv.setdefault(g, []).append(idx)
     hits = 0
     for r in challenge_rows:
-        g = _ng3(r["prompt"])
+        q = _ng3(r["prompt"])
+        q_len = len(q)
+        if not q_len:
+            continue
+        inter_counts: dict[int, int] = {}
+        for g in q:
+            for ti in inv.get(g, ()):
+                inter_counts[ti] = inter_counts.get(ti, 0) + 1
         best_t, best_s = None, -1.0
-        for tg, tgt in tr_ng:
-            inter = len(g & tg)
-            if inter:
-                sc = inter / (len(g) + len(tg) - inter)
-                if sc > best_s:
-                    best_s, best_t = sc, tgt
+        for ti, inter in inter_counts.items():
+            t_len, tgt = tr_sets[ti]
+            sc = inter / (q_len + t_len - inter)
+            if sc > best_s:
+                best_s, best_t = sc, tgt
         if best_t == r["target"]:
             hits += 1
-    return round(hits / max(1, len(challenge_rows)), 4)
+    return round(hits / len(challenge_rows), 4)
 
 
 def eval_majority(train_rows: list[dict[str, Any]], challenge_rows: list[dict[str, Any]]) -> float:

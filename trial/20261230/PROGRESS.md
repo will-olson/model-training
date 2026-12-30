@@ -27,3 +27,8 @@
   1. Built Gold-Standard World->Solve->Render->Gate architecture documented in generators/ARCHITECTURE.md, single-source-of-truth YAML spec linter (generators/spec_lint.py, 4/4 specs pass with zero prose/table drift), generators/gold_core/(pipeline.py, shortcuts.py, migrated_private.py), and one-command gate CLI (python -m generators.gold_gate).
   2. Migrated all 3 previously-failing families (kestrel_reconcile, vespera_doc_to_json, vespera_tools) to World->Solve->Render with compositional surface-form holdouts, difficulty tiers (easy/medium/hard), distractors + contradicting-but-overridden fields, protected noise, per-row grounding/uniqueness/rederivation gates + quarantine/, 60-row gold_anchor_60.jsonl, and provenance.jsonl.
 - **Validation:** python -m generators.gold_gate PASS on kestrel_reconcile (max_shortcut=0.0%), vespera_doc_to_json (max_shortcut=0.0%), vespera_tools (max_shortcut=50.0% < 70%), 0 quarantined rows, 3/3 valid=True via train data validate.
+
+### 2026-12-30 05:15 PT — N1, N2 | KR1.1, KR1.4, KR4.1: Published full 10-family QUALITY_REPORT.md with exact full-train shortcut suite
+- **Done:** Upgraded eval_nn_ngram3 to an exact zero-truncation inverted trigram index over 100% of train rows and published full 10-family trial/20261230/QUALITY_REPORT.md (9/10 PASS, 1 FAIL sql_challenge recipe key; 3 migrated private families have 60-row gold anchors + provenance).
+- **Files:** generators/gold_core/shortcuts.py, trial/20261230/QUALITY_REPORT.md, trial/20261230/quality_report.json, trial/20261230/PROGRESS.md.
+- **Validation:** uv run --with-requirements generators/requirements.txt python -m generators.gold_gate --all (spec_lint 4/4 OK; kestrel_reconcile/vespera_doc_to_json/vespera_tools PASS with 0 quarantined rows).

@@ -1,5 +1,5 @@
 {
-  "generated_at_pt": "2026-12-30 05:13 PT",
+  "generated_at_pt": "2026-12-30 05:15 PT",
   "spec_lint": {
     "all_ok": true,
     "specs": {
@@ -27,6 +27,52 @@
   },
   "families": [
     {
+      "family": "kestrel_reconcile",
+      "recipe": "reconciliation-messy",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 1600,
+      "eval_rows": 200,
+      "challenge_rows": 300,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": true,
+      "has_gold_anchor": true
+    },
+    {
+      "family": "vespera_doc_to_json",
+      "recipe": "doc-to-json",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 1600,
+      "eval_rows": 200,
+      "challenge_rows": 300,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": true,
+      "has_gold_anchor": true
+    },
+    {
       "family": "vespera_tools",
       "recipe": "tool-router",
       "passed": true,
@@ -48,6 +94,169 @@
       "max_shortcut": 0.5,
       "has_provenance": true,
       "has_gold_anchor": true
+    },
+    {
+      "family": "vespera_support",
+      "recipe": "support-escalation",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 4000,
+      "eval_rows": 400,
+      "challenge_rows": 500,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.062,
+        "baselines_py_rule": 0.186,
+        "majority_baseline": 0.14,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.186,
+      "has_provenance": false,
+      "has_gold_anchor": false
+    },
+    {
+      "family": "support_escalation",
+      "recipe": "support-escalation",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 5000,
+      "eval_rows": 400,
+      "challenge_rows": 500,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.062,
+        "baselines_py_rule": 0.256,
+        "majority_baseline": 0.064,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.256,
+      "has_provenance": false,
+      "has_gold_anchor": false
+    },
+    {
+      "family": "reconciliation_messy",
+      "recipe": "reconciliation-messy",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 5000,
+      "eval_rows": 400,
+      "challenge_rows": 500,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": false,
+      "has_gold_anchor": false
+    },
+    {
+      "family": "tool_router",
+      "recipe": "tool-router",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 5000,
+      "eval_rows": 400,
+      "challenge_rows": 500,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.544,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.328,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.544,
+      "has_provenance": false,
+      "has_gold_anchor": false
+    },
+    {
+      "family": "lecture_advisor",
+      "recipe": "lecture-advisor",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 5000,
+      "eval_rows": 400,
+      "challenge_rows": 500,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": false,
+      "has_gold_anchor": false
+    },
+    {
+      "family": "api_snippets",
+      "recipe": "api-snippets",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 5000,
+      "eval_rows": 400,
+      "challenge_rows": 500,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": false,
+      "has_gold_anchor": false
+    },
+    {
+      "family": "sql_challenge",
+      "recipe": "sql-challenge",
+      "passed": false,
+      "reasons": [
+        "schema_validate_failed"
+      ],
+      "train_rows": 120,
+      "eval_rows": 40,
+      "challenge_rows": 400,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": false,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": false,
+      "has_gold_anchor": false
     }
   ]
 }
