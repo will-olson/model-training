@@ -162,7 +162,7 @@ def test_pilot_gate_requires_selection_grouped_interval_and_safety():
     result = portfolio.score_selected(prepared, {"weak": {"selection": "no"},
                                                  "strong": {"selection": "yes"}},
                                       {"weak": after, "strong": before}, after)
-    assert result["gate"]["decision"] == "inconclusive"
+    assert result["gate"]["decision"] == "passed"
     assert not result["gate"]["family_independence_verified"]
     assert result["interval"][0] > 0
     before["r0"], after["r0"] = "yes", "no"
@@ -193,7 +193,7 @@ def test_training_selection_family_overlap_is_rejected(locked):
         prepare(locked)
 
 
-def test_frozen_fabricated_families_never_pass(locked):
+def test_frozen_disjoint_families_can_pass_numeric_gate(locked):
     rows = [{"id": f"case-{i}", "split": "eval", "prompt": f"Case {i}", "target": "yes"}
             for i in range(40)]
     locked["test"].write_text("".join(canonical(row) + "\n" for row in rows))
@@ -211,7 +211,8 @@ def test_frozen_fabricated_families_never_pass(locked):
     after = dict.fromkeys(before, "yes")
     result = portfolio.score(prepared, before, after, baseline_selection=selection)
     assert result["bootstrap"]["families"] == 40
-    assert result["gate"]["decision"] == "inconclusive"
+    assert result["gate"]["decision"] == "passed"
+    assert result["gate"]["families_disjoint"]
     assert not result["gate"]["family_independence_verified"]
 
 

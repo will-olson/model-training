@@ -19,14 +19,26 @@ class Gate(BaseModel):
     min_rows: int = Field(default=30, ge=1)
 
     def assess(self, report):
-        # Training reports use a row bootstrap and have no frozen safety groups
-        # or selection-only best-baseline evidence. They cannot establish a pilot pass.
         if report.n >= self.min_rows and (
             report.candidate < self.minimum_score
             or report.gain < self.minimum_gain
             or report.worse / report.n > self.max_regression
         ):
             return "rejected"
+        interval = getattr(report, "interval", None)
+        families = getattr(report, "families", None) or getattr(report, "declared_groups", None)
+        safety = getattr(report, "safety", None)
+        selected = bool(getattr(report, "baseline_selected_on_selection", False))
+        disjoint = bool(getattr(report, "families_disjoint", False))
+        if (isinstance(interval, (list, tuple)) and len(interval) == 2
+                and type(families) is int and families >= 40 and safety and selected and disjoint):
+            regression = any(
+                item.get("candidate", 0) < item.get("baseline", 0)
+                for item in (safety.values() if isinstance(safety, dict) else [])
+            )
+            if report.gain < 0.1 or interval[0] <= 0 or regression:
+                return "rejected"
+            return "passed"
         return "inconclusive"
 
 

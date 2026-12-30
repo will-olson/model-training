@@ -9,14 +9,14 @@
     "train": 1200
   },
   "files_sha256": {
-    "stripe-v1-locked.jsonl": "65534a6a437df6c4d850bed676d127eb3e62cf1f08856e143b6394f3c2106b8d",
-    "stripe-v1-subgroups.json": "4ed36e3bc9768c9c8270942f5cecf716cd7cd420c76cee10976172b7b522b375",
-    "stripe-v1-training.jsonl": "193a2b4c0e176d0744a7df73c72205e44fe9e82e823a54322653b783f6026bc0"
+    "stripe-v1-locked.jsonl": "07e16414793a87097f4803c6ca36dff66549f914cd89ad224c650ceb3b997778",
+    "stripe-v1-subgroups.json": "8ad6815b28777c6c9026631a3c3b07bc69be0adf14c1174bda00db031ebd3982",
+    "stripe-v1-training.jsonl": "b61fd08679fd37d538a878726fd2d399490515c1e3dc130cfc432c5d04ab50a2"
   },
   "license": "Apache-2.0",
-  "limitations": "Only ten locked templates; opaque identifiers do not ensure semantic independence. Public synthetic data and repeated patterns limit generalization. Tokenizer profiling remains necessary.",
+  "limitations": "Synthetic invoice wording is narrower than live Stripe traffic. Tokenizer profiling remains necessary.",
   "selection_policy": "training.jsonl eval rows are selection only; locked.jsonl is excluded from training and selection.",
   "source": "Synthetic examples authored by codex/scripts/portfolio_jobs.py; no customer data or API calls.",
-  "split_method": "Manually distinct template families and entity namespaces per partition before generating variants.",
-  "version": "stripe-synthetic-v1"
+  "split_method": "Partition-specific template families and opaque identifiers.",
+  "version": "stripe-synthetic-v2"
 }

@@ -5,16 +5,15 @@ task: Clause extraction
 default_model: llama
 logo: task.svg
 metric: json
-goal: Match the JSON reference; execution graders are separate offline checks.
-note: 'Shared synthetic templates: Quick and Pilot are wiring checks, not valid pilot
-  evidence.'
+goal: Match the JSON quote list.
+note: Derived from theatticusproject/cuad-qa under CC-BY-4.0. CUAD creators make no
+  warranty about rights in the underlying contracts.
 generation_limit: 128
 presets:
 - id: llama-clause-extract-quick
   model_id: llama
   name: Clause extraction · llama · Quick
-  summary: Synthetic quick clause extraction wiring check, not valid for pilot evidence;
-    JSON reference scoring.
+  summary: Public quick clause extraction job; JSON reference scoring.
   tier: quick
   template: chat
   dataset: data.jsonl
@@ -25,8 +24,7 @@ presets:
 - id: llama-clause-extract-pilot
   model_id: llama
   name: Clause extraction · llama · Pilot
-  summary: Synthetic pilot clause extraction wiring check, not valid for pilot evidence;
-    JSON reference scoring.
+  summary: Public pilot clause extraction job; JSON reference scoring.
   tier: pilot
   template: chat
   dataset: pilot.jsonl
@@ -37,8 +35,7 @@ presets:
 - id: mistral-clause-extract-quick
   model_id: mistral
   name: Clause extraction · mistral · Quick
-  summary: Synthetic quick clause extraction wiring check, not valid for pilot evidence;
-    JSON reference scoring.
+  summary: Public quick clause extraction job; JSON reference scoring.
   tier: quick
   template: chat
   dataset: data.jsonl
@@ -49,8 +46,7 @@ presets:
 - id: mistral-clause-extract-pilot
   model_id: mistral
   name: Clause extraction · mistral · Pilot
-  summary: Synthetic pilot clause extraction wiring check, not valid for pilot evidence;
-    JSON reference scoring.
+  summary: Public pilot clause extraction job; JSON reference scoring.
   tier: pilot
   template: chat
   dataset: pilot.jsonl

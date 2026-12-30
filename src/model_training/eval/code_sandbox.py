@@ -142,14 +142,26 @@ def specification_for_portfolio_row(row: dict[str, Any]) -> TestSpecification:
     if not isinstance(row, dict) or not isinstance(row.get("id"), str):
         raise SandboxError("Invalid portfolio row")
     match = re.fullmatch(r"api-snippets-(train|eval)-([0-9]{3})", row["id"])
-    if not match or row.get("split") != match.group(1):
+    if match and row.get("split") == match.group(1):
+        split, index = match.groups()
+        return TestSpecification(
+            contract="portfolio_cursor_v1" if int(index) % 2 == 0 else "portfolio_guard_v1",
+            function=f"build_{split[0]}{index}",
+            resource=f"{split}_{index}",
+        )
+    prompt = row.get("prompt")
+    if row.get("split") not in {"train", "eval"} or not isinstance(prompt, str):
         raise SandboxError("Invalid portfolio row")
-    split, index = match.groups()
-    return TestSpecification(
-        contract="portfolio_cursor_v1" if int(index) % 2 == 0 else "portfolio_guard_v1",
-        function=f"build_{split[0]}{index}",
-        resource=f"{split}_{index}",
+    function = re.search(r"function named (fn_[0-9a-f]{8})", prompt)
+    resource = re.search(r"resource name (res_[0-9a-f]{8})", prompt)
+    if not function or not resource:
+        raise SandboxError("Invalid portfolio row")
+    contract = "portfolio_cursor_v1" if "argument named cursor" in prompt else (
+        "portfolio_guard_v1" if "argument named item_id" in prompt else None
     )
+    if contract is None:
+        raise SandboxError("Invalid portfolio row")
+    return TestSpecification(contract=contract, function=function.group(1), resource=resource.group(1))
 
 
 def _command(
@@ -245,11 +257,15 @@ def evaluate_code(
             raise SandboxError("Unsupported test specification")
         function = re.fullmatch(r"build_([te])([0-9]{3})", specification.function)
         resource = re.fullmatch(r"(train|eval)_([0-9]{3})", specification.resource)
-        if (
-            not function or not resource or function.group(1) != resource.group(1)[0]
-            or function.group(2) != resource.group(2)
-            or (int(function.group(2)) % 2 == 0) != (contract == "portfolio_cursor_v1")
-        ):
+        modern_function = re.fullmatch(r"fn_([0-9a-f]{8})", specification.function)
+        modern_resource = re.fullmatch(r"res_([0-9a-f]{8})", specification.resource)
+        legacy_ok = (
+            function and resource and function.group(1) == resource.group(1)[0]
+            and function.group(2) == resource.group(2)
+            and (int(function.group(2)) % 2 == 0) == (contract == "portfolio_cursor_v1")
+        )
+        modern_ok = modern_function and modern_resource and modern_function.group(1) == modern_resource.group(1)
+        if not legacy_ok and not modern_ok:
             raise SandboxError("Unsupported test specification")
         expected_cases = _PORTFOLIO_CASES[contract]
         details = {

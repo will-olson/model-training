@@ -96,7 +96,7 @@ def test_actual_pack_produces_paired_valid_datasets_without_network(pack, tmp_pa
     assert report["teacher"]["model"] == "offline/model"
     assert report["datasets_sha256"] == {"baseline.jsonl": sha(baseline), "teacher.jsonl": sha(teacher)}
     assert any("not model performance" in warning for warning in report["limitations"])
-    assert any("not semantically independent" in warning for warning in report["limitations"])
+    assert any("Family splits" in warning for warning in report["limitations"])
     assert not ({row["id"] for row in teacher_rows}
                 & {json.loads(line)["id"] for line in (pack / "locked.jsonl").read_text().splitlines()})
 

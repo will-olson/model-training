@@ -6,22 +6,51 @@ default_model: mistral
 logo: task.svg
 metric: python
 goal: Match the held-out reference using python scoring.
-note: Synthetic Quick wiring check, not a deployment evaluation.
+note: Family-disjoint synthetic data. Quick checks wiring; Pilot uses the locked family
+  split.
 generation_limit: 128
 presets:
-- id: mistral-api-snippets
+- id: mistral-api-snippets-quick
   model_id: mistral
-  name: Python request builders · mistral
+  name: Python request builders · mistral · Quick
   summary: Write an offline Python request-building function.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
   flavor: a100-large
   minutes: 45
   epochs: 2
-  budget_usd: 8.0
-- id: qwen-api-snippets
-  model_id: qwen
-  name: Python request builders · qwen
+  budget_usd: 12.0
+- id: mistral-api-snippets-pilot
+  model_id: mistral
+  name: Python request builders · mistral · Pilot
   summary: Write an offline Python request-building function.
+  tier: pilot
+  template: chat
+  dataset: pilot.jsonl
+  flavor: a100-large
+  minutes: 240
+  epochs: 2
+  budget_usd: 65.0
+- id: qwen-api-snippets-quick
+  model_id: qwen
+  name: Python request builders · qwen · Quick
+  summary: Write an offline Python request-building function.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
   flavor: l4x1
   minutes: 30
   epochs: 2
-  budget_usd: 3.0
+  budget_usd: 5.0
+- id: qwen-api-snippets-pilot
+  model_id: qwen
+  name: Python request builders · qwen · Pilot
+  summary: Write an offline Python request-building function.
+  tier: pilot
+  template: chat
+  dataset: pilot.jsonl
+  flavor: l4x1
+  minutes: 180
+  epochs: 2
+  budget_usd: 25.0

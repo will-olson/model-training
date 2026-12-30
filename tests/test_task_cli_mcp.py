@@ -53,7 +53,17 @@ def test_real_task_selection_and_locked_score_parity(task, tmp_path):
     assert report == tool(str(pack), digest, str(baseline), str(candidate))
     assert report["decision"] == "inconclusive" and report["n"] == 200
     assert any("unverified" in warning for warning in report["warnings"])
-    assert any("cannot establish" in warning for warning in report["warnings"])
+    selection_path = tmp_path / "selection-report.json"
+    selection_path.write_text(json.dumps(selected))
+    passed = CliRunner().invoke(app, [
+        "eval", "task-locked-score", *args, "--baseline", str(baseline),
+        "--candidate", str(candidate), "--baseline-selection", str(selection_path), "--json"
+    ])
+    assert passed.exit_code == 0, passed.output
+    scored = json.loads(passed.stdout)
+    locked_tool = mcp._tool_manager.get_tool("task_locked_score").fn
+    assert scored == locked_tool(str(pack), digest, str(baseline), str(candidate), str(selection_path))
+    assert scored["decision"] == "passed"
     assert not api.submitted_jobs
 
 

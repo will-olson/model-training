@@ -4,12 +4,12 @@
 seven-task tool-router pilot pack. It makes no model calls and requires an
 already exported local teacher-answer file. No credentials or GPU are needed.
 
-The pack is synthetic wiring data, **not valid pilot evidence**: organization
-groups are disjoint but scenarios and templates recur across splits. Hashes
-verify that supplied bytes match a manifest, not that references are correct,
-the manifest was frozen in advance, the teacher provenance is true, or the
-teacher has never seen held-out examples. Independently review and freeze the
-pack manifest digest before obtaining answers.
+The tool-router pack uses held-out template families. Teacher import keeps a
+teacher answer only when it passes the task grader. Hashes verify that supplied
+bytes match a manifest, not that references are correct, the manifest was
+frozen in advance, the teacher provenance is true, or the teacher has never
+seen held-out examples. Independently review and freeze the pack manifest
+digest before obtaining answers. No paid teacher calls are made.
 
 ## Input
 

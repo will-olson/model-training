@@ -1,0 +1,10 @@
+{
+  "metric": "json",
+  "safety_groups": [
+    "insufficient"
+  ],
+  "test_groups_sha256": "dd3efd24da340ca34f540c6e7283640c316dec3259e064372937a2b63ce0f63a",
+  "test_sha256": "a932d8ee5769b6233d246f9fa860fe244645c6bf7233dd70d02c1121dca4ec84",
+  "train_groups_sha256": "3d8121a6b5402d638c0b5f5855eedb47145a857aa765582c53ed66dfe14c3724",
+  "train_sha256": "0185cc0eef7b78e1a036437508b8c000ecd507cbcf630087270009c8eb689bf1"
+}

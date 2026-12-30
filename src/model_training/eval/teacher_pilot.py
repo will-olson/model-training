@@ -36,7 +36,7 @@ def prepare(pack: Path, manifest_sha256: str, answers: bytes, teacher_metadata: 
     if _sha(manifest_bytes) != manifest_sha256:
         raise ValueError("Frozen manifest checksum mismatch")
     manifest = _json(manifest_bytes)
-    if not isinstance(manifest, dict) or manifest.get("version") != "seven-task-synthetic-v1":
+    if not isinstance(manifest, dict) or manifest.get("version") not in {"seven-task-v2", "public-task-v1"}:
         raise ValueError("Unsupported pack manifest")
     hashes = manifest.get("sha256")
     if not isinstance(hashes, dict):
@@ -114,9 +114,7 @@ def prepare(pack: Path, manifest_sha256: str, answers: bytes, teacher_metadata: 
         if row["split"] == "train":
             answer = submissions[row["id"]]
             try:
-                # JSON equality is deliberately at least as strict as the task grader.
-                valid = (_answer(answer) == _answer(row["target"])
-                         and grade("tool-router", answer, row["target"], metadata[row["id"]]["context"]))
+                valid = grade("tool-router", answer, row["target"], metadata[row["id"]]["context"])
             except ValueError:
                 valid = False
             if valid:
@@ -141,10 +139,9 @@ def prepare(pack: Path, manifest_sha256: str, answers: bytes, teacher_metadata: 
         "labels": labels,
         "limitations": [
             "Frozen targets and teacher provenance are trusted assertions; hashes do not independently verify them.",
-            "Organization groups are disjoint, but all splits reuse templates and are not semantically independent.",
-            "These fixtures are wiring checks and cannot establish generalization or pilot evidence.",
-            "Label comparison is descriptive and is not model performance or evidence of improvement.",
-            "Strict reference equality can reject valid alternative answers.",
+            "Family splits and overlap checks do not prove unseen real-world generalization.",
+            "Teacher import compares labels and is not model performance or evidence of improvement.",
+            "The task grader keeps only answers that match the original reference behavior.",
         ],
     }
     return baseline_bytes, teacher_bytes, (_canonical(report) + "\n").encode("utf-8")

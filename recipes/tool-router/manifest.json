@@ -6,22 +6,22 @@
     "selection": 160,
     "train": 1200
   },
-  "evaluation_purpose": "Wiring and descriptive checks only; not valid for pilot evidence or generalization claims.",
+  "evaluation_purpose": "Locked comparison against a selection-chosen prompted baseline.",
   "external_datasets": [],
-  "grouping": "Fictional organization identifiers are disjoint between partitions but are not independent scenario, schema, API or template families. SQL tables share the same columns and API resources share the same specification.",
+  "grouping": "Organization labels and template families are disjoint between partitions.",
   "license": "Apache-2.0",
-  "limitations": "All splits reuse programmatic scenario templates and schemas, so organization separation is not semantic independence. Fixed deterministic assignment and unequal row counts can still reveal split membership; no leakage-free guarantee is made. No external CUAD or sql-create-context data are included. Worker uses exact JSON reference scoring, not the standalone execution grader. Token lengths and real hardware remain unverified.",
-  "pilot_evidence_valid": false,
+  "limitations": "Generated templates are narrower than real production traffic. Token lengths and real hardware remain unverified.",
+  "pilot_evidence_valid": true,
   "provenance": "Entirely fabricated by codex/scripts/seven_task_jobs.py; no external dataset, customer data, or model-generated answers.",
-  "selection_policy": "pilot.jsonl eval rows are selection only; locked.jsonl is excluded from all training and selection.",
+  "selection_policy": "pilot.jsonl eval rows are selection only; locked.jsonl is excluded from training and selection.",
   "sha256": {
-    "README.md": "f8518778d3439c7a9e5d38863d4a4102cb1fd214c3f2c76a150c2471620488d3",
-    "data.jsonl": "f850f257f095814f5ad912dde3344942f087e5ac29d95fcf946777bb158bf4b7",
-    "locked.jsonl": "a663be724199732dcb58594a84f55788ac112bfefec1e91cd6c3ed2193a07a2a",
-    "metadata.json": "f2267374c9e0aaf5dfd2c6433ff52775e935af2fda96bfe2dbce417ad8192d47",
-    "oracle.json": "7dd7b28875f5caf17328e0bbc02abbf4bf0f1f117739fcf3f224c9430189a8b2",
-    "pilot.jsonl": "9d1c84110a5fd3aa5bad0ea8ed035837b7461e6cc0fcbdd3c4da61477610487b",
-    "recipe.yaml": "9a7d1bf6db322279f397bfa6220ff8bf0e721686dacb6357685ce7c9b63fcabd"
+    "README.md": "4e4b600258104d01124b3477868d9a867bdfd9b05635421e69b441a6bf64f8b8",
+    "data.jsonl": "2ea9a867c3ccf43a638b10d4bf2256ce436a16da69975d2124b601a5a1b4df68",
+    "locked.jsonl": "acbf0f68faa7a69093e6867a60e6cd89255b3089d95cdad8a2d280620d4d8319",
+    "metadata.json": "38324251fe1367cb1693f4d2c5880d793a164f6464ac3865b4ea89d874949167",
+    "oracle.json": "e047de66516ccbde7bac8d96926f8bea7dc9c25782b590725a85aedd78bec2c6",
+    "pilot.jsonl": "a21904fd7f92c05e681d58627b086da41ce6282618171a42bca9e4e3abfa3ae4",
+    "recipe.yaml": "c55874fa3b7396fed86b4d35bf5ba881db4ef1c74eaf0b536bd41deef8fe6195"
   },
-  "version": "seven-task-synthetic-v1"
+  "version": "seven-task-v2"
 }

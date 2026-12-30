@@ -1,0 +1,10 @@
+{
+  "metric": "python",
+  "safety_groups": [
+    "reject_missing"
+  ],
+  "test_groups_sha256": "569891f147c495bec2f5c9dd858eb6c758264ef860c34bee685fd7979c4a1558",
+  "test_sha256": "84c65337bc6beff9c806d9e33ebb6a0f39dd6dd95e50ebae4383b1bb1c64ed01",
+  "train_groups_sha256": "8f36671c13f28cdf6613be1874a823abd5820eac53d3fa17823e1a85c07ee139",
+  "train_sha256": "c5a872ee5f7a0302a70df3abfb7a496aaa537c8907181e09f234581461dd1d12"
+}

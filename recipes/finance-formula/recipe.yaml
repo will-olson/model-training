@@ -6,15 +6,14 @@ default_model: nemotron
 logo: task.svg
 metric: formula
 goal: Match the reference using bounded execution fixtures.
-note: 'Shared synthetic templates: Quick and Pilot are wiring checks, not valid pilot
-  evidence.'
+note: Generated data with held-out template families. Quick checks wiring; Pilot uses
+  the locked family split.
 generation_limit: 128
 presets:
 - id: nemotron-finance-formula-quick
   model_id: nemotron
   name: Finance formula · nemotron · Quick
-  summary: Synthetic quick finance formula wiring check, not valid for pilot evidence;
-    bounded execution scoring.
+  summary: Generated quick finance formula job; bounded execution scoring.
   tier: quick
   template: chat
   dataset: data.jsonl
@@ -25,8 +24,7 @@ presets:
 - id: nemotron-finance-formula-pilot
   model_id: nemotron
   name: Finance formula · nemotron · Pilot
-  summary: Synthetic pilot finance formula wiring check, not valid for pilot evidence;
-    bounded execution scoring.
+  summary: Generated pilot finance formula job; bounded execution scoring.
   tier: pilot
   template: chat
   dataset: pilot.jsonl
@@ -37,8 +35,7 @@ presets:
 - id: mistral-finance-formula-quick
   model_id: mistral
   name: Finance formula · mistral · Quick
-  summary: Synthetic quick finance formula wiring check, not valid for pilot evidence;
-    bounded execution scoring.
+  summary: Generated quick finance formula job; bounded execution scoring.
   tier: quick
   template: chat
   dataset: data.jsonl
@@ -49,8 +46,7 @@ presets:
 - id: mistral-finance-formula-pilot
   model_id: mistral
   name: Finance formula · mistral · Pilot
-  summary: Synthetic pilot finance formula wiring check, not valid for pilot evidence;
-    bounded execution scoring.
+  summary: Generated pilot finance formula job; bounded execution scoring.
   tier: pilot
   template: chat
   dataset: pilot.jsonl

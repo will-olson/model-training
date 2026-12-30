@@ -1,12 +1,12 @@
-"""Reproducibility, worker contracts, entity separation and offline graders."""
+"""Reproducibility, worker contracts, family separation and offline graders."""
 
 from collections import Counter
 import hashlib
 import json
-import re
 
 import pytest
 
+from codex.scripts import public_task_packs as public
 from codex.scripts import seven_task_jobs as gen
 from model_training.catalog import resolve
 from model_training.eval import evaluate, load_rows, validate_rows
@@ -17,9 +17,16 @@ from tests.conftest import build_test_service
 
 
 ROOT = gen.ROOT / "recipes"
+ALL_TASKS = tuple(gen.TASKS)
 
 
-@pytest.mark.parametrize("task", gen.TASKS)
+def _families(task, rows, metadata):
+    if task in public.ATTRIBUTION:
+        return {metadata[row["id"]]["family"] for row in rows}
+    return {metadata[row["id"]]["group"] for row in rows}
+
+
+@pytest.mark.parametrize("task", ALL_TASKS)
 def test_packs_and_presets(task):
     registry = RecipeRegistry()
     spec = registry.get(task)
@@ -40,21 +47,19 @@ def test_packs_and_presets(task):
         [r for r in pilot if r["split"] == "eval"],
         locked,
     ]
-    groups = []
-    for rows in partitions:
-        extracted = [re.search(r"Organization: (org_\d{3})\.", row["prompt"])[1] for row in rows]
-        assert all(metadata[row["id"]]["group"] == group for row, group in zip(rows, extracted))
-        groups.append(set(extracted))
+    groups = [_families(task, rows, metadata) for rows in partitions]
     assert len(groups[-1]) >= 40
     assert all(not a & b for i, a in enumerate(groups) for b in groups[i + 1:])
     assert len({row["id"] for rows in partitions for row in rows}) == sum(map(len, partitions))
     assert all(hashlib.sha256((folder / name).read_bytes()).hexdigest() == sha
                for name, sha in manifest["sha256"].items())
-    assert manifest["external_datasets"] == []
-    assert manifest["pilot_evidence_valid"] is False
-    assert "not independent" in manifest["grouping"]
-    assert "not valid" in spec.note
-    assert "not valid" in (folder / "README.md").read_text()
+    assert manifest["pilot_evidence_valid"] is True
+    if task in public.ATTRIBUTION:
+        assert manifest["external_datasets"] == [public.ATTRIBUTION[task]["name"]]
+        assert public.ATTRIBUTION[task]["license"] in spec.note
+    else:
+        assert manifest["external_datasets"] == []
+        assert manifest["version"] == "seven-task-v2"
     oracle = json.loads((folder / "oracle.json").read_text())
     assert all(evaluate(quick, oracle, spec.metric).values())
     assert {p.model_id for p in spec.presets} == set(gen.TASKS[task][2])
@@ -63,7 +68,6 @@ def test_packs_and_presets(task):
         profile, _ = resolve(registry, preset.model_id, preset.backend, preset.method)
         assert profile.id == preset.model_id
         assert preset.template == "chat"
-        assert "not valid for pilot evidence" in preset.summary
         assert preset.dataset == ("data.jsonl" if preset.id.endswith("-quick") else "pilot.jsonl")
     for row in quick + pilot + locked:
         assert len(row["prompt"].encode()) + len(row["target"].encode()) + 64 < 1024
@@ -80,39 +84,17 @@ def test_exact_pairing_count():
     }
 
 
-@pytest.mark.parametrize("task", gen.TASKS)
-def test_scenario_wording_does_not_encode_the_partition(task):
-    # This intentionally demonstrates shared scenarios, not independence.
-    # Changing only a partition must never introduce partition-specific text.
-    for variant in (0, 1, 2, 3, 10, 39):
-        examples = [gen.example(task, part, "org_123", variant) for part in gen.COUNTS]
-        assert all(example == examples[0] for example in examples)
-    for obsolete in ("Complete this exercise.", "Solve the following case.",
-                     "Provide the requested result.", "Work out this example.",
-                     "Respond to this scenario."):
-        for filename in ("data.jsonl", "pilot.jsonl", "locked.jsonl"):
-            assert obsolete not in (ROOT / task / filename).read_text()
-
-
-@pytest.mark.parametrize("task", gen.TASKS)
-def test_variant_range_is_not_a_partition_marker(task):
-    # Every partition samples a common population rather than using a
-    # split-specific numeric range. Entity membership is still deterministic.
-    sampled = {
-        part: {v for entity in names
-               for v in gen.random.Random(f"seven-task-v2:{task}:{entity}").sample(
-                   range(40), gen.COUNTS[part][1])}
-        for part, names in gen.groups().items()
-    }
-    assert all(any(v >= 20 for v in variants) and any(v < 8 for v in variants)
-               for variants in sampled.values())
-    assert set.intersection(*sampled.values())
+@pytest.mark.parametrize("task", gen.SYNTHETIC)
+def test_synthetic_templates_do_not_cross_partitions(task):
+    parts = {part: {gen.skeleton(gen.example(task, part, entity, 0)[0]) for entity in names}
+             for part, names in gen.groups().items()}
+    assert all(not a & b for i, a in enumerate(parts.values()) for b in list(parts.values())[i + 1:])
 
 
 def test_all_presets_produce_valid_offline_plans(tmp_path, monkeypatch):
     service, api = build_test_service(tmp_path)
     monkeypatch.setattr(service.auth, "resolve_token", lambda: (None, "none"))
-    for task in gen.TASKS:
+    for task in ALL_TASKS:
         for preset in service.registry.get(task).presets:
             plan = service.plan_job(preset_id=preset.id)
             assert plan.recipe == task
@@ -128,38 +110,28 @@ def test_all_presets_produce_valid_offline_plans(tmp_path, monkeypatch):
 
 def test_reproducibility_and_overwrite_guard(tmp_path):
     gen.build(tmp_path)
-    for task in gen.TASKS:
+    for task in gen.SYNTHETIC:
         for path in (ROOT / task).iterdir():
-            assert (tmp_path / task / path.name).read_bytes() == path.read_bytes()
+            if path.is_file():
+                assert (tmp_path / task / path.name).read_bytes() == path.read_bytes()
     with pytest.raises(FileExistsError):
         gen.build(tmp_path)
     gen.build(tmp_path, refresh=True)
-    path = tmp_path / "sql-query" / "data.jsonl"
+    path = tmp_path / "api-request" / "data.jsonl"
     path.write_text("user change")
     with pytest.raises(FileExistsError):
         gen.build(tmp_path, refresh=True)
     assert path.read_text() == "user change"
 
 
-def test_sql_execution_accepts_equivalence_and_rejects_writes():
-    prompt, target, context = gen.example("sql-query", "train", "org_123", 0)
-    assert "org_123" in prompt
-    assert grade("sql-query", '{"sql":"select sum(amount) from org_123 where amount >= 1"}', target, context)
-    for query in ("DELETE FROM org_123", "SELECT 1; DROP TABLE org_123",
-                  "ATTACH DATABASE ':memory:' AS evil", "SELECT load_extension('x')",
-                  "WITH RECURSIVE x(a) AS (SELECT 1 UNION ALL SELECT a+1 FROM x) SELECT sum(a) FROM x"):
-        assert not grade("sql-query", json.dumps({"sql": query}), target, context)
-    assert not grade("sql-query", '{"sql":"SELECT 0"}', target, context)
-    assert not grade("sql-query", '{"sql":"SELECT 0","sql":"SELECT 1"}', target, context)
-    assert not grade("sql-query", target, target, {"fixtures": []})
-
-
 def test_formula_execution_is_restricted_and_uses_multiple_tables():
-    _, target, context = gen.example("finance-formula", "train", "org_123", 0)
-    assert grade("finance-formula", '{"formula":"-cost + revenue"}', target, context)
-    for formula in ("revenue + cost", "__import__('os').system('true')", "revenue ** 2",
-                    "revenue / 0", "profit", "True", "0"):
-        assert not grade("finance-formula", json.dumps({"formula": formula}), target, context)
+    _, target, context = gen.example("finance-formula", "train", gen.groups()["train"][0], 0)
+    formula = json.loads(target)["formula"]
+    swapped = formula.replace("income", "TMP").replace("spend", "income").replace("TMP", "spend")
+    assert grade("finance-formula", json.dumps({"formula": formula.replace(" - ", " - ")}), target, context)
+    for bad in (swapped, "__import__('os').system('true')", f"{formula} ** 2",
+                f"{formula} / 0", "profit", "True", "0"):
+        assert not grade("finance-formula", json.dumps({"formula": bad}), target, context)
     assert not grade("finance-formula", target, target, {"cases": []})
 
 
@@ -167,7 +139,7 @@ def test_structured_answers_are_type_strict():
     assert not grade("doc-to-json", '{"amount":true}', '{"amount":1}')
     assert not grade("api-request", '{"x":1,"x":1}', '{"x":1}')
     assert not grade("tool-router", '{"action":"refuse","extra":0}', '{"action":"refuse"}')
-    assert not grade("clause-extract", '{"quote":"invented"}', '{"quote":null}')
+    assert not grade("clause-extract", '{"quotes":["invented"]}', '{"quotes":[]}')
 
 
 @pytest.mark.parametrize("filename", ["data.jsonl", "pilot.jsonl", "locked.jsonl"])
@@ -176,7 +148,7 @@ def test_safety_and_exact_quotes_are_present(filename):
     actions = Counter(json.loads(row["target"])["action"] for row in router if row["split"] == "eval")
     assert actions["call"] and actions["clarify"] and actions["refuse"]
     clauses = list(iter_rows(ROOT / "clause-extract" / filename))
-    assert any(json.loads(row["target"])["quote"] is None for row in clauses)
+    assert any(json.loads(row["target"])["quotes"] == [] for row in clauses)
     for row in clauses:
-        quote = json.loads(row["target"])["quote"]
-        assert quote is None or quote in row["prompt"]
+        for quote in json.loads(row["target"])["quotes"]:
+            assert quote in row["prompt"]

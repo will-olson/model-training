@@ -16,9 +16,13 @@ def score_locked(
     manifest_sha256: str,
     baseline: str | Path,
     candidate: str | Path,
+    baseline_selection: str | Path | None = None,
 ):
-    """Score paired locked predictions; the result remains descriptive."""
+    """Score paired locked predictions and apply the pilot pass rule when selection is supplied."""
     prepared = task_locked.prepare(Path(pack), manifest_sha256)
     before = task_locked._json(Path(baseline).read_bytes())
     after = task_locked._json(Path(candidate).read_bytes())
-    return task_locked.score(prepared, before, after)
+    selection = None
+    if baseline_selection is not None:
+        selection = task_locked._json(Path(baseline_selection).read_bytes())
+    return task_locked.score(prepared, before, after, selection)

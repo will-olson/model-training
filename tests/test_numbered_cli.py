@@ -70,7 +70,7 @@ def test_filters_cli_mcp_same_and_no_registry_mutation(isolated):
     ])
     assert result.exit_code == 0, result.output
     cli = json.loads(result.stdout)
-    assert len(cli) == 1 and len(cli[0]["presets"]) == 1
+    assert len(cli) == 1 and len(cli[0]["presets"]) == 2
     server = create_mcp_server(svc)
     mcp = server._tool_manager.get_tool("list_recipes").fn(
         model="qwen-small", workflow="stripe-invoices"
@@ -116,7 +116,7 @@ def test_mcp_heldout_score_uses_same_evaluator(isolated, monkeypatch):
 def test_menu_validation_and_plan_commands_execute(isolated, monkeypatch):
     svc, _ = isolated
     monkeypatch.setattr(menu, "is_terminal", lambda: True)
-    spec, preset = svc.registry.find_preset("qwen-small-stripe-invoices")
+    spec, preset = svc.registry.find_preset("qwen-small-stripe-invoices-quick")
     selections = iter(["validate", "quote", None])
     monkeypatch.setattr(menu, "choose", lambda *args: next(selections))
     from click.testing import CliRunner as ClickRunner

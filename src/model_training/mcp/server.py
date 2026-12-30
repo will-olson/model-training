@@ -222,11 +222,12 @@ def create_mcp_server(service: TrainingService | None = None) -> FastMCP:
 
     @mcp.tool()
     def task_locked_score(
-        pack: str, manifest_sha256: str, baseline: str, candidate: str
+        pack: str, manifest_sha256: str, baseline: str, candidate: str,
+        baseline_selection: str | None = None,
     ) -> dict[str, Any]:
-        """Score locked predictions descriptively; results cannot establish a pilot pass."""
+        """Score locked predictions and apply the pilot pass rule when selection is supplied."""
         from model_training.eval.task_commands import score_locked
-        return score_locked(pack, manifest_sha256, baseline, candidate)
+        return score_locked(pack, manifest_sha256, baseline, candidate, baseline_selection)
 
     @mcp.tool()
     def heldout_select_baseline(

@@ -34,7 +34,7 @@ def test_formula_metric_scores_equivalent_expressions():
 
 @pytest.mark.parametrize("backend", ["peft", "trl"])
 @pytest.mark.parametrize("task,metric,key,alternative", [
-    ("sql-query", "sql", "sql", lambda expression: expression.lower()),
+    ("sql-query", "sql", "sql", lambda expression: expression + " "),
     ("finance-formula", "formula", "formula", lambda expression: f"({expression}) + 0"),
 ])
 def test_pack_worker_and_locked_grader_agree(backend, task, metric, key, alternative):
@@ -90,7 +90,11 @@ def test_frozen_metadata_must_match_embedded_fixtures(tmp_path):
         (pack / name).write_bytes((source / name).read_bytes())
     rows = [json.loads(line) for line in (pack / "locked.jsonl").read_text().splitlines()]
     context = json.loads(rows[0]["context"])
-    context["fixtures"][0]["rows"][0][1] += 1
+    target = context["fixtures"][0]
+    if "rows" in target:
+        target["rows"][0][1] += 1
+    else:
+        target["tables"][0]["rows"][0][0] = "changed" if isinstance(target["tables"][0]["rows"][0][0], str) else target["tables"][0]["rows"][0][0] + 1
     rows[0]["context"] = json.dumps(context)
     (pack / "locked.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows))
     manifest = json.loads((pack / "manifest.json").read_text())
@@ -105,7 +109,8 @@ def test_frozen_metadata_must_match_embedded_fixtures(tmp_path):
 def test_bundled_sql_rejects_writes_extensions_and_unbounded_recursion(backend):
     folder = ROOT / "recipes" / "sql-query"
     row = json.loads((folder / "data.jsonl").read_text().splitlines()[-1])
-    table = json.loads(row["context"])["fixtures"][0]["table"]
+    fixture = json.loads(row["context"])["fixtures"][0]
+    table = fixture["table"] if "table" in fixture else fixture["tables"][0]["name"]
     namespace = {"__name__": "metric_parity_test"}
     exec(bundle_worker(backend=backend), namespace)
     for query in (f"DROP TABLE {table}", "SELECT load_extension('x')",

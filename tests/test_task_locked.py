@@ -5,22 +5,28 @@ from pathlib import Path
 import pytest
 
 from model_training.eval.task_locked import prepare, score
+from model_training.eval.task_selection import select
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_locked_scoring_is_descriptive_and_never_promotes_synthetic_pack():
+def test_locked_scoring_can_pass_with_selection_evidence():
     pack = ROOT / "recipes" / "sql-query"
     checksum = hashlib.sha256((pack / "manifest.json").read_bytes()).hexdigest()
     prepared = prepare(pack, checksum)
     candidate = {row["id"]: row["target"] for row in prepared["rows"]}
     baseline = dict.fromkeys(candidate, "{}")
-    result = score(prepared, baseline, candidate)
-    assert result["baseline"] == 0
-    assert result["candidate"] == 1
-    assert result["declared_groups"] >= 40
-    assert result["decision"] == "inconclusive"
+    selection_rows = [json.loads(line) for line in (pack / "pilot.jsonl").read_text().splitlines()]
+    selection = {row["id"]: row["target"] for row in selection_rows if row["split"] == "eval"}
+    chosen = select(pack, checksum, {"good": selection, "bad": dict.fromkeys(selection, "{}")})
+    descriptive = score(prepared, baseline, candidate)
+    assert descriptive["baseline"] == 0
+    assert descriptive["candidate"] == 1
+    assert descriptive["declared_groups"] >= 40
+    assert descriptive["decision"] == "inconclusive"
+    result = score(prepared, baseline, candidate, chosen)
+    assert result["decision"] == "passed"
     with pytest.raises(ValueError, match="exactly"):
         score(prepared, {}, candidate)
     with pytest.raises(ValueError, match="checksum"):

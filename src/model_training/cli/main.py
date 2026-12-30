@@ -807,15 +807,16 @@ def task_locked_score(
     manifest_sha256: str = typer.Option(..., "--manifest-sha256", help="Separately frozen manifest SHA-256."),
     baseline: Path = typer.Option(..., "--baseline", help="JSON mapping locked IDs to baseline predictions."),
     candidate: Path = typer.Option(..., "--candidate", help="JSON mapping locked IDs to candidate predictions."),
+    baseline_selection: Optional[Path] = typer.Option(None, "--baseline-selection", help="Selection report from task-select-baseline."),
     as_json: bool = typer.Option(False, "--json", help="Output is always JSON."),
 ) -> None:
-    """Score paired locked predictions descriptively; this cannot establish a pilot pass.
+    """Score paired locked predictions and apply the pilot pass rule when selection evidence is supplied.
 
     Example: uv run train eval task-locked-score --pack recipes/sql-query --manifest-sha256 SHA256 --baseline before.json --candidate after.json --json
     """
     from model_training.eval.task_commands import score_locked
     try:
-        result = score_locked(pack, manifest_sha256, baseline, candidate)
+        result = score_locked(pack, manifest_sha256, baseline, candidate, baseline_selection)
     except Exception as exc:
         _fail(str(exc) if isinstance(exc, ValueError) else "Cannot read or evaluate locked task files.", as_json=as_json)
     _emit(result, True)

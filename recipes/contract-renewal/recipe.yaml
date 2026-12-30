@@ -6,22 +6,51 @@ default_model: llama
 logo: task.svg
 metric: json
 goal: Match the held-out reference using json scoring.
-note: Synthetic Quick wiring check, not a deployment evaluation.
+note: Family-disjoint synthetic data. Quick checks wiring; Pilot uses the locked family
+  split.
 generation_limit: 128
 presets:
-- id: llama-contract-renewal
+- id: llama-contract-renewal-quick
   model_id: llama
-  name: Contract renewal extraction · llama
+  name: Contract renewal extraction · llama · Quick
   summary: Extract renewal terms from text.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
   flavor: l4x1
   minutes: 30
   epochs: 2
-  budget_usd: 3.0
-- id: liquid-contract-renewal
+  budget_usd: 5.0
+- id: llama-contract-renewal-pilot
+  model_id: llama
+  name: Contract renewal extraction · llama · Pilot
+  summary: Extract renewal terms from text.
+  tier: pilot
+  template: chat
+  dataset: pilot.jsonl
+  flavor: l4x1
+  minutes: 180
+  epochs: 2
+  budget_usd: 25.0
+- id: liquid-contract-renewal-quick
   model_id: liquid
-  name: Contract renewal extraction · liquid
+  name: Contract renewal extraction · liquid · Quick
   summary: Extract renewal terms from text.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
   flavor: l4x1
   minutes: 30
   epochs: 2
-  budget_usd: 3.0
+  budget_usd: 5.0
+- id: liquid-contract-renewal-pilot
+  model_id: liquid
+  name: Contract renewal extraction · liquid · Pilot
+  summary: Extract renewal terms from text.
+  tier: pilot
+  template: chat
+  dataset: pilot.jsonl
+  flavor: l4x1
+  minutes: 180
+  epochs: 2
+  budget_usd: 25.0

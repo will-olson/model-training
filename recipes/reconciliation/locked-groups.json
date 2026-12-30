@@ -1,0 +1,1202 @@
+{
+  "02cc339f824a8c6a": {
+    "family": "locked-family-32",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "045151d8a7be42b5": {
+    "family": "locked-family-28",
+    "groups": [
+      "match"
+    ]
+  },
+  "05175e959633dea2": {
+    "family": "locked-family-32",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "07348507bb2dd418": {
+    "family": "locked-family-19",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "080a069781d7d9b6": {
+    "family": "locked-family-11",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "089eaefc152bded5": {
+    "family": "locked-family-48",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "0d0b15961326a369": {
+    "family": "locked-family-16",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "0e0313fe249faf58": {
+    "family": "locked-family-12",
+    "groups": [
+      "match"
+    ]
+  },
+  "0f48b9940a6f5f86": {
+    "family": "locked-family-33",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "1002fbe6533bf721": {
+    "family": "locked-family-01",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "143bbead0e471372": {
+    "family": "locked-family-13",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "151c104e72af9e6c": {
+    "family": "locked-family-48",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "153eb3a845b356b7": {
+    "family": "locked-family-31",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "153f34c2ebb63cf4": {
+    "family": "locked-family-31",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "155fc024a75b95cd": {
+    "family": "locked-family-16",
+    "groups": [
+      "match"
+    ]
+  },
+  "1595e59ecc0d5c8d": {
+    "family": "locked-family-35",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "15e56822f3124861": {
+    "family": "locked-family-46",
+    "groups": [
+      "match"
+    ]
+  },
+  "16d39322ff46aada": {
+    "family": "locked-family-40",
+    "groups": [
+      "match"
+    ]
+  },
+  "1767cf5ef089f0e2": {
+    "family": "locked-family-19",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "177357cbaa3030b2": {
+    "family": "locked-family-30",
+    "groups": [
+      "match"
+    ]
+  },
+  "17e59326ef67fdea": {
+    "family": "locked-family-15",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "1846d015780ad092": {
+    "family": "locked-family-39",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "18c715e3aad30a0d": {
+    "family": "locked-family-27",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "1f19544a057f4f69": {
+    "family": "locked-family-14",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "1f2fefd04c8c294a": {
+    "family": "locked-family-29",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "1fbdf2627fb6c616": {
+    "family": "locked-family-34",
+    "groups": [
+      "match"
+    ]
+  },
+  "2075cd3d240a66d0": {
+    "family": "locked-family-03",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "21d955537c63cfba": {
+    "family": "locked-family-25",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "22a0494e3cf9e32b": {
+    "family": "locked-family-30",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "2401f69bd391a0f0": {
+    "family": "locked-family-17",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "24b3d895da99cd9b": {
+    "family": "locked-family-23",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "24e805b90453b8e2": {
+    "family": "locked-family-20",
+    "groups": [
+      "match"
+    ]
+  },
+  "25f02df3a6d8f469": {
+    "family": "locked-family-43",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "25fedd1a5e55e787": {
+    "family": "locked-family-04",
+    "groups": [
+      "match"
+    ]
+  },
+  "264b7cbecfa35119": {
+    "family": "locked-family-29",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "26e8ca3af12d0e66": {
+    "family": "locked-family-03",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "2906bfc7706ee10e": {
+    "family": "locked-family-07",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "297ff7f695edfa73": {
+    "family": "locked-family-15",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "2a39aebe69c0c0da": {
+    "family": "locked-family-42",
+    "groups": [
+      "match"
+    ]
+  },
+  "2c123fd73d2c412a": {
+    "family": "locked-family-47",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "2c12fa62156cc304": {
+    "family": "locked-family-31",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "2e44bcc5014104e5": {
+    "family": "locked-family-23",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "2f74f7946728e5a0": {
+    "family": "locked-family-24",
+    "groups": [
+      "match"
+    ]
+  },
+  "30cc96e54da96485": {
+    "family": "locked-family-12",
+    "groups": [
+      "match"
+    ]
+  },
+  "31519389153743f5": {
+    "family": "locked-family-08",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "3236b487f3a7bd2c": {
+    "family": "locked-family-09",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "35d6c7c89d5ebbc2": {
+    "family": "locked-family-32",
+    "groups": [
+      "match"
+    ]
+  },
+  "36abb3e410c51e93": {
+    "family": "locked-family-17",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "39ad25d302789ba7": {
+    "family": "locked-family-38",
+    "groups": [
+      "match"
+    ]
+  },
+  "3a9a7a28f5cda945": {
+    "family": "locked-family-20",
+    "groups": [
+      "match"
+    ]
+  },
+  "3febe60ab26a6f7a": {
+    "family": "locked-family-21",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "40a7cbd5a668d939": {
+    "family": "locked-family-23",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "413f50a543265896": {
+    "family": "locked-family-32",
+    "groups": [
+      "match"
+    ]
+  },
+  "41c1ef4d0e6da664": {
+    "family": "locked-family-33",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "42b3cc5f116c429e": {
+    "family": "locked-family-46",
+    "groups": [
+      "match"
+    ]
+  },
+  "440e8f578350789c": {
+    "family": "locked-family-07",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "45a703824dd5df89": {
+    "family": "locked-family-23",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "4b634952e28f4f9b": {
+    "family": "locked-family-01",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "4c041f046b535329": {
+    "family": "locked-family-37",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "4f4ee970d438cc8b": {
+    "family": "locked-family-06",
+    "groups": [
+      "match"
+    ]
+  },
+  "4f6badd6a86a98ea": {
+    "family": "locked-family-16",
+    "groups": [
+      "match"
+    ]
+  },
+  "4fd74f667c97cbd7": {
+    "family": "locked-family-33",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "5151a065d80d4439": {
+    "family": "locked-family-29",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "5249f785b4209cda": {
+    "family": "locked-family-20",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "5254b36ac1395fdc": {
+    "family": "locked-family-43",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "5568b47b33ea3ef7": {
+    "family": "locked-family-28",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "55bf72979a1989ab": {
+    "family": "locked-family-14",
+    "groups": [
+      "match"
+    ]
+  },
+  "572b190d586f3416": {
+    "family": "locked-family-49",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "58040123479fc123": {
+    "family": "locked-family-47",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "5825f6496bf77d84": {
+    "family": "locked-family-24",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "582720048f7f1ef6": {
+    "family": "locked-family-02",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "5830bde54c158fca": {
+    "family": "locked-family-12",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "5849befcecb41e5b": {
+    "family": "locked-family-41",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "58832d21796427f1": {
+    "family": "locked-family-49",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "58d2523fd4c76b2f": {
+    "family": "locked-family-38",
+    "groups": [
+      "match"
+    ]
+  },
+  "5a528375066bf679": {
+    "family": "locked-family-26",
+    "groups": [
+      "match"
+    ]
+  },
+  "5b350a2f1078664e": {
+    "family": "locked-family-28",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "5c07324b4b6b6974": {
+    "family": "locked-family-18",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "5cdb89e17bdb0436": {
+    "family": "locked-family-01",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "5d56ee5bd6dbe770": {
+    "family": "locked-family-03",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "607d81e8b2749256": {
+    "family": "locked-family-45",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "615822e77f00bee1": {
+    "family": "locked-family-43",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "6636e65f534dcef7": {
+    "family": "locked-family-44",
+    "groups": [
+      "match"
+    ]
+  },
+  "66c83ec87e60ec14": {
+    "family": "locked-family-00",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "68e27cf84df8ca7e": {
+    "family": "locked-family-34",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "6ad29c1ca99f2435": {
+    "family": "locked-family-05",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "6b6ccbbd51f037cc": {
+    "family": "locked-family-37",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "6c0f33dd5ba35829": {
+    "family": "locked-family-49",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "6f5f213f375e39dd": {
+    "family": "locked-family-02",
+    "groups": [
+      "match"
+    ]
+  },
+  "6fb358b22704d7e5": {
+    "family": "locked-family-34",
+    "groups": [
+      "match"
+    ]
+  },
+  "71683f10442f8275": {
+    "family": "locked-family-17",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "717625c6307f8654": {
+    "family": "locked-family-21",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "71fa9b61a0847cf8": {
+    "family": "locked-family-38",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "7b2fdf3daebe3824": {
+    "family": "locked-family-22",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "7b536cf6fdad0038": {
+    "family": "locked-family-14",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "7c9ecaf19c081467": {
+    "family": "locked-family-46",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "7d3de48ba42a859d": {
+    "family": "locked-family-08",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "7e38160d91fbbf09": {
+    "family": "locked-family-30",
+    "groups": [
+      "match"
+    ]
+  },
+  "80e6bd97b2c78acb": {
+    "family": "locked-family-42",
+    "groups": [
+      "match"
+    ]
+  },
+  "814ba2f7ea1f746e": {
+    "family": "locked-family-49",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "83684e57b6526a48": {
+    "family": "locked-family-36",
+    "groups": [
+      "match"
+    ]
+  },
+  "850a29e2b2761d0a": {
+    "family": "locked-family-10",
+    "groups": [
+      "match"
+    ]
+  },
+  "85336da2540a04c8": {
+    "family": "locked-family-44",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "867113cc8eaadd2b": {
+    "family": "locked-family-25",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "87998455d769b216": {
+    "family": "locked-family-00",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "8a804c4bba80a590": {
+    "family": "locked-family-37",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "8abe48de6e1b2340": {
+    "family": "locked-family-47",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "8aecb34fba6b6fa6": {
+    "family": "locked-family-02",
+    "groups": [
+      "match"
+    ]
+  },
+  "8c6b363847b8e7e5": {
+    "family": "locked-family-21",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "8cb29b798ef99e65": {
+    "family": "locked-family-44",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "8e2f02481648c752": {
+    "family": "locked-family-04",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "8eae39e1f677e850": {
+    "family": "locked-family-39",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "9094c8934e56f42d": {
+    "family": "locked-family-26",
+    "groups": [
+      "match"
+    ]
+  },
+  "926693eefcd0bab9": {
+    "family": "locked-family-40",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "92e42d18cf42932d": {
+    "family": "locked-family-09",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "93d13e8067f0eaf5": {
+    "family": "locked-family-06",
+    "groups": [
+      "match"
+    ]
+  },
+  "957ff656df70dae0": {
+    "family": "locked-family-45",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "9ab3b02b3946a6b1": {
+    "family": "locked-family-35",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "9b4d7f93f309d0b2": {
+    "family": "locked-family-18",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "9b6e790eafa2867b": {
+    "family": "locked-family-25",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "9ce57d536d29c702": {
+    "family": "locked-family-01",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "9d3b866802759d14": {
+    "family": "locked-family-18",
+    "groups": [
+      "match"
+    ]
+  },
+  "9d76b84ef845f9d7": {
+    "family": "locked-family-36",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "9ea4cfc020120c7d": {
+    "family": "locked-family-39",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "9ea878a670c5a1f5": {
+    "family": "locked-family-09",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "a1992edbe577f982": {
+    "family": "locked-family-42",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "a2029b7dcc0a5393": {
+    "family": "locked-family-24",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "a30b383adef6c41e": {
+    "family": "locked-family-38",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "a5a031d251d209e9": {
+    "family": "locked-family-22",
+    "groups": [
+      "match"
+    ]
+  },
+  "a5c2dd69b9e5bfb0": {
+    "family": "locked-family-27",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "a8dfea233f020a04": {
+    "family": "locked-family-14",
+    "groups": [
+      "match"
+    ]
+  },
+  "a985646d86dc9b4d": {
+    "family": "locked-family-35",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "aaf426d53a4f8adc": {
+    "family": "locked-family-11",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "ab3daa402274ad4a": {
+    "family": "locked-family-18",
+    "groups": [
+      "match"
+    ]
+  },
+  "ab6d3bf5b50cca4a": {
+    "family": "locked-family-04",
+    "groups": [
+      "match"
+    ]
+  },
+  "ace7d75e6ce565df": {
+    "family": "locked-family-10",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "af3c2b2a220779e8": {
+    "family": "locked-family-27",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "b058eb4e9209157f": {
+    "family": "locked-family-27",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "b1487e96f7fd1c0e": {
+    "family": "locked-family-02",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "b292f329e03d51d9": {
+    "family": "locked-family-36",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "b70883e51af6742f": {
+    "family": "locked-family-15",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "b9e467e78b0ce6b0": {
+    "family": "locked-family-11",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "b9f2c7e32f835dbd": {
+    "family": "locked-family-16",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "ba0f0bd073d9be02": {
+    "family": "locked-family-04",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "bf322d0cc243feae": {
+    "family": "locked-family-13",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "c06d569ffbebf2c0": {
+    "family": "locked-family-41",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "c490b40e4f8177e7": {
+    "family": "locked-family-06",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "c7ffb41abbbea4e8": {
+    "family": "locked-family-00",
+    "groups": [
+      "match"
+    ]
+  },
+  "cadaeace66e0ebf4": {
+    "family": "locked-family-17",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "cb75d3d15d039f1f": {
+    "family": "locked-family-26",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "cc2513592ee69dbe": {
+    "family": "locked-family-41",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "cd1674b9960d8892": {
+    "family": "locked-family-40",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "cd53fee05442c910": {
+    "family": "locked-family-33",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "cd57b823c9b3ba24": {
+    "family": "locked-family-42",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "cd74cfb50aa66b15": {
+    "family": "locked-family-10",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "cd88778f1f80f6d4": {
+    "family": "locked-family-19",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "ced519c403a200ee": {
+    "family": "locked-family-05",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "cf949eb98af446af": {
+    "family": "locked-family-09",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "cfda24e856e05cf8": {
+    "family": "locked-family-22",
+    "groups": [
+      "match"
+    ]
+  },
+  "d076bbac67cd71ce": {
+    "family": "locked-family-39",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "d3592454ea6159d2": {
+    "family": "locked-family-08",
+    "groups": [
+      "match"
+    ]
+  },
+  "d3f366f885f8e229": {
+    "family": "locked-family-35",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "d4f9e82b3c11255d": {
+    "family": "locked-family-46",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "d55ddbf1fa399783": {
+    "family": "locked-family-05",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "d570d49606820314": {
+    "family": "locked-family-10",
+    "groups": [
+      "match"
+    ]
+  },
+  "d7d438bc69aacdb2": {
+    "family": "locked-family-31",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "d8715da8c7b7f0ef": {
+    "family": "locked-family-34",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "d9aeb3b8872fe2b6": {
+    "family": "locked-family-11",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "da7f2b1e5b449a9f": {
+    "family": "locked-family-26",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "ddd2429c7e715f01": {
+    "family": "locked-family-45",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "e0922e43a7fdae46": {
+    "family": "locked-family-05",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "e4f40f50ac78dbbc": {
+    "family": "locked-family-03",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "e55d3d8f88dfb3fe": {
+    "family": "locked-family-08",
+    "groups": [
+      "match"
+    ]
+  },
+  "e5dd580ed504d733": {
+    "family": "locked-family-37",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "e6684641f42c0b5c": {
+    "family": "locked-family-12",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "e7102f68478bbcb6": {
+    "family": "locked-family-13",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "e713c6098b8f1f60": {
+    "family": "locked-family-07",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "e78ce74bc4020cb0": {
+    "family": "locked-family-24",
+    "groups": [
+      "match"
+    ]
+  },
+  "e7e4fbe78fb968bb": {
+    "family": "locked-family-19",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "e807c0ec274a400c": {
+    "family": "locked-family-44",
+    "groups": [
+      "match"
+    ]
+  },
+  "e99a58ee85a39139": {
+    "family": "locked-family-30",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "ea43902105056e75": {
+    "family": "locked-family-40",
+    "groups": [
+      "match"
+    ]
+  },
+  "eb12e251f701f03c": {
+    "family": "locked-family-29",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "eb1cb3bc4ab92d57": {
+    "family": "locked-family-43",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "eb930ce9c6654e18": {
+    "family": "locked-family-13",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "ec48ff0548140453": {
+    "family": "locked-family-06",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "ecfe9d5433b1f29a": {
+    "family": "locked-family-25",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "ed9a1f488bb840dd": {
+    "family": "locked-family-20",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "ee5d3ce60d5f38d5": {
+    "family": "locked-family-15",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "f053deb4e5f9ad83": {
+    "family": "locked-family-36",
+    "groups": [
+      "match"
+    ]
+  },
+  "f43f37ec49ba3e88": {
+    "family": "locked-family-21",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "f72a3edffcd1d777": {
+    "family": "locked-family-41",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "f76c6e3b22d7802f": {
+    "family": "locked-family-28",
+    "groups": [
+      "match"
+    ]
+  },
+  "f7c26090a1d7f5e7": {
+    "family": "locked-family-00",
+    "groups": [
+      "match"
+    ]
+  },
+  "f85d5dcb49b85cad": {
+    "family": "locked-family-47",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "f91aaf7f99a998f4": {
+    "family": "locked-family-48",
+    "groups": [
+      "match"
+    ]
+  },
+  "fc1d731535bfaddc": {
+    "family": "locked-family-48",
+    "groups": [
+      "match"
+    ]
+  },
+  "fce54d7afa4f7c95": {
+    "family": "locked-family-22",
+    "groups": [
+      "mismatch"
+    ]
+  },
+  "fef53a7aa011b46d": {
+    "family": "locked-family-45",
+    "groups": [
+      "insufficient"
+    ]
+  },
+  "ff8edb8600a4fe14": {
+    "family": "locked-family-07",
+    "groups": [
+      "mismatch"
+    ]
+  }
+}

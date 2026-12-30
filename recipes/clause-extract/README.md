@@ -1,7 +1,8 @@
 # Clause extraction
 
-Fictional, generator-authored Apache-2.0 data; no external datasets or real records. See manifest.json for provenance, hashes and limitations.
+Derived from [theatticusproject/cuad-qa](https://huggingface.co/datasets/theatticusproject/cuad-qa) at revision `d9c4ee0250ae2eb97bdb5b50773ab14ea62d0631`, license CC-BY-4.0.
 
-`data.jsonl` is Quick (64 train/32 eval); `pilot.jsonl` is Pilot-sized (1,200 train/160 selection); `locked.jsonl` contains 200 held-out rows. These are wiring fixtures, not a valid pilot evaluation. `metadata.json` maps neutral IDs to fictional entity labels and trusted grading fixtures; these labels are not independent scenario or template families.
+The Atticus Project; Hendrycks, Burns, Chen and Ball, CUAD (2021). CUAD creators make no warranty about rights in the underlying contracts.
 
-Presets use the existing worker's exact JSON-reference metric. `model_training.eval.task_graders.grade(task, prediction, target, context)` is a separate offline check; SQL and formula answers are executed against the row's trusted `context` from metadata. It is not integrated into worker scoring. All partitions reuse scenario templates and schemas; the declared entities do not establish independence. **These packs are not valid for pilot evidence or claims of generalization.** Randomized identifiers and hashes do not fix that. Tokenizer and real GPU execution remain unverified. Orchestrator is research-and-development only.
+Quick uses `data.jsonl` (64/32). Pilot training and selection use `pilot.jsonl`. `locked.jsonl` is held out by source family: database schema or contract.
+Targets list every exact quote present in the excerpt, or an empty list when the clause is absent.

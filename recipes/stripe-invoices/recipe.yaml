@@ -6,30 +6,73 @@ default_model: qwen
 logo: task.svg
 metric: json
 goal: Match the held-out reference using json scoring.
-note: Synthetic Quick wiring check, not a deployment evaluation.
+note: Family-disjoint synthetic data. Quick checks wiring; Pilot uses the locked family
+  split.
 generation_limit: 128
 presets:
-- id: qwen-stripe-invoices
+- id: qwen-stripe-invoices-quick
   model_id: qwen
-  name: Stripe invoice read · qwen
+  name: Stripe invoice read · qwen · Quick
   summary: Produce an offline Stripe invoice-read action.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
   flavor: l4x1
   minutes: 30
   epochs: 2
-  budget_usd: 3.0
-- id: qwen-small-stripe-invoices
+  budget_usd: 5.0
+- id: qwen-stripe-invoices-pilot
+  model_id: qwen
+  name: Stripe invoice read · qwen · Pilot
+  summary: Produce an offline Stripe invoice-read action.
+  tier: pilot
+  template: chat
+  dataset: stripe-v1-training.jsonl
+  flavor: l4x1
+  minutes: 180
+  epochs: 2
+  budget_usd: 25.0
+- id: qwen-small-stripe-invoices-quick
   model_id: qwen-small
-  name: Stripe invoice read · qwen-small
+  name: Stripe invoice read · qwen-small · Quick
   summary: Produce an offline Stripe invoice-read action.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
   flavor: l4x1
   minutes: 30
   epochs: 2
-  budget_usd: 3.0
-- id: orchestrator-stripe-invoices
-  model_id: orchestrator
-  name: Stripe invoice read · orchestrator
+  budget_usd: 5.0
+- id: qwen-small-stripe-invoices-pilot
+  model_id: qwen-small
+  name: Stripe invoice read · qwen-small · Pilot
   summary: Produce an offline Stripe invoice-read action.
+  tier: pilot
+  template: chat
+  dataset: stripe-v1-training.jsonl
+  flavor: l4x1
+  minutes: 180
+  epochs: 2
+  budget_usd: 25.0
+- id: orchestrator-stripe-invoices-quick
+  model_id: orchestrator
+  name: Stripe invoice read · orchestrator · Quick
+  summary: Produce an offline Stripe invoice-read action.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
   flavor: a100-large
   minutes: 45
   epochs: 2
-  budget_usd: 8.0
+  budget_usd: 12.0
+- id: orchestrator-stripe-invoices-pilot
+  model_id: orchestrator
+  name: Stripe invoice read · orchestrator · Pilot
+  summary: Produce an offline Stripe invoice-read action.
+  tier: pilot
+  template: chat
+  dataset: stripe-v1-training.jsonl
+  flavor: a100-large
+  minutes: 240
+  epochs: 2
+  budget_usd: 65.0

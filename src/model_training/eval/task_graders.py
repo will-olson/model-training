@@ -11,11 +11,17 @@ from collections import Counter
 from fractions import Fraction
 import json
 import math
+import re
 import sqlite3
 
 from .graders import canonical, strict_json_loads
 
 TASK_METRICS = {"sql": "sql-query", "formula": "finance-formula", "grounded": "lecture-grounded"}
+_SQL_TYPES = {"INTEGER", "REAL", "TEXT"}
+_SQL_FUNCS = {
+    "count", "sum", "min", "max", "avg", "lower", "upper", "coalesce",
+    "abs", "length", "round", "substr", "trim",
+}
 
 
 def _object(text: str) -> dict:
@@ -25,30 +31,103 @@ def _object(text: str) -> dict:
     return obj
 
 
+def _legacy_sql_fixture(fixture):
+    if not isinstance(fixture, dict) or set(fixture) != {"table", "rows"}:
+        return None
+    table, rows = fixture["table"], fixture["rows"]
+    if (not isinstance(table, str) or not table.isascii() or not table.isidentifier()
+            or len(table) > 64 or table.casefold().startswith("sqlite_")
+            or not isinstance(rows, list) or not 1 <= len(rows) <= 32):
+        raise ValueError("Invalid SQL fixture")
+    for row in rows:
+        if (not isinstance(row, list) or len(row) != 3 or not isinstance(row[0], str)
+                or len(row[0]) > 128 or any(type(v) is not int or abs(v) > 10**9 for v in row[1:])):
+            raise ValueError("Invalid SQL fixture row")
+    return {
+        "tables": [{
+            "name": table,
+            "columns": [
+                {"name": "item", "type": "TEXT"},
+                {"name": "amount", "type": "INTEGER"},
+                {"name": "quantity", "type": "INTEGER"},
+            ],
+            "rows": rows,
+        }]
+    }
+
+
+def _public_sql_fixture(fixture):
+    if not isinstance(fixture, dict) or set(fixture) != {"tables"}:
+        raise ValueError("Invalid SQL fixture")
+    tables = fixture["tables"]
+    if not isinstance(tables, list) or not 1 <= len(tables) <= 4:
+        raise ValueError("Invalid SQL fixture")
+    names, normalized = set(), []
+    for table in tables:
+        if not isinstance(table, dict) or set(table) != {"name", "columns", "rows"}:
+            raise ValueError("Invalid SQL fixture")
+        name, columns, rows = table["name"], table["columns"], table["rows"]
+        if (not isinstance(name, str) or not name.isascii() or not name.isidentifier()
+                or len(name) > 64 or name.casefold().startswith("sqlite_")
+                or name.casefold() in names
+                or not isinstance(columns, list) or not 1 <= len(columns) <= 8
+                or not isinstance(rows, list) or not 1 <= len(rows) <= 32):
+            raise ValueError("Invalid SQL fixture")
+        names.add(name.casefold())
+        seen_columns = set()
+        parsed_columns = []
+        for column in columns:
+            if (not isinstance(column, dict) or set(column) != {"name", "type"}
+                    or not isinstance(column["name"], str) or not column["name"].isascii()
+                    or not column["name"].isidentifier() or len(column["name"]) > 64
+                    or column["name"].casefold() in seen_columns
+                    or column["type"] not in _SQL_TYPES):
+                raise ValueError("Invalid SQL fixture")
+            seen_columns.add(column["name"].casefold())
+            parsed_columns.append(column)
+        parsed_rows = []
+        for row in rows:
+            if not isinstance(row, list) or len(row) != len(parsed_columns):
+                raise ValueError("Invalid SQL fixture row")
+            parsed = []
+            for value, column in zip(row, parsed_columns):
+                if column["type"] == "TEXT":
+                    if not isinstance(value, str) or len(value) > 128:
+                        raise ValueError("Invalid SQL fixture row")
+                elif column["type"] == "INTEGER":
+                    if type(value) is not int or abs(value) > 10**9:
+                        raise ValueError("Invalid SQL fixture row")
+                elif type(value) not in (int, float) or not math.isfinite(value) or abs(value) > 10**9:
+                    raise ValueError("Invalid SQL fixture row")
+                parsed.append(value)
+            parsed_rows.append(parsed)
+        normalized.append({"name": name, "columns": parsed_columns, "rows": parsed_rows})
+    return {"tables": normalized}
+
+
 def validated_context(metric: str, text: str) -> dict:
     """Validate bounded, dataset-supplied execution fixtures before running a grader."""
     context = _object(text)
     if metric == "sql":
         if set(context) != {"fixtures"} or not isinstance(context["fixtures"], list) or not 2 <= len(context["fixtures"]) <= 8:
             raise ValueError("SQL requires two to eight fixtures")
-        tables = set()
-        fixtures = []
+        fixtures, encodings, kind = [], [], None
         for fixture in context["fixtures"]:
-            if not isinstance(fixture, dict) or set(fixture) != {"table", "rows"}:
-                raise ValueError("Invalid SQL fixture")
-            table, rows = fixture["table"], fixture["rows"]
-            if (not isinstance(table, str) or not table.isascii() or not table.isidentifier()
-                    or len(table) > 64 or table.casefold().startswith("sqlite_")
-                    or not isinstance(rows, list) or not 1 <= len(rows) <= 32):
-                raise ValueError("Invalid SQL fixture")
-            for row in rows:
-                if (not isinstance(row, list) or len(row) != 3 or not isinstance(row[0], str)
-                        or len(row[0]) > 128 or any(type(v) is not int or abs(v) > 10**9 for v in row[1:])):
-                    raise ValueError("Invalid SQL fixture row")
-            tables.add(table)
-            fixtures.append(json.dumps(rows, separators=(",", ":"), ensure_ascii=True))
-        if len(tables) != 1 or len(set(fixtures)) != len(fixtures):
-            raise ValueError("SQL fixtures must use one table and distinct rows")
+            legacy = _legacy_sql_fixture(fixture) if isinstance(fixture, dict) and set(fixture) == {"table", "rows"} else None
+            current = "legacy" if legacy is not None else "tables"
+            if kind is None:
+                kind = current
+            elif kind != current:
+                raise ValueError("SQL fixtures must use one schema format")
+            normalized = legacy if legacy is not None else _public_sql_fixture(fixture)
+            fixtures.append(normalized if kind == "tables" else fixture)
+            encodings.append(json.dumps(normalized, separators=(",", ":"), ensure_ascii=True, sort_keys=True))
+        if len(set(encodings)) != len(encodings):
+            raise ValueError("SQL fixtures must use distinct rows")
+        if kind == "legacy":
+            tables = {fixture["table"] for fixture in context["fixtures"]}
+            if len(tables) != 1:
+                raise ValueError("SQL fixtures must use one table and distinct rows")
     elif metric == "formula":
         if set(context) != {"cases"} or not isinstance(context["cases"], list) or not 2 <= len(context["cases"]) <= 8:
             raise ValueError("Formula requires two to eight cases")
@@ -83,33 +162,54 @@ def validated_context(metric: str, text: str) -> dict:
     return context
 
 
+def _normalized_sql_fixture(fixture):
+    if set(fixture) == {"table", "rows"}:
+        return _legacy_sql_fixture(fixture)
+    return _public_sql_fixture(fixture)
+
+
+def _sqlite_query(query: str, identifiers=()) -> str:
+    names = {name.casefold() for name in identifiers}
+
+    def replace(match):
+        inner = match.group(1)
+        if inner.casefold() in names:
+            return '"' + inner.replace('"', '""') + '"'
+        return "'" + inner.replace("'", "''") + "'"
+
+    return re.sub(r'"([^"]*)"', replace, query)
+
+
 def _sql_result(query: str, fixture: dict):
     if not isinstance(query, str) or len(query) > 4096:
         raise ValueError("Invalid query")
-    table = fixture["table"]
-    if not table.isidentifier() or not table.isascii():
-        raise ValueError("Invalid fixture table")
+    normalized = _normalized_sql_fixture(fixture)
+    tables = {table["name"] for table in normalized["tables"]}
+    identifiers = set(tables)
+    for table in normalized["tables"]:
+        identifiers.update(column["name"] for column in table["columns"])
     con = sqlite3.connect(":memory:")
     try:
-        con.execute(f'CREATE TABLE "{table}" (item TEXT, amount INTEGER, quantity INTEGER)')
-        con.executemany(f'INSERT INTO "{table}" VALUES (?, ?, ?)', fixture["rows"])
+        for table in normalized["tables"]:
+            columns = ", ".join(f'"{column["name"]}" {column["type"]}' for column in table["columns"])
+            con.execute(f'CREATE TABLE "{table["name"]}" ({columns})')
+            marks = ", ".join("?" for _ in table["columns"])
+            con.executemany(f'INSERT INTO "{table["name"]}" VALUES ({marks})', table["rows"])
         con.execute("PRAGMA query_only=ON")
         allowed = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION}
 
         def authorize(action, arg1, arg2, database, _source):
             if action not in allowed:
                 return sqlite3.SQLITE_DENY
-            if action == sqlite3.SQLITE_READ and (arg1 != table or database != "main"):
+            if action == sqlite3.SQLITE_READ and (arg1 not in tables or database != "main"):
                 return sqlite3.SQLITE_DENY
-            if action == sqlite3.SQLITE_FUNCTION and (arg2 or "").lower() not in {
-                "count", "sum", "min", "max", "avg", "lower", "upper", "coalesce",
-            }:
+            if action == sqlite3.SQLITE_FUNCTION and (arg2 or "").lower() not in _SQL_FUNCS:
                 return sqlite3.SQLITE_DENY
             return sqlite3.SQLITE_OK
 
         con.set_authorizer(authorize)
         con.set_progress_handler(lambda: 1, 20000)
-        cursor = con.execute(query)
+        cursor = con.execute(_sqlite_query(query, identifiers))
         rows = cursor.fetchmany(101)
         if len(rows) > 100:
             raise ValueError("Too many result rows")

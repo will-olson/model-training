@@ -6,22 +6,30 @@
     "selection": 160,
     "train": 1200
   },
-  "evaluation_purpose": "Wiring and descriptive checks only; not valid for pilot evidence or generalization claims.",
-  "external_datasets": [],
-  "grouping": "Fictional organization identifiers are disjoint between partitions but are not independent scenario, schema, API or template families. SQL tables share the same columns and API resources share the same specification.",
-  "license": "Apache-2.0",
-  "limitations": "All splits reuse programmatic scenario templates and schemas, so organization separation is not semantic independence. Fixed deterministic assignment and unequal row counts can still reveal split membership; no leakage-free guarantee is made. No external CUAD or sql-create-context data are included. Worker uses exact JSON reference scoring, not the standalone execution grader. Token lengths and real hardware remain unverified.",
-  "pilot_evidence_valid": false,
-  "provenance": "Entirely fabricated by codex/scripts/seven_task_jobs.py; no external dataset, customer data, or model-generated answers.",
-  "selection_policy": "pilot.jsonl eval rows are selection only; locked.jsonl is excluded from all training and selection.",
-  "sha256": {
-    "README.md": "ad2ab05a0de8bb64398c6695dd2933be1ca711456f0399abbb33fe2af25d01de",
-    "data.jsonl": "67ca95e4ef1c76c0d1ca0d7e2caff71dc4b3271800b13c0a0b7fad98949ce5a8",
-    "locked.jsonl": "f9cdf97d43ed85c96cc3cae5d43c362e5f6910a5fd675af228aad9cb4133d9f0",
-    "metadata.json": "badf7b3102a1601d81e7f3ee402dabdc9ea66399c68c7fe231fdef44ca398f07",
-    "oracle.json": "93a203c7154556a39554948b7c8b96200fae6093d702ee0d640e5c1a08c8de8c",
-    "pilot.jsonl": "50df01f7d5aeba695d4a53c9cb081f473750eeaf97a5d5d9003decb5e41e63da",
-    "recipe.yaml": "7e76fe418cbe8ea6e36bffa98878fdcf20e12d177bfec1e1ed9a91724a2549b7"
+  "evaluation_purpose": "Locked comparison against a selection-chosen prompted baseline.",
+  "external_datasets": [
+    "theatticusproject/cuad-qa"
+  ],
+  "grouping": "Families are contract or schema groups from the pinned public import and do not cross splits.",
+  "license": "CC-BY-4.0",
+  "limitations": "CUAD creators make no warranty about rights in the underlying contracts. Generated SQL fixtures are not the original databases.",
+  "pilot_evidence_valid": true,
+  "provenance": {
+    "attribution": "The Atticus Project; Hendrycks, Burns, Chen and Ball, CUAD (2021)",
+    "license": "CC-BY-4.0",
+    "name": "theatticusproject/cuad-qa",
+    "notice": "CUAD creators make no warranty about rights in the underlying contracts.",
+    "revision": "d9c4ee0250ae2eb97bdb5b50773ab14ea62d0631"
   },
-  "version": "seven-task-synthetic-v1"
+  "selection_policy": "pilot.jsonl eval rows are selection only; locked.jsonl is excluded from training and selection.",
+  "sha256": {
+    "README.md": "655fc4686242a59457ac8145209440b9456b8fe83e43451c2669eae9e96398b6",
+    "data.jsonl": "62c76ae2eb929fbc6b1ceac4cd54b97bbe486d463bab918033f64498a5e9e8f0",
+    "locked.jsonl": "5abc98a34ab425bfb06179c00943d69d3020c54c965b3f9079d5286f488ff057",
+    "metadata.json": "88c8f821bec9005e4c326c19e3caa420f2f463387b70bec544d3d12075304b73",
+    "oracle.json": "6cedd20f8f0eaf84693563880471364aef74465d6ee716ba4c91e35b262f0304",
+    "pilot.jsonl": "3503b04450114210606c1ba05ee0742c87bf52e26fe4be62842e26941e25369d",
+    "recipe.yaml": "a2c797357add8de8c343d9621ab5e65dd06757da45c45da1b1617a5a7a4f8a47"
+  },
+  "version": "public-task-v1"
 }

@@ -62,7 +62,7 @@ If your harness supports MCP, register the local stdio server:
 - Args: `["run", "train", "mcp"]`
 - Working directory: repository root
 
-MCP tools include `auth_status`, `list_recipes`, `validate_dataset`, `plan_job`, `submit_job`, `list_jobs`, `job_status`, `job_logs`, `cancel_job`, `export_job`, `score_predictions`, `task_select_baseline`, `task_locked_score`, and `run_smoke`. The seven-task tools use a separately frozen manifest hash and supplied prediction files; their results do not verify prediction provenance or establish a pilot pass.
+MCP tools include `auth_status`, `list_recipes`, `validate_dataset`, `plan_job`, `submit_job`, `list_jobs`, `job_status`, `job_logs`, `cancel_job`, `export_job`, `score_predictions`, `task_select_baseline`, `task_locked_score`, and `run_smoke`. The seven-task tools use a separately frozen manifest hash and supplied prediction files. A pilot pass also needs the selection report from `task_select_baseline`; supplied predictions still do not verify provenance.
 
 ## Repository Map
 

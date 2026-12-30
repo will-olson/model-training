@@ -6,22 +6,51 @@ default_model: mistral
 logo: task.svg
 metric: json
 goal: Match the held-out reference using json scoring.
-note: Synthetic Quick wiring check, not a deployment evaluation.
+note: Family-disjoint synthetic data. Quick checks wiring; Pilot uses the locked family
+  split.
 generation_limit: 128
 presets:
-- id: mistral-reconciliation
+- id: mistral-reconciliation-quick
   model_id: mistral
-  name: Reconciliation triage · mistral
+  name: Reconciliation triage · mistral · Quick
   summary: Classify invoice/payment agreement using supplied evidence.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
   flavor: a100-large
   minutes: 45
   epochs: 2
-  budget_usd: 8.0
-- id: nemotron-reconciliation
+  budget_usd: 12.0
+- id: mistral-reconciliation-pilot
+  model_id: mistral
+  name: Reconciliation triage · mistral · Pilot
+  summary: Classify invoice/payment agreement using supplied evidence.
+  tier: pilot
+  template: chat
+  dataset: pilot.jsonl
+  flavor: a100-large
+  minutes: 240
+  epochs: 2
+  budget_usd: 65.0
+- id: nemotron-reconciliation-quick
   model_id: nemotron
-  name: Reconciliation triage · nemotron
+  name: Reconciliation triage · nemotron · Quick
   summary: Classify invoice/payment agreement using supplied evidence.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
   flavor: a100-large
   minutes: 45
   epochs: 2
-  budget_usd: 8.0
+  budget_usd: 12.0
+- id: nemotron-reconciliation-pilot
+  model_id: nemotron
+  name: Reconciliation triage · nemotron · Pilot
+  summary: Classify invoice/payment agreement using supplied evidence.
+  tier: pilot
+  template: chat
+  dataset: pilot.jsonl
+  flavor: a100-large
+  minutes: 240
+  epochs: 2
+  budget_usd: 65.0

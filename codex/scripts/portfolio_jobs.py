@@ -1,4 +1,4 @@
-"""Reproduce the portfolio's synthetic fixtures; no network or private input."""
+"""Reproduce the portfolio fixtures with family-disjoint Quick and Pilot splits."""
 
 from __future__ import annotations
 
@@ -25,50 +25,13 @@ STRIPE_INSTRUCTION = (
     'If a required or invalid value needs clarification use {"action":"clarify","field":"FIELD"}. '
     'For writes or unrelated requests use {"action":"none"}. Request: '
 )
-
-# Each split has its own manually authored template per semantic subgroup.
-# Family means a concrete template, not the broad subgroup shared across splits.
-STRIPE_TEMPLATES = {
-    "quick_train": (
-        "Retrieve invoice {inv}.", "List invoices for customer {cus}.",
-        "List invoices with status {status}.", "List {status} invoices for customer {cus}.",
-        "List invoices with limit {limit}.", "Retrieve an invoice for {cus}; the invoice ID is missing.",
-        "List invoices for {cus} with status {invalid}.", "{verb} invoice {inv}.",
-        "Explain {topic} to customer {cus}.", "List invoices for customer {cus} with limit {limit}.",
-    ),
-    "quick_eval": (
-        "Look up invoice {inv}.", "Show customer {cus}'s invoices.",
-        "Find invoices whose status is {status}.", "Find {status} invoices belonging to {cus}.",
-        "Show at most {limit} invoices.", "I need an invoice for {cus} looked up but don't have its ID.",
-        "Find invoices for {cus} with status {invalid}.", "Please {verb} invoice {inv}.",
-        "What does {topic} mean to customer {cus}?", "Show up to {limit} invoices belonging to {cus}.",
-    ),
-    "train": (
-        "Fetch invoice {inv} by its ID.", "Get invoices belonging to customer {cus}.",
-        "Get invoices filtered by status {status}.", "Get {status} invoices belonging to customer {cus}.",
-        "Get invoices, limited to {limit} results.", "Fetch a specific invoice for {cus}; I omitted the invoice ID.",
-        "Get {cus}'s invoices whose status is {invalid}.", "{verb} invoice {inv} now.",
-        "Describe {topic} to customer {cus}.", "Get customer {cus}'s invoices, limit {limit}.",
-    ),
-    "selection": (
-        "Which details are on invoice {inv}?", "Show billing records for customer {cus}, invoices only.",
-        "Show me invoices in the {status} state.", "Show {status} state invoices for customer {cus}.",
-        "Return no more than {limit} invoice records.", "Look up my invoice for {cus}, but I cannot specify its identifier.",
-        "Show invoices for {cus} in the {invalid} state.", "For invoice {inv}, please {verb} it.",
-        "Define {topic} in plain language for {cus}.", "For customer {cus}, show at most {limit} invoices.",
-    ),
-    "locked": (
-        "Inspect the invoice identified as {inv}.", "Find the invoices associated with customer {cus}.",
-        "Filter the invoice collection to {status}.", "Filter customer {cus}'s invoice collection to {status}.",
-        "Cap the invoice listing at {limit} entries.", "Inspect a particular invoice for {cus}; its identifier was not provided.",
-        "Filter {cus}'s invoices by the {invalid} status.", "On invoice {inv}, perform the operation {verb}.",
-        "How would you define {topic} for {cus}?", "Find invoices for {cus}; cap results at {limit}.",
-    ),
-}
 STRIPE_GROUPS = (
     "retrieve", "customer", "status", "customer_status", "limit",
     "missing_invoice", "invalid_status", "write", "unrelated", "customer_limit",
 )
+PART_SIZES = {
+    "quick_train": 64, "quick_eval": 32, "train": 1200, "selection": 160, "locked": 200,
+}
 
 
 def compact(value):
@@ -80,9 +43,43 @@ def template_family(template):
     return hashlib.sha256(normalized.encode()).hexdigest()
 
 
+def _stripe_templates():
+    verbs = {
+        "quick_train": ("Retrieve", "List", "Show", "Find", "Get"),
+        "quick_eval": ("Inspect", "Display", "Return", "Fetch", "Locate"),
+        "train": ("Load", "Collect", "Pull", "Read", "Open"),
+        "selection": ("Review", "Present", "Gather", "Select", "Obtain"),
+        "locked": ("Examine", "Surface", "Compile", "Extract", "Assemble"),
+    }
+    stems = {
+        "retrieve": "invoice {inv}",
+        "customer": "invoices for customer {cus}",
+        "status": "invoices with status {status}",
+        "customer_status": "{status} invoices for customer {cus}",
+        "limit": "invoices with limit {limit}",
+        "missing_invoice": "an invoice for {cus} whose invoice ID is missing",
+        "invalid_status": "invoices for {cus} with status {invalid}",
+        "write": "the write {verb} on invoice {inv}",
+        "unrelated": "what {topic} means for customer {cus}",
+        "customer_limit": "invoices for customer {cus} with limit {limit}",
+    }
+    templates = {}
+    for part, words in verbs.items():
+        rows = []
+        for word in words:
+            for group in STRIPE_GROUPS:
+                rows.append(f"{word} {stems[group]}.")
+        templates[part] = tuple(rows)
+    return templates
+
+
+STRIPE_TEMPLATES = _stripe_templates()
+
+
 def stripe_example(part, index):
-    group = index % len(STRIPE_GROUPS)
-    # Opaque deterministic identifiers do not disclose the partition.
+    templates = STRIPE_TEMPLATES[part]
+    group_index = index % len(STRIPE_GROUPS)
+    template = templates[index % len(templates)]
     token = hashlib.sha256(f"stripe-fixture:{part}:{index}".encode()).hexdigest()[:16]
     inv, cus = f"in_{token}", f"cus_{token}"
     status = STATUSES[(index // 10) % len(STATUSES)]
@@ -90,9 +87,7 @@ def stripe_example(part, index):
     invalid = ("pending", "overdue", "late", "processing")[(index // 10) % 4]
     verb = ("void", "delete", "finalize", "send")[(index // 10) % 4]
     topic = ("invoicing", "billing", "a receipt", "a credit note")[(index // 10) % 4]
-    text = STRIPE_TEMPLATES[part][group].format(
-        inv=inv, cus=cus, status=status, limit=limit, invalid=invalid, verb=verb, topic=topic
-    )
+    text = template.format(inv=inv, cus=cus, status=status, limit=limit, invalid=invalid, verb=verb, topic=topic)
     targets = (
         {"action": "retrieve", "invoice": inv},
         {"action": "list", "params": {"customer": cus}},
@@ -105,69 +100,89 @@ def stripe_example(part, index):
         {"action": "none"},
         {"action": "list", "params": {"customer": cus, "limit": limit}},
     )
-    return STRIPE_INSTRUCTION + text, compact(targets[group]), STRIPE_GROUPS[group]
+    return (STRIPE_INSTRUCTION + text + f" Reference {token}.", compact(targets[group_index]),
+            STRIPE_GROUPS[group_index], template_family(template))
 
 
-def example(key, split, index):
-    """Return a Quick example. Held-out entities and wording are disjoint."""
-    held = split == "eval"
-    if key == "stripe-invoices":
-        prompt, target, _ = stripe_example("quick_eval" if held else "quick_train", index)
-        token = hashlib.sha256(f"stripe-quick:{split}:{index}".encode()).hexdigest()[:16]
-        return prompt + f" Reference {token}.", target
-    tag = f"{'E' if held else 'T'}{index:03}"
+def _family(part, index, width):
+    return f"{part}-family-{index % width:02d}"
+
+
+def example(key, part, index):
+    token = hashlib.sha256(f"{key}:{part}:{index}".encode()).hexdigest()[:8]
     case = index % 4
+    family = _family(part, index, 50 if part == "locked" else 40)
     if key == "reconciliation":
-        invoice = f"I{tag}"
+        invoice = f"I{token}"
         amount = 1000 + index * 13
         currency = "EUR" if index % 2 else "USD"
-        payment_id = f"I{tag}X" if case == 1 else invoice
+        payment_id = f"I{token}X" if case == 1 else invoice
         payment_amount = amount + 5 if case == 2 else amount
         p_currency = None if case == 3 else currency
         record = {"invoice": {"id": invoice, "amount": amount, "currency": currency},
                   "payment": {"invoice_id": payment_id, "amount": payment_amount, "currency": p_currency}}
         decision = ("match", "mismatch", "mismatch", "insufficient")[case]
         fields = ([], ["invoice_id"], ["amount"], ["currency"])[case]
-        instruction = ("Classify invoice versus payment" if not held else "Compare this payment with its invoice")
+        frames = {
+            "quick_train": "Classify invoice versus payment",
+            "quick_eval": "Score this invoice payment pair",
+            "train": "Compare invoice and payment records",
+            "selection": "Judge whether the payment matches",
+            "locked": "Audit the invoice against the payment",
+        }
         prompt = (
-            f"{instruction}. Return JSON with decision (match, mismatch, insufficient) and fields. "
+            f"{frames[part]}. Family {family}. Return JSON with decision (match, mismatch, insufficient) and fields. "
             "Compare invoice id to payment invoice_id, amount to amount, currency to currency. "
             "If any value is null use insufficient and list missing fields; otherwise list mismatched "
             "field names in invoice_id, amount, currency order. Record: " + compact(record)
         )
-        return prompt, compact({"decision": decision, "fields": fields})
+        groups = ["insufficient"] if decision == "insufficient" else ["match" if decision == "match" else "mismatch"]
+        return prompt, compact({"decision": decision, "fields": fields}), family, groups
     if key == "contract-renewal":
         date = f"20{25 + index % 5:02}-{1 + index % 12:02}-{1 + index % 27:02}"
         term, notice = 1 + index % 5, 15 + index % 60
-        # Explicit missingness, not guesses from an ambiguous clause.
         clauses = [f"Effective date: {date}.", f"Term: {term} years.", f"Renewal notice: {notice} days."]
         values = [date, term, notice]
         if case:
             clauses[case - 1] = ("Effective date not stated.", "Term not stated.", "Renewal notice not stated.")[case - 1]
             values[case - 1] = None
-        prefix = "Extract these terms" if not held else "Read the following contract and extract the terms"
+        frames = {
+            "quick_train": "Extract these terms",
+            "quick_eval": "Read the renewal terms",
+            "train": "Pull the stated contract terms",
+            "selection": "Identify the renewal fields",
+            "locked": "Collect the agreement dates and term",
+        }
         prompt = (
-            f"{prefix}; return JSON keys effective_date (YYYY-MM-DD), term_years (integer), "
-            f"notice_days (integer), using null for unstated values. Document {tag}: " + " ".join(clauses)
+            f"{frames[part]}; family {family}; return JSON keys effective_date (YYYY-MM-DD), term_years (integer), "
+            f"notice_days (integer), using null for unstated values. Document {token}: " + " ".join(clauses)
         )
-        return prompt, compact(dict(zip(("effective_date", "term_years", "notice_days"), values)))
-    # A fictional local contract: returns data, never makes a request.
-    keyname = f"{'eval' if held else 'train'}_{index:03}"
+        groups = ["not_found"] if None in values else ["complete"]
+        return prompt, compact(dict(zip(("effective_date", "term_years", "notice_days"), values))), family, groups
+    forms = {
+        "quick_train": "Using quick-train form {n}",
+        "quick_eval": "Using quick-eval form {n}",
+        "train": "Using train form {n}",
+        "selection": "Using selection form {n}",
+        "locked": "Using locked form {n}",
+    }
+    n = index % 5
     if case % 2 == 0:
         prompt = (
-            f"Offline mocked API: write only def build_{tag.lower()}(cursor) returning a dict with "
-            f"fields named resource and cursor containing '{keyname}' and the supplied pagination cursor. Do not call any API."
+            f"Write only a function named fn_{token} with one argument named cursor. "
+            f"{forms[part].format(n=n)}, return the resource name res_{token} and the supplied cursor. Do not call any API."
         )
-        target = f"def build_{tag.lower()}(cursor):\n    return {{'resource': '{keyname}', 'cursor': cursor}}"
+        target = f"def fn_{token}(cursor):\n    return {{'resource': 'res_{token}', 'cursor': cursor}}"
+        groups = ["build"]
     else:
         prompt = (
-            f"Offline mocked API: write only def build_{tag.lower()}(item_id) that raises ValueError "
-            f"if item_id is falsy, otherwise returns a dict with fields named resource and id "
-            f"containing '{keyname}' and the item identifier. No API call."
+            f"Write only a function named fn_{token} with one argument named item_id. "
+            f"{forms[part].format(n=n)}, reject a missing item id and otherwise return the resource name res_{token} with that item id. No API call."
         )
-        target = (f"def build_{tag.lower()}(item_id):\n    if not item_id:\n"
-                  f"        raise ValueError()\n    return {{'resource': '{keyname}', 'id': item_id}}")
-    return prompt, target
+        target = (f"def fn_{token}(item_id):\n    if not item_id:\n"
+                  f"        raise ValueError()\n    return {{'resource': 'res_{token}', 'id': item_id}}")
+        groups = ["reject_missing"]
+    return prompt, target, family, groups
 
 
 def jsonl(rows):
@@ -178,86 +193,120 @@ def write(path, content):
     path.write_text(content, encoding="utf-8")
 
 
+def _presets(key, name, task, models, dataset_for_pilot):
+    presets = []
+    for model in models:
+        big = model in {"nemotron", "orchestrator", "mistral"}
+        for tier in ("quick", "pilot"):
+            presets.append(dict(
+                id=f"{model}-{key}-{tier}", model_id=model, name=f"{name} · {model} · {tier.title()}",
+                summary=task, tier=tier, template="chat",
+                dataset="data.jsonl" if tier == "quick" else dataset_for_pilot,
+                flavor="a100-large" if big else "l4x1",
+                minutes=(45 if big else 30) if tier == "quick" else (240 if big else 180),
+                epochs=2, budget_usd=(12.0 if big else 5.0) if tier == "quick" else (65.0 if big else 25.0),
+            ))
+    return presets
+
+
+def _rows_for(key, part, count):
+    rows, metadata = [], {}
+    for i in range(count):
+        if key == "stripe-invoices":
+            prompt, target, subgroup, family = stripe_example(part, i)
+            token = hashlib.sha256(f"stripe-fixture:{part}:{i}".encode()).hexdigest()[:16]
+            row_id = f"stripe-{token}"
+            groups = [subgroup]
+        else:
+            prompt, target, family, groups = example(key, part, i)
+            row_id = hashlib.sha256(f"{key}:{part}:{i}".encode()).hexdigest()[:16]
+        rows.append(dict(id=row_id, split="train" if part in {"train", "quick_train"} else "eval",
+                         prompt=prompt, target=target))
+        metadata[row_id] = {"family": family, "groups": groups, "subgroup": groups[0]}
+    return rows, metadata
+
+
+def _assert_isolated(parts, metadata):
+    for attr in ("id", "prompt"):
+        sets = [{row[attr].casefold().strip() for row in rows} for rows in parts.values()]
+        if any(a & b for n, a in enumerate(sets) for b in sets[n + 1:]):
+            raise ValueError("IDs or prompts overlap across partitions")
+    families = [{entry["family"] for entry in mapping.values()} for mapping in metadata.values()]
+    if any(a & b for n, a in enumerate(families) for b in families[n + 1:]):
+                raise ValueError("template families overlap across partitions")
+    if len({entry["family"] for entry in metadata["locked"].values()}) < 40:
+        raise ValueError("Locked split needs at least 40 families")
+
+
 def build_quick(key):
     name, domain, task, metric, models = TASKS[key]
     folder = ROOT / "recipes" / key
     folder.mkdir(parents=True, exist_ok=True)
-    presets = []
-    for model in models:
-        big = model in {"nemotron", "orchestrator", "mistral"}
-        presets.append(dict(id=f"{model}-{key}", model_id=model, name=f"{name} · {model}",
-                            summary=task, flavor="a100-large" if big else "l4x1",
-                            minutes=45 if big else 30, epochs=2, budget_usd=8.0 if big else 3.0))
     spec = dict(key=key, name=name, domain=domain, task=task, default_model=models[0], logo="task.svg",
                 metric=metric, goal=f"Match the held-out reference using {metric} scoring.",
-                note="Synthetic Quick wiring check, not a deployment evaluation.", generation_limit=128,
-                presets=presets)
+                note="Family-disjoint synthetic data. Quick checks wiring; Pilot uses the locked family split.",
+                generation_limit=128,
+                presets=_presets(key, name, task, models, "stripe-v1-training.jsonl" if key == "stripe-invoices" else "pilot.jsonl"))
     write(folder / "recipe.yaml", yaml.safe_dump(spec, sort_keys=False, allow_unicode=True))
     rows = []
-    for split, count in (("train", 64), ("eval", 32)):
-        for i in range(count):
-            prompt, target = example(key, split, i)
-            rows.append(dict(id=f"{key}-{split}-{i:03}", split=split, prompt=prompt, target=target))
+    for part, count in (("quick_train", 64), ("quick_eval", 32)):
+        part_rows, _ = _rows_for(key, part, count)
+        rows.extend(part_rows)
     write(folder / "data.jsonl", jsonl(rows))
     write(folder / "oracle.json", json.dumps({r["id"]: r["target"] for r in rows if r["split"] == "eval"}, indent=2) + "\n")
 
 
+def build_scaled(key):
+    folder = ROOT / "recipes" / key
+    parts, metadata = {}, {}
+    for part, count in (("train", 1200), ("selection", 160), ("locked", 200)):
+        parts[part], metadata[part] = _rows_for(key, part, count)
+    _assert_isolated(parts, metadata)
+    if key == "stripe-invoices":
+        family_sets = {part: {template_family(t) for t in STRIPE_TEMPLATES[part]} for part in STRIPE_TEMPLATES}
+        if any(a & b for n, a in enumerate(family_sets.values()) for b in list(family_sets.values())[n + 1:]):
+            raise ValueError("A Stripe template appears in multiple partitions")
+        payloads = {
+            "stripe-v1-training.jsonl": jsonl(parts["train"] + parts["selection"]),
+            "stripe-v1-locked.jsonl": jsonl(parts["locked"]),
+            "stripe-v1-subgroups.json": json.dumps(metadata, indent=2, sort_keys=True) + "\n",
+        }
+        for filename, content in payloads.items():
+            write(folder / filename, content)
+        manifest = {
+            "version": "stripe-synthetic-v2",
+            "license": "Apache-2.0",
+            "source": "Synthetic examples authored by codex/scripts/portfolio_jobs.py; no customer data or API calls.",
+            "api_references": ["https://docs.stripe.com/api/invoices/retrieve", "https://docs.stripe.com/api/invoices/list"],
+            "counts": {"train": 1200, "selection": 160, "locked": 200},
+            "files_sha256": {name: hashlib.sha256(content.encode("utf-8")).hexdigest()
+                             for name, content in payloads.items()},
+            "split_method": "Partition-specific template families and opaque identifiers.",
+            "selection_policy": "training.jsonl eval rows are selection only; locked.jsonl is excluded from training and selection.",
+            "limitations": "Synthetic invoice wording is narrower than live Stripe traffic. Tokenizer profiling remains necessary.",
+        }
+        write(folder / "stripe-v1-manifest.json", json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+        return
+    write(folder / "pilot.jsonl", jsonl(parts["train"] + parts["selection"]))
+    write(folder / "locked.jsonl", jsonl(parts["locked"]))
+    write(folder / "training-groups.json", json.dumps(
+        {row_id: {"family": entry["family"], "groups": entry["groups"]}
+         for part in ("train", "selection") for row_id, entry in metadata[part].items()},
+        indent=2, sort_keys=True) + "\n")
+    write(folder / "locked-groups.json", json.dumps(
+        {row_id: {"family": entry["family"], "groups": entry["groups"]}
+         for row_id, entry in metadata["locked"].items()},
+        indent=2, sort_keys=True) + "\n")
+
+
 def build_stripe_scaled():
-    folder = ROOT / "recipes" / "stripe-invoices"
-    parts = {"train": 1200, "selection": 160, "locked": 200}
-    rows, metadata = {}, {}
-    family_sets = {
-        part: {template_family(t) for t in STRIPE_TEMPLATES[part]}
-        for part in parts
-    }
-    if any(a & b for n, a in enumerate(family_sets.values()) for b in list(family_sets.values())[n + 1:]):
-        raise ValueError("A Stripe template appears in multiple partitions")
-    for part, count in parts.items():
-        rows[part], metadata[part] = [], {}
-        for i in range(count):
-            prompt, target, subgroup = stripe_example(part, i)
-            token = hashlib.sha256(f"stripe-fixture:{part}:{i}".encode()).hexdigest()[:16]
-            prompt += f" Reference {token}."
-            row_id = f"stripe-{token}"
-            rows[part].append(dict(id=row_id, split="train" if part == "train" else "eval",
-                                   prompt=prompt, target=target))
-            template = STRIPE_TEMPLATES[part][i % len(STRIPE_GROUPS)]
-            metadata[part][row_id] = {
-                "subgroup": subgroup,
-                "family": template_family(template),
-            }
-    # Verify both exact and normalized prompts, template families and IDs do not cross partitions.
-    for attr in ("id", "prompt"):
-        sets = [{r[attr].casefold().strip() for r in rows[p]} for p in parts]
-        assert all(not a & b for n, a in enumerate(sets) for b in sets[n + 1:])
-    families = [{m["family"] for m in metadata[p].values()} for p in parts]
-    assert all(not a & b for n, a in enumerate(families) for b in families[n + 1:])
-    payloads = {
-        "stripe-v1-training.jsonl": jsonl(rows["train"] + rows["selection"]),
-        "stripe-v1-locked.jsonl": jsonl(rows["locked"]),
-        "stripe-v1-subgroups.json": json.dumps(metadata, indent=2, sort_keys=True) + "\n",
-    }
-    for filename, content in payloads.items():
-        write(folder / filename, content)
-    manifest = {
-        "version": "stripe-synthetic-v1",
-        "license": "Apache-2.0",
-        "source": "Synthetic examples authored by codex/scripts/portfolio_jobs.py; no customer data or API calls.",
-        "api_references": ["https://docs.stripe.com/api/invoices/retrieve", "https://docs.stripe.com/api/invoices/list"],
-        "counts": parts,
-        "files_sha256": {name: hashlib.sha256(content.encode("utf-8")).hexdigest()
-                         for name, content in payloads.items()},
-        "split_method": "Manually distinct template families and entity namespaces per partition before generating variants.",
-        "selection_policy": "training.jsonl eval rows are selection only; locked.jsonl is excluded from training and selection.",
-        "limitations": "Only ten locked templates; opaque identifiers do not ensure semantic independence. Public synthetic data and repeated patterns limit generalization. Tokenizer profiling remains necessary.",
-    }
-    write(folder / "stripe-v1-manifest.json", json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+    build_scaled("stripe-invoices")
 
 
 def build():
     for key in TASKS:
         build_quick(key)
-    build_stripe_scaled()
+        build_scaled(key)
 
 
 if __name__ == "__main__":
