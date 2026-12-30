@@ -11,7 +11,7 @@ class ModelProfile(BaseModel):
     id: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]*$")
     repo: str = Field(pattern=r"^[\w.-]+/[\w.-]+$")
     gated: bool = False
-    architecture: Literal["causal_lm"] = "causal_lm"
+    architecture: Literal["causal_lm", "vision_lm"] = "causal_lm"
     target_modules: list[str] = Field(default=["q_proj", "v_proj"], min_length=1)
     lora_r: int = Field(default=8, ge=1, le=256)
     lora_alpha: int = Field(default=16, ge=1)

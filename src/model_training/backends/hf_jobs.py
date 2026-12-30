@@ -231,6 +231,18 @@ class HFJobsProvider:
                 if not api.repo_info(output_repo, repo_type=repo_kind).private:
                     raise RuntimeError(f"Expected private {repo_kind} repository for {output_repo}")
 
+            if cfg.get("architecture") == "vision_lm":
+                base = Path(settings["dataset_dir"]) if settings.get("dataset_dir") else None
+                for rel in sorted({row["image"] for row in rows if "image" in row}):
+                    source = (base / rel) if base else None
+                    if source is None or not source.is_file():
+                        raise ValueError(f"Missing image for vision-language training: {rel}")
+                    api.upload_file(
+                        path_or_fileobj=str(source),
+                        path_in_repo=rel,
+                        repo_id=output_repo,
+                        repo_type="dataset",
+                    )
             cfg["data_revision"] = api.upload_file(
                 path_or_fileobj=encoded,
                 path_in_repo="data.jsonl",

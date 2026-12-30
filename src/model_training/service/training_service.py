@@ -108,6 +108,7 @@ class TrainingService:
         metric: MetricKind | None = None,
         method: MethodKind = "lora",
         rows_override: list[dict[str, Any]] | None = None,
+        allow_images: bool = False,
     ) -> ValidationResult:
         spec = self.registry.get(recipe_key)
         effective_metric: MetricKind = metric or spec.metric
@@ -121,7 +122,7 @@ class TrainingService:
                 rows = validate_rows(rows_override, effective_metric, method=method)
             else:
                 rows = load_rows(resolved_path, effective_metric, method=method)
-            if spec.mode == "trainable" and any("image" in row for row in rows):
+            if spec.mode == "trainable" and not allow_images and any("image" in row for row in rows):
                 raise ValueError("Text training accepts text-only rows.")
         except Exception as exc:
             return ValidationResult(
@@ -417,6 +418,7 @@ class TrainingService:
             metric=params["metric"],
             method=params["method"],
             rows_override=rows_override,
+            allow_images=profile.architecture == "vision_lm",
         )
         if not val.valid:
             raise ValueError("Dataset validation failed: " + "; ".join(val.errors))
@@ -552,7 +554,9 @@ class TrainingService:
             if rows_override is not None
             else load_rows(plan.dataset, plan.metric, method=plan.method)
         )
-        if any("image" in row for row in rows):
+        if plan.manifest["settings"].get("architecture", "causal_lm") != "vision_lm" and any(
+            "image" in row for row in rows
+        ):
             raise ValueError("Text-only worker cannot consume images")
         spec = self.registry.get(plan.recipe).model_copy(update={"repo": plan.model_repo})
         settings = {
@@ -568,6 +572,8 @@ class TrainingService:
         if plan.manifest.get("init_adapter"):
             # The worker reads this top-level key to attach the warm-start adapter.
             settings["init_adapter"] = plan.manifest["init_adapter"]
+        if settings.get("architecture") == "vision_lm":
+            settings["dataset_dir"] = str(Path(plan.dataset).resolve().parent)
         return self.provider.submit_adapter(
             api,
             token,
