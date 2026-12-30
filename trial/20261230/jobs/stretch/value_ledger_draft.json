@@ -31,7 +31,7 @@
       "data_hashes": {
         "sha256": "5d2ff63bc621a4c271850b8f60397d06c0a61283e6b0ddecfe387cc11c092c48",
         "challenge_sha256": "ddf724264846bfafd53396e8b7937515721c6712a0e1d4ef00f36ba16f7d905c",
-        "manifest_sha256": "8c7b63da3f84c40331d09b2ce4da2afbaaf25edbe805f8833b5ad75e8f097642"
+        "manifest_sha256": "655262d61dd2c4af2c78311b1a1aaf484d4b74bcb1d06cdb8b5c548afaedde6b"
       },
       "payback_days_by_assumed_volume": {
         "100": 74.26,
@@ -40,7 +40,48 @@
         "50000": 0.15
       },
       "break_even_30_days_calls_per_day": 248,
-      "audit_flag": "BLOCKER-001 resolved by NZChiefy at 04:56 PT on the regenerated pack ee960d8: 3-gram retrieval 23/300 = 7.67% (was 96.67%); NZChiefy's spec-regex baseline 29.6%. Feldy's rerun on the expanded pack: 39/500 = 7.8%."
+      "audit_flag": "BLOCKER-001 resolved by NZChiefy at 04:56 PT on the regenerated pack ee960d8: 3-gram retrieval 23/300 = 7.67% (was 96.67%); NZChiefy's spec-regex baseline 29.6%. Feldy's rerun on the expanded pack: 39/500 = 7.8%.",
+      "gold_gate": "PROMOTED"
+    },
+    {
+      "candidate_id": "G6-vespera-support-qwen3-4b",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 1.05,
+        "c_old_arm": 1.05,
+        "pair": 2.1
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0175,
+        "large_prompted_usd_per_1k_calls": 0.2916,
+        "payback_days": 0.77
+      },
+      "data_hashes": {
+        "sha256": "5d2ff63bc621a4c271850b8f60397d06c0a61283e6b0ddecfe387cc11c092c48",
+        "challenge_sha256": "ddf724264846bfafd53396e8b7937515721c6712a0e1d4ef00f36ba16f7d905c",
+        "manifest_sha256": "655262d61dd2c4af2c78311b1a1aaf484d4b74bcb1d06cdb8b5c548afaedde6b"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 76.64,
+        "1000": 7.66,
+        "10000": 0.77,
+        "50000": 0.15
+      },
+      "break_even_30_days_calls_per_day": 256,
+      "audit_flag": "BLOCKER-001 resolved by NZChiefy at 04:56 PT on the regenerated pack ee960d8: 3-gram retrieval 23/300 = 7.67% (was 96.67%); NZChiefy's spec-regex baseline 29.6%. Feldy's rerun on the expanded pack: 39/500 = 7.8%.",
+      "gold_gate": "PROMOTED"
     },
     {
       "candidate_id": "G1-vespera-support-qwen3-8b",
@@ -70,7 +111,7 @@
       "data_hashes": {
         "sha256": "5d2ff63bc621a4c271850b8f60397d06c0a61283e6b0ddecfe387cc11c092c48",
         "challenge_sha256": "ddf724264846bfafd53396e8b7937515721c6712a0e1d4ef00f36ba16f7d905c",
-        "manifest_sha256": "8c7b63da3f84c40331d09b2ce4da2afbaaf25edbe805f8833b5ad75e8f097642"
+        "manifest_sha256": "655262d61dd2c4af2c78311b1a1aaf484d4b74bcb1d06cdb8b5c548afaedde6b"
       },
       "payback_days_by_assumed_volume": {
         "100": 76.64,
@@ -79,46 +120,8 @@
         "50000": 0.15
       },
       "break_even_30_days_calls_per_day": 256,
-      "audit_flag": "BLOCKER-001 resolved by NZChiefy at 04:56 PT on the regenerated pack ee960d8: 3-gram retrieval 23/300 = 7.67% (was 96.67%); NZChiefy's spec-regex baseline 29.6%. Feldy's rerun on the expanded pack: 39/500 = 7.8%."
-    },
-    {
-      "candidate_id": "C5-reconcile-messy-mistral-quick-newdata",
-      "run_id": null,
-      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
-      "ledger_inputs": {
-        "billed": null,
-        "other_cost": null,
-        "realized": null,
-        "volume": null,
-        "per_correct": null,
-        "extra_per_case": null
-      },
-      "offline_estimate_not_a_bill_usd": {
-        "b_new_arm": 6.3,
-        "c_old_arm": 6.3,
-        "pair": 12.6
-      },
-      "qualifying_locked_pass": false,
-      "expected_status_until_locked_pass": "No qualifying held-out gain",
-      "assumed_daily_volume_for_estimates": 10000,
-      "serving_estimate": {
-        "small_finetuned_usd_per_1k_calls": 0.0313,
-        "large_prompted_usd_per_1k_calls": 0.0956,
-        "payback_days": 19.6
-      },
-      "data_hashes": {
-        "sha256": "c14881e8fbe1d2b2e1cedac5c0e4659e1c73d6e9f800c9162bfaa1ff3e9c6746",
-        "challenge_sha256": "64596f635d656d2edf929c05ca8355440d55e0abf6f4163d3a4cd33b4ae8eb73",
-        "manifest_sha256": "856dd6bf0e783a97a5a5985c3805effa5f4fa070cbc2571610f42814e7785294"
-      },
-      "payback_days_by_assumed_volume": {
-        "100": 1959.56,
-        "1000": 195.96,
-        "10000": 19.6,
-        "50000": 3.92
-      },
-      "break_even_30_days_calls_per_day": 6532,
-      "audit_flag": null
+      "audit_flag": "BLOCKER-001 resolved by NZChiefy at 04:56 PT on the regenerated pack ee960d8: 3-gram retrieval 23/300 = 7.67% (was 96.67%); NZChiefy's spec-regex baseline 29.6%. Feldy's rerun on the expanded pack: 39/500 = 7.8%.",
+      "gold_gate": "PROMOTED"
     },
     {
       "candidate_id": "C3-lecture-advisor-llama3b-quick-newdata",
@@ -157,7 +160,8 @@
         "50000": 0.27
       },
       "break_even_30_days_calls_per_day": 451,
-      "audit_flag": null
+      "audit_flag": null,
+      "gold_gate": "HOLD"
     },
     {
       "candidate_id": "C6-docs-invoices-doc-to-json-qwen06b-quick",
@@ -196,7 +200,48 @@
         "50000": 0.31
       },
       "break_even_30_days_calls_per_day": 521,
-      "audit_flag": null
+      "audit_flag": null,
+      "gold_gate": "HOLD"
+    },
+    {
+      "candidate_id": "C5-reconcile-messy-mistral-quick-newdata",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 6.3,
+        "c_old_arm": 6.3,
+        "pair": 12.6
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0313,
+        "large_prompted_usd_per_1k_calls": 0.0956,
+        "payback_days": 19.6
+      },
+      "data_hashes": {
+        "sha256": "c14881e8fbe1d2b2e1cedac5c0e4659e1c73d6e9f800c9162bfaa1ff3e9c6746",
+        "challenge_sha256": "64596f635d656d2edf929c05ca8355440d55e0abf6f4163d3a4cd33b4ae8eb73",
+        "manifest_sha256": "856dd6bf0e783a97a5a5985c3805effa5f4fa070cbc2571610f42814e7785294"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 1959.56,
+        "1000": 195.96,
+        "10000": 19.6,
+        "50000": 3.92
+      },
+      "break_even_30_days_calls_per_day": 6532,
+      "audit_flag": null,
+      "gold_gate": "HOLD"
     },
     {
       "candidate_id": "C9-clauses-contracts-mistral-quick",
@@ -235,7 +280,8 @@
         "50000": 3.77
       },
       "break_even_30_days_calls_per_day": 6279,
-      "audit_flag": null
+      "audit_flag": null,
+      "gold_gate": "HOLD"
     },
     {
       "candidate_id": "C1-support-llama3b-quick-newdata",
@@ -274,7 +320,8 @@
         "50000": 0.72
       },
       "break_even_30_days_calls_per_day": 1197,
-      "audit_flag": null
+      "audit_flag": null,
+      "gold_gate": "HOLD"
     },
     {
       "candidate_id": "C2-tools-nemotron-nano4b-quick-newdata",
@@ -313,7 +360,8 @@
         "50000": 6.76
       },
       "break_even_30_days_calls_per_day": 11261,
-      "audit_flag": "SOFT (NZChiefy): typo noise changed a few tool names in public tool_router prompts (for example direvtory_orgs); label agreement 99.8-99.91%. Not blocking."
+      "audit_flag": "SOFT (NZChiefy): typo noise changed a few tool names in public tool_router prompts (for example direvtory_orgs); label agreement 99.8-99.91%. Not blocking.",
+      "gold_gate": "HOLD"
     },
     {
       "candidate_id": "G3-sdk-code-qwen25-coder-7b",
@@ -352,7 +400,8 @@
         "50000": 0.39
       },
       "break_even_30_days_calls_per_day": 658,
-      "audit_flag": null
+      "audit_flag": null,
+      "gold_gate": "HOLD"
     },
     {
       "candidate_id": "C10-sdk-mistral-newdata",
@@ -391,7 +440,8 @@
         "50000": 2.37
       },
       "break_even_30_days_calls_per_day": 3948,
-      "audit_flag": null
+      "audit_flag": null,
+      "gold_gate": "HOLD"
     },
     {
       "candidate_id": "C8-sql-llama3b-quick-baseline",
@@ -429,7 +479,8 @@
         "50000": 0.3
       },
       "break_even_30_days_calls_per_day": 506,
-      "audit_flag": null
+      "audit_flag": null,
+      "gold_gate": "HOLD"
     },
     {
       "candidate_id": "C4-lecture-advisor-mistral-warmstart-clauses",
@@ -464,7 +515,8 @@
         "50000": 1.92
       },
       "break_even_30_days_calls_per_day": 3207,
-      "audit_flag": null
+      "audit_flag": null,
+      "gold_gate": "HOLD"
     },
     {
       "candidate_id": "P2-vespera-doc-private-schema-qwen06b",
@@ -488,22 +540,23 @@
       "assumed_daily_volume_for_estimates": 10000,
       "serving_estimate": {
         "small_finetuned_usd_per_1k_calls": 0.0099,
-        "large_prompted_usd_per_1k_calls": 0.1333,
-        "payback_days": 1.7
+        "large_prompted_usd_per_1k_calls": 0.22,
+        "payback_days": 1.0
       },
       "data_hashes": {
-        "sha256": "209113fda7dade2e3b923816943c46c38bfaf6499f38edb527994cfc68af9b18",
-        "challenge_sha256": "91771645913df7a53b5bc35d30e3a013142b772b97c6bc76bdc991362ec18f5a",
-        "manifest_sha256": "0188d99eacd1d23571a437435d709c001ea71c88beba46f07515d9e482c942a4"
+        "sha256": "cd90fc5766a3ffb20fbfc372e34877a3e7b74aac331e8efeaf727c1dbadeb5db",
+        "challenge_sha256": "cef5d8c89fe44ed642735dd80a1a3bd830e82a1df26863aae3024b5425685c26",
+        "manifest_sha256": "984257c095cef005914c41a99836ac913a953cbeff595f93813a8d64af29606c"
       },
       "payback_days_by_assumed_volume": {
-        "100": 170.18,
-        "1000": 17.02,
-        "10000": 1.7,
-        "50000": 0.34
+        "100": 99.95,
+        "1000": 10.0,
+        "10000": 1.0,
+        "50000": 0.2
       },
-      "break_even_30_days_calls_per_day": 568,
-      "audit_flag": "BLOCKER-003 (NZChiefy, open): vespera_doc_to_json uses a rigid pipe-delimited template; a regex parser with the rule spec solves it without a model (NZChiefy reports 100%, 500/500). The spec also omits the rounding rule. Do not fund (b) until the prompts are varied across splits and the spec is fixed."
+      "break_even_30_days_calls_per_day": 334,
+      "audit_flag": "BLOCKER-003 (NZChiefy, open): vespera_doc_to_json uses a rigid pipe-delimited template; a regex parser with the rule spec solves it without a model (NZChiefy reports 100%, 500/500). The spec also omits the rounding rule. Do not fund (b) until the prompts are varied across splits and the spec is fixed. The data run regenerated this pack at about 05:08 PT and says it fixed the blocker; NZChiefy has not closed it, so this remains on hold.",
+      "gold_gate": "HOLD"
     },
     {
       "candidate_id": "G2-doc-to-json-qwen3-4b",
@@ -527,22 +580,23 @@
       "assumed_daily_volume_for_estimates": 10000,
       "serving_estimate": {
         "small_finetuned_usd_per_1k_calls": 0.0198,
-        "large_prompted_usd_per_1k_calls": 0.1333,
-        "payback_days": 1.85
+        "large_prompted_usd_per_1k_calls": 0.22,
+        "payback_days": 1.05
       },
       "data_hashes": {
-        "sha256": "209113fda7dade2e3b923816943c46c38bfaf6499f38edb527994cfc68af9b18",
-        "challenge_sha256": "91771645913df7a53b5bc35d30e3a013142b772b97c6bc76bdc991362ec18f5a",
-        "manifest_sha256": "0188d99eacd1d23571a437435d709c001ea71c88beba46f07515d9e482c942a4"
+        "sha256": "cd90fc5766a3ffb20fbfc372e34877a3e7b74aac331e8efeaf727c1dbadeb5db",
+        "challenge_sha256": "cef5d8c89fe44ed642735dd80a1a3bd830e82a1df26863aae3024b5425685c26",
+        "manifest_sha256": "984257c095cef005914c41a99836ac913a953cbeff595f93813a8d64af29606c"
       },
       "payback_days_by_assumed_volume": {
-        "100": 185.02,
-        "1000": 18.5,
-        "10000": 1.85,
-        "50000": 0.37
+        "100": 104.9,
+        "1000": 10.49,
+        "10000": 1.05,
+        "50000": 0.21
       },
-      "break_even_30_days_calls_per_day": 617,
-      "audit_flag": "BLOCKER-003 (NZChiefy, open): vespera_doc_to_json uses a rigid pipe-delimited template; a regex parser with the rule spec solves it without a model (NZChiefy reports 100%, 500/500). The spec also omits the rounding rule. Do not fund (b) until the prompts are varied across splits and the spec is fixed."
+      "break_even_30_days_calls_per_day": 350,
+      "audit_flag": "BLOCKER-003 (NZChiefy, open): vespera_doc_to_json uses a rigid pipe-delimited template; a regex parser with the rule spec solves it without a model (NZChiefy reports 100%, 500/500). The spec also omits the rounding rule. Do not fund (b) until the prompts are varied across splits and the spec is fixed. The data run regenerated this pack at about 05:08 PT and says it fixed the blocker; NZChiefy has not closed it, so this remains on hold.",
+      "gold_gate": "HOLD"
     },
     {
       "candidate_id": "P3-kestrel-reconcile-house-rules-mistral",
@@ -565,23 +619,24 @@
       "expected_status_until_locked_pass": "No qualifying held-out gain",
       "assumed_daily_volume_for_estimates": 10000,
       "serving_estimate": {
-        "small_finetuned_usd_per_1k_calls": 0.0209,
-        "large_prompted_usd_per_1k_calls": 0.1716,
-        "payback_days": 8.36
+        "small_finetuned_usd_per_1k_calls": 0.0193,
+        "large_prompted_usd_per_1k_calls": 0.2955,
+        "payback_days": 4.56
       },
       "data_hashes": {
-        "sha256": "e7dd509ebdff65603a2e8a64f8d576d186b277aa9253b839c028ceb60fdbf152",
-        "challenge_sha256": "e7b46dfb993a7dd8bea97992a292fa5788c0e7ded4fc0fa6e0c805b75288f73d",
-        "manifest_sha256": "56c20cc698a84072cabf54bedf6f74b4878d122b1f42f25fc3c646fb74b759b8"
+        "sha256": "f8b053b26769bdb363c178bd521bfaf2b21ae5bb605b8ed2eefd61c7e35737e3",
+        "challenge_sha256": "c227c46303aaab4863e582ec392e0ab7b794ab3b08f5722e01ae42d42414edd9",
+        "manifest_sha256": "93867dcb46dd46806786c95c20e573b788ec6e9877dc038d88dc35f11f9df753"
       },
       "payback_days_by_assumed_volume": {
-        "100": 836.1,
-        "1000": 83.61,
-        "10000": 8.36,
-        "50000": 1.67
+        "100": 456.03,
+        "1000": 45.6,
+        "10000": 4.56,
+        "50000": 0.91
       },
-      "break_even_30_days_calls_per_day": 2787,
-      "audit_flag": "BLOCKER-002 (NZChiefy, open): 83/500 Kestrel challenge rows and 732/4,400 train/selection rows have an amount_minor that cannot be derived from the prompt. A regex parser solves the other 417/417 challenge rows per NZChiefy. Do not fund (b) until labels and templates are fixed."
+      "break_even_30_days_calls_per_day": 1521,
+      "audit_flag": "BLOCKER-002 (NZChiefy, open): 83/500 Kestrel challenge rows and 732/4,400 train/selection rows have an amount_minor that cannot be derived from the prompt. A regex parser solves the other 417/417 challenge rows per NZChiefy. Do not fund (b) until labels and templates are fixed. The data run regenerated this pack at about 05:08 PT and says it fixed the blocker; NZChiefy has not closed it, so this remains on hold.",
+      "gold_gate": "HOLD"
     },
     {
       "candidate_id": "P4-vespera-tools-private-catalog-nemotron4b",
@@ -604,23 +659,24 @@
       "expected_status_until_locked_pass": "No qualifying held-out gain",
       "assumed_daily_volume_for_estimates": 10000,
       "serving_estimate": {
-        "small_finetuned_usd_per_1k_calls": 0.0136,
-        "large_prompted_usd_per_1k_calls": 0.1141,
-        "payback_days": 12.54
+        "small_finetuned_usd_per_1k_calls": 0.0142,
+        "large_prompted_usd_per_1k_calls": 0.2364,
+        "payback_days": 5.67
       },
       "data_hashes": {
-        "sha256": "c44a54007307203a26157c2ed73a6c70927a41702c1a9a50df18ed6ce53fee60",
-        "challenge_sha256": "7bf224e33b9942014884e6d942ca9a200e248b7695241de2a05f24dd7fb9ca78",
-        "manifest_sha256": "b1d7e10dbec3f0c0ee04de1209ffc35a9d9c7a1bc7eee32db276ffe361ebcad3"
+        "sha256": "3649baba53eacb5e164a4bc3893aa9fddec6552bb382cdf1b0dc70e811c95e3c",
+        "challenge_sha256": "2609d43e340acc0a2adf12c4b156c60ca43a9f14aeafe6da87b8372ea56df8b9",
+        "manifest_sha256": "5b6e4567ec422b3cf32ac88caf3924b216931e640e99761fc14dfc058ccd90ed"
       },
       "payback_days_by_assumed_volume": {
-        "100": 1253.73,
-        "1000": 125.37,
-        "10000": 12.54,
-        "50000": 2.51
+        "100": 567.31,
+        "1000": 56.73,
+        "10000": 5.67,
+        "50000": 1.13
       },
-      "break_even_30_days_calls_per_day": 4180,
-      "audit_flag": "BLOCKER-004 (NZChiefy, open): vespera_tools is solved by regex with the catalog (NZChiefy reports 100%, 498/498). The spec says missing fields return clarify field account_id, while 83/498 challenge rows use id. Do not fund (b) until the data and spec are fixed."
+      "break_even_30_days_calls_per_day": 1892,
+      "audit_flag": "BLOCKER-004 (NZChiefy, open): vespera_tools is solved by regex with the catalog (NZChiefy reports 100%, 498/498). The spec says missing fields return clarify field account_id, while 83/498 challenge rows use id. Do not fund (b) until the data and spec are fixed. The data run regenerated this pack at about 05:08 PT and says it fixed the blocker; NZChiefy has not closed it, so this remains on hold.",
+      "gold_gate": "HOLD"
     },
     {
       "candidate_id": "G4-workflow-qwen3-8b-14b",
@@ -643,23 +699,24 @@
       "expected_status_until_locked_pass": "No qualifying held-out gain",
       "assumed_daily_volume_for_estimates": 10000,
       "serving_estimate": {
-        "small_finetuned_usd_per_1k_calls": 0.0136,
-        "large_prompted_usd_per_1k_calls": 0.1141,
-        "payback_days": 2.09
+        "small_finetuned_usd_per_1k_calls": 0.0142,
+        "large_prompted_usd_per_1k_calls": 0.2364,
+        "payback_days": 0.95
       },
       "data_hashes": {
-        "sha256": "c44a54007307203a26157c2ed73a6c70927a41702c1a9a50df18ed6ce53fee60",
-        "challenge_sha256": "7bf224e33b9942014884e6d942ca9a200e248b7695241de2a05f24dd7fb9ca78",
-        "manifest_sha256": "b1d7e10dbec3f0c0ee04de1209ffc35a9d9c7a1bc7eee32db276ffe361ebcad3"
+        "sha256": "3649baba53eacb5e164a4bc3893aa9fddec6552bb382cdf1b0dc70e811c95e3c",
+        "challenge_sha256": "2609d43e340acc0a2adf12c4b156c60ca43a9f14aeafe6da87b8372ea56df8b9",
+        "manifest_sha256": "5b6e4567ec422b3cf32ac88caf3924b216931e640e99761fc14dfc058ccd90ed"
       },
       "payback_days_by_assumed_volume": {
-        "100": 208.96,
-        "1000": 20.9,
-        "10000": 2.09,
-        "50000": 0.42
+        "100": 94.55,
+        "1000": 9.46,
+        "10000": 0.95,
+        "50000": 0.19
       },
-      "break_even_30_days_calls_per_day": 697,
-      "audit_flag": "BLOCKER-004 (NZChiefy, open): vespera_tools is solved by regex with the catalog (NZChiefy reports 100%, 498/498). The spec says missing fields return clarify field account_id, while 83/498 challenge rows use id. Do not fund (b) until the data and spec are fixed."
+      "break_even_30_days_calls_per_day": 316,
+      "audit_flag": "BLOCKER-004 (NZChiefy, open): vespera_tools is solved by regex with the catalog (NZChiefy reports 100%, 498/498). The spec says missing fields return clarify field account_id, while 83/498 challenge rows use id. Do not fund (b) until the data and spec are fixed. The data run regenerated this pack at about 05:08 PT and says it fixed the blocker; NZChiefy has not closed it, so this remains on hold.",
+      "gold_gate": "HOLD"
     },
     {
       "candidate_id": "M1-muse-glimmer-workflows-base-eval",
@@ -683,9 +740,10 @@
       "assumed_daily_volume_for_estimates": null,
       "serving_estimate": {},
       "data_hashes": {
-        "manifest_sha256": "11df428fbeec04ad726cf4f8e8d9dbd68fe1006bfd686445e2abec81a80580fc"
+        "manifest_sha256": "d2a5099904d96da85e8dd22a300d6f29e808b678b1e5466b2c0737d78b3ddf1b"
       },
-      "audit_flag": null
+      "audit_flag": null,
+      "gold_gate": "HOLD"
     },
     {
       "candidate_id": "M2-muse-glimmer-page-image-base-eval",
@@ -709,7 +767,8 @@
       "assumed_daily_volume_for_estimates": null,
       "serving_estimate": {},
       "data_hashes": {},
-      "audit_flag": null
+      "audit_flag": null,
+      "gold_gate": "HOLD"
     },
     {
       "candidate_id": "G5-vlm-charts-gemma4-e4b",
@@ -736,7 +795,8 @@
         "challenge_sha256": "8a9f43944ebe1fb1584cf0fae6fbe769cadf2d099eb1daf3471cc2e79c386e1d",
         "manifest_sha256": "51ee8f1f7b9256d3054e504cd8607ec759bd3c00eaab5e091ed7c3a6453d746f"
       },
-      "audit_flag": null
+      "audit_flag": null,
+      "gold_gate": "HOLD"
     }
   ]
 }

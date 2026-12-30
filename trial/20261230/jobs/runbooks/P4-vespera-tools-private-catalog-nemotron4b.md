@@ -1,12 +1,12 @@
 # Runbook: P4-vespera-tools-private-catalog-nemotron4b
 
-**ON HOLD.** BLOCKER-004 (NZChiefy, open): vespera_tools is solved by regex with the catalog (NZChiefy reports 100%, 498/498). The spec says missing fields return clarify field account_id, while 83/498 challenge rows use id. Do not fund (b) until the data and spec are fixed. If you run the decision script, add --audit-hold with this blocker id.
+**ON HOLD.** BLOCKER-004 (NZChiefy, open): vespera_tools is solved by regex with the catalog (NZChiefy reports 100%, 498/498). The spec says missing fields return clarify field account_id, while 83/498 challenge rows use id. Do not fund (b) until the data and spec are fixed. The data run regenerated this pack at about 05:08 PT; NZChiefy has not closed it, so this remains on hold. The data run regenerated this pack at about 05:08 PT; NZChiefy has not closed it, so this remains on hold. If you run the decision script, add --audit-hold with this blocker id.
 Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 
 ## Data
 
-- New arm: `/workspace/mt-run/out/high_roi_private/vespera_tools/quick_matched.jsonl` (sha256 c44a54007307203a26157c2ed73a6c70927a41702c1a9a50df18ed6ce53fee60; 64 train / 32 eval)
-- Challenge: `/workspace/mt-run/out/high_roi_private/vespera_tools/challenge.jsonl` (sha256 7bf224e33b9942014884e6d942ca9a200e248b7695241de2a05f24dd7fb9ca78)
+- New arm: `/workspace/mt-run/out/high_roi_private/vespera_tools/quick_matched.jsonl` (sha256 3649baba53eacb5e164a4bc3893aa9fddec6552bb382cdf1b0dc70e811c95e3c; 64 train / 32 eval)
+- Challenge: `/workspace/mt-run/out/high_roi_private/vespera_tools/challenge.jsonl` (sha256 2609d43e340acc0a2adf12c4b156c60ca43a9f14aeafe6da87b8372ea56df8b9)
 - Rule spec: `/workspace/mt-run/generators/rule_specs/private_tool_catalog_v2.yaml`
 - Old arm: `recipes/tool-router/data.jsonl (64/32)`
 - Base: nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1; preset `nemotron-tool-router-quick`
@@ -38,7 +38,7 @@ Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 
 - Job status and billed time; stop if the job passes its timeout or the budget.
 - Score (b) and (c) adapters on the same challenge set with score_challenge.py, passing the other arm as `--baseline`.
-- Pass line for (b) vs (c): (b) >= (a best) and >= (c) + 10 pts on the 498-row challenge; no refuse/clarify regression.
+- Pass line for (b) vs (c): (b) >= (a best) and >= (c) + 10 pts on the 500-row challenge; no refuse/clarify regression.
 
 ## Stop conditions
 

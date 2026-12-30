@@ -15,7 +15,7 @@
       "challenge": "/workspace/mt-run/out/high_roi_private/vespera_support/challenge.jsonl (500 rows)",
       "challenge_sha256": "ddf724264846bfafd53396e8b7937515721c6712a0e1d4ef00f36ba16f7d905c",
       "seed": 20261230,
-      "manifest_sha256": "8c7b63da3f84c40331d09b2ce4da2afbaaf25edbe805f8833b5ad75e8f097642",
+      "manifest_sha256": "655262d61dd2c4af2c78311b1a1aaf484d4b74bcb1d06cdb8b5c548afaedde6b",
       "rule_spec": "/workspace/mt-run/generators/rule_specs/support_policy_v2.yaml",
       "old_arm": "recipes/support-escalation/data.jsonl (64/32)",
       "status": "expanded 04:54 PT to about 4000 train / 400 selection / 500 challenge; quick_matched 64/32 unchanged in this expansion",
@@ -83,17 +83,133 @@
     "needs_v131": false,
     "funding_status": "(b) not funded: step (a) has not been run for any candidate",
     "nzchiefy_flag": "BLOCKER-001 resolved by NZChiefy at 04:56 PT on the regenerated pack ee960d8: 3-gram retrieval 23/300 = 7.67% (was 96.67%); NZChiefy's spec-regex baseline 29.6%. Feldy's rerun on the expanded pack: 39/500 = 7.8%.",
-    "tier_recommendation": "top candidate: only private-knowledge pack cleared by NZChiefy",
+    "tier_recommendation": "primary promoted candidate",
     "retrieval_baseline_current": {
-      "correct": 39,
+      "correct": 41,
       "n": 500,
-      "accuracy": 0.078,
-      "source": "NZChiefy retrieval_baseline.py rerun by Feldy on expanded pack"
+      "accuracy": 0.082,
+      "source": "NZChiefy retrieval_baseline.py rerun by Feldy on current pack"
+    },
+    "gold_gate": {
+      "decision": "PROMOTED",
+      "family": "vespera_support",
+      "nzchiefy_verdict": "PASS (BLOCKER-001 RESOLVED)",
+      "blocker_ids": [],
+      "reason": "Private-knowledge family with NZChiefy PASS; BLOCKER-001 resolved.",
+      "quality_report": "missing: trial/20261230/QUALITY_REPORT.md not found locally or on origin/bots/data-run-20261230",
+      "audit_source": "/workspace/mt-audit/AUDIT_REPORT.md (05:06 PT, data run c67af47)"
+    }
+  },
+  {
+    "id": "G6-vespera-support-qwen3-4b",
+    "rank": 2,
+    "task": "support (Vespera private policy v2, smaller ungated base)",
+    "base_model": "Qwen/Qwen3-4B",
+    "preset": "none (explicit --recipe arguments)",
+    "private_knowledge": "high: fictional company policy withheld from prompt",
+    "dataset": {
+      "new_arm": "/workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl",
+      "sha256": "5d2ff63bc621a4c271850b8f60397d06c0a61283e6b0ddecfe387cc11c092c48",
+      "validator_sha256": "d37576a0f8f6067e88e4b17f022b83c5d38e425c4fbca33e72db660582d0402c",
+      "rows": "64 train / 32 eval (size-matched)",
+      "full_train_eval_sha256": "b60ad52cb162254ba01d8a0256489983c360775b5677d96842067e26c29cae4b",
+      "challenge": "/workspace/mt-run/out/high_roi_private/vespera_support/challenge.jsonl (500 rows)",
+      "challenge_sha256": "ddf724264846bfafd53396e8b7937515721c6712a0e1d4ef00f36ba16f7d905c",
+      "seed": 20261230,
+      "manifest_sha256": "655262d61dd2c4af2c78311b1a1aaf484d4b74bcb1d06cdb8b5c548afaedde6b",
+      "rule_spec": "/workspace/mt-run/generators/rule_specs/support_policy_v2.yaml",
+      "old_arm": "recipes/support-escalation/data.jsonl (64/32)",
+      "status": "expanded 04:54 PT to about 4000 train / 400 selection / 500 challenge; quick_matched 64/32 unchanged in this expansion",
+      "full_counts": {
+        "train": 4000,
+        "selection": 400,
+        "challenge": 500
+      },
+      "pilot_matched": {
+        "path": "/workspace/mt-run/out/high_roi_private/vespera_support/pilot_matched.jsonl",
+        "sha256": "48d764c475a6c84bc4be8e28603c2322af8bbe220d390335041764a88c8908b9",
+        "rows": "1200 train / 160 eval",
+        "proposed_for_funding": false
+      }
+    },
+    "hypothesis": "Qwen3-4B LoRA, an ungated Apache 2.0 model, learns Vespera private support policy; evaluate it alongside P1 as the smaller alternative from PR #4.",
+    "baseline_to_beat": "baselines.py support_priority_rule 93/500 = 0.186 on the expanded challenge (rerun by Feldy; matches manifest). Majority target 70/500 = 0.140. NZChiefy 3-gram retrieval, rerun by Feldy: 39/500 = 0.078 (original pack 0.9667). Base model: unknown.",
+    "trio": {
+      "a_base_eval": {
+        "challenge_set": "/workspace/mt-run/out/high_roi_private/vespera_support/challenge.jsonl",
+        "prompt_setup": "two passes: zero-shot, and with support_policy_v2.yaml pasted in the prompt",
+        "command": "none: no eval-only CLI path",
+        "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
+        "offline_cost": "$0 hosted (local inference); time unknown",
+        "role": "go/no-go: fund (b) only if (a) misses the pass line",
+        "pass_line": "base with spec in prompt reaches exact JSON >= 0.90 with 0 missed critical -> do not fund (b)"
+      },
+      "b_new_data_finetune": {
+        "command": "uv run train jobs run --recipe support-escalation --dataset /workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl --model qwen3-4b --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --budget 5.0 --seed 42 --paid --plan-id PLAN_ID --idempotency-key growth-g6-quick-new-20261230-01",
+        "offline_cost_usd": 1.05,
+        "time": "<= 30 min timeout",
+        "condition": "only if (a) misses",
+        "plan_command": "uv run train jobs plan --recipe support-escalation --dataset /workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl --model qwen3-4b --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --budget 5.0 --seed 42 --json"
+      },
+      "c_old_data_ablation": {
+        "command": "uv run train jobs run --recipe support-escalation --dataset recipes/support-escalation/data.jsonl --model qwen3-4b --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --budget 5.0 --seed 42 --paid --plan-id PLAN_ID --idempotency-key growth-g6-quick-old-20261230-01",
+        "offline_cost_usd": 1.05,
+        "time": "<= 30 min timeout",
+        "purpose": "same base, method and seed on the old pack; separates new-data gain from fine-tuning itself",
+        "pass_line": "(b) >= 0.90 exact JSON, >= (a best), and >= (c) + 10 pts on the 500-row challenge; 0 missed critical; false security escalations <= 5%",
+        "plan_command": "uv run train jobs plan --recipe support-escalation --dataset recipes/support-escalation/data.jsonl --model qwen3-4b --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --budget 5.0 --seed 42 --json",
+        "observed_plan_id": "418aac558c60237b5ab0a1886a31c417ce09938f08770de6c4379533d43b99a2"
+      }
+    },
+    "idempotency_key": {
+      "new_arm": "growth-g6-quick-new-20261230-01",
+      "old_arm": "growth-g6-quick-old-20261230-01"
+    },
+    "observed_plan_id": "44462025cb0af789fbc4585da598aea76c40ce4271329d40ba916b3cc0e8fb09 (Feldy offline plan on PR #4 cfb44a4; re-plan before launch)",
+    "economics": {
+      "label": "ESTIMATE",
+      "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
+      "tokens_basis": "mean challenge prompt 280 chars ~70 tokens, target 70 chars ~18 tokens (chars/4 approximation); rule spec 2750 chars added to the prompted large model",
+      "small_finetuned_model": "Qwen3-4B, Fireworks size tier 4B-16B, $0.20/M tokens",
+      "small_finetuned_usd_per_1k_calls": 0.0175,
+      "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
+      "large_prompted_usd_per_1k_calls": 0.2916,
+      "daily_serving_savings_usd": 2.74,
+      "training_cost_usd_for_payback": 2.1,
+      "payback_days": 0.77,
+      "price_sources": [
+        "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
+        "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
+      ],
+      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
+    },
+    "risk": "Duplicates P1 and G1. Choose at most one model for the paid pair after comparing base evaluations. Requires PR #4 model profile.",
+    "quote": "William runs quote",
+    "needs_v131": false,
+    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
+    "retrieval_baseline_current": {
+      "correct": 41,
+      "n": 500,
+      "accuracy": 0.082,
+      "source": "NZChiefy retrieval_baseline.py rerun by Feldy on current pack"
+    },
+    "source": "PR #4, MadiPeni bots/models-growth-20261230 @ cfb44a4",
+    "requires_model_profiles": "Requires catalog model profiles from MadiPeni PR #4 (bots/models-growth-20261230 @ cfb44a4), which are not on main 6afcb4b.",
+    "nzchiefy_flag": "BLOCKER-001 resolved by NZChiefy at 04:56 PT on the regenerated pack ee960d8: 3-gram retrieval 23/300 = 7.67% (was 96.67%); NZChiefy's spec-regex baseline 29.6%. Feldy's rerun on the expanded pack: 39/500 = 7.8%.",
+    "tier_recommendation": "promoted alternative for base evaluation only; fund at most one of P1, G6 and G1",
+    "gold_gate": {
+      "decision": "PROMOTED",
+      "family": "vespera_support",
+      "nzchiefy_verdict": "PASS (BLOCKER-001 RESOLVED)",
+      "blocker_ids": [],
+      "reason": "Same passing private family; ungated alternative model from PR #4.",
+      "quality_report": "missing: trial/20261230/QUALITY_REPORT.md not found locally or on origin/bots/data-run-20261230",
+      "audit_source": "/workspace/mt-audit/AUDIT_REPORT.md (05:06 PT, data run c67af47)"
     }
   },
   {
     "id": "G1-vespera-support-qwen3-8b",
-    "rank": 2,
+    "rank": 3,
     "task": "support (Vespera private policy v2, larger base)",
     "base_model": "Qwen/Qwen3-8B",
     "preset": "none (explicit --recipe arguments)",
@@ -107,7 +223,7 @@
       "challenge": "/workspace/mt-run/out/high_roi_private/vespera_support/challenge.jsonl (500 rows)",
       "challenge_sha256": "ddf724264846bfafd53396e8b7937515721c6712a0e1d4ef00f36ba16f7d905c",
       "seed": 20261230,
-      "manifest_sha256": "8c7b63da3f84c40331d09b2ce4da2afbaaf25edbe805f8833b5ad75e8f097642",
+      "manifest_sha256": "655262d61dd2c4af2c78311b1a1aaf484d4b74bcb1d06cdb8b5c548afaedde6b",
       "rule_spec": "/workspace/mt-run/generators/rule_specs/support_policy_v2.yaml",
       "old_arm": "recipes/support-escalation/data.jsonl (64/32)",
       "status": "expanded 04:54 PT to about 4000 train / 400 selection / 500 challenge; quick_matched 64/32 unchanged in this expansion",
@@ -174,91 +290,29 @@
       ],
       "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
     },
-    "risk": "Duplicates P1's task with a larger model at twice P1's serving price. Run only as a fallback after P1. Requires catalog model profiles from MadiPeni branch bots/models-growth-20261230 @ 118cd16, which are not on main 6afcb4b.",
+    "risk": "Duplicates P1's task with a larger model at twice P1's serving price. Run only as a fallback after P1. Requires catalog model profiles from MadiPeni PR #4 (bots/models-growth-20261230 @ cfb44a4), which are not on main 6afcb4b.",
     "quote": "William runs quote",
     "needs_v131": false,
     "funding_status": "(b) not funded: step (a) has not been run for any candidate",
     "retrieval_baseline_current": {
-      "correct": 39,
+      "correct": 41,
       "n": 500,
-      "accuracy": 0.078,
-      "source": "NZChiefy retrieval_baseline.py rerun by Feldy on expanded pack"
+      "accuracy": 0.082,
+      "source": "NZChiefy retrieval_baseline.py rerun by Feldy on current pack"
     },
     "source": "/workspace/mt-growth/proposals/FELDY_CANDIDATES.md (MadiPeni)",
-    "requires_model_profiles": "Requires catalog model profiles from MadiPeni branch bots/models-growth-20261230 @ 118cd16, which are not on main 6afcb4b.",
+    "requires_model_profiles": "Requires catalog model profiles from MadiPeni PR #4 (bots/models-growth-20261230 @ cfb44a4), which are not on main 6afcb4b.",
     "nzchiefy_flag": "BLOCKER-001 resolved by NZChiefy at 04:56 PT on the regenerated pack ee960d8: 3-gram retrieval 23/300 = 7.67% (was 96.67%); NZChiefy's spec-regex baseline 29.6%. Feldy's rerun on the expanded pack: 39/500 = 7.8%.",
-    "tier_recommendation": "fallback for P1; same support task with a larger base"
-  },
-  {
-    "id": "C5-reconcile-messy-mistral-quick-newdata",
-    "rank": 3,
-    "task": "reconcile messy (public-rules generated pack)",
-    "base_model": "mistralai/Mistral-7B-Instruct-v0.3",
-    "preset": "mistral-reconciliation-messy-quick",
-    "private_knowledge": "medium: house conventions implicit in labels, but generic",
-    "dataset": {
-      "new_arm": "/workspace/mt-run/out/text/reconciliation_messy/train_quick_matched.jsonl",
-      "sha256": "c14881e8fbe1d2b2e1cedac5c0e4659e1c73d6e9f800c9162bfaa1ff3e9c6746",
-      "rows": "64 train / 32 eval",
-      "full_train_eval_sha256": "9025ba28b231c95c1079dd9afe4b9d4b18ba55f13d80e0759f07ba8d1da84176",
-      "challenge": "/workspace/mt-run/out/text/reconciliation_messy/challenge.jsonl (500 rows)",
-      "challenge_sha256": "64596f635d656d2edf929c05ca8355440d55e0abf6f4163d3a4cd33b4ae8eb73",
-      "seed": 20261230,
-      "manifest_sha256": "856dd6bf0e783a97a5a5985c3805effa5f4fa070cbc2571610f42814e7785294",
-      "old_arm": "recipes/reconciliation-messy/data.jsonl",
-      "status": "landed 04:27 PT"
-    },
-    "hypothesis": "Messy PDF-extract evidence improves extraction and disposition over the small old pack.",
-    "baseline_to_beat": "baselines.py reconcile_rules 0/500 (invalid for messy schema). Always-'review' disposition 332/500 = 0.664, but exact-target majority is 0.002.",
-    "trio": {
-      "a_base_eval": {
-        "challenge_set": "/workspace/mt-run/out/text/reconciliation_messy/challenge.jsonl",
-        "prompt_setup": "zero-shot; output contract is in the prompt",
-        "command": "none: no eval-only CLI path",
-        "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
-        "offline_cost": "$0 hosted (local inference); time unknown",
-        "role": "go/no-go: fund (b) only if (a) misses the pass line",
-        "pass_line": "base reaches exact JSON >= 0.90 with 0 false matches -> do not fund (b)"
-      },
-      "b_new_data_finetune": {
-        "command": "uv run train jobs run --recipe reconciliation-messy --budget 12.0 --preset mistral-reconciliation-messy-quick --dataset /workspace/mt-run/out/text/reconciliation_messy/train_quick_matched.jsonl --model mistral --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 45 --flavor a100-large --paid --plan-id PLAN_ID --idempotency-key datarun-reconcile-quick-new-20261230-01",
-        "offline_cost_usd": 6.3,
-        "time": "<= 45 min timeout",
-        "condition": "only if (a) misses"
-      },
-      "c_old_data_ablation": {
-        "command": "uv run train jobs run --recipe reconciliation-messy --budget 12.0 --preset mistral-reconciliation-messy-quick --dataset recipes/reconciliation-messy/data.jsonl --model mistral --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 45 --flavor a100-large --paid --plan-id PLAN_ID --idempotency-key datarun-reconcile-quick-old-20261230-01",
-        "offline_cost_usd": 6.3,
-        "purpose": "same base/seed/preset on the old pack; separates new-data gain from fine-tuning itself",
-        "pass_line": "(b) >= (c) + 10 pts; 0 false matches"
-      }
-    },
-    "idempotency_key": {
-      "new_arm": "datarun-reconcile-quick-new-20261230-01",
-      "old_arm": "datarun-reconcile-quick-old-20261230-01"
-    },
-    "economics": {
-      "label": "ESTIMATE",
-      "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
-      "tokens_basis": "mean challenge prompt 484 chars ~121 tokens, target 142 chars ~36 tokens (chars/4 approximation); spec already in prompt or not applicable",
-      "small_finetuned_model": "Mistral 7B, $0.20/M tokens",
-      "small_finetuned_usd_per_1k_calls": 0.0313,
-      "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
-      "large_prompted_usd_per_1k_calls": 0.0956,
-      "daily_serving_savings_usd": 0.643,
-      "training_cost_usd_for_payback": 12.6,
-      "payback_days": 19.6,
-      "price_sources": [
-        "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
-        "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
-      ],
-      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
-    },
-    "risk": "Superseded in priority by Kestrel house-rules pack.",
-    "quote": "William runs quote",
-    "needs_v131": false,
-    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
-    "nzchiefy_flag": null
+    "tier_recommendation": "promoted alternative for base evaluation only; fund at most one of P1, G6 and G1",
+    "gold_gate": {
+      "decision": "PROMOTED",
+      "family": "vespera_support",
+      "nzchiefy_verdict": "PASS (BLOCKER-001 RESOLVED)",
+      "blocker_ids": [],
+      "reason": "Same passing private family; ungated alternative model from PR #4.",
+      "quality_report": "missing: trial/20261230/QUALITY_REPORT.md not found locally or on origin/bots/data-run-20261230",
+      "audit_source": "/workspace/mt-audit/AUDIT_REPORT.md (05:06 PT, data run c67af47)"
+    }
   },
   {
     "id": "C3-lecture-advisor-llama3b-quick-newdata",
@@ -328,8 +382,20 @@
     "risk": "Corpus gate for finetune lecture-advisor needs data/stanford (absent on box). CC BY-NC-SA 4.0.",
     "quote": "William runs quote",
     "needs_v131": false,
-    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
-    "nzchiefy_flag": null
+    "funding_status": "(b) on hold: FELDY-LOW-ROI, FELDY-AUDIT-QUESTION",
+    "nzchiefy_flag": null,
+    "gold_gate": {
+      "decision": "HOLD",
+      "family": "lecture_advisor",
+      "nzchiefy_verdict": "PASS",
+      "blocker_ids": [
+        "FELDY-LOW-ROI",
+        "FELDY-AUDIT-QUESTION"
+      ],
+      "reason": "Data passes NZChiefy; the lecture is printed in the prompt, so prompting may suffice. Feldy's rerun of NZChiefy's current label script printed 67.6% lecture agreement, unlike the audit's 100%; clarify before funding.",
+      "quality_report": "missing: trial/20261230/QUALITY_REPORT.md not found locally or on origin/bots/data-run-20261230",
+      "audit_source": "/workspace/mt-audit/AUDIT_REPORT.md (05:06 PT, data run c67af47)"
+    }
   },
   {
     "id": "C6-docs-invoices-doc-to-json-qwen06b-quick",
@@ -400,12 +466,105 @@
     "risk": "40-row challenge is small. Likely solvable by prompting; demoted.",
     "quote": "William runs quote",
     "needs_v131": false,
-    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
-    "nzchiefy_flag": null
+    "funding_status": "(b) on hold: FELDY-LOW-ROI",
+    "nzchiefy_flag": null,
+    "gold_gate": {
+      "decision": "HOLD",
+      "family": "mm_invoices",
+      "nzchiefy_verdict": "PASS",
+      "blocker_ids": [
+        "FELDY-LOW-ROI"
+      ],
+      "reason": "Data passes NZChiefy; invoice fields and schema keys are in the prompt; challenge has only 40 rows.",
+      "quality_report": "missing: trial/20261230/QUALITY_REPORT.md not found locally or on origin/bots/data-run-20261230",
+      "audit_source": "/workspace/mt-audit/AUDIT_REPORT.md (05:06 PT, data run c67af47)"
+    }
+  },
+  {
+    "id": "C5-reconcile-messy-mistral-quick-newdata",
+    "rank": 6,
+    "task": "reconcile messy (public-rules generated pack)",
+    "base_model": "mistralai/Mistral-7B-Instruct-v0.3",
+    "preset": "mistral-reconciliation-messy-quick",
+    "private_knowledge": "medium: house conventions implicit in labels, but generic",
+    "dataset": {
+      "new_arm": "/workspace/mt-run/out/text/reconciliation_messy/train_quick_matched.jsonl",
+      "sha256": "c14881e8fbe1d2b2e1cedac5c0e4659e1c73d6e9f800c9162bfaa1ff3e9c6746",
+      "rows": "64 train / 32 eval",
+      "full_train_eval_sha256": "9025ba28b231c95c1079dd9afe4b9d4b18ba55f13d80e0759f07ba8d1da84176",
+      "challenge": "/workspace/mt-run/out/text/reconciliation_messy/challenge.jsonl (500 rows)",
+      "challenge_sha256": "64596f635d656d2edf929c05ca8355440d55e0abf6f4163d3a4cd33b4ae8eb73",
+      "seed": 20261230,
+      "manifest_sha256": "856dd6bf0e783a97a5a5985c3805effa5f4fa070cbc2571610f42814e7785294",
+      "old_arm": "recipes/reconciliation-messy/data.jsonl",
+      "status": "landed 04:27 PT"
+    },
+    "hypothesis": "Messy PDF-extract evidence improves extraction and disposition over the small old pack.",
+    "baseline_to_beat": "baselines.py reconcile_rules 0/500 (invalid for messy schema). Always-'review' disposition 332/500 = 0.664, but exact-target majority is 0.002.",
+    "trio": {
+      "a_base_eval": {
+        "challenge_set": "/workspace/mt-run/out/text/reconciliation_messy/challenge.jsonl",
+        "prompt_setup": "zero-shot; output contract is in the prompt",
+        "command": "none: no eval-only CLI path",
+        "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
+        "offline_cost": "$0 hosted (local inference); time unknown",
+        "role": "go/no-go: fund (b) only if (a) misses the pass line",
+        "pass_line": "base reaches exact JSON >= 0.90 with 0 false matches -> do not fund (b)"
+      },
+      "b_new_data_finetune": {
+        "command": "uv run train jobs run --recipe reconciliation-messy --budget 12.0 --preset mistral-reconciliation-messy-quick --dataset /workspace/mt-run/out/text/reconciliation_messy/train_quick_matched.jsonl --model mistral --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 45 --flavor a100-large --paid --plan-id PLAN_ID --idempotency-key datarun-reconcile-quick-new-20261230-01",
+        "offline_cost_usd": 6.3,
+        "time": "<= 45 min timeout",
+        "condition": "only if (a) misses"
+      },
+      "c_old_data_ablation": {
+        "command": "uv run train jobs run --recipe reconciliation-messy --budget 12.0 --preset mistral-reconciliation-messy-quick --dataset recipes/reconciliation-messy/data.jsonl --model mistral --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 45 --flavor a100-large --paid --plan-id PLAN_ID --idempotency-key datarun-reconcile-quick-old-20261230-01",
+        "offline_cost_usd": 6.3,
+        "purpose": "same base/seed/preset on the old pack; separates new-data gain from fine-tuning itself",
+        "pass_line": "(b) >= (c) + 10 pts; 0 false matches"
+      }
+    },
+    "idempotency_key": {
+      "new_arm": "datarun-reconcile-quick-new-20261230-01",
+      "old_arm": "datarun-reconcile-quick-old-20261230-01"
+    },
+    "economics": {
+      "label": "ESTIMATE",
+      "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
+      "tokens_basis": "mean challenge prompt 484 chars ~121 tokens, target 142 chars ~36 tokens (chars/4 approximation); spec already in prompt or not applicable",
+      "small_finetuned_model": "Mistral 7B, $0.20/M tokens",
+      "small_finetuned_usd_per_1k_calls": 0.0313,
+      "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
+      "large_prompted_usd_per_1k_calls": 0.0956,
+      "daily_serving_savings_usd": 0.643,
+      "training_cost_usd_for_payback": 12.6,
+      "payback_days": 19.6,
+      "price_sources": [
+        "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
+        "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
+      ],
+      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
+    },
+    "risk": "Superseded in priority by Kestrel house-rules pack.",
+    "quote": "William runs quote",
+    "needs_v131": false,
+    "funding_status": "(b) on hold: FELDY-LOW-ROI",
+    "nzchiefy_flag": null,
+    "gold_gate": {
+      "decision": "HOLD",
+      "family": "reconciliation_messy",
+      "nzchiefy_verdict": "PASS",
+      "blocker_ids": [
+        "FELDY-LOW-ROI"
+      ],
+      "reason": "Data passes NZChiefy, but rules are generic and the A100 pair costs $12.60; estimated payback 19.6 days.",
+      "quality_report": "missing: trial/20261230/QUALITY_REPORT.md not found locally or on origin/bots/data-run-20261230",
+      "audit_source": "/workspace/mt-audit/AUDIT_REPORT.md (05:06 PT, data run c67af47)"
+    }
   },
   {
     "id": "C9-clauses-contracts-mistral-quick",
-    "rank": 6,
+    "rank": 7,
     "task": "clauses (synthetic contract text)",
     "base_model": "mistralai/Mistral-7B-Instruct-v0.3",
     "preset": "mistral-clause-extract-quick",
@@ -470,12 +629,23 @@
     "risk": "Coarse targets; A100 cost.",
     "quote": "William runs quote",
     "needs_v131": false,
-    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
-    "nzchiefy_flag": null
+    "funding_status": "(b) on hold: FELDY-LOW-ROI",
+    "nzchiefy_flag": null,
+    "gold_gate": {
+      "decision": "HOLD",
+      "family": "mm_contracts_clauses",
+      "nzchiefy_verdict": "PASS",
+      "blocker_ids": [
+        "FELDY-LOW-ROI"
+      ],
+      "reason": "Data passes NZChiefy; clause text is in the prompt; A100 cost; challenge has only 35 rows.",
+      "quality_report": "missing: trial/20261230/QUALITY_REPORT.md not found locally or on origin/bots/data-run-20261230",
+      "audit_source": "/workspace/mt-audit/AUDIT_REPORT.md (05:06 PT, data run c67af47)"
+    }
   },
   {
     "id": "C1-support-llama3b-quick-newdata",
-    "rank": 7,
+    "rank": 8,
     "task": "support (public policy in prompt)",
     "base_model": "meta-llama/Llama-3.2-3B-Instruct",
     "preset": "llama-support-escalation-quick",
@@ -540,12 +710,23 @@
     "risk": "Demoted: prompt-solvable; replaced by P1 for private policy.",
     "quote": "William runs quote",
     "needs_v131": false,
-    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
-    "nzchiefy_flag": null
+    "funding_status": "(b) on hold: FELDY-LOW-ROI",
+    "nzchiefy_flag": null,
+    "gold_gate": {
+      "decision": "HOLD",
+      "family": "support_escalation",
+      "nzchiefy_verdict": "PASS (SOFT watch nnRet 83%)",
+      "blocker_ids": [
+        "FELDY-LOW-ROI"
+      ],
+      "reason": "Data passes NZChiefy; routing policy is printed in every prompt.",
+      "quality_report": "missing: trial/20261230/QUALITY_REPORT.md not found locally or on origin/bots/data-run-20261230",
+      "audit_source": "/workspace/mt-audit/AUDIT_REPORT.md (05:06 PT, data run c67af47)"
+    }
   },
   {
     "id": "C2-tools-nemotron-nano4b-quick-newdata",
-    "rank": 8,
+    "rank": 9,
     "task": "tools (public tool list in prompt)",
     "base_model": "nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1",
     "preset": "nemotron-tool-router-quick",
@@ -610,12 +791,23 @@
     "risk": "Demoted: single-step routing with tools in prompt.",
     "quote": "William runs quote",
     "needs_v131": false,
-    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
-    "nzchiefy_flag": "SOFT (NZChiefy): typo noise changed a few tool names in public tool_router prompts (for example direvtory_orgs); label agreement 99.8-99.91%. Not blocking."
+    "funding_status": "(b) on hold: FELDY-LOW-ROI",
+    "nzchiefy_flag": "SOFT (NZChiefy): typo noise changed a few tool names in public tool_router prompts (for example direvtory_orgs); label agreement 99.8-99.91%. Not blocking.",
+    "gold_gate": {
+      "decision": "HOLD",
+      "family": "tool_router",
+      "nzchiefy_verdict": "PASS (SOFT `direvtory_orgs`)",
+      "blocker_ids": [
+        "FELDY-LOW-ROI"
+      ],
+      "reason": "Data passes NZChiefy; tool list is printed in the prompt; minor tool-name typo noise.",
+      "quality_report": "missing: trial/20261230/QUALITY_REPORT.md not found locally or on origin/bots/data-run-20261230",
+      "audit_source": "/workspace/mt-audit/AUDIT_REPORT.md (05:06 PT, data run c67af47)"
+    }
   },
   {
     "id": "G3-sdk-code-qwen25-coder-7b",
-    "rank": 9,
+    "rank": 10,
     "task": "sdk (api-snippets, code model)",
     "base_model": "Qwen/Qwen2.5-Coder-7B-Instruct",
     "preset": "none (explicit --recipe arguments)",
@@ -681,17 +873,28 @@
       ],
       "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
     },
-    "risk": "The current SDK data prints the spec in each prompt; no private SDK pack has landed. Functional grading is inconclusive without Docker. Requires catalog model profiles from MadiPeni branch bots/models-growth-20261230 @ 118cd16, which are not on main 6afcb4b.",
+    "risk": "The current SDK data prints the spec in each prompt; no private SDK pack has landed. Functional grading is inconclusive without Docker. Requires catalog model profiles from MadiPeni PR #4 (bots/models-growth-20261230 @ cfb44a4), which are not on main 6afcb4b.",
     "quote": "William runs quote",
     "needs_v131": false,
-    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
+    "funding_status": "(b) on hold: FELDY-SANDBOX",
     "source": "/workspace/mt-growth/proposals/FELDY_CANDIDATES.md (MadiPeni)",
     "observed_plan_id": "090fc46e4dc98ed56e9d401c0717e6ad20ef9addb3fc8bb96cb9161d2e43fcd4 (Feldy offline plan on MadiPeni branch 118cd16; re-plan before launch)",
-    "requires_model_profiles": "Requires catalog model profiles from MadiPeni branch bots/models-growth-20261230 @ 118cd16, which are not on main 6afcb4b."
+    "requires_model_profiles": "Requires catalog model profiles from MadiPeni PR #4 (bots/models-growth-20261230 @ cfb44a4), which are not on main 6afcb4b.",
+    "gold_gate": {
+      "decision": "HOLD",
+      "family": "api_snippets",
+      "nzchiefy_verdict": "PASS",
+      "blocker_ids": [
+        "FELDY-SANDBOX"
+      ],
+      "reason": "Data passes NZChiefy; SDK spec is in the prompt and functional grading needs Docker. Also requires PR #4.",
+      "quality_report": "missing: trial/20261230/QUALITY_REPORT.md not found locally or on origin/bots/data-run-20261230",
+      "audit_source": "/workspace/mt-audit/AUDIT_REPORT.md (05:06 PT, data run c67af47)"
+    }
   },
   {
     "id": "C10-sdk-mistral-newdata",
-    "rank": 10,
+    "rank": 11,
     "task": "sdk (api-snippets)",
     "base_model": "mistralai/Mistral-7B-Instruct-v0.3",
     "preset": "mistral-api-snippets-quick",
@@ -756,12 +959,23 @@
     "risk": "Do not fund until functional grading works or a private SDK pack lands.",
     "quote": "William runs quote",
     "needs_v131": false,
-    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
-    "nzchiefy_flag": null
+    "funding_status": "(b) on hold: FELDY-SANDBOX",
+    "nzchiefy_flag": null,
+    "gold_gate": {
+      "decision": "HOLD",
+      "family": "api_snippets",
+      "nzchiefy_verdict": "PASS",
+      "blocker_ids": [
+        "FELDY-SANDBOX"
+      ],
+      "reason": "Data passes NZChiefy; SDK spec is in the prompt and functional grading needs Docker.",
+      "quality_report": "missing: trial/20261230/QUALITY_REPORT.md not found locally or on origin/bots/data-run-20261230",
+      "audit_source": "/workspace/mt-audit/AUDIT_REPORT.md (05:06 PT, data run c67af47)"
+    }
   },
   {
     "id": "C8-sql-llama3b-quick-baseline",
-    "rank": 11,
+    "rank": 12,
     "task": "sql",
     "base_model": "meta-llama/Llama-3.2-3B-Instruct",
     "preset": "llama-sql-query-quick",
@@ -822,12 +1036,23 @@
     "risk": "Exploratory only.",
     "quote": "William runs quote",
     "needs_v131": false,
-    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
-    "nzchiefy_flag": null
+    "funding_status": "(b) on hold: FELDY-EXPLORATORY",
+    "nzchiefy_flag": null,
+    "gold_gate": {
+      "decision": "HOLD",
+      "family": "sql_challenge",
+      "nzchiefy_verdict": "PASS",
+      "blocker_ids": [
+        "FELDY-EXPLORATORY"
+      ],
+      "reason": "Data passes NZChiefy; SQL baseline/exploratory run only.",
+      "quality_report": "missing: trial/20261230/QUALITY_REPORT.md not found locally or on origin/bots/data-run-20261230",
+      "audit_source": "/workspace/mt-audit/AUDIT_REPORT.md (05:06 PT, data run c67af47)"
+    }
   },
   {
     "id": "C4-lecture-advisor-mistral-warmstart-clauses",
-    "rank": 12,
+    "rank": 13,
     "task": "lecture-advisor warm start",
     "base_model": "mistralai/Mistral-7B-Instruct-v0.3 + clause adapter",
     "preset": "mistral-lecture-advisor-quick",
@@ -883,29 +1108,40 @@
     "risk": "Needs local corpus; tests lineage, not data.",
     "quote": "William runs quote",
     "needs_v131": false,
-    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
-    "nzchiefy_flag": null
+    "funding_status": "(b) on hold: FELDY-EXPLORATORY",
+    "nzchiefy_flag": null,
+    "gold_gate": {
+      "decision": "HOLD",
+      "family": "lecture_advisor",
+      "nzchiefy_verdict": "PASS",
+      "blocker_ids": [
+        "FELDY-EXPLORATORY"
+      ],
+      "reason": "Lecture data passes NZChiefy; warm-start lineage test, and lecture-advisor depends on the local Stanford corpus.",
+      "quality_report": "missing: trial/20261230/QUALITY_REPORT.md not found locally or on origin/bots/data-run-20261230",
+      "audit_source": "/workspace/mt-audit/AUDIT_REPORT.md (05:06 PT, data run c67af47)"
+    }
   },
   {
     "id": "P2-vespera-doc-private-schema-qwen06b",
-    "rank": 13,
+    "rank": 14,
     "task": "doc-to-json (Vespera ERP private schema v2)",
     "base_model": "Qwen/Qwen3-0.6B",
     "preset": "qwen-small-doc-to-json-quick",
     "private_knowledge": "high: fiscal calendar, cost-center codes and withholding withheld from prompt",
     "dataset": {
       "new_arm": "/workspace/mt-run/out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl",
-      "sha256": "209113fda7dade2e3b923816943c46c38bfaf6499f38edb527994cfc68af9b18",
-      "validator_sha256": "b29be43ae008412d8327cafd3c00ef91b5821a2140c4f253945e48ef2b56e377",
+      "sha256": "cd90fc5766a3ffb20fbfc372e34877a3e7b74aac331e8efeaf727c1dbadeb5db",
+      "validator_sha256": "a51c28fba99367a8f5e9bc92fb0db752fe9f9e7c7d2087e170186b22fd0377b5",
       "rows": "64 train / 32 eval",
-      "full_train_eval_sha256": "03e2431846763ec4fa0c1095eb0b3204f4fe39edc816ee8126d46f1f217c3b08",
+      "full_train_eval_sha256": "94c7c4a426323f4caa035fd9c3b14536e95067a70192844403b0057b7e4cbaaa",
       "challenge": "/workspace/mt-run/out/high_roi_private/vespera_doc_to_json/challenge.jsonl (500 rows)",
-      "challenge_sha256": "91771645913df7a53b5bc35d30e3a013142b772b97c6bc76bdc991362ec18f5a",
+      "challenge_sha256": "cef5d8c89fe44ed642735dd80a1a3bd830e82a1df26863aae3024b5425685c26",
       "seed": 20261230,
-      "manifest_sha256": "0188d99eacd1d23571a437435d709c001ea71c88beba46f07515d9e482c942a4",
+      "manifest_sha256": "984257c095cef005914c41a99836ac913a953cbeff595f93813a8d64af29606c",
       "rule_spec": "/workspace/mt-run/generators/rule_specs/doc_schema_v2.yaml",
       "old_arm": "recipes/doc-to-json/data.jsonl (64/32)",
-      "status": "expanded 04:54 PT to about 4000 train / 400 selection / 500 challenge; quick_matched 64/32 unchanged in this expansion",
+      "status": "regenerated about 05:08 PT by the data run to address BLOCKER-003; uncommitted at refresh; NZChiefy blocker still open",
       "full_counts": {
         "train": 4000,
         "selection": 400,
@@ -913,13 +1149,13 @@
       },
       "pilot_matched": {
         "path": "/workspace/mt-run/out/high_roi_private/vespera_doc_to_json/pilot_matched.jsonl",
-        "sha256": "b962f013dd1dfc90d5d18c04cb9769399d60813c64017ea62279e49130bdf453",
+        "sha256": "25e39ea200d8c029c2624d833486640845ed5acb498cd03f1b1e7ad2bae82dd1",
         "rows": "1200 train / 160 eval",
         "proposed_for_funding": false
       }
     },
     "hypothesis": "A 0.6B LoRA learns Vespera's Feb-1 fiscal quarters, CC-* cost centers and net-of-withholding amounts, a strict canonical JSON contract at ingestion volume.",
-    "baseline_to_beat": "No baselines.py rule for doc-to-json. Expanded challenge: majority exact target 1/500 = 0.002; 3-gram retrieval 0/500. Generator card claims zero-shot fails fiscal_quarter ~75% and cost_center ~100%; unverified, no run.",
+    "baseline_to_beat": "No baselines.py rule for doc-to-json. Current natural-language pack: 3-gram retrieval 0/500; majority exact target 1/500. NZChiefy reported a 100% regex parser on the previous pack. Base model unknown.",
     "trio": {
       "a_base_eval": {
         "challenge_set": "/workspace/mt-run/out/high_roi_private/vespera_doc_to_json/challenge.jsonl",
@@ -950,14 +1186,14 @@
     "economics": {
       "label": "ESTIMATE",
       "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
-      "tokens_basis": "mean challenge prompt 265 chars ~66 tokens, target 131 chars ~33 tokens (chars/4 approximation); rule spec 698 chars ~174 tokens added to the prompted large model",
+      "tokens_basis": "mean challenge prompt 266 chars ~66 tokens, target 131 chars ~33 tokens (chars/4 approximation); rule spec 1688 chars added to the prompted large model",
       "small_finetuned_model": "Qwen3-0.6B, Fireworks size tier <4B, $0.10/M tokens",
       "small_finetuned_usd_per_1k_calls": 0.0099,
       "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
-      "large_prompted_usd_per_1k_calls": 0.1333,
-      "daily_serving_savings_usd": 1.234,
+      "large_prompted_usd_per_1k_calls": 0.22,
+      "daily_serving_savings_usd": 2.101,
       "training_cost_usd_for_payback": 2.1,
-      "payback_days": 1.7,
+      "payback_days": 1.0,
       "price_sources": [
         "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
         "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
@@ -967,36 +1203,48 @@
     "risk": "doc-to-json is outside the seven finetune tasks, so (c) also uses train jobs run and scoring is exploratory. Card's zero-shot failure claims are unverified.",
     "quote": "William runs quote",
     "needs_v131": false,
-    "funding_status": "(b) on hold: open NZChiefy audit blocker",
-    "nzchiefy_flag": "BLOCKER-003 (NZChiefy, open): vespera_doc_to_json uses a rigid pipe-delimited template; a regex parser with the rule spec solves it without a model (NZChiefy reports 100%, 500/500). The spec also omits the rounding rule. Do not fund (b) until the prompts are varied across splits and the spec is fixed.",
+    "funding_status": "(b) on hold: BLOCKER-003",
+    "nzchiefy_flag": "BLOCKER-003 (NZChiefy, open): vespera_doc_to_json uses a rigid pipe-delimited template; a regex parser with the rule spec solves it without a model (NZChiefy reports 100%, 500/500). The spec also omits the rounding rule. Do not fund (b) until the prompts are varied across splits and the spec is fixed. The data run regenerated this pack at about 05:08 PT and says it fixed the blocker; NZChiefy has not closed it, so this remains on hold.",
     "retrieval_baseline_current": {
       "correct": 0,
       "n": 500,
       "accuracy": 0.0,
-      "source": "NZChiefy retrieval_baseline.py rerun by Feldy on expanded pack"
+      "source": "NZChiefy retrieval_baseline.py rerun by Feldy on current pack"
     },
-    "tier_recommendation": "on hold: open NZChiefy audit blocker; do not fund (b) on the current pack"
+    "tier_recommendation": "on hold: open NZChiefy audit blocker; do not fund (b) on the current pack",
+    "observed_plan_id": "Re-plan before launch.",
+    "gold_gate": {
+      "decision": "HOLD",
+      "family": "vespera_doc_to_json",
+      "nzchiefy_verdict": "FAIL \u2014 BLOCKER-003",
+      "blocker_ids": [
+        "BLOCKER-003"
+      ],
+      "reason": "NZChiefy: previous pack solved 100% by a regex parser; rounding rule was missing. Regenerated by the data run; awaiting NZChiefy closure.",
+      "quality_report": "missing: trial/20261230/QUALITY_REPORT.md not found locally or on origin/bots/data-run-20261230",
+      "audit_source": "/workspace/mt-audit/AUDIT_REPORT.md (05:06 PT, data run c67af47)"
+    }
   },
   {
     "id": "G2-doc-to-json-qwen3-4b",
-    "rank": 14,
+    "rank": 15,
     "task": "doc-to-json (Vespera ERP private schema v2, larger base)",
     "base_model": "Qwen/Qwen3-4B",
     "preset": "none (explicit --recipe arguments)",
     "private_knowledge": "high: fiscal calendar, cost-center codes and withholding withheld from prompt",
     "dataset": {
       "new_arm": "/workspace/mt-run/out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl",
-      "sha256": "209113fda7dade2e3b923816943c46c38bfaf6499f38edb527994cfc68af9b18",
-      "validator_sha256": "b29be43ae008412d8327cafd3c00ef91b5821a2140c4f253945e48ef2b56e377",
+      "sha256": "cd90fc5766a3ffb20fbfc372e34877a3e7b74aac331e8efeaf727c1dbadeb5db",
+      "validator_sha256": "a51c28fba99367a8f5e9bc92fb0db752fe9f9e7c7d2087e170186b22fd0377b5",
       "rows": "64 train / 32 eval",
-      "full_train_eval_sha256": "03e2431846763ec4fa0c1095eb0b3204f4fe39edc816ee8126d46f1f217c3b08",
+      "full_train_eval_sha256": "94c7c4a426323f4caa035fd9c3b14536e95067a70192844403b0057b7e4cbaaa",
       "challenge": "/workspace/mt-run/out/high_roi_private/vespera_doc_to_json/challenge.jsonl (500 rows)",
-      "challenge_sha256": "91771645913df7a53b5bc35d30e3a013142b772b97c6bc76bdc991362ec18f5a",
+      "challenge_sha256": "cef5d8c89fe44ed642735dd80a1a3bd830e82a1df26863aae3024b5425685c26",
       "seed": 20261230,
-      "manifest_sha256": "0188d99eacd1d23571a437435d709c001ea71c88beba46f07515d9e482c942a4",
+      "manifest_sha256": "984257c095cef005914c41a99836ac913a953cbeff595f93813a8d64af29606c",
       "rule_spec": "/workspace/mt-run/generators/rule_specs/doc_schema_v2.yaml",
       "old_arm": "recipes/doc-to-json/data.jsonl (64/32)",
-      "status": "expanded 04:54 PT to about 4000 train / 400 selection / 500 challenge; quick_matched 64/32 unchanged in this expansion",
+      "status": "regenerated about 05:08 PT by the data run to address BLOCKER-003; uncommitted at refresh; NZChiefy blocker still open",
       "full_counts": {
         "train": 4000,
         "selection": 400,
@@ -1004,7 +1252,7 @@
       },
       "pilot_matched": {
         "path": "/workspace/mt-run/out/high_roi_private/vespera_doc_to_json/pilot_matched.jsonl",
-        "sha256": "b962f013dd1dfc90d5d18c04cb9769399d60813c64017ea62279e49130bdf453",
+        "sha256": "25e39ea200d8c029c2624d833486640845ed5acb498cd03f1b1e7ad2bae82dd1",
         "rows": "1200 train / 160 eval",
         "proposed_for_funding": false
       },
@@ -1015,7 +1263,7 @@
       }
     },
     "hypothesis": "Qwen3-4B LoRA learns Vespera's private fiscal calendar, cost centers and withholding if the Qwen3-0.6B fine-tune (P2) misses the pass line.",
-    "baseline_to_beat": "No baselines.py rule for doc-to-json. Expanded challenge: majority exact target 1/500 = 0.002; 3-gram retrieval 0/500. Generator card claims zero-shot fails fiscal_quarter ~75% and cost_center ~100%; unverified, no run.",
+    "baseline_to_beat": "No baselines.py rule for doc-to-json. Current natural-language pack: 3-gram retrieval 0/500; majority exact target 1/500. NZChiefy reported a 100% regex parser on the previous pack. Base model unknown.",
     "trio": {
       "a_base_eval": {
         "challenge_set": "/workspace/mt-run/out/high_roi_private/vespera_doc_to_json/challenge.jsonl",
@@ -1050,56 +1298,67 @@
     "economics": {
       "label": "ESTIMATE",
       "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
-      "tokens_basis": "mean challenge prompt 265 chars ~66 tokens, target 131 chars ~33 tokens (chars/4 approximation); rule spec 698 chars added to the prompted large model",
+      "tokens_basis": "mean challenge prompt 266 chars ~66 tokens, target 131 chars ~33 tokens (chars/4 approximation); rule spec 1688 chars added to the prompted large model",
       "small_finetuned_model": "Qwen3-4B, Fireworks size tier 4B-16B, $0.20/M tokens",
       "small_finetuned_usd_per_1k_calls": 0.0198,
       "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
-      "large_prompted_usd_per_1k_calls": 0.1333,
-      "daily_serving_savings_usd": 1.135,
+      "large_prompted_usd_per_1k_calls": 0.22,
+      "daily_serving_savings_usd": 2.002,
       "training_cost_usd_for_payback": 2.1,
-      "payback_days": 1.85,
+      "payback_days": 1.05,
       "price_sources": [
         "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
         "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
       ],
       "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
     },
-    "risk": "Duplicates P2's task; same training ceiling but twice the serving price. Run only as a fallback after P2. Uses the unmixed private pack so the ablation stays size-matched; invoices are eval-only here. Requires catalog model profiles from MadiPeni branch bots/models-growth-20261230 @ 118cd16, which are not on main 6afcb4b.",
+    "risk": "Duplicates P2's task; same training ceiling but twice the serving price. Run only as a fallback after P2. Uses the unmixed private pack so the ablation stays size-matched; invoices are eval-only here. Requires catalog model profiles from MadiPeni PR #4 (bots/models-growth-20261230 @ cfb44a4), which are not on main 6afcb4b.",
     "quote": "William runs quote",
     "needs_v131": false,
-    "funding_status": "(b) on hold: open NZChiefy audit blocker",
+    "funding_status": "(b) on hold: BLOCKER-003",
     "retrieval_baseline_current": {
       "correct": 0,
       "n": 500,
       "accuracy": 0.0,
-      "source": "NZChiefy retrieval_baseline.py rerun by Feldy on expanded pack"
+      "source": "NZChiefy retrieval_baseline.py rerun by Feldy on current pack"
     },
     "source": "/workspace/mt-growth/proposals/FELDY_CANDIDATES.md (MadiPeni)",
-    "observed_plan_id": "0a17763b1792ce5b7ff86630df6bb771a703f0d2b494d8171d2f3dd0b600428c (Feldy offline plan on MadiPeni branch 118cd16; re-plan before launch)",
-    "requires_model_profiles": "Requires catalog model profiles from MadiPeni branch bots/models-growth-20261230 @ 118cd16, which are not on main 6afcb4b.",
+    "observed_plan_id": "448877d79a52132c654c1f539536a0f9a2ec157f7f55ca1e27a59ca2319a71b9 (Feldy offline plan on current data; re-plan before launch)",
+    "requires_model_profiles": "Requires catalog model profiles from MadiPeni PR #4 (bots/models-growth-20261230 @ cfb44a4), which are not on main 6afcb4b.",
     "tier_recommendation": "on hold: open NZChiefy audit blocker; do not fund (b) on the current pack",
-    "nzchiefy_flag": "BLOCKER-003 (NZChiefy, open): vespera_doc_to_json uses a rigid pipe-delimited template; a regex parser with the rule spec solves it without a model (NZChiefy reports 100%, 500/500). The spec also omits the rounding rule. Do not fund (b) until the prompts are varied across splits and the spec is fixed."
+    "nzchiefy_flag": "BLOCKER-003 (NZChiefy, open): vespera_doc_to_json uses a rigid pipe-delimited template; a regex parser with the rule spec solves it without a model (NZChiefy reports 100%, 500/500). The spec also omits the rounding rule. Do not fund (b) until the prompts are varied across splits and the spec is fixed. The data run regenerated this pack at about 05:08 PT and says it fixed the blocker; NZChiefy has not closed it, so this remains on hold.",
+    "gold_gate": {
+      "decision": "HOLD",
+      "family": "vespera_doc_to_json",
+      "nzchiefy_verdict": "FAIL \u2014 BLOCKER-003",
+      "blocker_ids": [
+        "BLOCKER-003"
+      ],
+      "reason": "Same Vespera doc pack as P2; regenerated by the data run; awaiting NZChiefy closure.",
+      "quality_report": "missing: trial/20261230/QUALITY_REPORT.md not found locally or on origin/bots/data-run-20261230",
+      "audit_source": "/workspace/mt-audit/AUDIT_REPORT.md (05:06 PT, data run c67af47)"
+    }
   },
   {
     "id": "P3-kestrel-reconcile-house-rules-mistral",
-    "rank": 15,
+    "rank": 16,
     "task": "reconcile messy (Kestrel house rules v2)",
     "base_model": "mistralai/Mistral-7B-Instruct-v0.3",
     "preset": "mistral-reconciliation-messy-quick",
     "private_knowledge": "high: house tolerance bands and VIP exceptions withheld from prompt",
     "dataset": {
       "new_arm": "/workspace/mt-run/out/high_roi_private/kestrel_reconcile/quick_matched.jsonl",
-      "sha256": "e7dd509ebdff65603a2e8a64f8d576d186b277aa9253b839c028ceb60fdbf152",
-      "validator_sha256": "10dbd0a0e568d261adba60be217ba5363f6fcc64f5bdf92dd1f25ba5c160e988",
+      "sha256": "f8b053b26769bdb363c178bd521bfaf2b21ae5bb605b8ed2eefd61c7e35737e3",
+      "validator_sha256": "f4134895a5ee9cc5d101deed29186efb8b3592831e964f2b8b95e3fc583b2f51",
       "rows": "64 train / 32 eval",
-      "full_train_eval_sha256": "e10760985c5708c91528429ff267f70cb9e0a41a3bbac21e0aec6f98221c5fc4",
+      "full_train_eval_sha256": "cfc5ac46e3393ac88b862720e7a3c39b68b8ef587defe5ac8f7d729926e72be8",
       "challenge": "/workspace/mt-run/out/high_roi_private/kestrel_reconcile/challenge.jsonl (500 rows)",
-      "challenge_sha256": "e7b46dfb993a7dd8bea97992a292fa5788c0e7ded4fc0fa6e0c805b75288f73d",
+      "challenge_sha256": "c227c46303aaab4863e582ec392e0ab7b794ab3b08f5722e01ae42d42414edd9",
       "seed": 20261230,
-      "manifest_sha256": "56c20cc698a84072cabf54bedf6f74b4878d122b1f42f25fc3c646fb74b759b8",
+      "manifest_sha256": "93867dcb46dd46806786c95c20e573b788ec6e9877dc038d88dc35f11f9df753",
       "rule_spec": "/workspace/mt-run/generators/rule_specs/reconcile_house_rules_v2.yaml",
       "old_arm": "recipes/reconciliation-messy/data.jsonl (64/32)",
-      "status": "expanded 04:54 PT to about 4000 train / 400 selection / 500 challenge; quick_matched 64/32 unchanged in this expansion",
+      "status": "regenerated about 05:08 PT by the data run to address BLOCKER-002; uncommitted at refresh; NZChiefy blocker still open",
       "full_counts": {
         "train": 4000,
         "selection": 400,
@@ -1107,13 +1366,13 @@
       },
       "pilot_matched": {
         "path": "/workspace/mt-run/out/high_roi_private/kestrel_reconcile/pilot_matched.jsonl",
-        "sha256": "42dfd042977c8271b73513e1289f511edf7b0bec764cbf8445ff49dfaaf917e7",
+        "sha256": "87124dd082054beade61e567b69561886498c49a8378c80e875d39f439deaf00",
         "rows": "1200 train / 160 eval",
         "proposed_for_funding": false
       }
     },
     "hypothesis": "A LoRA learns Kestrel's tolerance bands (USD <=50c non-VIP, EUR <=100c SEPA, GBP 0, VIP zero tolerance, SWIFT fee carve-out) that generic matching gets wrong.",
-    "baseline_to_beat": "baselines.py reconcile_rules was 0/200 on the earlier challenge, but it is invalid for this schema (no 'Record:' marker; targets use disposition). Expanded challenge: 167 match / 167 mismatch / 166 review, so majority ~0.334 on disposition only; majority exact target 1/500; 3-gram retrieval 0/500. Base model unknown.",
+    "baseline_to_beat": "Current pack: 167 match / 167 mismatch / 166 review; 3-gram retrieval 0/500; majority exact target 1/500. Generic reconcile_rules do not match this schema. Base model unknown.",
     "trio": {
       "a_base_eval": {
         "challenge_set": "/workspace/mt-run/out/high_roi_private/kestrel_reconcile/challenge.jsonl",
@@ -1141,18 +1400,18 @@
       "new_arm": "datarun-kestrel-reconcile-quick-new-20261230-01",
       "old_arm": "datarun-kestrel-reconcile-quick-old-20261230-01"
     },
-    "observed_plan_id": "data-run offline_plans.json planned this file with preset mistral-reconciliation-quick (control recipe), plan_id 603bf7bc4a6278a9047d06b9e704136dd69ae814054031cb8539c5abdcd275f2; same cost $6.30. Prefer the messy preset because targets use disposition.",
+    "observed_plan_id": "Re-plan before launch.",
     "economics": {
       "label": "ESTIMATE",
       "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
-      "tokens_basis": "mean challenge prompt 265 chars ~66 tokens, target 152 chars ~38 tokens (chars/4 approximation); rule spec 1043 chars ~261 tokens added to the prompted large model",
+      "tokens_basis": "mean challenge prompt 230 chars ~58 tokens, target 155 chars ~39 tokens (chars/4 approximation); rule spec 2483 chars added to the prompted large model",
       "small_finetuned_model": "Mistral 7B, Fireworks size tier 4B-16B, $0.20/M tokens",
-      "small_finetuned_usd_per_1k_calls": 0.0209,
+      "small_finetuned_usd_per_1k_calls": 0.0193,
       "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
-      "large_prompted_usd_per_1k_calls": 0.1716,
-      "daily_serving_savings_usd": 1.507,
+      "large_prompted_usd_per_1k_calls": 0.2955,
+      "daily_serving_savings_usd": 2.763,
       "training_cost_usd_for_payback": 12.6,
-      "payback_days": 8.36,
+      "payback_days": 4.56,
       "price_sources": [
         "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
         "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
@@ -1162,50 +1421,61 @@
     "risk": "A100 cost is 6x the L4 candidates. Messy verification path is doubtful (reconcile_gate checks 'decision').",
     "quote": "William runs quote",
     "needs_v131": false,
-    "funding_status": "(b) on hold: open NZChiefy audit blocker",
-    "nzchiefy_flag": "BLOCKER-002 (NZChiefy, open): 83/500 Kestrel challenge rows and 732/4,400 train/selection rows have an amount_minor that cannot be derived from the prompt. A regex parser solves the other 417/417 challenge rows per NZChiefy. Do not fund (b) until labels and templates are fixed.",
+    "funding_status": "(b) on hold: BLOCKER-002",
+    "nzchiefy_flag": "BLOCKER-002 (NZChiefy, open): 83/500 Kestrel challenge rows and 732/4,400 train/selection rows have an amount_minor that cannot be derived from the prompt. A regex parser solves the other 417/417 challenge rows per NZChiefy. Do not fund (b) until labels and templates are fixed. The data run regenerated this pack at about 05:08 PT and says it fixed the blocker; NZChiefy has not closed it, so this remains on hold.",
     "retrieval_baseline_current": {
       "correct": 0,
       "n": 500,
       "accuracy": 0.0,
-      "source": "NZChiefy retrieval_baseline.py rerun by Feldy on expanded pack"
+      "source": "NZChiefy retrieval_baseline.py rerun by Feldy on current pack"
     },
-    "tier_recommendation": "on hold: open NZChiefy audit blocker; do not fund (b) on the current pack"
+    "tier_recommendation": "on hold: open NZChiefy audit blocker; do not fund (b) on the current pack",
+    "gold_gate": {
+      "decision": "HOLD",
+      "family": "kestrel_reconcile",
+      "nzchiefy_verdict": "FAIL \u2014 BLOCKER-002",
+      "blocker_ids": [
+        "BLOCKER-002"
+      ],
+      "reason": "NZChiefy: 83/500 challenge amounts not derivable from the prompt. Regenerated by the data run; awaiting NZChiefy closure.",
+      "quality_report": "missing: trial/20261230/QUALITY_REPORT.md not found locally or on origin/bots/data-run-20261230",
+      "audit_source": "/workspace/mt-audit/AUDIT_REPORT.md (05:06 PT, data run c67af47)"
+    }
   },
   {
     "id": "P4-vespera-tools-private-catalog-nemotron4b",
-    "rank": 16,
+    "rank": 17,
     "task": "tools (Vespera private tool catalog v2)",
     "base_model": "nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1",
     "preset": "nemotron-tool-router-quick",
     "private_knowledge": "high: fictional internal tool names withheld; but single-step routing",
     "dataset": {
       "new_arm": "/workspace/mt-run/out/high_roi_private/vespera_tools/quick_matched.jsonl",
-      "sha256": "c44a54007307203a26157c2ed73a6c70927a41702c1a9a50df18ed6ce53fee60",
-      "validator_sha256": "fd0c0729ec88a9b42d10a6f85661b7d9cd70900362d00f2f3096e812a0a78a11",
+      "sha256": "3649baba53eacb5e164a4bc3893aa9fddec6552bb382cdf1b0dc70e811c95e3c",
+      "validator_sha256": "e7cc107bd07b9687132536b1ed616cfde2123a8d047d92cbd0e11eac2a3e4218",
       "rows": "64 train / 32 eval",
-      "full_train_eval_sha256": "1720f46b2604f21d6a1c13061633ce8e0b1d600c43a2a76b10089daa92d6cb79",
-      "challenge": "/workspace/mt-run/out/high_roi_private/vespera_tools/challenge.jsonl (498 rows)",
-      "challenge_sha256": "7bf224e33b9942014884e6d942ca9a200e248b7695241de2a05f24dd7fb9ca78",
+      "full_train_eval_sha256": "fd1d7516513b907f2a5bcdafefee9949b32384ff61260b9b6a3a41e761920c38",
+      "challenge": "/workspace/mt-run/out/high_roi_private/vespera_tools/challenge.jsonl (500 rows)",
+      "challenge_sha256": "2609d43e340acc0a2adf12c4b156c60ca43a9f14aeafe6da87b8372ea56df8b9",
       "seed": 20261230,
-      "manifest_sha256": "b1d7e10dbec3f0c0ee04de1209ffc35a9d9c7a1bc7eee32db276ffe361ebcad3",
+      "manifest_sha256": "5b6e4567ec422b3cf32ac88caf3924b216931e640e99761fc14dfc058ccd90ed",
       "rule_spec": "/workspace/mt-run/generators/rule_specs/private_tool_catalog_v2.yaml",
       "old_arm": "recipes/tool-router/data.jsonl (64/32)",
-      "status": "expanded 04:54 PT to about 4000 train / 400 selection / 500 challenge; quick_matched 64/32 unchanged in this expansion",
+      "status": "regenerated about 05:08 PT by the data run to address BLOCKER-004; uncommitted at refresh; NZChiefy blocker still open",
       "full_counts": {
-        "train": 3994,
+        "train": 4000,
         "selection": 400,
-        "challenge": 498
+        "challenge": 500
       },
       "pilot_matched": {
         "path": "/workspace/mt-run/out/high_roi_private/vespera_tools/pilot_matched.jsonl",
-        "sha256": "f13585cd0c2ddad928970cf571834857023eafdd9e8e78ad29fb3876e9d531e9",
+        "sha256": "7744c5ec751fcda1d41145feee8cce9dae1d191ac68bd7750a55da4811603d65",
         "rows": "1200 train / 160 eval",
         "proposed_for_funding": false
       }
     },
     "hypothesis": "A LoRA memorizes Vespera's private tool names and region/age routing rules.",
-    "baseline_to_beat": "No baselines.py rule for tools. Expanded challenge: 332 call / 83 clarify / 83 refuse; majority exact target 83/498 = 0.167. 3-gram retrieval 169/498 = 0.3394. Base model unknown.",
+    "baseline_to_beat": "Current pack: 334 call / 83 clarify / 83 refuse; 3-gram retrieval 13/500 = 0.026; majority exact target 83/500 = 0.166. NZChiefy reported a 100% regex parser on the previous pack. Base model unknown.",
     "trio": {
       "a_base_eval": {
         "challenge_set": "/workspace/mt-run/out/high_roi_private/vespera_tools/challenge.jsonl",
@@ -1226,25 +1496,25 @@
         "command": "uv run finetune run tools --tier quick   (interactive approval; trains recipes/tool-router/data.jsonl)",
         "offline_cost_usd": 6.3,
         "purpose": "same base/seed/preset on the old pack; separates new-data gain from fine-tuning itself",
-        "pass_line": "(b) >= (a best) and >= (c) + 10 pts on the 498-row challenge; no refuse/clarify regression"
+        "pass_line": "(b) >= (a best) and >= (c) + 10 pts on the 500-row challenge; no refuse/clarify regression"
       }
     },
     "idempotency_key": {
       "new_arm": "datarun-vespera-tools-quick-new-20261230-01",
       "old_arm": "datarun-vespera-tools-quick-old-20261230-01"
     },
-    "observed_plan_id": "8cb44077627bca1c2774b8081808c198047425d4e51b01366c7ae26048b75c18 (data-run offline_plans.json)",
+    "observed_plan_id": "44ca63297f3fb006682f375329f77a82f95289a17760c8ee35618c2740cabacf (Feldy offline plan on current data; re-plan before launch)",
     "economics": {
       "label": "ESTIMATE",
       "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
-      "tokens_basis": "mean challenge prompt 209 chars ~52 tokens, target 63 chars ~16 tokens (chars/4 approximation); rule spec 824 chars ~206 tokens added to the prompted large model",
+      "tokens_basis": "mean challenge prompt 220 chars ~55 tokens, target 65 chars ~16 tokens (chars/4 approximation); rule spec 2204 chars added to the prompted large model",
       "small_finetuned_model": "Nemotron Nano 4B, Fireworks size tier 4B-16B, $0.20/M tokens",
-      "small_finetuned_usd_per_1k_calls": 0.0136,
+      "small_finetuned_usd_per_1k_calls": 0.0142,
       "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
-      "large_prompted_usd_per_1k_calls": 0.1141,
-      "daily_serving_savings_usd": 1.005,
+      "large_prompted_usd_per_1k_calls": 0.2364,
+      "daily_serving_savings_usd": 2.221,
       "training_cost_usd_for_payback": 12.6,
-      "payback_days": 12.54,
+      "payback_days": 5.67,
       "price_sources": [
         "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
         "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
@@ -1254,44 +1524,55 @@
     "risk": "Single-step routing; a catalog in the prompt is short (824 chars), so prompting is a strong cheap alternative. A100 cost.",
     "quote": "William runs quote",
     "needs_v131": false,
-    "funding_status": "(b) on hold: open NZChiefy audit blocker",
-    "nzchiefy_flag": "BLOCKER-004 (NZChiefy, open): vespera_tools is solved by regex with the catalog (NZChiefy reports 100%, 498/498). The spec says missing fields return clarify field account_id, while 83/498 challenge rows use id. Do not fund (b) until the data and spec are fixed.",
+    "funding_status": "(b) on hold: BLOCKER-004",
+    "nzchiefy_flag": "BLOCKER-004 (NZChiefy, open): vespera_tools is solved by regex with the catalog (NZChiefy reports 100%, 498/498). The spec says missing fields return clarify field account_id, while 83/498 challenge rows use id. Do not fund (b) until the data and spec are fixed. The data run regenerated this pack at about 05:08 PT and says it fixed the blocker; NZChiefy has not closed it, so this remains on hold.",
     "retrieval_baseline_current": {
-      "correct": 169,
-      "n": 498,
-      "accuracy": 0.3394,
-      "source": "NZChiefy retrieval_baseline.py rerun by Feldy on expanded pack"
+      "correct": 13,
+      "n": 500,
+      "accuracy": 0.026,
+      "source": "NZChiefy retrieval_baseline.py rerun by Feldy on current pack"
     },
-    "tier_recommendation": "on hold: open NZChiefy audit blocker; do not fund (b) on the current pack"
+    "tier_recommendation": "on hold: open NZChiefy audit blocker; do not fund (b) on the current pack",
+    "gold_gate": {
+      "decision": "HOLD",
+      "family": "vespera_tools",
+      "nzchiefy_verdict": "FAIL \u2014 BLOCKER-004",
+      "blocker_ids": [
+        "BLOCKER-004"
+      ],
+      "reason": "NZChiefy: previous pack solved 100% by regex; account_id/id spec mismatch. Regenerated by the data run; awaiting NZChiefy closure.",
+      "quality_report": "missing: trial/20261230/QUALITY_REPORT.md not found locally or on origin/bots/data-run-20261230",
+      "audit_source": "/workspace/mt-audit/AUDIT_REPORT.md (05:06 PT, data run c67af47)"
+    }
   },
   {
     "id": "G4-workflow-qwen3-8b-14b",
-    "rank": 17,
+    "rank": 18,
     "task": "multi-step workflows (proxy training on Vespera private tools)",
     "base_model": "Qwen/Qwen3-8B",
     "preset": "none (explicit --recipe arguments)",
     "private_knowledge": "medium: private tool catalog withheld in the Vespera tools proxy; workflow suites are generic",
     "dataset": {
       "new_arm": "/workspace/mt-run/out/high_roi_private/vespera_tools/quick_matched.jsonl",
-      "sha256": "c44a54007307203a26157c2ed73a6c70927a41702c1a9a50df18ed6ce53fee60",
-      "validator_sha256": "fd0c0729ec88a9b42d10a6f85661b7d9cd70900362d00f2f3096e812a0a78a11",
+      "sha256": "3649baba53eacb5e164a4bc3893aa9fddec6552bb382cdf1b0dc70e811c95e3c",
+      "validator_sha256": "e7cc107bd07b9687132536b1ed616cfde2123a8d047d92cbd0e11eac2a3e4218",
       "rows": "64 train / 32 eval",
-      "full_train_eval_sha256": "1720f46b2604f21d6a1c13061633ce8e0b1d600c43a2a76b10089daa92d6cb79",
-      "challenge": "/workspace/mt-run/out/high_roi_private/vespera_tools/challenge.jsonl (498 rows)",
-      "challenge_sha256": "7bf224e33b9942014884e6d942ca9a200e248b7695241de2a05f24dd7fb9ca78",
+      "full_train_eval_sha256": "fd1d7516513b907f2a5bcdafefee9949b32384ff61260b9b6a3a41e761920c38",
+      "challenge": "/workspace/mt-run/out/high_roi_private/vespera_tools/challenge.jsonl (500 rows)",
+      "challenge_sha256": "2609d43e340acc0a2adf12c4b156c60ca43a9f14aeafe6da87b8372ea56df8b9",
       "seed": 20261230,
-      "manifest_sha256": "b1d7e10dbec3f0c0ee04de1209ffc35a9d9c7a1bc7eee32db276ffe361ebcad3",
+      "manifest_sha256": "5b6e4567ec422b3cf32ac88caf3924b216931e640e99761fc14dfc058ccd90ed",
       "rule_spec": "/workspace/mt-run/generators/rule_specs/private_tool_catalog_v2.yaml",
       "old_arm": "recipes/tool-router/data.jsonl (64/32)",
-      "status": "expanded 04:54 PT to about 4000 train / 400 selection / 500 challenge; quick_matched 64/32 unchanged in this expansion",
+      "status": "regenerated about 05:08 PT by the data run to address BLOCKER-004; uncommitted at refresh; NZChiefy blocker still open",
       "full_counts": {
-        "train": 3994,
+        "train": 4000,
         "selection": 400,
-        "challenge": 498
+        "challenge": 500
       },
       "pilot_matched": {
         "path": "/workspace/mt-run/out/high_roi_private/vespera_tools/pilot_matched.jsonl",
-        "sha256": "f13585cd0c2ddad928970cf571834857023eafdd9e8e78ad29fb3876e9d531e9",
+        "sha256": "7744c5ec751fcda1d41145feee8cce9dae1d191ac68bd7750a55da4811603d65",
         "rows": "1200 train / 160 eval",
         "proposed_for_funding": false
       },
@@ -1309,7 +1590,7 @@
       ]
     },
     "hypothesis": "Training on Vespera's private single-step tool routing transfers partly to multi-step workflows.",
-    "baseline_to_beat": "No baselines.py rule for tools. Expanded challenge: 332 call / 83 clarify / 83 refuse; majority exact target 83/498 = 0.167. 3-gram retrieval 169/498 = 0.3394. Base model unknown.",
+    "baseline_to_beat": "Current pack: 334 call / 83 clarify / 83 refuse; 3-gram retrieval 13/500 = 0.026; majority exact target 83/500 = 0.166. NZChiefy reported a 100% regex parser on the previous pack. Base model unknown.",
     "trio": {
       "a_base_eval": {
         "challenge_set": "both workflow suites plus /workspace/mt-run/out/high_roi_private/vespera_tools/challenge.jsonl",
@@ -1341,36 +1622,36 @@
       "new_arm": "growth-g4-quick-new-20261230-01",
       "old_arm": "growth-g4-quick-old-20261230-01"
     },
-    "observed_plan_id": "a392c31a5844ad2847f398cc1b9c574744da561ca8798db1e6b8051a810c97cb (Feldy offline plan on MadiPeni branch 118cd16; re-plan before launch)",
+    "observed_plan_id": "1508c48ad9d78a8096c7e48dceac36a937d04353436d71c97ecb0cd05d384c81 (Feldy offline plan on current data; re-plan before launch)",
     "economics": {
       "label": "ESTIMATE",
       "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
-      "tokens_basis": "mean challenge prompt 209 chars ~52 tokens, target 63 chars ~16 tokens (chars/4 approximation); rule spec 824 chars added to the prompted large model",
+      "tokens_basis": "mean challenge prompt 220 chars ~55 tokens, target 65 chars ~16 tokens (chars/4 approximation); rule spec 2204 chars added to the prompted large model",
       "small_finetuned_model": "Qwen3-8B, Fireworks size tier 4B-16B, $0.20/M tokens",
-      "small_finetuned_usd_per_1k_calls": 0.0136,
+      "small_finetuned_usd_per_1k_calls": 0.0142,
       "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
-      "large_prompted_usd_per_1k_calls": 0.1141,
-      "daily_serving_savings_usd": 1.005,
+      "large_prompted_usd_per_1k_calls": 0.2364,
+      "daily_serving_savings_usd": 2.221,
       "training_cost_usd_for_payback": 2.1,
-      "payback_days": 2.09,
+      "payback_days": 0.95,
       "price_sources": [
         "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
         "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
       ],
       "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show. Estimated on single-step Vespera tools rows; a multi-step workflow makes several calls."
     },
-    "risk": "The 200 workflow scenarios have no train/eval split and fail dataset validation (no prompt/target columns). (b) therefore trains on vespera_tools as a proxy and may not improve multi-step workflows. Requires catalog model profiles from MadiPeni branch bots/models-growth-20261230 @ 118cd16, which are not on main 6afcb4b.",
+    "risk": "The 200 workflow scenarios have no train/eval split and fail dataset validation (no prompt/target columns). (b) therefore trains on vespera_tools as a proxy and may not improve multi-step workflows. Requires catalog model profiles from MadiPeni PR #4 (bots/models-growth-20261230 @ cfb44a4), which are not on main 6afcb4b.",
     "quote": "William runs quote",
     "needs_v131": false,
-    "funding_status": "(b) on hold: open NZChiefy audit blocker",
+    "funding_status": "(b) on hold: BLOCKER-004",
     "retrieval_baseline_current": {
-      "correct": 169,
-      "n": 498,
-      "accuracy": 0.3394,
-      "source": "NZChiefy retrieval_baseline.py rerun by Feldy on expanded pack"
+      "correct": 13,
+      "n": 500,
+      "accuracy": 0.026,
+      "source": "NZChiefy retrieval_baseline.py rerun by Feldy on current pack"
     },
     "source": "/workspace/mt-growth/proposals/FELDY_CANDIDATES.md (MadiPeni)",
-    "requires_model_profiles": "Requires catalog model profiles from MadiPeni branch bots/models-growth-20261230 @ 118cd16, which are not on main 6afcb4b.",
+    "requires_model_profiles": "Requires catalog model profiles from MadiPeni PR #4 (bots/models-growth-20261230 @ cfb44a4), which are not on main 6afcb4b.",
     "alternatives": [
       {
         "model": "Qwen/Qwen3-14B",
@@ -1380,12 +1661,23 @@
         "note": "Not ranked separately. A matched (b)+(c) pair would be $16.80. Choose one of 8B or 14B."
       }
     ],
-    "nzchiefy_flag": "BLOCKER-004 (NZChiefy, open): vespera_tools is solved by regex with the catalog (NZChiefy reports 100%, 498/498). The spec says missing fields return clarify field account_id, while 83/498 challenge rows use id. Do not fund (b) until the data and spec are fixed.",
-    "tier_recommendation": "on hold: open NZChiefy audit blocker; do not fund (b) on the current pack"
+    "nzchiefy_flag": "BLOCKER-004 (NZChiefy, open): vespera_tools is solved by regex with the catalog (NZChiefy reports 100%, 498/498). The spec says missing fields return clarify field account_id, while 83/498 challenge rows use id. Do not fund (b) until the data and spec are fixed. The data run regenerated this pack at about 05:08 PT and says it fixed the blocker; NZChiefy has not closed it, so this remains on hold.",
+    "tier_recommendation": "on hold: open NZChiefy audit blocker; do not fund (b) on the current pack",
+    "gold_gate": {
+      "decision": "HOLD",
+      "family": "vespera_tools",
+      "nzchiefy_verdict": "FAIL \u2014 BLOCKER-004",
+      "blocker_ids": [
+        "BLOCKER-004"
+      ],
+      "reason": "Trains on the same Vespera tools pack as P4; regenerated by the data run; awaiting NZChiefy closure.",
+      "quality_report": "missing: trial/20261230/QUALITY_REPORT.md not found locally or on origin/bots/data-run-20261230",
+      "audit_source": "/workspace/mt-audit/AUDIT_REPORT.md (05:06 PT, data run c67af47)"
+    }
   },
   {
     "id": "M1-muse-glimmer-workflows-base-eval",
-    "rank": 18,
+    "rank": 19,
     "task": "multi-step workflows (ticket->tool->reply; PDF->extract->reconcile->exception)",
     "base_model": "meta-models/Muse-Glimmer-1.5-30B",
     "preset": "none (no profile)",
@@ -1395,7 +1687,7 @@
         "/workspace/mt-run/out/workflows/workflow_ticket_to_tool.jsonl (100, sha256 2025e854309f2b7245b56892b38e9e468ea52fcc16668d06d72fdd03ab55028d)",
         "/workspace/mt-run/out/workflows/workflow_pdf_reconcile.jsonl (100, sha256 230ead2557d446d84889a26bec84f34660d0de7dbe9247f6a1fc72bb659779dc)"
       ],
-      "manifest_sha256": "11df428fbeec04ad726cf4f8e8d9dbd68fe1006bfd686445e2abec81a80580fc",
+      "manifest_sha256": "d2a5099904d96da85e8dd22a300d6f29e808b678b1e5466b2c0737d78b3ddf1b",
       "seed": 20261230,
       "status": "landed 04:35 PT"
     },
@@ -1425,13 +1717,24 @@
     "risk": "Reasoning default xhigh inflates output tokens. Not for single-step routing.",
     "quote": "William runs quote",
     "needs_v131": false,
-    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
+    "funding_status": "(b) on hold: FELDY-EVAL-ONLY",
     "owner_note": "MadiPeni owns new models including Muse Glimmer; see handoff-to-MadiPeni.md",
-    "nzchiefy_flag": null
+    "nzchiefy_flag": null,
+    "gold_gate": {
+      "decision": "HOLD",
+      "family": "workflows",
+      "nzchiefy_verdict": "PASS",
+      "blocker_ids": [
+        "FELDY-EVAL-ONLY"
+      ],
+      "reason": "Workflow data passes NZChiefy; Muse is evaluation-only and has no training path.",
+      "quality_report": "missing: trial/20261230/QUALITY_REPORT.md not found locally or on origin/bots/data-run-20261230",
+      "audit_source": "/workspace/mt-audit/AUDIT_REPORT.md (05:06 PT, data run c67af47)"
+    }
   },
   {
     "id": "M2-muse-glimmer-page-image-base-eval",
-    "rank": 19,
+    "rank": 20,
     "task": "page-image / chart extraction",
     "base_model": "meta-models/Muse-Glimmer-1.5-30B",
     "preset": "none (no profile)",
@@ -1467,13 +1770,24 @@
     "risk": "No repo path for images.",
     "quote": "William runs quote",
     "needs_v131": false,
-    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
+    "funding_status": "(b) on hold: FELDY-EVAL-ONLY",
     "owner_note": "MadiPeni owns new models including Muse Glimmer; see handoff-to-MadiPeni.md",
-    "nzchiefy_flag": null
+    "nzchiefy_flag": null,
+    "gold_gate": {
+      "decision": "HOLD",
+      "family": "mm_charts_vlm",
+      "nzchiefy_verdict": "PASS",
+      "blocker_ids": [
+        "FELDY-EVAL-ONLY"
+      ],
+      "reason": "Chart data passes NZChiefy; evaluation-only image comparison.",
+      "quality_report": "missing: trial/20261230/QUALITY_REPORT.md not found locally or on origin/bots/data-run-20261230",
+      "audit_source": "/workspace/mt-audit/AUDIT_REPORT.md (05:06 PT, data run c67af47)"
+    }
   },
   {
     "id": "G5-vlm-charts-gemma4-e4b",
-    "rank": 20,
+    "rank": 21,
     "task": "page-image / chart extraction (Gemma 4 E4B)",
     "base_model": "google/gemma-4-E4B-it",
     "preset": "none (no profile)",
@@ -1519,7 +1833,18 @@
     "risk": "Watch list only. Worker is text-only AutoModelForCausalLM. vlm_staging eval and challenge images derive from documents in the wave 3 text training split.",
     "quote": "William runs quote",
     "needs_v131": true,
-    "funding_status": "watch list only; not proposed for funding",
-    "nzchiefy_flag": null
+    "funding_status": "(b) on hold: FELDY-NO-VLM",
+    "nzchiefy_flag": null,
+    "gold_gate": {
+      "decision": "HOLD",
+      "family": "mm_charts_vlm",
+      "nzchiefy_verdict": "PASS",
+      "blocker_ids": [
+        "FELDY-NO-VLM"
+      ],
+      "reason": "Chart data passes NZChiefy; watch list only, no image training path.",
+      "quality_report": "missing: trial/20261230/QUALITY_REPORT.md not found locally or on origin/bots/data-run-20261230",
+      "audit_source": "/workspace/mt-audit/AUDIT_REPORT.md (05:06 PT, data run c67af47)"
+    }
   }
 ]

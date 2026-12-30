@@ -6,10 +6,10 @@ Vespera private support policy: prompts ask the model to classify a ticket under
 |---|---|
 | Path | /workspace/mt-run/out/high_roi_private/vespera_support/ |
 | Master seed | 20261230 |
-| Generator git SHA | ee960d87e9799ec490d5edbf4abeba24ee315509 |
+| Generator git SHA | c67af475f8660c55b68680e02e8661310beac188 |
 | Contract source | v1.3.1-support-escalation |
-| Rule spec | generators/rule_specs/support_policy_v2.yaml (sha256 fdc6d899d874e9a3b200953a9d78f02a083d90162567868bcb9f3153c66673d2) |
-| manifest.json sha256 | 8c7b63da3f84c40331d09b2ce4da2afbaaf25edbe805f8833b5ad75e8f097642 |
+| Rule spec | generators/rule_specs/support_policy_v2.yaml (sha256 c7470e9c9f522c03dd87c49dafb33559dbd323d807b6bb36f70acfd84d476ea1) |
+| manifest.json sha256 | 655262d61dd2c4af2c78311b1a1aaf484d4b74bcb1d06cdb8b5c548afaedde6b |
 | train_eval.jsonl | 4400 rows, splits {"train": 4000, "eval": 400}, distinct targets 13, sha256 b60ad52cb162254ba01d8a0256489983c360775b5677d96842067e26c29cae4b |
 | challenge.jsonl | 500 rows, splits {"eval": 500}, distinct targets 13, sha256 ddf724264846bfafd53396e8b7937515721c6712a0e1d4ef00f36ba16f7d905c |
 | quick_matched.jsonl | 96 rows, splits {"train": 64, "eval": 32}, distinct targets 13, sha256 5d2ff63bc621a4c271850b8f60397d06c0a61283e6b0ddecfe387cc11c092c48 |

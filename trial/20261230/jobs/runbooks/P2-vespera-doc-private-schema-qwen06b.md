@@ -1,12 +1,12 @@
 # Runbook: P2-vespera-doc-private-schema-qwen06b
 
-**ON HOLD.** BLOCKER-003 (NZChiefy, open): vespera_doc_to_json uses a rigid pipe-delimited template; a regex parser with the rule spec solves it without a model (NZChiefy reports 100%, 500/500). The spec also omits the rounding rule. Do not fund (b) until the prompts are varied across splits and the spec is fixed. If you run the decision script, add --audit-hold with this blocker id.
+**ON HOLD.** BLOCKER-003 (NZChiefy, open): vespera_doc_to_json uses a rigid pipe-delimited template; a regex parser with the rule spec solves it without a model (NZChiefy reports 100%, 500/500). The spec also omits the rounding rule. Do not fund (b) until the prompts are varied across splits and the spec is fixed. The data run regenerated this pack at about 05:08 PT; NZChiefy has not closed it, so this remains on hold. The data run regenerated this pack at about 05:08 PT; NZChiefy has not closed it, so this remains on hold. If you run the decision script, add --audit-hold with this blocker id.
 Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 
 ## Data
 
-- New arm: `/workspace/mt-run/out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl` (sha256 209113fda7dade2e3b923816943c46c38bfaf6499f38edb527994cfc68af9b18; 64 train / 32 eval)
-- Challenge: `/workspace/mt-run/out/high_roi_private/vespera_doc_to_json/challenge.jsonl` (sha256 91771645913df7a53b5bc35d30e3a013142b772b97c6bc76bdc991362ec18f5a)
+- New arm: `/workspace/mt-run/out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl` (sha256 cd90fc5766a3ffb20fbfc372e34877a3e7b74aac331e8efeaf727c1dbadeb5db; 64 train / 32 eval)
+- Challenge: `/workspace/mt-run/out/high_roi_private/vespera_doc_to_json/challenge.jsonl` (sha256 cef5d8c89fe44ed642735dd80a1a3bd830e82a1df26863aae3024b5425685c26)
 - Rule spec: `/workspace/mt-run/generators/rule_specs/doc_schema_v2.yaml`
 - Old arm: `recipes/doc-to-json/data.jsonl (64/32)`
 - Base: Qwen/Qwen3-0.6B; preset `qwen-small-doc-to-json-quick`

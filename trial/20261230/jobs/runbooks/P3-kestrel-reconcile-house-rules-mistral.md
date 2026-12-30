@@ -1,12 +1,12 @@
 # Runbook: P3-kestrel-reconcile-house-rules-mistral
 
-**ON HOLD.** BLOCKER-002 (NZChiefy, open): 83/500 Kestrel challenge rows and 732/4,400 train/selection rows have an amount_minor that cannot be derived from the prompt. A regex parser solves the other 417/417 challenge rows per NZChiefy. Do not fund (b) until labels and templates are fixed. If you run the decision script, add --audit-hold with this blocker id.
+**ON HOLD.** BLOCKER-002 (NZChiefy, open): 83/500 Kestrel challenge rows and 732/4,400 train/selection rows have an amount_minor that cannot be derived from the prompt. A regex parser solves the other 417/417 challenge rows per NZChiefy. Do not fund (b) until labels and templates are fixed. The data run regenerated this pack at about 05:08 PT; NZChiefy has not closed it, so this remains on hold. The data run regenerated this pack at about 05:08 PT; NZChiefy has not closed it, so this remains on hold. If you run the decision script, add --audit-hold with this blocker id.
 Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 
 ## Data
 
-- New arm: `/workspace/mt-run/out/high_roi_private/kestrel_reconcile/quick_matched.jsonl` (sha256 e7dd509ebdff65603a2e8a64f8d576d186b277aa9253b839c028ceb60fdbf152; 64 train / 32 eval)
-- Challenge: `/workspace/mt-run/out/high_roi_private/kestrel_reconcile/challenge.jsonl` (sha256 e7b46dfb993a7dd8bea97992a292fa5788c0e7ded4fc0fa6e0c805b75288f73d)
+- New arm: `/workspace/mt-run/out/high_roi_private/kestrel_reconcile/quick_matched.jsonl` (sha256 f8b053b26769bdb363c178bd521bfaf2b21ae5bb605b8ed2eefd61c7e35737e3; 64 train / 32 eval)
+- Challenge: `/workspace/mt-run/out/high_roi_private/kestrel_reconcile/challenge.jsonl` (sha256 c227c46303aaab4863e582ec392e0ab7b794ab3b08f5722e01ae42d42414edd9)
 - Rule spec: `/workspace/mt-run/generators/rule_specs/reconcile_house_rules_v2.yaml`
 - Old arm: `recipes/reconciliation-messy/data.jsonl (64/32)`
 - Base: mistralai/Mistral-7B-Instruct-v0.3; preset `mistral-reconciliation-messy-quick`

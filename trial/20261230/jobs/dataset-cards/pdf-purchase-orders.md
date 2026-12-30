@@ -10,21 +10,19 @@ Recorded by Feldy from /workspace/mt-run (local branch bots/data-run-20261230, w
 | Master seed | 20261230 |
 | Recipe | doc-to-json |
 | manifest.json sha256 | a9a08d73aedacd109a709a2d8af4bcb845631ed78c01d131de47327b88fef103 |
-| train_eval.jsonl | 540 rows, splits {"train": 480, "eval": 60}, sha256 1c23e43f730e3390b4e4f1cc05e2a0abe9506d319460e44b0996cef1a7bf2abf |
-| challenge.jsonl | 60 rows, splits {"eval": 60}, sha256 cd1ce057597350384fd801a338f2d51e3267689b1b3071b8726e2021124ee2e2 |
+| train_eval.jsonl | 540 rows, splits {"train": 480, "eval": 60}, sha256 83554b7ccf9cc441f363218eb7cbae4393c69c7ccc3f9b0a5aa956efb258ed4b |
+| challenge.jsonl | 60 rows, splits {"eval": 60}, sha256 d4f5ff43e34c2071fd7e8311a2d647dd191cbe3b1657a32785dd8bd7bde37401 |
 | Files | 600 PDFs, 60 PNG renders, index.csv, index.parquet |
 | Target keys | doc_type, freight_cents, incoterm, line_count, order_date, payment_terms, po_number, subtotal_cents, tax_cents, total_cents, vendor |
 | Prompt | Extract the structured JSON record from this purchase_orders document. Return valid JSON only. |
 | Prompt length | mean 599 chars, max 678 chars (chars/4 gives a rough token estimate) |
-| Validation | uv run train data validate --recipe doc-to-json --dataset /workspace/mt-run/out/multimodal/purchase_orders/train_eval.jsonl: failed: Error: Check columns at row 1 (required: id, split, prompt, target) |
+| Validation | uv run train data validate --recipe doc-to-json --dataset /workspace/mt-run/out/multimodal/purchase_orders/train_eval.jsonl: valid after the data run removed the extra meta column (c67af47) |
 
 ## Use
 
 Generic document extraction from PDF text. Candidates C6 and G2 already cover invoice and private-schema doc-to-json; this family is an additional evaluation source for document variety. No separate paid job is proposed.
 
 ## Limitations
-
-Not currently trainable: the rows include a `meta` column, which the repo validator rejects. Remove `meta` or move it to a sidecar before training.
 
 No private rules are withheld: the values are printed in the document, so a prompted base model is likely competitive. Challenge has 60 rows. No size-matched 64/32 subset exists for this family. Long prompts may be truncated by the worker; check sequence length before training.
 
