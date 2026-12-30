@@ -7,9 +7,9 @@ Landed 04:21 AM PT Dec 30 2026 on the local branch bots/data-run-20261230 (/work
 | Path | /workspace/mt-run/out/text/lecture_advisor/ |
 | Master seed | 20261230 (manifest.json) |
 | Generator git SHA | 189896d0f64738e37a297e59b9e05b18f72f0674 (pre-v1.3.1 base) |
-| train_eval.jsonl | 5400 rows: 5000 train, 400 selection; manifest sha256 3fb2c9457ae8e9babfdc8ba8ac62cb02958582eb140752fb790caeb97b5159ce; validator data_sha256 a0ae6ce319fa0afa7a4fcd7fe05848f93b62f34e8c5b7b8480622044435bdafa |
-| challenge.jsonl | 500 eval rows; sha256 130450f404203db1a12e6182802ec310f8ba33b67e76696d7b731d21066241cb |
-| sidecar.jsonl | sha256 eab21ce8bd7e3773ba3cdf6ca34d349e48696ee7a931d42f1167402ae5306357 |
+| train_eval.jsonl | 5400 rows, splits {"train": 5000, "eval": 400}, sha256 3fb2c9457ae8e9babfdc8ba8ac62cb02958582eb140752fb790caeb97b5159ce |
+| challenge.jsonl | 500 rows, splits {"eval": 500}, sha256 130450f404203db1a12e6182802ec310f8ba33b67e76696d7b731d21066241cb |
+| sidecar.jsonl | 5900 rows, splits {"train": 5000, "selection": 400, "challenge": 500}, sha256 eab21ce8bd7e3773ba3cdf6ca34d349e48696ee7a931d42f1167402ae5306357 |
 | Families | train 1170, selection 45, challenge 90 |
 | Coverage | 27/27 cells |
 | Label check | 5900/5900 passed (manifest) |

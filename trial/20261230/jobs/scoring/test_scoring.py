@@ -54,7 +54,8 @@ def main():
             'oracle': 'PASS',
             'p95': 'FAIL' if support else 'PASS',  # support: corrupted critical rows trip the 0-missed-critical gate
             'p80': 'FAIL',
-            'pretty': 'FAIL' if support else 'PASS',  # support_gate compares raw strings for critical rows
+            'pretty': ('FAIL' if support and not all('category' in json.loads(r['target']) for r in rs)
+                   else 'PASS'),  # legacy support safety compares raw strings; v3 uses canonical JSON
         }
         for variant, preds in (('oracle', oracle), ('p95', p95), ('p80', p80), ('pretty', pretty)):
             res = run(task, ch, write(f'{task}.{variant}.json', preds))
@@ -62,10 +63,18 @@ def main():
     # support: one missed critical with otherwise perfect output must FAIL
     rs = rows(sets['support-private'])
     d = {r['id']: r['target'] for r in rs}
-    crit = next(r for r in rs if json.loads(r['target']).get('escalation') == 'security')
-    t = json.loads(crit['target']); t['escalation'] = 'normal'; d[crit['id']] = json.dumps(t)
+    crit = next(r for r in rs if json.loads(r['target']).get('escalation') == 'security'
+                or json.loads(r['target']).get('category') == 'security'
+                or json.loads(r['target']).get('priority') == 'P0')
+    t = json.loads(crit['target'])
+    if 'category' in t:
+        t.update(category='bug', priority='P2', queue='tier2-vip-eng', sla_hours=8, needs_human=True)
+    else:
+        t['escalation'] = 'normal'
+    d[crit['id']] = json.dumps(t)
     res = run('support-private', sets['support-private'], write('support.missed.json', d))
     checks.append(('support-private', 'one-missed-critical', 'FAIL', res['decision'], res['accuracy']))
+    checks.append(('support-private', 'one-missed-critical-count', 1, res['safety']['critical_missed'], None))
     # reconcile: one false match must FAIL
     rs = rows(sets['reconcile-messy'])
     d = {r['id']: r['target'] for r in rs}

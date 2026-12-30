@@ -34,7 +34,7 @@ Four suites added about 05:08 PT, bringing the manifest total to 1,200 scenarios
 
 | Suite | Rows (train/eval/challenge) | sha256 |
 |---|---|---|
-| workflow_cross_doc_chains.jsonl | 250 (187/31/32) | 4f286f72f676151e3a26cb598703e52bf99cdff644557fe1010a636d768c2252 |
-| workflow_error_recovery.jsonl | 250 (187/31/32) | f5747863be5d1f25558e4d835b37b0b10ab5a2625007d350ad5c27c6ee68260c |
-| workflow_adversarial_refusal.jsonl | 250 (187/31/32) | 4c8eb314088893a1335265ed6fedd5c189b90ee2fe2590f552498174fe8fd866 |
-| workflow_claims_triage.jsonl | 250 (187/31/32) | c76141926a51815ff54f3d67a0bfa05f81ee88ac7422f42d5f8eb68ac44f89e7 |
+| workflow_cross_doc_chains.jsonl | 250 rows, splits {"train": 187, "eval": 31, "challenge": 32}, sha256 4f286f72f676151e3a26cb598703e52bf99cdff644557fe1010a636d768c2252 |
+| workflow_error_recovery.jsonl | 250 rows, splits {"train": 187, "eval": 31, "challenge": 32}, sha256 f5747863be5d1f25558e4d835b37b0b10ab5a2625007d350ad5c27c6ee68260c |
+| workflow_adversarial_refusal.jsonl | 250 rows, splits {"train": 187, "eval": 31, "challenge": 32}, sha256 4c8eb314088893a1335265ed6fedd5c189b90ee2fe2590f552498174fe8fd866 |
+| workflow_claims_triage.jsonl | 250 rows, splits {"train": 187, "eval": 31, "challenge": 32}, sha256 c76141926a51815ff54f3d67a0bfa05f81ee88ac7422f42d5f8eb68ac44f89e7 |

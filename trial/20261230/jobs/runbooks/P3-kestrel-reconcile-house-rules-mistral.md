@@ -1,12 +1,14 @@
 # Runbook: P3-kestrel-reconcile-house-rules-mistral
 
+**HOLD: BLOCKER-002.** NZChiefy BLOCKER-002 remains open: grounding and labels are fixed, but a deterministic prompt-only parser solves 300/300 challenge rows. Do not run any paid step.
+
 **ON HOLD.** BLOCKER-002 (NZChiefy, open): 83/500 Kestrel challenge rows and 732/4,400 train/selection rows have an amount_minor that cannot be derived from the prompt. A regex parser solves the other 417/417 challenge rows per NZChiefy. Do not fund (b) until labels and templates are fixed. The data run regenerated this pack at about 05:08 PT; NZChiefy has not closed it, so this remains on hold. The data run regenerated this pack at about 05:08 PT; NZChiefy has not closed it, so this remains on hold. If you run the decision script, add --audit-hold with this blocker id.
 Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 
 ## Data
 
-- New arm: `/workspace/mt-run/out/high_roi_private/kestrel_reconcile/quick_matched.jsonl` (sha256 f8b053b26769bdb363c178bd521bfaf2b21ae5bb605b8ed2eefd61c7e35737e3; 64 train / 32 eval)
-- Challenge: `/workspace/mt-run/out/high_roi_private/kestrel_reconcile/challenge.jsonl` (sha256 c227c46303aaab4863e582ec392e0ab7b794ab3b08f5722e01ae42d42414edd9)
+- New arm: `/workspace/mt-run/out/high_roi_private/kestrel_reconcile/quick_matched.jsonl` (sha256 80dc6c6e97b46db99afd3545551f6d047dbb23f9563259467c229f9b8f4376d0; 64 train / 32 eval)
+- Challenge: `/workspace/mt-run/out/high_roi_private/kestrel_reconcile/challenge.jsonl` (sha256 a95ed644b3c51f8f5b94718fed0c9803ee3d2c13edb870401716237d847a44fd)
 - Rule spec: `/workspace/mt-run/generators/rule_specs/reconcile_house_rules_v2.yaml`
 - Old arm: `recipes/reconciliation-messy/data.jsonl (64/32)`
 - Base: mistralai/Mistral-7B-Instruct-v0.3; preset `mistral-reconciliation-messy-quick`
@@ -14,7 +16,7 @@ Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 ## Step (a): base eval, go/no-go
 
 1. Check data: `sha256sum /workspace/mt-run/out/high_roi_private/kestrel_reconcile/quick_matched.jsonl /workspace/mt-run/out/high_roi_private/kestrel_reconcile/challenge.jsonl` and compare with the hashes above.
-2. No repo command runs a base-only eval on a challenge set. Draft route: local inference of the pinned base on the challenge rows, twice: zero-shot, and with the rule spec pasted into the prompt. Save predictions as {id: prediction} JSON.
+2. No repo command runs a base-only eval on a challenge set. Proposed route: William approves a small HF Jobs inference run of the pinned base on the challenge rows, twice: zero-shot, and with the rule spec pasted into the prompt. Cost: estimated ceiling $1.05 on HF Jobs (l4x1, 30 min); small cost requiring William's approval. Offline pricing command, for cost estimation only (it plans training; do not submit it as an evaluation): `uv run train jobs plan --recipe reconciliation-messy --budget 5.0 --preset mistral-reconciliation-messy-quick --dataset /workspace/mt-run/out/high_roi_private/kestrel_reconcile/quick_matched.jsonl --model mistral --seed 42 --method qlora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --json`. Save predictions as {id: prediction} JSON.
 3. Score each pass:
    `cd /workspace/mt-jobs/repo && uv run --offline python /workspace/mt-jobs/scoring/score_challenge.py --task reconcile-messy --challenge /workspace/mt-run/out/high_roi_private/kestrel_reconcile/challenge.jsonl --predictions <base_preds.json>`
 4. Decision: base with house rules in prompt reaches exact JSON >= 0.90 with 0 false matches -> do not fund (b).
@@ -38,9 +40,11 @@ Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 
 - Job status and billed time; stop if the job passes its timeout or the budget.
 - Score (b) and (c) adapters on the same challenge set with score_challenge.py, passing the other arm as `--baseline`.
-- Pass line for (b) vs (c): (b) >= (a best) and >= (c) + 10 pts exact JSON on the 500-row challenge; 0 false matches.
+- Pass line for (b) vs (c): (b) >= (a best) and >= (c) + 10 pts exact JSON on the 300-row challenge; 0 false matches.
 
 ## Stop conditions
+
+- Current audit blocker remains open: stop before any paid step.
 
 - (a) meets the pass line: stop, do not train.
 - Any safety failure: any false match.

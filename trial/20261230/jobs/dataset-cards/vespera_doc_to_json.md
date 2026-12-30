@@ -9,22 +9,25 @@ Vespera ERP schema: Feb-1 fiscal calendar, region cost-center codes, regional wi
 | Generator git SHA | c67af475f8660c55b68680e02e8661310beac188 |
 | Contract source | v1.3.1-doc-to-json |
 | Rule spec | generators/rule_specs/doc_schema_v2.yaml (sha256 6ef1270c500fb23e56411ee360f5a56c799faa9712684bde3f5c27e4f5a898af) |
-| manifest.json sha256 | 984257c095cef005914c41a99836ac913a953cbeff595f93813a8d64af29606c |
-| train_eval.jsonl | 4400 rows, splits {"train": 4000, "eval": 400}, distinct targets 4400, sha256 94c7c4a426323f4caa035fd9c3b14536e95067a70192844403b0057b7e4cbaaa |
-| challenge.jsonl | 500 rows, splits {"eval": 500}, distinct targets 500, sha256 cef5d8c89fe44ed642735dd80a1a3bd830e82a1df26863aae3024b5425685c26 |
-| quick_matched.jsonl | 96 rows, splits {"train": 64, "eval": 32}, distinct targets 96, sha256 cd90fc5766a3ffb20fbfc372e34877a3e7b74aac331e8efeaf727c1dbadeb5db |
-| pilot_matched.jsonl | 1360 rows, splits {"train": 1200, "eval": 160}, distinct targets 1360, sha256 25e39ea200d8c029c2624d833486640845ed5acb498cd03f1b1e7ad2bae82dd1 |
+| manifest.json sha256 | 57e8039723a07868948bd376bc0a740ccaa74c6d8a4373c9dfa0267a852509a3 |
+| train_eval.jsonl | 1800 rows, splits {"train": 1600, "eval": 200}, distinct targets 1800, sha256 e089aaae39936df8ed953af2ad32789038855d2db2b128b16a326d91b61a85d3 |
+| challenge.jsonl | 300 rows, splits {"eval": 300}, distinct targets 300, sha256 46434fad2246c3b78d22d8f3de2b203db45d83a1ced4c58a935cac42dc20a402 |
+| quick_matched.jsonl | 96 rows, splits {"train": 64, "eval": 32}, distinct targets 96, sha256 939286cef90fce70e350a4fec34b78a48f2d8e703c787ef898493daf3b7c3d31 |
+| pilot_matched.jsonl | 1360 rows, splits {"train": 1200, "eval": 160}, distinct targets 1360, sha256 df68bae6a5cfab9065488121ef32e207cdf225bd054fc5cb8c71d758a039ab11 |
 | quick_matched validation | uv run train data validate --recipe doc-to-json: valid (64 train, 32 eval) |
 
 Leakage check (Feldy): exact prompt and id overlap between train rows and challenge rows is 0.
 
 Note: the rule spec is a separate YAML file. Step (a) of the trio should run the base model twice: zero-shot (spec withheld) and with the spec pasted into the prompt.
 
+## Current status at snapshot
+
+Decisions: P2: HOLD (BLOCKER-003); G2: HOLD (BLOCKER-003). Data: current local regeneration 05:24 PT, uncommitted after PR #1 3ce5867. Current rules: v3.0. Train/eval/challenge: 1600/200/300. Exact prompt overlap between train/eval and challenge: 0. Sections below this one describe earlier versions.
+
+
+## Latest independent audit
+
+NZChiefy PR #2 d3ae32a, AUDIT_REPORT.md 05:30 PT: NZChiefy BLOCKER-003 remains open: labels are fixed, but a deterministic prompt-only parser solves 300/300 challenge rows.
+
 ## Retrieval baseline (expanded pack, 04:54 PT)
 - NZChiefy retrieval_baseline.py, rerun by Feldy: 0/500 = 0.0000; not blocking.
-
-## Open audit blocker
-- BLOCKER-003 (NZChiefy, open): vespera_doc_to_json uses a rigid pipe-delimited template; a regex parser with the rule spec solves it without a model (NZChiefy reports 100%, 500/500). The spec also omits the rounding rule. Do not fund (b) until the prompts are varied across splits and the spec is fixed.
-
-## Current version
-- Regenerated about 05:08 PT as natural-language prompts. Exact prompt overlap: 0; id overlap: 0. 3-gram retrieval: 0/500. Audit blocker remains open pending NZChiefy re-audit; baseline figures above may refer to the earlier pack.

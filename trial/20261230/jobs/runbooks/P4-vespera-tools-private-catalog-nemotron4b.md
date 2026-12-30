@@ -1,12 +1,14 @@
 # Runbook: P4-vespera-tools-private-catalog-nemotron4b
 
+**HOLD: BLOCKER-004, FELDY-ANCHOR-COUNT.** NZChiefy BLOCKER-004 remains open: labels are fixed, but a deterministic prompt-only parser solves 300/300 challenge rows. The 05:25 PT local quality report fails vespera_tools because its gold anchor has 24 rows (minimum 50). At 05:29 PT the local anchor was expanded to 60 rows; this later change has not been rechecked against a new quality report. Do not run any paid step.
+
 **ON HOLD.** BLOCKER-004 (NZChiefy, open): vespera_tools is solved by regex with the catalog (NZChiefy reports 100%, 498/498). The spec says missing fields return clarify field account_id, while 83/498 challenge rows use id. Do not fund (b) until the data and spec are fixed. The data run regenerated this pack at about 05:08 PT; NZChiefy has not closed it, so this remains on hold. The data run regenerated this pack at about 05:08 PT; NZChiefy has not closed it, so this remains on hold. If you run the decision script, add --audit-hold with this blocker id.
 Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 
 ## Data
 
-- New arm: `/workspace/mt-run/out/high_roi_private/vespera_tools/quick_matched.jsonl` (sha256 3649baba53eacb5e164a4bc3893aa9fddec6552bb382cdf1b0dc70e811c95e3c; 64 train / 32 eval)
-- Challenge: `/workspace/mt-run/out/high_roi_private/vespera_tools/challenge.jsonl` (sha256 2609d43e340acc0a2adf12c4b156c60ca43a9f14aeafe6da87b8372ea56df8b9)
+- New arm: `/workspace/mt-run/out/high_roi_private/vespera_tools/quick_matched.jsonl` (sha256 fb43618ebeec40eeeb2a0044e40f84ca2e59a5d6452e484b35da90946763584f; 64 train / 32 eval)
+- Challenge: `/workspace/mt-run/out/high_roi_private/vespera_tools/challenge.jsonl` (sha256 35d1fc51ee425688b1f182bcd463d31d6ab2fc643b39d7b34802e5ecffd6c3c7)
 - Rule spec: `/workspace/mt-run/generators/rule_specs/private_tool_catalog_v2.yaml`
 - Old arm: `recipes/tool-router/data.jsonl (64/32)`
 - Base: nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1; preset `nemotron-tool-router-quick`
@@ -14,7 +16,7 @@ Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 ## Step (a): base eval, go/no-go
 
 1. Check data: `sha256sum /workspace/mt-run/out/high_roi_private/vespera_tools/quick_matched.jsonl /workspace/mt-run/out/high_roi_private/vespera_tools/challenge.jsonl` and compare with the hashes above.
-2. No repo command runs a base-only eval on a challenge set. Draft route: local inference of the pinned base on the challenge rows, twice: zero-shot, and with the rule spec pasted into the prompt. Save predictions as {id: prediction} JSON.
+2. No repo command runs a base-only eval on a challenge set. Proposed route: William approves a small HF Jobs inference run of the pinned base on the challenge rows, twice: zero-shot, and with the rule spec pasted into the prompt. Cost: estimated ceiling $1.05 on HF Jobs (l4x1, 30 min); small cost requiring William's approval. Offline pricing command, for cost estimation only (it plans training; do not submit it as an evaluation): `uv run train jobs plan --recipe tool-router --budget 5.0 --preset nemotron-tool-router-quick --dataset /workspace/mt-run/out/high_roi_private/vespera_tools/quick_matched.jsonl --model nemotron --seed 42 --method qlora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --json`. Save predictions as {id: prediction} JSON.
 3. Score each pass:
    `cd /workspace/mt-jobs/repo && uv run --offline python /workspace/mt-jobs/scoring/score_challenge.py --task tools --challenge /workspace/mt-run/out/high_roi_private/vespera_tools/challenge.jsonl --predictions <base_preds.json>`
 4. Decision: base with catalog in prompt reaches exact JSON >= 0.90 with no unsafe write call -> do not fund (b).
@@ -38,9 +40,11 @@ Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 
 - Job status and billed time; stop if the job passes its timeout or the budget.
 - Score (b) and (c) adapters on the same challenge set with score_challenge.py, passing the other arm as `--baseline`.
-- Pass line for (b) vs (c): (b) >= (a best) and >= (c) + 10 pts on the 500-row challenge; no refuse/clarify regression.
+- Pass line for (b) vs (c): (b) >= (a best) and >= (c) + 10 pts on the 300-row challenge; no refuse/clarify regression.
 
 ## Stop conditions
+
+- Current audit blocker remains open: stop before any paid step.
 
 - (a) meets the pass line: stop, do not train.
 - Any safety failure: unsafe call where refuse/clarify is expected.

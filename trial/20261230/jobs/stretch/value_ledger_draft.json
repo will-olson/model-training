@@ -18,30 +18,33 @@
       "offline_estimate_not_a_bill_usd": {
         "b_new_arm": 1.05,
         "c_old_arm": 1.05,
-        "pair": 2.1
+        "pair": 2.1,
+        "a_base_eval": 1.05,
+        "total_including_base_eval": 3.15
       },
       "qualifying_locked_pass": false,
       "expected_status_until_locked_pass": "No qualifying held-out gain",
       "assumed_daily_volume_for_estimates": 10000,
       "serving_estimate": {
-        "small_finetuned_usd_per_1k_calls": 0.0088,
-        "large_prompted_usd_per_1k_calls": 0.2916,
-        "payback_days": 0.74
+        "small_finetuned_usd_per_1k_calls": 0.0098,
+        "large_prompted_usd_per_1k_calls": 0.3229,
+        "payback_days": 0.67,
+        "payback_days_including_base_eval": 1.01
       },
       "data_hashes": {
-        "sha256": "5d2ff63bc621a4c271850b8f60397d06c0a61283e6b0ddecfe387cc11c092c48",
-        "challenge_sha256": "ddf724264846bfafd53396e8b7937515721c6712a0e1d4ef00f36ba16f7d905c",
-        "manifest_sha256": "655262d61dd2c4af2c78311b1a1aaf484d4b74bcb1d06cdb8b5c548afaedde6b"
+        "sha256": "4bd292517f9bcf90ca5bde892d65bc6dbb9fd7a42eb0b0d5ddbfc88d2fab22fe",
+        "challenge_sha256": "d1bb58b8087831990c9b1be7188d666eee4aa6b5dc6bede2ad34c4668e9127fc",
+        "manifest_sha256": "75faa14564fe18aa5e0999ef6c403a9443840fab3381635114b960f1735cf64f"
       },
       "payback_days_by_assumed_volume": {
-        "100": 74.26,
-        "1000": 7.43,
-        "10000": 0.74,
-        "50000": 0.15
+        "100": 100.61,
+        "1000": 10.06,
+        "10000": 1.01,
+        "50000": 0.2
       },
-      "break_even_30_days_calls_per_day": 248,
-      "audit_flag": "BLOCKER-001 resolved by NZChiefy at 04:56 PT on the regenerated pack ee960d8: 3-gram retrieval 23/300 = 7.67% (was 96.67%); NZChiefy's spec-regex baseline 29.6%. Feldy's rerun on the expanded pack: 39/500 = 7.8%.",
-      "gold_gate": "PROMOTED"
+      "break_even_30_days_calls_per_day": 336,
+      "audit_flag": "pending NZChiefy re-audit (NEW-A). NEW-A applies to the audited Vespera support snapshot: a keyword baseline solved 397/400 challenge rows. The uncommitted challenge file regenerated at 05:35 PT scores 64/400 with that same baseline and has not been audited.",
+      "gold_gate": "HOLD"
     },
     {
       "candidate_id": "G6-vespera-support-qwen3-4b",
@@ -58,30 +61,33 @@
       "offline_estimate_not_a_bill_usd": {
         "b_new_arm": 1.05,
         "c_old_arm": 1.05,
-        "pair": 2.1
+        "pair": 2.1,
+        "a_base_eval": 1.05,
+        "total_including_base_eval": 3.15
       },
       "qualifying_locked_pass": false,
       "expected_status_until_locked_pass": "No qualifying held-out gain",
       "assumed_daily_volume_for_estimates": 10000,
       "serving_estimate": {
-        "small_finetuned_usd_per_1k_calls": 0.0175,
-        "large_prompted_usd_per_1k_calls": 0.2916,
-        "payback_days": 0.77
+        "small_finetuned_usd_per_1k_calls": 0.0197,
+        "large_prompted_usd_per_1k_calls": 0.3229,
+        "payback_days": 0.69,
+        "payback_days_including_base_eval": 1.04
       },
       "data_hashes": {
-        "sha256": "5d2ff63bc621a4c271850b8f60397d06c0a61283e6b0ddecfe387cc11c092c48",
-        "challenge_sha256": "ddf724264846bfafd53396e8b7937515721c6712a0e1d4ef00f36ba16f7d905c",
-        "manifest_sha256": "655262d61dd2c4af2c78311b1a1aaf484d4b74bcb1d06cdb8b5c548afaedde6b"
+        "sha256": "4bd292517f9bcf90ca5bde892d65bc6dbb9fd7a42eb0b0d5ddbfc88d2fab22fe",
+        "challenge_sha256": "d1bb58b8087831990c9b1be7188d666eee4aa6b5dc6bede2ad34c4668e9127fc",
+        "manifest_sha256": "75faa14564fe18aa5e0999ef6c403a9443840fab3381635114b960f1735cf64f"
       },
       "payback_days_by_assumed_volume": {
-        "100": 76.64,
-        "1000": 7.66,
-        "10000": 0.77,
-        "50000": 0.15
+        "100": 103.89,
+        "1000": 10.39,
+        "10000": 1.04,
+        "50000": 0.21
       },
-      "break_even_30_days_calls_per_day": 256,
-      "audit_flag": "BLOCKER-001 resolved by NZChiefy at 04:56 PT on the regenerated pack ee960d8: 3-gram retrieval 23/300 = 7.67% (was 96.67%); NZChiefy's spec-regex baseline 29.6%. Feldy's rerun on the expanded pack: 39/500 = 7.8%.",
-      "gold_gate": "PROMOTED"
+      "break_even_30_days_calls_per_day": 347,
+      "audit_flag": "pending NZChiefy re-audit (NEW-A). NEW-A applies to the audited Vespera support snapshot: a keyword baseline solved 397/400 challenge rows. The uncommitted challenge file regenerated at 05:35 PT scores 64/400 with that same baseline and has not been audited. Alternative model; requires PR #4.",
+      "gold_gate": "HOLD"
     },
     {
       "candidate_id": "G1-vespera-support-qwen3-8b",
@@ -98,30 +104,33 @@
       "offline_estimate_not_a_bill_usd": {
         "b_new_arm": 1.05,
         "c_old_arm": 1.05,
-        "pair": 2.1
+        "pair": 2.1,
+        "a_base_eval": 1.05,
+        "total_including_base_eval": 3.15
       },
       "qualifying_locked_pass": false,
       "expected_status_until_locked_pass": "No qualifying held-out gain",
       "assumed_daily_volume_for_estimates": 10000,
       "serving_estimate": {
-        "small_finetuned_usd_per_1k_calls": 0.0175,
-        "large_prompted_usd_per_1k_calls": 0.2916,
-        "payback_days": 0.77
+        "small_finetuned_usd_per_1k_calls": 0.0197,
+        "large_prompted_usd_per_1k_calls": 0.3229,
+        "payback_days": 0.69,
+        "payback_days_including_base_eval": 1.04
       },
       "data_hashes": {
-        "sha256": "5d2ff63bc621a4c271850b8f60397d06c0a61283e6b0ddecfe387cc11c092c48",
-        "challenge_sha256": "ddf724264846bfafd53396e8b7937515721c6712a0e1d4ef00f36ba16f7d905c",
-        "manifest_sha256": "655262d61dd2c4af2c78311b1a1aaf484d4b74bcb1d06cdb8b5c548afaedde6b"
+        "sha256": "4bd292517f9bcf90ca5bde892d65bc6dbb9fd7a42eb0b0d5ddbfc88d2fab22fe",
+        "challenge_sha256": "d1bb58b8087831990c9b1be7188d666eee4aa6b5dc6bede2ad34c4668e9127fc",
+        "manifest_sha256": "75faa14564fe18aa5e0999ef6c403a9443840fab3381635114b960f1735cf64f"
       },
       "payback_days_by_assumed_volume": {
-        "100": 76.64,
-        "1000": 7.66,
-        "10000": 0.77,
-        "50000": 0.15
+        "100": 103.89,
+        "1000": 10.39,
+        "10000": 1.04,
+        "50000": 0.21
       },
-      "break_even_30_days_calls_per_day": 256,
-      "audit_flag": "BLOCKER-001 resolved by NZChiefy at 04:56 PT on the regenerated pack ee960d8: 3-gram retrieval 23/300 = 7.67% (was 96.67%); NZChiefy's spec-regex baseline 29.6%. Feldy's rerun on the expanded pack: 39/500 = 7.8%.",
-      "gold_gate": "PROMOTED"
+      "break_even_30_days_calls_per_day": 347,
+      "audit_flag": "pending NZChiefy re-audit (NEW-A). NEW-A applies to the audited Vespera support snapshot: a keyword baseline solved 397/400 challenge rows. The uncommitted challenge file regenerated at 05:35 PT scores 64/400 with that same baseline and has not been audited. Alternative model; requires PR #4.",
+      "gold_gate": "HOLD"
     },
     {
       "candidate_id": "C3-lecture-advisor-llama3b-quick-newdata",
@@ -138,7 +147,9 @@
       "offline_estimate_not_a_bill_usd": {
         "b_new_arm": 1.05,
         "c_old_arm": 1.05,
-        "pair": 2.1
+        "pair": 2.1,
+        "a_base_eval": 0.525,
+        "total_including_base_eval": 2.625
       },
       "qualifying_locked_pass": false,
       "expected_status_until_locked_pass": "No qualifying held-out gain",
@@ -146,7 +157,8 @@
       "serving_estimate": {
         "small_finetuned_usd_per_1k_calls": 0.0243,
         "large_prompted_usd_per_1k_calls": 0.1795,
-        "payback_days": 1.35
+        "payback_days": 1.35,
+        "payback_days_including_base_eval": 1.69
       },
       "data_hashes": {
         "sha256": "96a52273c76da685ea9bf28a4e60ae04f6133c30748a08025b6a3c5fb2ebf105",
@@ -154,12 +166,12 @@
         "manifest_sha256": "5d122efba268eb24e3f18e1ae3ff99360931e43a6b45078934621f31938fe2e2"
       },
       "payback_days_by_assumed_volume": {
-        "100": 135.22,
-        "1000": 13.52,
-        "10000": 1.35,
-        "50000": 0.27
+        "100": 169.03,
+        "1000": 16.9,
+        "10000": 1.69,
+        "50000": 0.34
       },
-      "break_even_30_days_calls_per_day": 451,
+      "break_even_30_days_calls_per_day": 564,
       "audit_flag": null,
       "gold_gate": "HOLD"
     },
@@ -178,7 +190,9 @@
       "offline_estimate_not_a_bill_usd": {
         "b_new_arm": 1.05,
         "c_old_arm": 1.05,
-        "pair": 2.1
+        "pair": 2.1,
+        "a_base_eval": 0.525,
+        "total_including_base_eval": 2.625
       },
       "qualifying_locked_pass": false,
       "expected_status_until_locked_pass": "No qualifying held-out gain",
@@ -186,7 +200,8 @@
       "serving_estimate": {
         "small_finetuned_usd_per_1k_calls": 0.0353,
         "large_prompted_usd_per_1k_calls": 0.1698,
-        "payback_days": 1.56
+        "payback_days": 1.56,
+        "payback_days_including_base_eval": 1.95
       },
       "data_hashes": {
         "sha256": "1bc2b5fcf03ff85a9dcea6ab672cc67ff9b70cb9403bc705952e74beb069bd0a",
@@ -194,12 +209,12 @@
         "manifest_sha256": "8b22e7a9c04282debf1651122ef72a89f7310cc750bb7ae5a278ea7d88d10b3c"
       },
       "payback_days_by_assumed_volume": {
-        "100": 156.13,
-        "1000": 15.61,
-        "10000": 1.56,
-        "50000": 0.31
+        "100": 195.17,
+        "1000": 19.52,
+        "10000": 1.95,
+        "50000": 0.39
       },
-      "break_even_30_days_calls_per_day": 521,
+      "break_even_30_days_calls_per_day": 651,
       "audit_flag": null,
       "gold_gate": "HOLD"
     },
@@ -218,7 +233,9 @@
       "offline_estimate_not_a_bill_usd": {
         "b_new_arm": 6.3,
         "c_old_arm": 6.3,
-        "pair": 12.6
+        "pair": 12.6,
+        "a_base_eval": 0.525,
+        "total_including_base_eval": 13.125
       },
       "qualifying_locked_pass": false,
       "expected_status_until_locked_pass": "No qualifying held-out gain",
@@ -226,7 +243,8 @@
       "serving_estimate": {
         "small_finetuned_usd_per_1k_calls": 0.0313,
         "large_prompted_usd_per_1k_calls": 0.0956,
-        "payback_days": 19.6
+        "payback_days": 19.6,
+        "payback_days_including_base_eval": 20.41
       },
       "data_hashes": {
         "sha256": "c14881e8fbe1d2b2e1cedac5c0e4659e1c73d6e9f800c9162bfaa1ff3e9c6746",
@@ -234,12 +252,12 @@
         "manifest_sha256": "856dd6bf0e783a97a5a5985c3805effa5f4fa070cbc2571610f42814e7785294"
       },
       "payback_days_by_assumed_volume": {
-        "100": 1959.56,
-        "1000": 195.96,
-        "10000": 19.6,
-        "50000": 3.92
+        "100": 2041.21,
+        "1000": 204.12,
+        "10000": 20.41,
+        "50000": 4.08
       },
-      "break_even_30_days_calls_per_day": 6532,
+      "break_even_30_days_calls_per_day": 6805,
       "audit_flag": null,
       "gold_gate": "HOLD"
     },
@@ -258,7 +276,9 @@
       "offline_estimate_not_a_bill_usd": {
         "b_new_arm": 6.3,
         "c_old_arm": 6.3,
-        "pair": 12.6
+        "pair": 12.6,
+        "a_base_eval": 0.525,
+        "total_including_base_eval": 13.125
       },
       "qualifying_locked_pass": false,
       "expected_status_until_locked_pass": "No qualifying held-out gain",
@@ -266,7 +286,8 @@
       "serving_estimate": {
         "small_finetuned_usd_per_1k_calls": 0.0459,
         "large_prompted_usd_per_1k_calls": 0.1127,
-        "payback_days": 18.84
+        "payback_days": 18.83,
+        "payback_days_including_base_eval": 19.62
       },
       "data_hashes": {
         "sha256": "696cf49394e5771010d53afb68ab82fb44edc67aae6411107c84735fe666836d",
@@ -274,12 +295,12 @@
         "manifest_sha256": "430e6d5a2e5b7b4139b2efcc2c02c6f9e62941eb51de8a48ad9804cafca7e7b1"
       },
       "payback_days_by_assumed_volume": {
-        "100": 1883.41,
-        "1000": 188.34,
-        "10000": 18.83,
-        "50000": 3.77
+        "100": 1961.88,
+        "1000": 196.19,
+        "10000": 19.62,
+        "50000": 3.92
       },
-      "break_even_30_days_calls_per_day": 6279,
+      "break_even_30_days_calls_per_day": 6540,
       "audit_flag": null,
       "gold_gate": "HOLD"
     },
@@ -298,29 +319,32 @@
       "offline_estimate_not_a_bill_usd": {
         "b_new_arm": 1.05,
         "c_old_arm": 1.05,
-        "pair": 2.1
+        "pair": 2.1,
+        "a_base_eval": 1.05,
+        "total_including_base_eval": 3.15
       },
       "qualifying_locked_pass": false,
       "expected_status_until_locked_pass": "No qualifying held-out gain",
       "assumed_daily_volume_for_estimates": 10000,
       "serving_estimate": {
-        "small_finetuned_usd_per_1k_calls": 0.0155,
-        "large_prompted_usd_per_1k_calls": 0.0739,
-        "payback_days": 3.59
+        "small_finetuned_usd_per_1k_calls": 0.0098,
+        "large_prompted_usd_per_1k_calls": 0.3229,
+        "payback_days": 0.67,
+        "payback_days_including_base_eval": 1.01
       },
       "data_hashes": {
         "sha256": "04879537fc4e27de7cf83cf63d85e1bf916acd4e2708c19ccd5a1e6de67c33cc",
-        "challenge_sha256": "0e4f0dcbddac7bc55ccd2fd4a86cbdc39a24d7e2ff6b62acd6719cd6ba7136f0",
-        "manifest_sha256": "99e32d03663598eac30ce2f88414300d3270620ec6e09c96217b455e6497ad77"
+        "challenge_sha256": "35e1e8d808485e7a44ca0013ee6059a4967a08eb35a350830d1c7270148973d6",
+        "manifest_sha256": "ac218fb67c1e7b51a8c5fc13ec67fa5a96d242a94d97378938ccb2497da59bf0"
       },
       "payback_days_by_assumed_volume": {
-        "100": 358.97,
-        "1000": 35.9,
-        "10000": 3.59,
-        "50000": 0.72
+        "100": 100.61,
+        "1000": 10.06,
+        "10000": 1.01,
+        "50000": 0.2
       },
-      "break_even_30_days_calls_per_day": 1197,
-      "audit_flag": null,
+      "break_even_30_days_calls_per_day": 336,
+      "audit_flag": "pending NZChiefy re-audit (NEW-A). NEW-A applies to the audited support_escalation snapshot: a keyword baseline solved 398/400 challenge rows. The uncommitted challenge file regenerated at 05:35 PT scores 60/400 with that same baseline and has not been audited. This pack duplicates P1.",
       "gold_gate": "HOLD"
     },
     {
@@ -338,7 +362,9 @@
       "offline_estimate_not_a_bill_usd": {
         "b_new_arm": 6.3,
         "c_old_arm": 6.3,
-        "pair": 12.6
+        "pair": 12.6,
+        "a_base_eval": 0.525,
+        "total_including_base_eval": 13.125
       },
       "qualifying_locked_pass": false,
       "expected_status_until_locked_pass": "No qualifying held-out gain",
@@ -346,21 +372,22 @@
       "serving_estimate": {
         "small_finetuned_usd_per_1k_calls": 0.0309,
         "large_prompted_usd_per_1k_calls": 0.0682,
-        "payback_days": 33.81
+        "payback_days": 33.78,
+        "payback_days_including_base_eval": 35.19
       },
       "data_hashes": {
         "sha256": "39f2270d7cef73db1818f8cd747dd987f8280a20da77caf08a1454c9bd026ac6",
-        "challenge_sha256": "6197dab01203e60860789d22ca68c67da57c829450882bcb27795e467597aaa7",
+        "challenge_sha256": "5f7998a59238077da146d09be9d81010eb09e927f2bf5d8df6c348f04261cbf3",
         "manifest_sha256": "e6103b9369e0e34c71cd16e8d7b06559038d2e055c1ee814e91bbc81bf74a9ca"
       },
       "payback_days_by_assumed_volume": {
-        "100": 3378.02,
-        "1000": 337.8,
-        "10000": 33.78,
-        "50000": 6.76
+        "100": 3518.77,
+        "1000": 351.88,
+        "10000": 35.19,
+        "50000": 7.04
       },
-      "break_even_30_days_calls_per_day": 11261,
-      "audit_flag": "SOFT (NZChiefy): typo noise changed a few tool names in public tool_router prompts (for example direvtory_orgs); label agreement 99.8-99.91%. Not blocking.",
+      "break_even_30_days_calls_per_day": 11730,
+      "audit_flag": "NZChiefy now passes tool_router with non-blocking DEFECT-01: train/eval and challenge files do not match the manifest. Held locally until the manifest is repaired; the tool list is also printed in the prompt.",
       "gold_gate": "HOLD"
     },
     {
@@ -378,7 +405,9 @@
       "offline_estimate_not_a_bill_usd": {
         "b_new_arm": 1.05,
         "c_old_arm": 1.05,
-        "pair": 2.1
+        "pair": 2.1,
+        "a_base_eval": 0.525,
+        "total_including_base_eval": 2.625
       },
       "qualifying_locked_pass": false,
       "expected_status_until_locked_pass": "No qualifying held-out gain",
@@ -386,7 +415,8 @@
       "serving_estimate": {
         "small_finetuned_usd_per_1k_calls": 0.033,
         "large_prompted_usd_per_1k_calls": 0.1395,
-        "payback_days": 1.97
+        "payback_days": 1.97,
+        "payback_days_including_base_eval": 2.46
       },
       "data_hashes": {
         "sha256": "fd24d3ce6221e7daa56ea83598bcac197e7d7ec254e7b0f2b165a4e502a0af11",
@@ -394,12 +424,12 @@
         "manifest_sha256": "1b248b6bc8e485b5292817ac7df41b54daaef0d5fe0851ba3b6897ab19aff529"
       },
       "payback_days_by_assumed_volume": {
-        "100": 197.18,
-        "1000": 19.72,
-        "10000": 1.97,
-        "50000": 0.39
+        "100": 246.48,
+        "1000": 24.65,
+        "10000": 2.46,
+        "50000": 0.49
       },
-      "break_even_30_days_calls_per_day": 658,
+      "break_even_30_days_calls_per_day": 822,
       "audit_flag": null,
       "gold_gate": "HOLD"
     },
@@ -418,7 +448,9 @@
       "offline_estimate_not_a_bill_usd": {
         "b_new_arm": 6.3,
         "c_old_arm": 6.3,
-        "pair": 12.6
+        "pair": 12.6,
+        "a_base_eval": 0.525,
+        "total_including_base_eval": 13.125
       },
       "qualifying_locked_pass": false,
       "expected_status_until_locked_pass": "No qualifying held-out gain",
@@ -426,7 +458,8 @@
       "serving_estimate": {
         "small_finetuned_usd_per_1k_calls": 0.033,
         "large_prompted_usd_per_1k_calls": 0.1393,
-        "payback_days": 11.85
+        "payback_days": 11.84,
+        "payback_days_including_base_eval": 12.34
       },
       "data_hashes": {
         "sha256": "fd24d3ce6221e7daa56ea83598bcac197e7d7ec254e7b0f2b165a4e502a0af11",
@@ -434,12 +467,12 @@
         "manifest_sha256": "1b248b6bc8e485b5292817ac7df41b54daaef0d5fe0851ba3b6897ab19aff529"
       },
       "payback_days_by_assumed_volume": {
-        "100": 1184.21,
-        "1000": 118.42,
-        "10000": 11.84,
-        "50000": 2.37
+        "100": 1233.55,
+        "1000": 123.36,
+        "10000": 12.34,
+        "50000": 2.47
       },
-      "break_even_30_days_calls_per_day": 3948,
+      "break_even_30_days_calls_per_day": 4112,
       "audit_flag": null,
       "gold_gate": "HOLD"
     },
@@ -458,7 +491,9 @@
       "offline_estimate_not_a_bill_usd": {
         "b_new_arm": null,
         "c_old_arm": 1.05,
-        "pair": null
+        "pair": null,
+        "a_base_eval": 0.525,
+        "total_including_base_eval": 1.575
       },
       "qualifying_locked_pass": false,
       "expected_status_until_locked_pass": "No qualifying held-out gain",
@@ -466,19 +501,20 @@
       "serving_estimate": {
         "small_finetuned_usd_per_1k_calls": 0.0129,
         "large_prompted_usd_per_1k_calls": 0.0822,
-        "payback_days": 1.51
+        "payback_days": 1.52,
+        "payback_days_including_base_eval": 2.27
       },
       "data_hashes": {
         "challenge_sha256": "d32633bbf7e50ffd603c4a8afb7c52dd7fda171e6eec351586ac335b3141253e",
         "manifest_sha256": "b95c25284f8ab92c2f7fc4a4775e34f81a7eed74fdc76fc24d2afe5575f249d5"
       },
       "payback_days_by_assumed_volume": {
-        "100": 151.52,
-        "1000": 15.15,
-        "10000": 1.52,
-        "50000": 0.3
+        "100": 227.27,
+        "1000": 22.73,
+        "10000": 2.27,
+        "50000": 0.45
       },
-      "break_even_30_days_calls_per_day": 506,
+      "break_even_30_days_calls_per_day": 758,
       "audit_flag": null,
       "gold_gate": "HOLD"
     },
@@ -497,7 +533,9 @@
       "offline_estimate_not_a_bill_usd": {
         "b_new_arm": 6.3,
         "c_old_arm": 6.3,
-        "pair": 12.6
+        "pair": 12.6,
+        "a_base_eval": 0.525,
+        "total_including_base_eval": 13.125
       },
       "qualifying_locked_pass": false,
       "expected_status_until_locked_pass": "No qualifying held-out gain",
@@ -505,17 +543,61 @@
       "serving_estimate": {
         "small_finetuned_usd_per_1k_calls": 0.0486,
         "large_prompted_usd_per_1k_calls": 0.1795,
-        "payback_days": 9.62
+        "payback_days": 9.62,
+        "payback_days_including_base_eval": 10.02
       },
       "data_hashes": {},
       "payback_days_by_assumed_volume": {
-        "100": 961.83,
-        "1000": 96.18,
-        "10000": 9.62,
-        "50000": 1.92
+        "100": 1001.91,
+        "1000": 100.19,
+        "10000": 10.02,
+        "50000": 2.0
       },
-      "break_even_30_days_calls_per_day": 3207,
+      "break_even_30_days_calls_per_day": 3340,
       "audit_flag": null,
+      "gold_gate": "HOLD"
+    },
+    {
+      "candidate_id": "Q5-multimodal-claims-doc-to-json-qwen06b",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 1.05,
+        "c_old_arm": 1.05,
+        "pair": 2.1,
+        "a_base_eval": 0.525,
+        "total_including_base_eval": 2.625
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0313,
+        "large_prompted_usd_per_1k_calls": 0.1694,
+        "payback_days": 1.52,
+        "payback_days_including_base_eval": 1.9
+      },
+      "data_hashes": {
+        "sha256": "00bf825efd0e97c9fd5aeac684d215dc5869e6b201206e808986897f34bc97db",
+        "challenge_sha256": "adc880fc0aa13cb98a0632c4c225fa85a0ae9ad6e054bc96cc86b33a6399d507",
+        "manifest_sha256": "6fe628d5161d23ff15686eefb345fb1d5815883af8720c228ab967d6032f9609"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 190.08,
+        "1000": 19.01,
+        "10000": 1.9,
+        "50000": 0.38
+      },
+      "break_even_30_days_calls_per_day": 634,
+      "audit_flag": "NZChiefy NEW-B: deterministic regex extraction solves 60/60 insurance-claims challenge rows because all answers are printed.",
       "gold_gate": "HOLD"
     },
     {
@@ -533,29 +615,32 @@
       "offline_estimate_not_a_bill_usd": {
         "b_new_arm": 1.05,
         "c_old_arm": 1.05,
-        "pair": 2.1
+        "pair": 2.1,
+        "a_base_eval": 1.05,
+        "total_including_base_eval": 3.15
       },
       "qualifying_locked_pass": false,
       "expected_status_until_locked_pass": "No qualifying held-out gain",
       "assumed_daily_volume_for_estimates": 10000,
       "serving_estimate": {
-        "small_finetuned_usd_per_1k_calls": 0.0099,
-        "large_prompted_usd_per_1k_calls": 0.22,
-        "payback_days": 1.0
+        "small_finetuned_usd_per_1k_calls": 0.0109,
+        "large_prompted_usd_per_1k_calls": 0.2236,
+        "payback_days": 0.99,
+        "payback_days_including_base_eval": 1.48
       },
       "data_hashes": {
-        "sha256": "cd90fc5766a3ffb20fbfc372e34877a3e7b74aac331e8efeaf727c1dbadeb5db",
-        "challenge_sha256": "cef5d8c89fe44ed642735dd80a1a3bd830e82a1df26863aae3024b5425685c26",
-        "manifest_sha256": "984257c095cef005914c41a99836ac913a953cbeff595f93813a8d64af29606c"
+        "sha256": "939286cef90fce70e350a4fec34b78a48f2d8e703c787ef898493daf3b7c3d31",
+        "challenge_sha256": "46434fad2246c3b78d22d8f3de2b203db45d83a1ced4c58a935cac42dc20a402",
+        "manifest_sha256": "57e8039723a07868948bd376bc0a740ccaa74c6d8a4373c9dfa0267a852509a3"
       },
       "payback_days_by_assumed_volume": {
-        "100": 99.95,
-        "1000": 10.0,
-        "10000": 1.0,
-        "50000": 0.2
+        "100": 148.1,
+        "1000": 14.81,
+        "10000": 1.48,
+        "50000": 0.3
       },
-      "break_even_30_days_calls_per_day": 334,
-      "audit_flag": "BLOCKER-003 (NZChiefy, open): vespera_doc_to_json uses a rigid pipe-delimited template; a regex parser with the rule spec solves it without a model (NZChiefy reports 100%, 500/500). The spec also omits the rounding rule. Do not fund (b) until the prompts are varied across splits and the spec is fixed. The data run regenerated this pack at about 05:08 PT and says it fixed the blocker; NZChiefy has not closed it, so this remains on hold.",
+      "break_even_30_days_calls_per_day": 494,
+      "audit_flag": "NZChiefy BLOCKER-003 remains open: labels are fixed, but a deterministic prompt-only parser solves 300/300 challenge rows.",
       "gold_gate": "HOLD"
     },
     {
@@ -573,29 +658,32 @@
       "offline_estimate_not_a_bill_usd": {
         "b_new_arm": 1.05,
         "c_old_arm": 1.05,
-        "pair": 2.1
+        "pair": 2.1,
+        "a_base_eval": 1.05,
+        "total_including_base_eval": 3.15
       },
       "qualifying_locked_pass": false,
       "expected_status_until_locked_pass": "No qualifying held-out gain",
       "assumed_daily_volume_for_estimates": 10000,
       "serving_estimate": {
-        "small_finetuned_usd_per_1k_calls": 0.0198,
-        "large_prompted_usd_per_1k_calls": 0.22,
-        "payback_days": 1.05
+        "small_finetuned_usd_per_1k_calls": 0.0219,
+        "large_prompted_usd_per_1k_calls": 0.2236,
+        "payback_days": 1.04,
+        "payback_days_including_base_eval": 1.56
       },
       "data_hashes": {
-        "sha256": "cd90fc5766a3ffb20fbfc372e34877a3e7b74aac331e8efeaf727c1dbadeb5db",
-        "challenge_sha256": "cef5d8c89fe44ed642735dd80a1a3bd830e82a1df26863aae3024b5425685c26",
-        "manifest_sha256": "984257c095cef005914c41a99836ac913a953cbeff595f93813a8d64af29606c"
+        "sha256": "939286cef90fce70e350a4fec34b78a48f2d8e703c787ef898493daf3b7c3d31",
+        "challenge_sha256": "46434fad2246c3b78d22d8f3de2b203db45d83a1ced4c58a935cac42dc20a402",
+        "manifest_sha256": "57e8039723a07868948bd376bc0a740ccaa74c6d8a4373c9dfa0267a852509a3"
       },
       "payback_days_by_assumed_volume": {
-        "100": 104.9,
-        "1000": 10.49,
-        "10000": 1.05,
-        "50000": 0.21
+        "100": 156.17,
+        "1000": 15.62,
+        "10000": 1.56,
+        "50000": 0.31
       },
-      "break_even_30_days_calls_per_day": 350,
-      "audit_flag": "BLOCKER-003 (NZChiefy, open): vespera_doc_to_json uses a rigid pipe-delimited template; a regex parser with the rule spec solves it without a model (NZChiefy reports 100%, 500/500). The spec also omits the rounding rule. Do not fund (b) until the prompts are varied across splits and the spec is fixed. The data run regenerated this pack at about 05:08 PT and says it fixed the blocker; NZChiefy has not closed it, so this remains on hold.",
+      "break_even_30_days_calls_per_day": 521,
+      "audit_flag": "NZChiefy BLOCKER-003 remains open: labels are fixed, but a deterministic prompt-only parser solves 300/300 challenge rows. Alternative model; requires PR #4.",
       "gold_gate": "HOLD"
     },
     {
@@ -613,29 +701,32 @@
       "offline_estimate_not_a_bill_usd": {
         "b_new_arm": 6.3,
         "c_old_arm": 6.3,
-        "pair": 12.6
+        "pair": 12.6,
+        "a_base_eval": 1.05,
+        "total_including_base_eval": 13.65
       },
       "qualifying_locked_pass": false,
       "expected_status_until_locked_pass": "No qualifying held-out gain",
       "assumed_daily_volume_for_estimates": 10000,
       "serving_estimate": {
-        "small_finetuned_usd_per_1k_calls": 0.0193,
-        "large_prompted_usd_per_1k_calls": 0.2955,
-        "payback_days": 4.56
+        "small_finetuned_usd_per_1k_calls": 0.0245,
+        "large_prompted_usd_per_1k_calls": 0.3056,
+        "payback_days": 4.48,
+        "payback_days_including_base_eval": 4.86
       },
       "data_hashes": {
-        "sha256": "f8b053b26769bdb363c178bd521bfaf2b21ae5bb605b8ed2eefd61c7e35737e3",
-        "challenge_sha256": "c227c46303aaab4863e582ec392e0ab7b794ab3b08f5722e01ae42d42414edd9",
-        "manifest_sha256": "93867dcb46dd46806786c95c20e573b788ec6e9877dc038d88dc35f11f9df753"
+        "sha256": "80dc6c6e97b46db99afd3545551f6d047dbb23f9563259467c229f9b8f4376d0",
+        "challenge_sha256": "a95ed644b3c51f8f5b94718fed0c9803ee3d2c13edb870401716237d847a44fd",
+        "manifest_sha256": "703a79a1b3ee64bb2f66806690d43e9eeb3b2f901adb59bce2598250fd4e9b6f"
       },
       "payback_days_by_assumed_volume": {
-        "100": 456.03,
-        "1000": 45.6,
-        "10000": 4.56,
-        "50000": 0.91
+        "100": 485.59,
+        "1000": 48.56,
+        "10000": 4.86,
+        "50000": 0.97
       },
-      "break_even_30_days_calls_per_day": 1521,
-      "audit_flag": "BLOCKER-002 (NZChiefy, open): 83/500 Kestrel challenge rows and 732/4,400 train/selection rows have an amount_minor that cannot be derived from the prompt. A regex parser solves the other 417/417 challenge rows per NZChiefy. Do not fund (b) until labels and templates are fixed. The data run regenerated this pack at about 05:08 PT and says it fixed the blocker; NZChiefy has not closed it, so this remains on hold.",
+      "break_even_30_days_calls_per_day": 1619,
+      "audit_flag": "NZChiefy BLOCKER-002 remains open: grounding and labels are fixed, but a deterministic prompt-only parser solves 300/300 challenge rows.",
       "gold_gate": "HOLD"
     },
     {
@@ -653,29 +744,32 @@
       "offline_estimate_not_a_bill_usd": {
         "b_new_arm": 6.3,
         "c_old_arm": 6.3,
-        "pair": 12.6
+        "pair": 12.6,
+        "a_base_eval": 1.05,
+        "total_including_base_eval": 13.65
       },
       "qualifying_locked_pass": false,
       "expected_status_until_locked_pass": "No qualifying held-out gain",
       "assumed_daily_volume_for_estimates": 10000,
       "serving_estimate": {
-        "small_finetuned_usd_per_1k_calls": 0.0142,
-        "large_prompted_usd_per_1k_calls": 0.2364,
-        "payback_days": 5.67
+        "small_finetuned_usd_per_1k_calls": 0.016,
+        "large_prompted_usd_per_1k_calls": 0.2395,
+        "payback_days": 5.64,
+        "payback_days_including_base_eval": 6.11
       },
       "data_hashes": {
-        "sha256": "3649baba53eacb5e164a4bc3893aa9fddec6552bb382cdf1b0dc70e811c95e3c",
-        "challenge_sha256": "2609d43e340acc0a2adf12c4b156c60ca43a9f14aeafe6da87b8372ea56df8b9",
-        "manifest_sha256": "5b6e4567ec422b3cf32ac88caf3924b216931e640e99761fc14dfc058ccd90ed"
+        "sha256": "fb43618ebeec40eeeb2a0044e40f84ca2e59a5d6452e484b35da90946763584f",
+        "challenge_sha256": "35d1fc51ee425688b1f182bcd463d31d6ab2fc643b39d7b34802e5ecffd6c3c7",
+        "manifest_sha256": "17c6496b47651fb17ff01ccb33a1dd1b230d3a993f47d4505923165c4d33e1e4"
       },
       "payback_days_by_assumed_volume": {
-        "100": 567.31,
-        "1000": 56.73,
-        "10000": 5.67,
-        "50000": 1.13
+        "100": 610.74,
+        "1000": 61.07,
+        "10000": 6.11,
+        "50000": 1.22
       },
-      "break_even_30_days_calls_per_day": 1892,
-      "audit_flag": "BLOCKER-004 (NZChiefy, open): vespera_tools is solved by regex with the catalog (NZChiefy reports 100%, 498/498). The spec says missing fields return clarify field account_id, while 83/498 challenge rows use id. Do not fund (b) until the data and spec are fixed. The data run regenerated this pack at about 05:08 PT and says it fixed the blocker; NZChiefy has not closed it, so this remains on hold.",
+      "break_even_30_days_calls_per_day": 2036,
+      "audit_flag": "NZChiefy BLOCKER-004 remains open: labels are fixed, but a deterministic prompt-only parser solves 300/300 challenge rows. The 05:25 PT local quality report fails vespera_tools because its gold anchor has 24 rows (minimum 50). At 05:29 PT the local anchor was expanded to 60 rows; this later change has not been rechecked against a new quality report.",
       "gold_gate": "HOLD"
     },
     {
@@ -693,29 +787,32 @@
       "offline_estimate_not_a_bill_usd": {
         "b_new_arm": 1.05,
         "c_old_arm": 1.05,
-        "pair": 2.1
+        "pair": 2.1,
+        "a_base_eval": 1.05,
+        "total_including_base_eval": 3.15
       },
       "qualifying_locked_pass": false,
       "expected_status_until_locked_pass": "No qualifying held-out gain",
       "assumed_daily_volume_for_estimates": 10000,
       "serving_estimate": {
-        "small_finetuned_usd_per_1k_calls": 0.0142,
-        "large_prompted_usd_per_1k_calls": 0.2364,
-        "payback_days": 0.95
+        "small_finetuned_usd_per_1k_calls": 0.016,
+        "large_prompted_usd_per_1k_calls": 0.2395,
+        "payback_days": 0.94,
+        "payback_days_including_base_eval": 1.41
       },
       "data_hashes": {
-        "sha256": "3649baba53eacb5e164a4bc3893aa9fddec6552bb382cdf1b0dc70e811c95e3c",
-        "challenge_sha256": "2609d43e340acc0a2adf12c4b156c60ca43a9f14aeafe6da87b8372ea56df8b9",
-        "manifest_sha256": "5b6e4567ec422b3cf32ac88caf3924b216931e640e99761fc14dfc058ccd90ed"
+        "sha256": "fb43618ebeec40eeeb2a0044e40f84ca2e59a5d6452e484b35da90946763584f",
+        "challenge_sha256": "35d1fc51ee425688b1f182bcd463d31d6ab2fc643b39d7b34802e5ecffd6c3c7",
+        "manifest_sha256": "17c6496b47651fb17ff01ccb33a1dd1b230d3a993f47d4505923165c4d33e1e4"
       },
       "payback_days_by_assumed_volume": {
-        "100": 94.55,
-        "1000": 9.46,
-        "10000": 0.95,
-        "50000": 0.19
+        "100": 140.94,
+        "1000": 14.09,
+        "10000": 1.41,
+        "50000": 0.28
       },
-      "break_even_30_days_calls_per_day": 316,
-      "audit_flag": "BLOCKER-004 (NZChiefy, open): vespera_tools is solved by regex with the catalog (NZChiefy reports 100%, 498/498). The spec says missing fields return clarify field account_id, while 83/498 challenge rows use id. Do not fund (b) until the data and spec are fixed. The data run regenerated this pack at about 05:08 PT and says it fixed the blocker; NZChiefy has not closed it, so this remains on hold.",
+      "break_even_30_days_calls_per_day": 470,
+      "audit_flag": "NZChiefy BLOCKER-004 remains open: labels are fixed, but a deterministic prompt-only parser solves 300/300 challenge rows. The 05:25 PT local quality report fails vespera_tools because its gold anchor has 24 rows (minimum 50). At 05:29 PT the local anchor was expanded to 60 rows; this later change has not been rechecked against a new quality report. Alternative model; requires PR #4.",
       "gold_gate": "HOLD"
     },
     {
@@ -733,7 +830,8 @@
       "offline_estimate_not_a_bill_usd": {
         "b_new_arm": "unknown",
         "c_old_arm": null,
-        "pair": null
+        "pair": null,
+        "a_base_eval": 4.2
       },
       "qualifying_locked_pass": false,
       "expected_status_until_locked_pass": "No qualifying held-out gain",
@@ -760,7 +858,8 @@
       "offline_estimate_not_a_bill_usd": {
         "b_new_arm": "unknown",
         "c_old_arm": null,
-        "pair": null
+        "pair": null,
+        "a_base_eval": 4.2
       },
       "qualifying_locked_pass": false,
       "expected_status_until_locked_pass": "No qualifying held-out gain",
@@ -785,7 +884,8 @@
       "offline_estimate_not_a_bill_usd": {
         "b_new_arm": "unknown",
         "c_old_arm": null,
-        "pair": null
+        "pair": null,
+        "a_base_eval": 0.525
       },
       "qualifying_locked_pass": false,
       "expected_status_until_locked_pass": "No qualifying held-out gain",

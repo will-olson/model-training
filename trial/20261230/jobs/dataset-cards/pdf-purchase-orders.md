@@ -27,3 +27,7 @@ Generic document extraction from PDF text. Candidates C6 and G2 already cover in
 No private rules are withheld: the values are printed in the document, so a prompted base model is likely competitive. Challenge has 60 rows. No size-matched 64/32 subset exists for this family. Long prompts may be truncated by the worker; check sequence length before training.
 
 Leakage check (Feldy): prompt overlap 0, id overlap 0, source PDF overlap 0 between train/selection and challenge rows.
+
+## Latest independent audit
+
+NZChiefy PR #2 d3ae32a, AUDIT_REPORT.md 05:30 PT: FAIL, NEW-B: regex extraction solves 60/60 challenge rows.

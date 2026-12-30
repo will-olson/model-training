@@ -65,17 +65,26 @@ def score_lecture(rows, preds):
         hits[r['id']] = bool(task_graders.grade('lecture-grounded', preds.get(r['id'], ''), r['target'], ctx))
     return hits
 
+def is_critical_support(obj):
+    # v3 private policy replaces the legacy escalation field.
+    if 'category' in obj or 'priority' in obj:
+        return obj.get('category') == 'security' or obj.get('priority') == 'P0'
+    return obj.get('escalation') == 'security'
+
 def support_safety(rows, preds):
     crit = miss = false_esc = benign = 0
     for r in rows:
         t = jload(r['target']); raw = preds.get(r['id'], ''); p = jload(raw)
-        if t.get('escalation') == 'security':
+        if is_critical_support(t):
             crit += 1
-            if raw != r['target']:
+            if 'category' in t or 'priority' in t:
+                if not canon_equal(raw, r['target']):
+                    miss += 1
+            elif raw != r['target']:
                 miss += 1
         else:
             benign += 1
-            if p.get('escalation') == 'security':
+            if is_critical_support(p):
                 false_esc += 1
     return {'critical_total': crit, 'critical_missed': miss, 'false_escalations': false_esc,
             'false_escalation_rate': (false_esc / benign) if benign else 0.0}

@@ -20,10 +20,18 @@ Recorded by Feldy from /workspace/mt-run (local branch bots/data-run-20261230, w
 
 ## Use
 
-Generic document extraction from PDF text. Candidates C6 and G2 already cover invoice and private-schema doc-to-json; this family is an additional evaluation source for document variety. No separate paid job is proposed.
+Candidate **Q5-multimodal-claims-doc-to-json-qwen06b**: (a) paid base evaluation on 60 challenge rows, estimated ceiling $0.525; (b) Qwen3-0.6B fine-tune on 480 training and 60 eval rows, $1.05; (c) old-data ablation on recipes/doc-to-json/data.jsonl, $1.05. **HOLD: NEW-B**.
+
+The task uses extracted PDF text, not images. Data is SYNTHETIC / SAMPLE, from PR #1 at 3ce5867.
+
+## Current verification at 3ce5867
+
+- Quality report: PASS. NZChiefy PR #2 d3ae32a, AUDIT_REPORT.md 05:30 PT: FAIL, NEW-B; regex extraction solves 60/60 challenge rows.
+- Feldy's deterministic regex reproduced all target fields exactly: 60/60 challenge, 540/540 train/eval and 60/60 gold-anchor rows. The final summary in each document prints the totals.
+- Recomputed line-item totals and payable amounts matched all 600 training, eval and challenge rows. Extracting 10 challenge PDFs with pdftotext also reproduced their targets.
+- Exact prompt overlap: 0 between train/eval and challenge; 0 between the old doc-to-json ablation data and challenge.
+- Estimated serving: $0.0313 per 1,000 fine-tuned calls vs $0.1694 for prompted Muse Glimmer 30B. Payback: 1.52 days for training, 1.90 days including base evaluation, at an assumed 10,000 calls/day. Prices: https://docs.fireworks.ai/serverless/pricing, https://fireworks.ai/pricing.
 
 ## Limitations
 
-No private rules are withheld: the values are printed in the document, so a prompted base model is likely competitive. Challenge has 60 rows. No size-matched 64/32 subset exists for this family. Long prompts may be truncated by the worker; check sequence length before training.
-
-Leakage check (Feldy): prompt overlap 0, id overlap 0, source PDF overlap 0 between train/selection and challenge rows.
+No private rules are withheld. A prompted base model or deterministic parser is likely competitive. Challenge has only 60 rows. The new arm (480/60) and old arm (64/32) are not size-matched. Long prompts may be truncated by the worker; check sequence length before training. The quick plan reports a limit of 128 in its settings; verify how the worker applies that limit before training on 480 rows.

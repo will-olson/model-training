@@ -13,6 +13,9 @@ Date (PT): ____  Prepared by: ____  Decision owner: William
 - [ ] No open audit blocker; non-model retrieval and rule baselines are below the 95% line. Baseline scores: ____
 
 ## Step (a) base eval
+
+- Base evaluation (a): estimated HF Jobs ceiling ____; William approved: yes / no
+
 | Pass | Accuracy | Safety | Pass line | Result |
 |---|---|---|---|---|
 | zero-shot | | | | |

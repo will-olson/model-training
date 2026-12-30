@@ -9,22 +9,25 @@ Kestrel house reconciliation rules: currency tolerance bands, VIP zero tolerance
 | Generator git SHA | c67af475f8660c55b68680e02e8661310beac188 |
 | Contract source | v1.3.1-reconciliation-messy |
 | Rule spec | generators/rule_specs/reconcile_house_rules_v2.yaml (sha256 bd1005333f0a91faa6983cc8abc1bc54e85ca38695dba28b3a3880a45c1e8543) |
-| manifest.json sha256 | 93867dcb46dd46806786c95c20e573b788ec6e9877dc038d88dc35f11f9df753 |
-| train_eval.jsonl | 4400 rows, splits {"train": 4000, "eval": 400}, distinct targets 4400, sha256 cfc5ac46e3393ac88b862720e7a3c39b68b8ef587defe5ac8f7d729926e72be8 |
-| challenge.jsonl | 500 rows, splits {"eval": 500}, distinct targets 500, sha256 c227c46303aaab4863e582ec392e0ab7b794ab3b08f5722e01ae42d42414edd9 |
-| quick_matched.jsonl | 96 rows, splits {"train": 64, "eval": 32}, distinct targets 96, sha256 f8b053b26769bdb363c178bd521bfaf2b21ae5bb605b8ed2eefd61c7e35737e3 |
-| pilot_matched.jsonl | 1360 rows, splits {"train": 1200, "eval": 160}, distinct targets 1360, sha256 87124dd082054beade61e567b69561886498c49a8378c80e875d39f439deaf00 |
+| manifest.json sha256 | 703a79a1b3ee64bb2f66806690d43e9eeb3b2f901adb59bce2598250fd4e9b6f |
+| train_eval.jsonl | 1800 rows, splits {"train": 1600, "eval": 200}, distinct targets 1796, sha256 568f1213441c544894ee7824360a6e54f01e951dfa6fe425beef57309d941b15 |
+| challenge.jsonl | 300 rows, splits {"eval": 300}, distinct targets 298, sha256 a95ed644b3c51f8f5b94718fed0c9803ee3d2c13edb870401716237d847a44fd |
+| quick_matched.jsonl | 96 rows, splits {"train": 64, "eval": 32}, distinct targets 96, sha256 80dc6c6e97b46db99afd3545551f6d047dbb23f9563259467c229f9b8f4376d0 |
+| pilot_matched.jsonl | 1360 rows, splits {"train": 1200, "eval": 160}, distinct targets 1358, sha256 1ccff8e31542c7faab2e366282f5d07b07cf5528fa7d4c13b0dbe73e8a7c0df7 |
 | quick_matched validation | uv run train data validate --recipe reconciliation-messy: valid (64 train, 32 eval) |
 
 Leakage check (Feldy): exact prompt and id overlap between train rows and challenge rows is 0.
 
 Note: the rule spec is a separate YAML file. Step (a) of the trio should run the base model twice: zero-shot (spec withheld) and with the spec pasted into the prompt.
 
+## Current status at snapshot
+
+Decisions: P3: HOLD (BLOCKER-002). Data: current local regeneration 05:24 PT, uncommitted after PR #1 3ce5867. Current rules: v3.0. Train/eval/challenge: 1600/200/300. Exact prompt overlap between train/eval and challenge: 0. Sections below this one describe earlier versions.
+
+
+## Latest independent audit
+
+NZChiefy PR #2 d3ae32a, AUDIT_REPORT.md 05:30 PT: NZChiefy BLOCKER-002 remains open: grounding and labels are fixed, but a deterministic prompt-only parser solves 300/300 challenge rows.
+
 ## Retrieval baseline (expanded pack, 04:54 PT)
 - NZChiefy retrieval_baseline.py, rerun by Feldy: 0/500 = 0.0000; not blocking.
-
-## Open audit blocker
-- BLOCKER-002 (NZChiefy, open): 83/500 Kestrel challenge rows and 732/4,400 train/selection rows have an amount_minor that cannot be derived from the prompt. A regex parser solves the other 417/417 challenge rows per NZChiefy. Do not fund (b) until labels and templates are fixed.
-
-## Current version
-- Regenerated about 05:08 PT as natural-language prompts. Exact prompt overlap: 0; id overlap: 0. 3-gram retrieval: 0/500. Audit blocker remains open pending NZChiefy re-audit; baseline figures above may refer to the earlier pack.
