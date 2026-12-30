@@ -174,15 +174,9 @@ def evaluate_family(family: str, spec_lint_res: dict[str, Any], bar: str = "stri
             reasons.append(f"auditor_shipping_truncation({strong_ch.get('truncated_count')})")
         else:
             reasons.append(f"auditor_strong_baseline_ge_70pct({strong_ch.get('accuracy')})")
-    manifest_path = fdir / "manifest.json"
-    if manifest_path.exists():
-        try:
-            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        except Exception:
-            manifest = {}
-        eligibility = str(manifest.get("eligibility", ""))
-        if eligibility.startswith("hold") or eligibility.startswith("ineligible"):
-            reasons.append(f"manifest_hold({eligibility})")
+    hold_reason = _family_hold_reason(fdir)
+    if hold_reason:
+        reasons.append(f"manifest_hold({hold_reason})")
     passed = len(reasons) == 0
 
     return {
@@ -223,6 +217,21 @@ def _strong_note(r: dict) -> str:
     flag = " >=70%" if s.get("fails_70_bar") else " <70%"
     return f"{s.get('baseline')}: {acc:.1%}{flag}"
 
+
+
+def _family_hold_reason(fdir: Path) -> str | None:
+    manifest_path = fdir / "manifest.json"
+    if not manifest_path.exists():
+        return None
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    eligibility = str(manifest.get("eligibility", ""))
+    hold_flag = str(manifest.get("hold", "")).strip().upper()
+    if eligibility.strip().lower().startswith(("hold", "ineligible")) or hold_flag in {"HOLD", "TRUE", "1"}:
+        return eligibility or hold_flag
+    return None
 
 def write_quality_report(results: list[dict[str, Any]], spec_lint_res: dict[str, Any], bar: str = "strict") -> None:
     trial = ROOT / "trial" / "20261230"

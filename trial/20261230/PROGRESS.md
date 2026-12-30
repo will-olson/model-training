@@ -84,3 +84,9 @@
 - Follow-up challenge changes: reconstructed baseline kestrel 0%, doc 0%, tools 54.3%, four document families 0%. Independent agreement 100%.
 - Seven manifests set hold_pending_reaudit. gold_gate fails manifest holds. Gate result 13/20 because of those holds.
 - Q2-Q5 HOLD. Q1 READY. pinned_p1_snapshot recorded as fa7bfa0.
+
+## 2026-12-30 07:10 PT — N1, N2, N3 | KR1.1, KR1.3, KR4.1
+
+- Seven families and Q2-Q5 set to HOLD. Manifests use eligibility HOLD, not eligible_pending_reaudit.
+- gold_gate and QUALITY_REPORT fail the seven holds. generators.jobs_plan refuses HOLD datasets. tests/generators/test_hold_enforcement.py added.
+- pinned_p1_snapshot remains fa7bfa0. P1/Q1 is the only launchable job, waiting on William GO.

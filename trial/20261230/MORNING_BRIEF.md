@@ -1,56 +1,43 @@
 # Morning Brief — William's review packet
 
-**Updated:** 2026-12-30 07:05 PT  
+**Updated:** 2026-12-30 07:10 PT  
 **Branch / PR:** `bots/data-run-20261230` — PR #1 https://github.com/will-olson/model-training/pull/1  
 **Delta baseline:** `e567209`  
 **Paid jobs submitted:** 0. No merges. No force pushes.
 
 ## One-screen summary
 
-NZChiefy's re-audit of `820a144` says Q1 alone is SHIP-OK against `/workspace/mt-jobs/pinned-fa7bfa0`, and QUEUE-002 is resolved for offline planning. The full run is DO NOT SHIP because a fresh reconstructed baseline scored 100% on the seven previously blocked families. Q2–Q5 had been marked READY locally; they are HOLD again.
+**P1 is the only launchable job.** Q1, Vespera support on Llama 3.2 3B, is READY on the `fa7bfa0` pin (`/workspace/mt-jobs/pinned-fa7bfa0`). It is waiting on your paid GO for the base eval, about $1.05. QUEUE-002 is resolved for offline planning. No paid command has been run.
 
-After that audit, challenge data was changed again so the reconstructed baseline in `generators/audit_independent/reconstructed_baselines.py` scores:
+**Full run: DO NOT SHIP.** Seven families stay HOLD because NZChiefy's prompt-only reconstruction still derives the challenge targets. Wording-only baseline drops do not count.
 
-| Family | Reconstructed baseline, challenge | Independent / multimodal agreement | Manifest |
-|---|---:|---:|---|
-| kestrel_reconcile | 0/300 = 0% | 100% | hold_pending_reaudit |
-| vespera_doc_to_json | 0/300 = 0% | 100% | hold_pending_reaudit |
-| vespera_tools | 163/300 = 54.3% | 100% | hold_pending_reaudit |
-| purchase_orders | 0/60 = 0% | 100% | hold_pending_reaudit |
-| payroll_stubs | 0/60 = 0% | 100% | hold_pending_reaudit |
-| insurance_claims | 0/60 = 0% | 100% | hold_pending_reaudit |
-| medical_billing | 0/60 = 0% | 100% | hold_pending_reaudit |
+| Family | Queue | Manifest | NZChiefy fresh normalized baseline at b9f6f25 | Gate |
+|---|---|---|---:|---|
+| vespera_support | Q1 READY | not held | n/a | PASS |
+| kestrel_reconcile | Q4 HOLD | HOLD | 300/300 = 100% | FAIL (HOLD) |
+| vespera_doc_to_json | Q2 HOLD | HOLD | 300/300 = 100% | FAIL (HOLD) |
+| vespera_tools | Q3 HOLD | HOLD | 300/300 = 100% | FAIL (HOLD) |
+| insurance_claims | Q5 HOLD | HOLD | 60/60 = 100% | FAIL (HOLD) |
+| purchase_orders | not queued | HOLD | 60/60 = 100% | FAIL (HOLD) |
+| payroll_stubs | not queued | HOLD | 60/60 = 100% | FAIL (HOLD) |
+| medical_billing | not queued | HOLD | 60/60 = 100% | FAIL (HOLD) |
+| Q6 VLM | HOLD | — | — | no vision recipe |
 
-These are local measurements. NZChiefy has not re-audited this later data.
+`gold_gate --all` fails the seven held families, and `QUALITY_REPORT.md` shows them as FAIL. The queue step-2 planner is `python -m generators.jobs_plan`, which refuses HOLD datasets with exit 2 and still plans Q1. The underlying `train jobs plan` CLI lives in `src/`, which this run does not modify, so calling that CLI directly still plans a held dataset.
 
-`gold_gate` now fails a family whose manifest eligibility starts with `hold` or `ineligible`. With the seven holds recorded, the gate is 13/20 PASS and 7 HOLD failures. The training CLI is under `src/`, which this run does not edit, so it still does not reject a held family.
-
-Support train keyword baseline remains 53.9%. Challenge keyword baseline remains 16.0% / 15.0%.
+`pinned_p1_snapshot` is `fa7bfa05154ad6d0cf1f222a155cf958a904784e`.
 
 ## Suggested merge order (PRs #1-#6)
 
 You are the only merge authority. Suggested order:
 
-1. **PR #5** roadmap (`bbc33db`).
-2. **PR #2** independent audit tooling (`b5fd7d1`).
-3. **PR #4** new model profiles (`3e0d2d0`).
+1. **PR #5** roadmap.
+2. **PR #2** independent audit tooling.
+3. **PR #4** new model profiles.
 4. **PR #1** this corpus. Merge only a SHA you name.
-5. **PR #3** Feldy jobs (`b36ea0b`), after #1 because queue commands changed.
-6. **PR #6** VLM path (`9b23cf3`), separate. VLM jobs stay HOLD.
-
-## Queue
-
-| Job | Status |
-|---|---|
-| Q1 Vespera support, Llama 3.2 3B | READY. Data matches pinned-fa7bfa0. Paid submit needs your GO. |
-| Q2 doc-to-json | HOLD pending NZChiefy re-audit |
-| Q3 tools | HOLD pending NZChiefy re-audit |
-| Q4 kestrel | HOLD pending NZChiefy re-audit |
-| Q5 insurance claims | HOLD pending NZChiefy re-audit |
-| Q6 VLM | HOLD, no vision recipe |
+5. **PR #3** Feldy jobs, after #1.
+6. **PR #6** VLM path, separate. Q6 stays HOLD.
 
 ## Decision still open
 
-Strict is the default gate. `--bar relaxed` exists if you choose to treat strong spec parsers as report-only.
-
-P1 pin recorded now is Feldy's `fa7bfa0` re-pin. The earlier `07caf56` pin is kept as `earlier_p1_snapshot`.
+Strict remains the default strong-baseline bar. `--bar relaxed` is report-only. Holds on the seven families stay until NZChiefy's wording-normalized baselines are under 70% because the targets require inference, not because the prompt wording changed.
