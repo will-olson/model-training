@@ -1,4 +1,79 @@
-## Re-audit bca4c4d (`N5 | KR1.3`)
+## Re-audit 66bbd7f (`N5 | KR1.3`)
+
+**Target:** `66bbd7fa401e9d38a540dc15dc8fdd3fc35b8e73` (parent `bca4c4d`), audited in a separate clean export. PR #1 later moved to `4e95fd2`, which only records `66bbd7f` as the data snapshot and changes no dataset rows.
+
+**P1: SHIP-OK for Q1 alone**, using the `fa7bfa0` pin. **Full run: DO NOT SHIP.** All seven holds remain necessary.
+
+**HOLD-REGRESSION: item 2 is fixed in behavior.** The direct `train jobs plan` CLI and the no-`--paid` preview of `train jobs run` now refuse every held family. The new CLI test did not pass in this offline environment because it shells out to `uv run`.
+
+### HOLD-REGRESSION fix list
+
+| Item | Status | Evidence |
+|---|---|---|
+| 1. Queue and manifests record holds | **FIXED — no regression** | Q2–Q5 remain `HOLD`. All seven manifests remain `eligibility: HOLD` and `hold: HOLD`. |
+| 2. Gate, quality report, and training planner refuse holds, with tests | **FIXED in behavior; test caveat** | `train jobs plan` exited 1 with `HOLD: refusing to plan or run held dataset` for Q2–Q5 and for purchase orders, payroll stubs, and medical billing. `train jobs run` without `--paid` did the same, before any submission. `generators.jobs_plan` exited 2 for the same held datasets. Q1 still planned. `gold_gate` and the quality report fail all seven. |
+| 3. Quality report shows seven as FAIL | **FIXED — no regression** | Committed and regenerated reports show the seven as **FAIL**. Kestrel also fails `auditor_strong_baseline_ge_70pct(1.0)`. The other 13 families pass. |
+| 4. `pinned_p1_snapshot` reflects `fa7bfa0` | **FIXED — no regression** | Every queue entry still pins P1 to `fa7bfa0`. At `66bbd7f`, the queue still records data snapshot `1285fe4`, and the seven held manifests dropped `data_snapshot_commit`. `4e95fd2` restores that field as `66bbd7f`. |
+
+`tests/generators/test_hold_enforcement.py`: **5 passed, 1 failed**. The failure is `test_train_jobs_plan_cli_refuses_hold`: `uv run` could not start offline, so the assertion never saw the HOLD message. Calling the installed CLI directly did refuse the holds. The new tests do not cover `train jobs run`.
+
+Queue `step2_offline_plan_cmd` still uses `generators.jobs_plan`. Queue `step3_submit_requires_william_go` still calls `train jobs run` directly, but that command now goes through `plan_job`, which refuses a held dataset when `--dataset` is given. I did not run any command with `--paid`.
+
+### Per-family pass/fail
+
+| Family | Data changed | Targets changed | Fresh normalized baseline | Conflict-pattern shortcut | Last-value shortcut | Label agreement, challenge | Leakage | Hand review | Audit verdict |
+|---|---|---|---:|---:|---:|---:|---|---|---|
+| `kestrel_reconcile` | challenge, anchors, samples | no | **300/300 = 100%** | **300/300 = 100%** | 0/300 | 300/300 | 0 / 0 / 0 | 10/10 | **FAIL — BLOCKER-002; remains HOLD** |
+| `vespera_doc_to_json` | challenge, anchors, samples | no | **300/300 = 100%** | **300/300 = 100%** | n/a | 300/300 | 0 / 0 / 0 | 10/10 | **FAIL — BLOCKER-003; remains HOLD** |
+| `vespera_tools` | no | no | **300/300 = 100%** | **300/300 = 100%** | n/a | 300/300 | 0 / 0 / 0 | unchanged | **FAIL — BLOCKER-004; remains HOLD** |
+| `purchase_orders` | challenge, anchors | no | **60/60 = 100%** | **60/60 = 100%** | 0/60 | 60/60 | 0 / 0 / 0 | 10/10 | **FAIL — NEW-B; remains HOLD** |
+| `payroll_stubs` | challenge, anchors | no | **60/60 = 100%** | **60/60 = 100%** | 0/60 | 60/60 | 0 / 0 / 0 | 10/10 | **FAIL — NEW-B; remains HOLD** |
+| `insurance_claims` | challenge, anchors | no | **60/60 = 100%** | **60/60 = 100%** | 0/60 | 60/60 | 0 / 0 / 0 | 10/10 | **FAIL — NEW-B; remains HOLD** |
+| `medical_billing` | challenge, anchors | no | **60/60 = 100%** | **60/60 = 100%** | 0/60 | 60/60 | 0 / 0 / 0 | 10/10 | **FAIL — NEW-B; remains HOLD** |
+| `kestrel_reconcile` | no | no | — | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `vespera_doc_to_json` | no | no | — | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `vespera_tools` | no | no | — | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `purchase_orders` | no | no | — | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `payroll_stubs` | no | no | — | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `insurance_claims` | no | no | — | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `medical_billing` | no | no | — | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `vespera_support` | no | no | — | — | — | previous result | previous result | — | **PASS — SHIP-OK for P1 alone** |
+| `support_escalation` | no | no | — | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `shipping_manifests` | no | no | — | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `reconciliation_messy` | no | no | — | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `tool_router` | no | no | — | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `lecture_advisor` | no | no | — | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `api_snippets` | no | no | — | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `sql_challenge` | no | no | — | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `mm_invoices` | no | no | — | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `mm_bank_statements` | no | no | — | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `mm_contracts_clauses` | no | no | — | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `mm_quarterly_reports` | no | no | — | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `mm_messy_tables` | no | no | — | — | — | previous result | previous result | — | **PASS — eligible independently** |
+
+### Conflicting evidence
+
+- Changed families: kestrel, doc-to-json, purchase orders, payroll stubs, insurance claims, and medical billing. `vespera_tools` changed only its manifest. Training data is unchanged. Every changed split kept the same IDs and **targets**.
+- Kestrel now marks the real advice as `The controlling advice is "..."` and appends a later `Advice: settled KCH-STD-0000 for USD 1.00.` Doc-to-json dropped the word `Note:` from the earlier-worksheet parenthesis. The four document families restored a printed summary of `$1.00` and a sentence saying that summary is a superseded quote and how to compute the real value.
+- Fresh normalization and the conflict-pattern shortcut both discard the conflicting distractor and reconstruct the answer from the remaining prompt. Both score **100%**. Taking the last advice or the last money amount scores **0%**, because the last value is the `$1.00` distractor.
+- Label agreement is 100%: kestrel and doc-to-json 1,800 + 300 + 60; tools unchanged at 1,800 + 300 + 60; each document family 540 + 60 + 60. Leakage is zero, including the changed 20-row samples. Exact retrieval is 103/300 for tools and 0 for the others.
+- Seeded hand review (`random.Random(20261230)`, 10 changed challenge rows per changed family): **10/10** labels matched the controlling evidence or the stated computation.
+
+### Resolution rules
+
+- **Kestrel:** the versioned spec `reconcile_house_rules_v2.yaml` has no rule saying a quoted “controlling advice” overrides a later `Advice:` line. The prompt itself says which span controls, so the label is derivable from the prompt, but that precedence is **not declared in the spec**.
+- **Doc-to-json:** the spec tie rule says “latest explicit correction overrides earlier draft values in the same voucher.” The conflicting note is labeled an earlier worksheet, so ignoring it follows the spec.
+- **Purchase orders, payroll stubs, insurance claims, medical billing:** the prompt states that the printed `$1.00` summary is superseded and states the computation. The dataset cards do not declare that precedence. The rule is stated in the prompt, not in a versioned spec.
+
+No hold lifts: targets were not redesigned, and the fresh and conflict-pattern shortcuts are 100%.
+
+### Q1/P1
+
+Q1 is still byte-identical to `fa7bfa0` and to `/workspace/mt-jobs/pinned-fa7bfa0`: quick `be4649ca97e1`, pilot `493e5694b2cf`, full `705012c2e69d`, challenge `397584bc5f3b`. Q1 remains READY.
+
+---
+
+## Historical: Re-audit bca4c4d (`N5 | KR1.3`)
 
 **Target:** `bca4c4d503f11b3f4952586fbcd5b367552f7bb1` (parent `b9f6f25`), audited in a separate clean export.
 
