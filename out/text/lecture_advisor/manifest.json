@@ -1,0 +1,60 @@
+{
+  "contract_source": "v1.3.1-real",
+  "counts": {
+    "challenge": 500,
+    "selection": 400,
+    "train": 5000
+  },
+  "coverage": {
+    "filled": 27,
+    "total": 27
+  },
+  "faker_version": "37.1.0",
+  "family_counts": {
+    "challenge": 90,
+    "selection": 45,
+    "train": 1170
+  },
+  "files": {
+    "challenge": {
+      "bytes": 787987,
+      "path": "challenge.jsonl",
+      "sha256": "130450f404203db1a12e6182802ec310f8ba33b67e76696d7b731d21066241cb"
+    },
+    "records": {
+      "bytes": 11725160,
+      "path": "records.jsonl",
+      "sha256": "7b3482fcc95da3833dfe67e3f836a021236fde1b612ed1fd209c3b4ee1042567"
+    },
+    "sample_20": {
+      "bytes": 32990,
+      "path": "sample_20.jsonl",
+      "sha256": "6f298c067e8bbb46f0615f1396a2be8d9bfb540f60b9f7e0c34c30b758b239d8"
+    },
+    "sidecar": {
+      "bytes": 1531105,
+      "path": "sidecar.jsonl",
+      "sha256": "eab21ce8bd7e3773ba3cdf6ca34d349e48696ee7a931d42f1167402ae5306357"
+    },
+    "train_eval": {
+      "bytes": 8345624,
+      "path": "train_eval.jsonl",
+      "sha256": "3fb2c9457ae8e9babfdc8ba8ac62cb02958582eb140752fb790caeb97b5159ce"
+    }
+  },
+  "generator_git_sha": "7f58472678ed3978e65369e2932ea37e5a681d9a",
+  "input_cards_sha256": "7df28ad525506150dba29f623e258035f8e866fa74946a830e170f7f20ec9d48",
+  "label_check": {
+    "passed": 5900,
+    "total": 5900
+  },
+  "license": "CC BY-NC-SA 4.0",
+  "locked_lectures_excluded": 50,
+  "master_seed": 20261230,
+  "provenance": "SYNTHETIC / SAMPLE - quote: human Stanford lecture transcript (CC BY-NC-SA 4.0); question/answer: template-drafted, AI-drafted, not human-verified; 0 locked lectures used.",
+  "provisional": false,
+  "scale": "large",
+  "schema_version": "synthetic-manifest-v1",
+  "synthetic": true,
+  "task": "lecture_advisor"
+}
