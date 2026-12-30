@@ -58,7 +58,7 @@ def _run_schema_validate(recipe: str, dataset_path: Path) -> dict[str, Any]:
         return {"valid": False, "errors": [res.stderr[:300] or res.stdout[:300]]}
 
 
-def evaluate_family(family: str, spec_lint_res: dict[str, Any]) -> dict[str, Any]:
+def evaluate_family(family: str, spec_lint_res: dict[str, Any], bar: str = "strict") -> dict[str, Any]:
     meta = FAMILY_REGISTRY[family]
     fdir = ROOT / meta["dir"]
     te_path = fdir / "train_eval.jsonl"
@@ -112,6 +112,17 @@ def evaluate_family(family: str, spec_lint_res: dict[str, Any]) -> dict[str, Any
         reasons.append(f"independent_agreement_lt_98pct({indep_note})")
     if anchor_n < 50:
         reasons.append(f"gold_anchor_lt_50({anchor_n})")
+    strong_fail = False
+    if strong_ch.get("available"):
+        if strong_ch.get("baseline") == "shipping_truncation_grounding_check":
+            strong_fail = bool(strong_ch.get("fails_grounding_gate"))
+        else:
+            strong_fail = bool(strong_ch.get("fails_70_bar"))
+    if bar == "strict" and strong_fail:
+        if strong_ch.get("baseline") == "shipping_truncation_grounding_check":
+            reasons.append(f"auditor_shipping_truncation({strong_ch.get('truncated_count')})")
+        else:
+            reasons.append(f"auditor_strong_baseline_ge_70pct({strong_ch.get('accuracy')})")
     passed = len(reasons) == 0
 
     return {
@@ -153,7 +164,7 @@ def _strong_note(r: dict) -> str:
     return f"{s.get('baseline')}: {acc:.1%}{flag}"
 
 
-def write_quality_report(results: list[dict[str, Any]], spec_lint_res: dict[str, Any]) -> None:
+def write_quality_report(results: list[dict[str, Any]], spec_lint_res: dict[str, Any], bar: str = "strict") -> None:
     trial = ROOT / "trial" / "20261230"
     trial.mkdir(parents=True, exist_ok=True)
     now_pt = datetime.now().strftime("%Y-%m-%d %H:%M PT")
@@ -166,7 +177,8 @@ def write_quality_report(results: list[dict[str, Any]], spec_lint_res: dict[str,
         "",
         f"**Updated:** {now_pt}  ",
         f"**Spec Lint:** {'PASS' if spec_lint_res['all_ok'] else 'FAIL'} ({len(spec_lint_res['specs'])} specs checked)  ",
-        "**Hard gates:** schema valid; every shortcut baseline < 70% on challenge; independent re-derivation agreement >= 98% on train_eval and challenge (NZChiefy `audit_independent.api` when registered, otherwise multimodal grounding/uniqueness re-derivation); gold anchor >= 50 rows. Auditor strong spec/regex baselines are reported in the Auditor strong column and are not used to flip the first-party verdict, because a correct spec solver is expected to recover a spec-computable label. Queue READY still requires the auditor 70% spec-parser bar to be clear or waived. Caveat: NZChiefy's support checkers (`vespera_support`, `support_escalation`) only verify that the target tuple is in the policy enum; they do not re-read the prompt. Prompt-to-label consistency for those families is checked against provenance `rule_id`.",
+        f"**Bar:** {bar}  ",
+        "**Hard gates:** schema valid; every shortcut baseline < 70% on challenge; independent re-derivation agreement >= 98% on train_eval and challenge (NZChiefy `audit_independent.api` when registered, otherwise multimodal grounding/uniqueness re-derivation); gold anchor >= 50 rows. Default bar is strict: NZChiefy strong spec/regex baselines at or above 70% on challenge fail the family. Pass --bar relaxed to report those scores without failing. William has not yet chosen between strict and relaxed. Caveat: NZChiefy's support checkers (`vespera_support`, `support_escalation`) only verify that the target tuple is in the policy enum; they do not re-read the prompt. Prompt-to-label consistency for those families is checked against provenance `rule_id`.",
         "",
         "| Family | Kind | Train / Eval / Chal | Quar | Spec | Schema | Regex | nn-3g | Base.py | Maj | Indep. agree | Anchor | Auditor strong (challenge) | Verdict |",
         "|---|---|---|---:|---|---|---:|---:|---:|---:|---|---:|---|---|",
@@ -187,13 +199,14 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--family", type=str, default=None)
     ap.add_argument("--all", action="store_true")
+    ap.add_argument("--bar", choices=("strict", "relaxed"), default="strict", help="strict (default): NZChiefy strong baselines >=70% fail the family. relaxed: report those scores only.")
     args = ap.parse_args()
     spec_res = lint_all(sync=False)
     fams = list(FAMILY_REGISTRY.keys()) if args.all or not args.family else [args.family]
-    results = [evaluate_family(f, spec_res) for f in fams]
+    results = [evaluate_family(f, spec_res, bar=args.bar) for f in fams]
     # Partial family runs must not overwrite the full report with a subset.
     if args.all or not args.family:
-        write_quality_report(results, spec_res)
+        write_quality_report(results, spec_res, bar=args.bar)
     else:
         print("single-family run: QUALITY_REPORT.md left unchanged; rerun --all to refresh it")
     print(json.dumps({"spec_lint_ok": spec_res["all_ok"], "results": [

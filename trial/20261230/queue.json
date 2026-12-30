@@ -21,11 +21,13 @@
     "hardware": "l4x1",
     "offline_estimated_max_usd": 1.05,
     "commands": {
-      "step0_base_eval_note": "No standalone base-only eval CLI exists in repo tooling (specialize try/challenge require an exported run_id). Run local base inference on challenge JSONL, then score offline:",
-      "step0_offline_score_cmd": "uv run train eval score llama <base_predictions.json> --dataset out/high_roi_private/vespera_support/challenge.jsonl --json",
+      "step0_base_eval_note": "train eval score cannot score a challenge-only file (it requires train and eval splits) and model-recipe defaults are not the task JSON metric. Score offline with generators.base_eval. Dry-run scores oracle targets and does not run inference. Replace <base_predictions.json> with local base predictions before scoring a real base model.",
+      "step0_offline_score_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task support-escalation --dataset out/high_roi_private/vespera_support/challenge.jsonl --model meta-llama/Llama-3.2-3B-Instruct --predictions <base_predictions.json> --json",
       "step1_validate_cmd": "uv run train data validate --recipe support-escalation --dataset out/high_roi_private/vespera_support/quick_matched.jsonl --method lora --json",
       "step2_offline_plan_cmd": "uv run train jobs plan --preset llama-support-escalation-quick --dataset out/high_roi_private/vespera_support/quick_matched.jsonl --json",
-      "step3_submit_requires_william_go": "uv run train jobs run --preset llama-support-escalation-quick --dataset out/high_roi_private/vespera_support/quick_matched.jsonl"
+      "step3_submit_requires_william_go": "uv run train jobs run --preset llama-support-escalation-quick --dataset out/high_roi_private/vespera_support/quick_matched.jsonl",
+      "step0_dry_run_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task support-escalation --dataset out/high_roi_private/vespera_support/challenge.jsonl --model meta-llama/Llama-3.2-3B-Instruct --dry-run --json",
+      "step0_validated": "dry-run exit 0; oracle JSON score 1.0; inference_ran false"
     },
     "queue_status": "READY",
     "hold_reason": null,
@@ -53,11 +55,13 @@
     "hardware": "l4x1",
     "offline_estimated_max_usd": 1.05,
     "commands": {
-      "step0_base_eval_note": "No standalone base-only eval CLI exists in repo tooling (specialize try/challenge require an exported run_id). Run local base inference on challenge JSONL, then score offline:",
-      "step0_offline_score_cmd": "uv run train eval score qwen <base_predictions.json> --dataset out/high_roi_private/vespera_doc_to_json/challenge.jsonl --json",
+      "step0_base_eval_note": "train eval score cannot score a challenge-only file (it requires train and eval splits) and model-recipe defaults are not the task JSON metric. Score offline with generators.base_eval. Dry-run scores oracle targets and does not run inference. Replace <base_predictions.json> with local base predictions before scoring a real base model.",
+      "step0_offline_score_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task doc-to-json --dataset out/high_roi_private/vespera_doc_to_json/challenge.jsonl --model Qwen/Qwen3-0.6B --predictions <base_predictions.json> --json",
       "step1_validate_cmd": "uv run train data validate --recipe doc-to-json --dataset out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl --method lora --json",
       "step2_offline_plan_cmd": "uv run train jobs plan --preset qwen-small-doc-to-json-quick --dataset out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl --json",
-      "step3_submit_requires_william_go": "uv run train jobs run --preset qwen-small-doc-to-json-quick --dataset out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl"
+      "step3_submit_requires_william_go": "uv run train jobs run --preset qwen-small-doc-to-json-quick --dataset out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl",
+      "step0_dry_run_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task doc-to-json --dataset out/high_roi_private/vespera_doc_to_json/challenge.jsonl --model Qwen/Qwen3-0.6B --dry-run --json",
+      "step0_validated": "dry-run exit 0; oracle JSON score 1.0; inference_ran false"
     },
     "queue_status": "HOLD",
     "hold_reason": "First-party gold gate PASS, but BLOCKER-003 remains open: NZChiefy strong spec-regex baseline is 300/300 = 100% on challenge. The >=70% spec-parser bar stays in force until William waives it. A correct spec parser is expected to recover these labels, which is also what the >=98% independent-agreement gate requires.",
@@ -70,7 +74,7 @@
     "recipe": "tool-router",
     "eval_score_recipe": "nemotron",
     "preset": "nemotron-tool-router-quick",
-    "model": "nvidia/NVIDIA-Nemotron-Nano-4B-v1.1",
+    "model": "nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1",
     "dataset_quick": "out/high_roi_private/vespera_tools/quick_matched.jsonl",
     "dataset_pilot": "out/high_roi_private/vespera_tools/pilot_matched.jsonl",
     "dataset_full": "out/high_roi_private/vespera_tools/train_eval.jsonl",
@@ -85,15 +89,18 @@
     "hardware": "a100-large",
     "offline_estimated_max_usd": 6.3,
     "commands": {
-      "step0_base_eval_note": "No standalone base-only eval CLI exists in repo tooling (specialize try/challenge require an exported run_id). Run local base inference on challenge JSONL, then score offline:",
-      "step0_offline_score_cmd": "uv run train eval score nemotron <base_predictions.json> --dataset out/high_roi_private/vespera_tools/challenge.jsonl --json",
+      "step0_base_eval_note": "train eval score cannot score a challenge-only file (it requires train and eval splits) and model-recipe defaults are not the task JSON metric. Score offline with generators.base_eval. Dry-run scores oracle targets and does not run inference. Replace <base_predictions.json> with local base predictions before scoring a real base model.",
+      "step0_offline_score_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task tool-router --dataset out/high_roi_private/vespera_tools/challenge.jsonl --model nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1 --predictions <base_predictions.json> --json",
       "step1_validate_cmd": "uv run train data validate --recipe tool-router --dataset out/high_roi_private/vespera_tools/quick_matched.jsonl --method lora --json",
       "step2_offline_plan_cmd": "uv run train jobs plan --preset nemotron-tool-router-quick --dataset out/high_roi_private/vespera_tools/quick_matched.jsonl --json",
-      "step3_submit_requires_william_go": "uv run train jobs run --preset nemotron-tool-router-quick --dataset out/high_roi_private/vespera_tools/quick_matched.jsonl"
+      "step3_submit_requires_william_go": "uv run train jobs run --preset nemotron-tool-router-quick --dataset out/high_roi_private/vespera_tools/quick_matched.jsonl",
+      "step0_dry_run_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task tool-router --dataset out/high_roi_private/vespera_tools/challenge.jsonl --model nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1 --dry-run --json",
+      "step0_validated": "dry-run exit 0; oracle JSON score 1.0; inference_ran false"
     },
     "queue_status": "HOLD",
     "hold_reason": "First-party gold gate PASS and naive regex shortcut is 16.7%, but BLOCKER-004 remains open: NZChiefy strong spec phrase/horizon heuristic is 300/300 = 100% on challenge. Held until that bar is waived or a compositional challenge defeats the strong heuristic without breaking independent agreement.",
-    "dataset_pilot_sha256": "6b7ecde251c87ea8fea6bd26f6a9341bf5538335f457b1b4acdbe5a555c484d8"
+    "dataset_pilot_sha256": "6b7ecde251c87ea8fea6bd26f6a9341bf5538335f457b1b4acdbe5a555c484d8",
+    "model_id_note": "Matches recipes/nemotron/recipe.yaml repo for preset nemotron-tool-router-quick."
   },
   {
     "rank": 4,
@@ -117,11 +124,13 @@
     "hardware": "a100-large",
     "offline_estimated_max_usd": 6.3,
     "commands": {
-      "step0_base_eval_note": "No standalone base-only eval CLI exists in repo tooling (specialize try/challenge require an exported run_id). Run local base inference on challenge JSONL, then score offline:",
-      "step0_offline_score_cmd": "uv run train eval score liquid <base_predictions.json> --dataset out/high_roi_private/kestrel_reconcile/challenge.jsonl --json",
+      "step0_base_eval_note": "train eval score cannot score a challenge-only file (it requires train and eval splits) and model-recipe defaults are not the task JSON metric. Score offline with generators.base_eval. Dry-run scores oracle targets and does not run inference. Replace <base_predictions.json> with local base predictions before scoring a real base model.",
+      "step0_offline_score_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task reconciliation-messy --dataset out/high_roi_private/kestrel_reconcile/challenge.jsonl --model mistralai/Mistral-7B-Instruct-v0.3 --predictions <base_predictions.json> --json",
       "step1_validate_cmd": "uv run train data validate --recipe reconciliation-messy --dataset out/high_roi_private/kestrel_reconcile/quick_matched.jsonl --method lora --json",
       "step2_offline_plan_cmd": "uv run train jobs plan --preset mistral-reconciliation-messy-quick --dataset out/high_roi_private/kestrel_reconcile/quick_matched.jsonl --json",
-      "step3_submit_requires_william_go": "uv run train jobs run --preset mistral-reconciliation-messy-quick --dataset out/high_roi_private/kestrel_reconcile/quick_matched.jsonl"
+      "step3_submit_requires_william_go": "uv run train jobs run --preset mistral-reconciliation-messy-quick --dataset out/high_roi_private/kestrel_reconcile/quick_matched.jsonl",
+      "step0_dry_run_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task reconciliation-messy --dataset out/high_roi_private/kestrel_reconcile/challenge.jsonl --model mistralai/Mistral-7B-Instruct-v0.3 --dry-run --json",
+      "step0_validated": "dry-run exit 0; oracle JSON score 1.0; inference_ran false"
     },
     "queue_status": "HOLD",
     "hold_reason": "First-party gold gate PASS, but BLOCKER-002 remains open: NZChiefy strong spec-solver baseline is 300/300 = 100% on challenge. Held under the in-force >=70% spec-parser bar.",
@@ -149,11 +158,13 @@
     "hardware": "l4x1",
     "offline_estimated_max_usd": 1.05,
     "commands": {
-      "step0_base_eval_note": "No standalone base-only eval CLI exists in repo tooling (specialize try/challenge require an exported run_id). Run local base inference on challenge JSONL, then score offline:",
-      "step0_offline_score_cmd": "uv run train eval score qwen <base_predictions.json> --dataset out/multimodal/insurance_claims/challenge.jsonl --json",
+      "step0_base_eval_note": "train eval score cannot score a challenge-only file (it requires train and eval splits) and model-recipe defaults are not the task JSON metric. Score offline with generators.base_eval. Dry-run scores oracle targets and does not run inference. Replace <base_predictions.json> with local base predictions before scoring a real base model.",
+      "step0_offline_score_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task doc-to-json --dataset out/multimodal/insurance_claims/challenge.jsonl --model Qwen/Qwen3-0.6B --predictions <base_predictions.json> --json",
       "step1_validate_cmd": "uv run train data validate --recipe doc-to-json --dataset out/multimodal/insurance_claims/train_eval.jsonl --method lora --json",
       "step2_offline_plan_cmd": "uv run train jobs plan --preset qwen-small-doc-to-json-quick --dataset out/multimodal/insurance_claims/train_eval.jsonl --json",
-      "step3_submit_requires_william_go": "uv run train jobs run --preset qwen-small-doc-to-json-quick --dataset out/multimodal/insurance_claims/train_eval.jsonl"
+      "step3_submit_requires_william_go": "uv run train jobs run --preset qwen-small-doc-to-json-quick --dataset out/multimodal/insurance_claims/train_eval.jsonl",
+      "step0_dry_run_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task doc-to-json --dataset out/multimodal/insurance_claims/challenge.jsonl --model Qwen/Qwen3-0.6B --dry-run --json",
+      "step0_validated": "dry-run exit 0; oracle JSON score 1.0; inference_ran false"
     },
     "queue_status": "HOLD",
     "hold_reason": "First-party multimodal grounding/uniqueness PASS, but NEW-B remains open: NZChiefy regex extraction is 60/60 = 100% on insurance_claims challenge. These rows are field extraction from printed totals, so a correct extractor scores 100%. Held under the in-force spec/regex bar.",
