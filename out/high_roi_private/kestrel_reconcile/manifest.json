@@ -135,5 +135,6 @@
   "task": "kestrel_reconcile",
   "eligibility": "HOLD",
   "hold": "HOLD",
-  "eligibility_note": "HOLD. Do not lift on wording-only baseline changes. NZChiefy wording-normalized reconstruction is authoritative."
+  "eligibility_note": "HOLD. Do not lift on wording-only baseline changes. NZChiefy wording-normalized reconstruction is authoritative.",
+  "data_snapshot_commit": "66bbd7fa401e9d38a540dc15dc8fdd3fc35b8e73"
 }
