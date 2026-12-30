@@ -12,6 +12,13 @@ def main():
     folder = Path(sys.argv[1])
     config = json.loads((folder / "report.json").read_text())
     base, tok = base_model(config)
+    if config.get("probe_only"):
+        generate(base, tok, "Return JSON.", 1)
+        print(
+            json.dumps({"device": str(base.device), "dtype": str(base.dtype)}),
+            flush=True,
+        )
+        return
     model = PeftModel.from_pretrained(base, str(folder))
     model.eval()
     limit = config.get("limit", 128)

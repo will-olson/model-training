@@ -1,6 +1,6 @@
 # Specialize v1.1 implementation plan
 
-**Stages 0–3 implemented for local review and replay.** The private Orchestrator replay awaits operator validation. See [current commands](usage.md). Stages 4–6 remain planned. Start from the [shared work list](README.md) and [first field test](field-test.md). The first useful release should answer three questions in one terminal session.
+**Stages 0–3 implemented for local review and replay.** The private Orchestrator replay awaits operator validation. See [current commands](usage.md). The standalone [FineTune v1.2 launcher](../finetune/README.md) now implements the launch, monitoring and verification paths separately. This original design records targets, including optional future work. Start from the [shared work list](README.md) and [first field test](field-test.md). The first useful release should answer three questions in one terminal session.
 
 1. What did my training job produce?
 2. Does my adapter handle a request it has never seen?

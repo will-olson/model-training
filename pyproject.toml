@@ -32,6 +32,7 @@ images = [
 [project.scripts]
 train = "model_training.cli.main:run"
 specialize = "model_training.cli.specialize.app:run"
+finetune = "model_training.cli.finetune.app:run"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/model_training"]

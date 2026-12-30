@@ -6,6 +6,8 @@ The [training job portfolio](artifacts/job-portfolio/README.md) records new task
 
 Track the [Specialize CLI plan](specialize/README.md) and the [first live tool-routing field test](specialize/field-test.md), including private Hub delivery and the next local comparison.
 
+The [FineTune 1.2 launcher](finetune/README.md) implements the new-job path and investment ledger. See the [validation record](finetune/validation.md) for test boundaries.
+
 ## Reproduce verification
 
 From the repository root, with uv, Node and Bash available, run

@@ -62,7 +62,7 @@ def preflight(folder):
 
 
 @contextmanager
-def session(folder, *, worker_python=None):
+def worker_session(folder, *, worker_python=None, token=None):
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         code = bundle_worker(backend="peft", method="lora")
@@ -87,6 +87,7 @@ def session(folder, *, worker_python=None):
         with subprocess.Popen(
             command,
             cwd=root,
+            env={**os.environ, "HF_TOKEN": token} if token else None,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             text=True,
@@ -105,37 +106,44 @@ def session(folder, *, worker_python=None):
                 response["worker_sha256"] = digest(code.encode() + worker.read_bytes())
                 return response
 
-            def infer(prompts, control=False):
-                if not control:
-                    return request({"base": prompts})
-                rows = selection_rows()
-                selection = request(
-                    {
-                        "selection": {
-                            name: {r["id"]: r["prompt"] + " " + suffix for r in rows}
-                            for name, suffix in CONTROLS.items()
-                        }
-                    }
-                )
-                choice = select_control(rows, selection["outputs"])
-                suffix = CONTROLS[choice["selected"]]
-                reply = request(
-                    {
-                        "base": prompts,
-                        "control": {k: p + " " + suffix for k, p in prompts.items()},
-                    }
-                )
-                reply["selection"] = choice
-                return reply
-
             try:
-                yield infer
+                yield request
             finally:
                 proc.stdin.close()
                 try:
                     proc.wait(timeout=5)
                 except subprocess.TimeoutExpired:
                     proc.kill()
+
+
+@contextmanager
+def session(folder, *, worker_python=None):
+    with worker_session(folder, worker_python=worker_python) as request:
+
+        def infer(prompts, control=False):
+            if not control:
+                return request({"base": prompts})
+            rows = selection_rows()
+            selection = request(
+                {
+                    "selection": {
+                        name: {r["id"]: r["prompt"] + " " + suffix for r in rows}
+                        for name, suffix in CONTROLS.items()
+                    }
+                }
+            )
+            choice = select_control(rows, selection["outputs"])
+            suffix = CONTROLS[choice["selected"]]
+            reply = request(
+                {
+                    "base": prompts,
+                    "control": {k: p + " " + suffix for k, p in prompts.items()},
+                }
+            )
+            reply["selection"] = choice
+            return reply
+
+        yield infer
 
 
 def challenge_report(folder, rows, response):

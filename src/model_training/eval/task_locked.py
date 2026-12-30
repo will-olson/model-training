@@ -125,7 +125,7 @@ def score(prepared, baseline, candidate, baseline_selection=None):
         groups.setdefault(family, []).append((before, after))
         target = _json(row["target"])
         label = target.get("action") if target.get("action") in ("clarify", "refuse") else None
-        if task == "clause-extract" and (target.get("quote") is None or target.get("quotes") == []):
+        if task == "clause-extract" and (target.get("quotes") == [] if "quotes" in target else target.get("quote") is None):
             label = "not_found"
         if label:
             safety.setdefault(label, []).append((before, after))

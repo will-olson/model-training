@@ -4,6 +4,24 @@
 
 For example, a sales team can teach NVIDIA Nemotron to turn a follow-up email into a CRM `log_note`. A support team can train Meta Llama to return one of its queue names. An engineer can train Mistral to turn “Invoice A1000 total USD 10.00” into `{"invoice":"A1000","total_cents":1000}`. The report shows which examples improved and which broke, so you can decide whether to keep the adapter.
 
+## Launch a training job · v1.2
+
+```bash
+uv run finetune
+```
+
+Choose a job, inspect a real example, review a live quote and explicitly approve a private Hugging Face training run. Start with **Meta SQL** and **Mistral contract extraction** to test different labs and different skills. Browsing is offline.
+
+| Key | Model | What the adapter must get right |
+|---|---|---|
+| `sql` | Meta Llama 3.2 3B Instruct | Generate a read-only query that returns the expected result on test fixtures |
+| `tools` | NVIDIA Nemotron Nano 4B | Call a permitted tool, clarify missing information or refuse a write |
+| `clauses` | Mistral 7B Instruct v0.3 | Extract verbatim contract language and recognize when it is absent |
+
+**Quick** checks delivery and scores 32 examples. **Pilot** requires a local model readiness check before spending. After training, run `uv run finetune verify RUN_ID` to compare against a selected base prompt on 200 locked cases. Record actual costs and measured benefits with `uv run finetune value RUN_ID`. Only qualifying Pilot results unlock projections.
+
+[Commands, pricing assumptions, verification rules and ROI examples](codex/finetune/README.md) · [Implementation and validation record](codex/finetune/validation.md)
+
 ## See the evidence first
 
 With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, run the following commands. Skip the first two lines if you’re already in the project. The first run installs the CLI dependencies.
