@@ -35,6 +35,29 @@ Exact JSON matches rose from **0/32 to 32/32** on this Quick set. The bundled ex
 
 [Review the field test and try a changed account ID](codex/specialize/field-test.md) · [Follow the Specialize CLI plan](codex/specialize/README.md)
 
+## Inspect and challenge your own adapter
+
+Run **`uv run specialize`** from the checkout that exported your adapter. Press Enter to review the latest result or R for other runs. Choose **1** to inspect changed cases, **2** to compare a new request, or **3** on a routing run to preview the challenge. This CLI never submits a training job. For a first training run use `uv run train test`.
+
+For direct access, set `RUN_ID` to an ID from `uv run specialize runs`.
+
+```bash
+uv run specialize runs
+RUN_ID='your-local-run-id'
+uv run specialize result "$RUN_ID"
+uv run specialize cases "$RUN_ID" --filter regressed
+uv run specialize challenge "$RUN_ID" --preview
+```
+
+Review and preview read local files. Add `--json` to these commands for agent use. The original Quick report stores correctness flags. To see actual generations, run a fresh local comparison.
+
+```bash
+uv run specialize try "$RUN_ID"
+uv run specialize challenge "$RUN_ID" --local
+```
+
+Both inference commands require interactive approval. They may download dependencies and the full base model. **On a Mac the current worker uses CPU float32. An 8B model can require over 32 GB of memory.** Check resources before confirming. The router challenge compares the base, a prompted control and your adapter on 24 synthetic cases. It executes no tools. [Interpret the results and locate the private report](codex/specialize/usage.md).
+
 ## Train your own adapter
 
 Choose either path. Both default to `qwen-small-intent`. You need [Hugging Face Jobs access, billing and a fine-grained token](#hugging-face-fine-grained-access-token-setup). No local GPU is needed.

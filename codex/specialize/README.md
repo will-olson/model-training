@@ -4,7 +4,7 @@
 
 **Next experiment — reload the exported adapter and change one input.** The [first field test](field-test.md) verified private delivery. Use its [comparison procedure](field-test.md#next-experiment) before scheduling more training. No new GPU job is needed to inspect the export.
 
-This directory is the handoff between local development, Cursor, Codex and other contributors. Keep the observed result in the field record and update the work list here. The existing command is `uv run train test`. Everything under `specialize` below is proposed.
+This directory is the handoff between local development, Cursor, Codex and other contributors. Keep the observed result in the field record and update the work list here. Use [the current command guide](usage.md) for shipped review and replay commands. Training still uses `uv run train test`. The tree below includes the planned new-task path.
 
 ## What the user should be able to do
 
@@ -20,11 +20,11 @@ specialize
     3            Preview the challenge set
     A            Files, receipt and model revision
   R              All runs
-  N              New task → SQL / tool routing / contract extraction
+  N (planned)    New task → SQL / tool routing / contract extraction
   Q              Quit
 ~~~
 
-If a job is running, offer watch and detach first. Without history, open the task list. Enter never authorizes downloads or spend. Keep the existing `train` commands stable.
+Active runs link to the existing status and log commands. Without history the CLI points to `train test`. Enter never authorizes downloads or spend. Keep the existing `train` commands stable.
 
 ## Implementation order
 
@@ -32,8 +32,8 @@ If a job is running, offer watch and detach first. Without history, open the tas
 |---|---|---|
 | Observed | Local CLI → hosted training → private Hub → local export | [Field record](field-test.md) documents one Orchestrator Quick run |
 | Next | Reload the adapter and compare a changed identifier | Capture both outputs privately and record whether the requested ID survived |
-| Planned | `specialize result RUN_ID` and `cases RUN_ID` | Offline inspection of legacy exports, with no credentials, downloads or training |
-| Planned | `specialize try RUN_ID` and `challenge RUN_ID --suite router-v1 --preview` | Preview costs nothing. Explicit local execution reuses one loaded base and writes a separate report |
+| Implemented | `specialize result RUN_ID` and `cases RUN_ID` | Offline inspection of legacy exports, with no credentials, downloads or training |
+| Implemented | `specialize try RUN_ID` and `challenge RUN_ID --suite router-v1 --preview` | Preview costs nothing. Explicit local execution reuses one loaded base and writes a separate report |
 | Planned | New task → Quick → results | Ship Llama 3.2 3B SQL first, then Nemotron Nano 4B routing and Mistral 7B clause extraction |
 | Planned | Pilot verification | Freeze a prompted baseline on selection data and evaluate paired predictions on untouched groups |
 

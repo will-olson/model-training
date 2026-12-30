@@ -1,6 +1,6 @@
 # Specialize v1.1 implementation plan
 
-**Proposal · no new executable shipped yet.** Start from the [shared work list](README.md) and [first field test](field-test.md). The first useful release should answer three questions in one terminal session.
+**Stages 0–3 implemented for local review and replay.** The private Orchestrator replay awaits operator validation. See [current commands](usage.md). Stages 4–6 remain planned. Start from the [shared work list](README.md) and [first field test](field-test.md). The first useful release should answer three questions in one terminal session.
 
 1. What did my training job produce?
 2. Does my adapter handle a request it has never seen?
@@ -33,7 +33,7 @@ Specialize
 
 For a perfect Quick score, lead with the challenge. For regressions, lead with the first loss. For missing evidence, offer recovery. When both models fail, show what the grader required. A delivered adapter and a reliable improvement are separate outcomes. Never replace missing generations with the expected answer.
 
-### Proposed direct commands
+### Target command surface (includes future stages)
 
 Prefix each with `uv run specialize`. Direct and interactive paths call identical application functions. Show a copyable command for the current run after submission and on detach.
 
@@ -135,7 +135,7 @@ uv run --extra dev pytest -q tests/test_recommended_cli.py tests/test_guided.py 
 uv run --extra dev pytest -q tests/specialize
 uv run --extra dev pytest -q
 uv run specialize --help
-uv run specialize list --json
+uv run specialize runs --json
 ~~~
 
 Update [the work list](README.md) with each stage. Keep a short entry in the same change so a different tool can resume without chat history.

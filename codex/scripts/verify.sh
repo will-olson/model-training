@@ -14,5 +14,6 @@ if [[ "${1:-}" == "--workers" ]]; then
   uv pip install --python "$work/train/bin/python" --index-url https://download.pytorch.org/whl/cpu 'torch==2.8.0+cpu'
   uv pip install --python "$work/train/bin/python" -r requirements-train.txt trl==0.24.0 datasets==4.3.0
   .venv/bin/python codex/scripts/integration.py "$work/train/bin/python"
+  .venv/bin/python codex/scripts/specialize_smoke.py "$work/train/bin/python"
   .venv/bin/python codex/scripts/domain_smoke.py "$work/train/bin/python"
 fi

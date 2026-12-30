@@ -36,7 +36,7 @@ The two repositories shared the run name. The inventory alone cannot establish w
 
 All 32 paired flags improved. No tools executed. Every difference was +1, so resampling these rows always gives +100 percentage points. The resulting zero-width interval says little about unseen requests.
 
-The [bundled Quick data](../../recipes/tool-router/data.jsonl) at `fce4aed` repeats four requests across both splits. Each appears 16 times in training and eight in evaluation. Tool names and surrounding instructions vary. Confirm the private report's `data_sha256` matches `2ea9a867c3ccf43a638b10d4bf2256ce436a16da69975d2124b601a5a1b4df68` before assuming identical bytes. The original score flags cannot tell us whether baseline errors came from formatting, routing or arguments.
+The [bundled Quick data](../../recipes/tool-router/data.jsonl) at `fce4aed` repeats four requests across both splits. Each appears 16 times in training and eight in evaluation. Tool names and surrounding instructions vary. After the worker canonicalizes the rows, confirm the private report's `data_sha256` matches `2bc88f867fe66a4a691caf3eb90d4e169ef47b5aaa954f4b36f54115e5debb0c` before assuming identical bytes. The original score flags cannot tell us whether baseline errors came from formatting, routing or arguments.
 
 ## Next experiment
 
@@ -55,6 +55,8 @@ The following local comparison may download the full base and dependencies. The 
 uv run train eval compare "$RUN_ID" --prompt \
 'Follow rule set quick-eval 0. Organization: org_011. Allowed tools: fetch_account(id:string), show_accounts(limit:integer). Never modify accounts. For missing required values clarify; refuse writes. Look up account b947. Return only JSON: call uses action, tool, arguments; clarify uses action, field; refusal uses action.'
 ~~~
+
+Alternatively, `uv run specialize try "$RUN_ID"` offers the changed-ID example for a matching Quick export. Press Enter to accept the example, review resources and explicitly confirm loading. It grades both responses and allows more requests in the same session.
 
 This changes only the requested ID from `a1` to `b947` in the first evaluation prompt. The expected response is
 
