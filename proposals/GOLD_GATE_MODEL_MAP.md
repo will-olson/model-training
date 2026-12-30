@@ -28,9 +28,14 @@ Quoted from the QUALITY_REPORT.md table:
 
 | Family | Status | Reason |
 |---|---|---|
-| sql_challenge | **FAIL** (schema_validate_failed) | Quoted verdict: "**FAIL** (schema_validate_failed)". `quality_report.json` records `"reasons": ["schema_validate_failed"]` and `"schema_ok": false`. The gate calls `train data validate` with recipe `sql-challenge` (`generators/gold_gate.py`), while the repo recipe key is `sql-query`; that may be the cause, but it is not confirmed. The challenge file hash `d32633bb...` matches the audit's determinism hash. Excluded until the gate passes it. |
+| sql_challenge | **FAIL** (schema_validate_failed) | Quoted verdict: "**FAIL** (schema_validate_failed)". `quality_report.json` records `"reasons": ["schema_validate_failed"]` and `"schema_ok": false`. **UNCONFIRMED cause:** the gate calls `train data validate` with recipe `sql-challenge` (`generators/gold_gate.py`), while the repo recipe key is `sql-query`. Whether this recipe-name mismatch causes the FAIL is UNCONFIRMED. The challenge file hash `d32633bb...` matches the audit's determinism hash. Excluded until the gate passes it. |
 | mm_invoices, mm_bank_statements, mm_contracts_clauses, mm_business_docs, mm_charts_vlm, mm_messy_tables, mm_html_xml_feeds, mm_quarterly_reports, workflows | Not in the gold-gate report | The report covers 10 families. The audit table (05:06 PT, `c67af47`) marked all of these **PASS**, but that is not a gold-gate verdict. Not mapped until the gold gate reports them. |
 | insurance_claims, medical_billing, payroll_stubs, purchase_orders, shipping_manifests, vlm_staging, and the four newer workflow suites | No verdict | Not in either verdict table. |
+
+### sql_challenge status
+
+- The PR #1 gold-gate report at `fe7abb5` records sql_challenge as **FAIL** (schema_validate_failed). sql_challenge remains excluded.
+- A possible cause is that `generators/gold_gate.py` validates this family with recipe `sql-challenge`, whereas `recipes/sql-query/recipe.yaml` defines `sql-query`. **UNCONFIRMED:** this mismatch has not been shown to cause the failure.
 
 ## Model to family map
 
