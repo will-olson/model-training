@@ -28,5 +28,6 @@
     }
   },
   "eligibility": "HOLD",
-  "hold": "HOLD"
+  "hold": "HOLD",
+  "data_snapshot_commit": "9fc73704b1da8ab93fd9767a797e345ad2e820ff"
 }
