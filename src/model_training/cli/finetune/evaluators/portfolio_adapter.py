@@ -106,18 +106,18 @@ def score(prepared, outputs, selection, task=None):
             prepared_pack, outputs["base"], outputs["adapter"],
             image=image, metadata=prepared_pack.get("generation"),
         )
-        # Pass the selection record into the gate.
-        result["gate"] = portfolio._gate(
-            prepared_pack, result, result["bootstrap"]["families"],
-            {label: [r["id"] for r in prepared_pack["test"]
-                     if label in prepared_pack["test_groups"][r["id"]]["groups"]]
-             for label in {g for e in prepared_pack["test_groups"].values() for g in e["groups"]}},
-            {r["id"]: 0 for r in prepared_pack["test"]},
-            {r["id"]: 0 for r in prepared_pack["test"]},
-            selection,
-        )
-        result["decision"] = result["gate"].get("decision", "inconclusive")
-        return _finalize(result, prepared_pack, outputs, selection)
+        # Functional prompt selection is not implemented. Preserve the
+        # evaluator's inconclusive gate and never substitute AST-derived flags
+        # for the functional results.
+        result["decision"] = "inconclusive"
+        result["declared_groups"] = result.get("bootstrap", {}).get("families", 0)
+        result["interval"] = result.get("interval", [0.0, 0.0])
+        result["prompt"] = selection.get("selected")
+        result["prompt_scores"] = selection.get("scores")
+        result["groups"] = _groups(result)
+        result["improved"] = None
+        result["regressed"] = None
+        return result, {}
     result = portfolio.score(
         prepared_pack, outputs["base"], outputs["adapter"],
         baseline_selection=selection,

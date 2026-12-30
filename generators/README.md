@@ -13,3 +13,7 @@ uv run python generators/support/generate.py --seed 20261230 --scale quick --out
 ```
 
 Inspect generator arguments before using other outputs. Dataset rows and model predictions can contain sensitive information. Generated outputs should be stored outside Git unless deliberately reviewed. For retrieval comparisons use `--train-only`, and keep challenge cases separate from selection. The default retrieval mode can include evaluation rows when separate files are supplied.
+
+Verify the audit checkers' declared specification pins with `uv run python -m generators.audit_independent.spec_pins`. The audit's Kestrel checker is pinned to the historical v2 specification under `rule_specs/historical/`. The current file at `rule_specs/reconcile_house_rules_v2.yaml` has different bytes. Digest agreement does not establish that checker logic implements a spec faithfully.
+
+The source audit marked specific generated snapshots as held. The shared training service checks the recorded snapshot identities described in `codex/updates/branch-integration.md`. The identity checks have explicit coverage limits and do not establish that modified or unseen datasets are safe or useful.

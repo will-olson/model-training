@@ -1,0 +1,2644 @@
+{
+  "baseline": "6afcb4b",
+  "integration_head": "e6daef1",
+  "note": "Initial byte inventory, not a completed semantic review.",
+  "files": [
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/README.md",
+      "source_blob": "5511d65380ea23d479de1d7e0c7d7b982465aed2",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/__init__.py",
+      "source_blob": "a5a5dac873f90951c2b76f087dae6a54b3da10c7",
+      "integration_blob": "a5a5dac873f90951c2b76f087dae6a54b3da10c7",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/add_locked_groups.py",
+      "source_blob": "2ab09f3b4bcd40c00fe0a85ff9f7be3e0b49edad",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/alias_baselines_6a55490.py",
+      "source_blob": "51577cd4d8b543584850fb820f8b8de71e6cce2e",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/api.py",
+      "source_blob": "0d7c036ef204b721374c23df587b37944d447760",
+      "integration_blob": "0d7c036ef204b721374c23df587b37944d447760",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/baselines.py",
+      "source_blob": "042bad75a202ba4a389ff904162b88fb4f9e3851",
+      "integration_blob": "042bad75a202ba4a389ff904162b88fb4f9e3851",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/build_locked_index.py",
+      "source_blob": "fb7f21be0440380740e6fef3417162f766dbad9c",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/cli.py",
+      "source_blob": "b410eb1272dda98483214161dd0fa688d9d4761c",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/common.py",
+      "source_blob": "59fae57ae8768427ce1290cfd368b249d1d7db93",
+      "integration_blob": "59fae57ae8768427ce1290cfd368b249d1d7db93",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/component_baselines_bd3a9eb.py",
+      "source_blob": "9713b51677716a8b772cec5e0347cbb974bea984",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/conflict_baselines_66bbd7f.py",
+      "source_blob": "b1babf5c01155602ad496f368e0d59bede61d584",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/group_leakage_checker.py",
+      "source_blob": "a9de93c81e5d168c2b70d077dafd76a1376497af",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/label_and_spec_audit.py",
+      "source_blob": "308bc79e5e11dee9cf135960a060063ce2ca55a1",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/leakage_checker.py",
+      "source_blob": "bc2f095d03eeb60bf3c46a5010a8b8d78432f53e",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/multimodal_and_workflow_audit.py",
+      "source_blob": "ffcc84f3016dfb21f17966fe76a6e9a3a3735225",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/normalized_b9f6f25.py",
+      "source_blob": "207db34b36aac1c12f8301211bb44f7fa2c2117d",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/planted_error_test.py",
+      "source_blob": "539ad61c8695a0e7f075003395727dbe6d07febe",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/policy_checkers.py",
+      "source_blob": "d4be51eeedff4c684b294002815e80056401000e",
+      "integration_blob": "d4be51eeedff4c684b294002815e80056401000e",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/product_gates.py",
+      "source_blob": "5f758c54a64d880c8b16e131d7a34b0bba24bf87",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/reconstructed_baselines.py",
+      "source_blob": "de7754d3aea5071778185dd93959092cad7feee9",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/repro_queue001.py",
+      "source_blob": "73fcb39215063d5a63304b754e96ee4176955bfb",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/retrieval_baseline.py",
+      "source_blob": "5ed43328e96470a713fdc3e10b4ae2aac4d049ff",
+      "integration_blob": "02b1670790024be0ac8a7b7a10ebe663b9bced19",
+      "disposition": "review-adaptation",
+      "reason": "Path exists with different bytes. Compare semantic changes and current main before integration."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/run_sweep.py",
+      "source_blob": "353e8bd704e6d6a207858ab526a122a496d20a43",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/schema_check.py",
+      "source_blob": "4b8cb6b9ad3bb8a2cb3dff060c3dabc2064095f2",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/shortcut_probes.py",
+      "source_blob": "e40144d420d53693d12de18e08d87e5bb78f6968",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/spec_consistency_audit.py",
+      "source_blob": "f870df2fccaae41989bb36a51107eae05c4a1f52",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/surface_baselines.py",
+      "source_blob": "48b189ff0c81a10149b7722875c6654ade7d8751",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/test_api_and_gold.py",
+      "source_blob": "28ff25245aca0f44980af9fb500475cfcb83d245",
+      "integration_blob": "28ff25245aca0f44980af9fb500475cfcb83d245",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/test_audit_independent.py",
+      "source_blob": "5047adaf132691a689b869370ffe540c2946ef92",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/test_baselines.py",
+      "source_blob": "886ca5f0e364cc47d966e61d6b5ff9dc42e54c8d",
+      "integration_blob": "886ca5f0e364cc47d966e61d6b5ff9dc42e54c8d",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "generators/audit_independent/test_retrieval_determinism.py",
+      "source_blob": "b519fbb2cbd140a6b8228919a23cefbfad5289f4",
+      "integration_blob": "2da050f1036d6971d6f975f46ee436e81e7e491b",
+      "disposition": "review-adaptation",
+      "reason": "Path exists with different bytes. Compare semantic changes and current main before integration."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "trial/20261230/audit/AUDIT_REPORT.md",
+      "source_blob": "e0b0d973a7182df141762daa391388f8db48767b",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "trial/20261230/audit/BLOCKERS.md",
+      "source_blob": "d1ccd5165457839deeb116c437cec3c88ccfd522",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "trial/20261230/audit/HAND_REVIEW.md",
+      "source_blob": "b9ad43f0dad4cf46573106a22896df9137de1368",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "trial/20261230/audit/gold/META.json",
+      "source_blob": "4ddfb14d780a56cc92374a7b29a89c1e2b2abf6a",
+      "integration_blob": "4ddfb14d780a56cc92374a7b29a89c1e2b2abf6a",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "trial/20261230/audit/gold/api_snippets.jsonl",
+      "source_blob": "1755f6b50ea404cea7db625e0cabccdc2ea2e391",
+      "integration_blob": "1755f6b50ea404cea7db625e0cabccdc2ea2e391",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "trial/20261230/audit/gold/kestrel_reconcile.jsonl",
+      "source_blob": "3273637bcb435b95756f95767bc89c4c6f800eb7",
+      "integration_blob": "3273637bcb435b95756f95767bc89c4c6f800eb7",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "trial/20261230/audit/gold/lecture_advisor.jsonl",
+      "source_blob": "9e75b500f31e16abd6d92811d203362deed473a0",
+      "integration_blob": "9e75b500f31e16abd6d92811d203362deed473a0",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "trial/20261230/audit/gold/reconciliation_messy.jsonl",
+      "source_blob": "2d32525ace15c56a08927b3e872c26edc8e3805b",
+      "integration_blob": "2d32525ace15c56a08927b3e872c26edc8e3805b",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "trial/20261230/audit/gold/sql_challenge.jsonl",
+      "source_blob": "d79fa7b72c5ed6e87e0ab0a6d1aefca1c2c276f7",
+      "integration_blob": "d79fa7b72c5ed6e87e0ab0a6d1aefca1c2c276f7",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "trial/20261230/audit/gold/support_escalation.jsonl",
+      "source_blob": "fddda1c37244cad4bd800d615b5fc10be2e93d01",
+      "integration_blob": "fddda1c37244cad4bd800d615b5fc10be2e93d01",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "trial/20261230/audit/gold/tool_router.jsonl",
+      "source_blob": "b4aec9e98e17132d5f912aed4f68d9473d09263c",
+      "integration_blob": "b4aec9e98e17132d5f912aed4f68d9473d09263c",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "trial/20261230/audit/gold/vespera_doc_to_json.jsonl",
+      "source_blob": "cfb78d8ba4207a9bea9395487979dc1a74c0a24b",
+      "integration_blob": "cfb78d8ba4207a9bea9395487979dc1a74c0a24b",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "trial/20261230/audit/gold/vespera_support.jsonl",
+      "source_blob": "fb493bf675ccd556df091f465088db68c6998af8",
+      "integration_blob": "fb493bf675ccd556df091f465088db68c6998af8",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/audit-20261230",
+      "source_commit": "bd81a3de231f4859fafbfe67a0b09d4a8beda1d9",
+      "path": "trial/20261230/audit/gold/vespera_tools.jsonl",
+      "source_blob": "3f15cae2ab5829690c591c2e2937e44bc2244278",
+      "integration_blob": "3f15cae2ab5829690c591c2e2937e44bc2244278",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/ARCHITECTURE.md",
+      "source_blob": "da680d628787c7d38c6ecfd2ab379458134eecae",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/__init__.py",
+      "source_blob": "6abf5b7feca03b3bf794703a85114ab7f9c9fd15",
+      "integration_blob": "6abf5b7feca03b3bf794703a85114ab7f9c9fd15",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/audit_local/__init__.py",
+      "source_blob": "2b8380ff453708b236160c1a8c3e080fb17803ec",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/audit_local/phrase_audit.py",
+      "source_blob": "ea8569230d28a356be33d17dc88b858ca431f67c",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/audit_local/prompt_agreement.py",
+      "source_blob": "bd00291aa6b89816c29ea67c666f3e64ac07e545",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/base_eval.py",
+      "source_blob": "4a0d55bdec116844fa2d2986aaa5c068545465b0",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/base_infer.py",
+      "source_blob": "b052945cf460fd35f1fa15b832077f6b09d830b9",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/common/__init__.py",
+      "source_blob": "9c98deaa9e89de4eb2e5bb020429a25908881325",
+      "integration_blob": "9c98deaa9e89de4eb2e5bb020429a25908881325",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/common/audit.py",
+      "source_blob": "2189f23c98ef144da1403193cd60a0a6e28c5a9c",
+      "integration_blob": "2189f23c98ef144da1403193cd60a0a6e28c5a9c",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/common/build_deliverables.py",
+      "source_blob": "fd31b40c2e1f4110ec66b79a167b9119004f857c",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/common/build_wave3_deliverables.py",
+      "source_blob": "89fc0c2957b744f919fdcef87a602d9573d99e83",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/common/io.py",
+      "source_blob": "e6bfc7ef7814ef13d9e6332e4197307c70c7d6e7",
+      "integration_blob": "e6bfc7ef7814ef13d9e6332e4197307c70c7d6e7",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/common/make_matched_subsets.py",
+      "source_blob": "4f083c82bee71287eddd1c8d029583ea63290a1a",
+      "integration_blob": "4f083c82bee71287eddd1c8d029583ea63290a1a",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/common/noise.py",
+      "source_blob": "419208a735736129e762d92e2381693abc42c85d",
+      "integration_blob": "419208a735736129e762d92e2381693abc42c85d",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/common/paraphrase.py",
+      "source_blob": "4c149250678ea3e683e43d665edf34e0339921b9",
+      "integration_blob": "4c149250678ea3e683e43d665edf34e0339921b9",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/common/rng.py",
+      "source_blob": "59a21b463302090e74c9aede353c8774a04a5af0",
+      "integration_blob": "59a21b463302090e74c9aede353c8774a04a5af0",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/common/run_audits.py",
+      "source_blob": "e4eff3d136a704b92421ae548354c81056d4367a",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/gold_core/__init__.py",
+      "source_blob": "31bb260c694d1ade26aed5dd4ffa3700e23436f2",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/gold_core/disjoint_other_cores.py",
+      "source_blob": "c08a9cfd6799c52a051ff39ee38cc1a292e8d9bf",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/gold_core/disjoint_refund_cores.py",
+      "source_blob": "d6d5eaff1c8e6049784106570794f39bbf898944",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/gold_core/disjoint_surfaces.py",
+      "source_blob": "91115403c6bfad7513a21f7534c61e05df4787aa",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/gold_core/hidden_agreement.py",
+      "source_blob": "13e718c7513d6cbed2d71fbabfa9bf767c107ff2",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/gold_core/independent.py",
+      "source_blob": "170831b2280899d6bb29e7dd3c158214eaa97c0f",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/gold_core/migrated_private.py",
+      "source_blob": "e35cb1ee4f0a354d1c618c29d6cf24c7c16eb3ec",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/gold_core/migrated_support.py",
+      "source_blob": "d39231ab007bfff1d4cace2214253a0247ad4e76",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/gold_core/multimodal_gates.py",
+      "source_blob": "a6ef86fd9adedc3772b500eed50d47740cbb5988",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/gold_core/phrase_oracle.py",
+      "source_blob": "68a495684e07419389a8550881a0823c6847356b",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/gold_core/pipeline.py",
+      "source_blob": "3895a0de120dd67b860ec4dc8622ae2ccfc00ed7",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/gold_core/policy_baselines.py",
+      "source_blob": "79bc2a181c7cba01c3086f81110f8b18e70ecce8",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/gold_core/policy_families.py",
+      "source_blob": "421fcc595e2d30fd8494f6306bd0c3482fdd836f",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/gold_core/shortcuts.py",
+      "source_blob": "59067d1d7ab719e5c6340a7614c6c5b8b2d78fc3",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/gold_core/support_v2.py",
+      "source_blob": "203b48a8b5fe2ee6df29d7e2170bec99a338a526",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/gold_core/support_v3.py",
+      "source_blob": "d0a224f56ee7c3c2c6aff3189b3fca20c98653dc",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/gold_gate.py",
+      "source_blob": "f7fe417e3edfc741487787c98c4e0f99d513a8ab",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/high_roi_private/__init__.py",
+      "source_blob": "4a0200a505a70cedcd2dfdf53af496d7f76dd280",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/high_roi_private/generate.py",
+      "source_blob": "d52962114b2409f8e91ac45a5f7769b846e51419",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/jobs_plan.py",
+      "source_blob": "85fbc9641188800b5ac7ea86faf30855f6542d74",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/lecture_advisor/generate.py",
+      "source_blob": "b0e178f4337eec0a9795589b373f22ff97e52394",
+      "integration_blob": "b0e178f4337eec0a9795589b373f22ff97e52394",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/multimodal/__init__.py",
+      "source_blob": "b5327e79c10de3f5bab7433f0f25ab7d3be9765d",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/multimodal/docs_pdf.py",
+      "source_blob": "5c5c11b09982204dc64e251ca52f2103e9253aba",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/multimodal/tables_charts.py",
+      "source_blob": "d63ebf5882881935e33cad77cea659bea503d742",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/multimodal/wave2_formats.py",
+      "source_blob": "83942097b4bb15b7f32ac324f23d17327140d331",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/multimodal/wave3_mountain.py",
+      "source_blob": "f8da048881549b50a924506436da0f19b7facb11",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/reconcile/generate.py",
+      "source_blob": "68aa8025c43ac0149cbba1ee85f3eb93bf074346",
+      "integration_blob": "68aa8025c43ac0149cbba1ee85f3eb93bf074346",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/requirements.txt",
+      "source_blob": "8eed1826d314332ab49c8e6ae88c7202ee94023d",
+      "integration_blob": "7a82da50ae023eaf09db6d2dc3e1ad8008b78274",
+      "disposition": "review-adaptation",
+      "reason": "Path exists with different bytes. Compare semantic changes and current main before integration."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/rule_specs/doc_schema_v2.yaml",
+      "source_blob": "aed392ccf4d2b654388707b6f608127b9cde3a54",
+      "integration_blob": "aed392ccf4d2b654388707b6f608127b9cde3a54",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/rule_specs/insurance_triage_policy_v1.yaml",
+      "source_blob": "05dafa8e1679634d294a143a63af509288f9efb2",
+      "integration_blob": "05dafa8e1679634d294a143a63af509288f9efb2",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/rule_specs/internal_sdk_v2.yaml",
+      "source_blob": "b2f86806011d843c89959c4e15fc2977079d8a83",
+      "integration_blob": "b2f86806011d843c89959c4e15fc2977079d8a83",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/rule_specs/kestrel_refund_policy_v1.yaml",
+      "source_blob": "685658101f8c606da59dcecf1230b69464a43d03",
+      "integration_blob": "685658101f8c606da59dcecf1230b69464a43d03",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/rule_specs/multimodal_document_totals_v1.yaml",
+      "source_blob": "2c7874e121534ef982ac0ba96ff6f8e31b0aa49b",
+      "integration_blob": "2c7874e121534ef982ac0ba96ff6f8e31b0aa49b",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/rule_specs/private_tool_catalog_v2.yaml",
+      "source_blob": "88cd4c1efc32dcfd3b3e88261ef0e97f68f88ff2",
+      "integration_blob": "88cd4c1efc32dcfd3b3e88261ef0e97f68f88ff2",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/rule_specs/reconcile_house_rules_v2.yaml",
+      "source_blob": "31645fbb837af77e8fdb1702f8a7d09fe4e60226",
+      "integration_blob": "31645fbb837af77e8fdb1702f8a7d09fe4e60226",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/rule_specs/support_policy_v2.yaml",
+      "source_blob": "12740b574af7bd160a88314efddab29c703f573c",
+      "integration_blob": "12740b574af7bd160a88314efddab29c703f573c",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/rule_specs/support_policy_v3.yaml",
+      "source_blob": "23609e0d9f8bc39af0f7e1b99ea8bb3a6f245d53",
+      "integration_blob": "23609e0d9f8bc39af0f7e1b99ea8bb3a6f245d53",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/rule_specs/vespera_access_policy_v1.yaml",
+      "source_blob": "d2a7e7ee6ddfc5d3023663767eb9bf241979e710",
+      "integration_blob": "d2a7e7ee6ddfc5d3023663767eb9bf241979e710",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/sdk/generate.py",
+      "source_blob": "e98013b1d52e0b710dc7122c2c6fec0168cf4f51",
+      "integration_blob": "e98013b1d52e0b710dc7122c2c6fec0168cf4f51",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/spec_lint.py",
+      "source_blob": "50c9bba1d5bd7b07387e7c321fb6857b37ad820e",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/sql/generate.py",
+      "source_blob": "dad56cfac65dc11f8bb56eeaff0e80b0f5313b26",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/support/generate.py",
+      "source_blob": "61f033497957e892b9f62681f92d28bea7ebd78c",
+      "integration_blob": "956865ff5dc16e269bcaf0c2e28b660c415d3dfc",
+      "disposition": "review-adaptation",
+      "reason": "Path exists with different bytes. Compare semantic changes and current main before integration."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/tools/generate.py",
+      "source_blob": "c0c68699b71077cc5920889c8a2e8c1158676df7",
+      "integration_blob": "c0c68699b71077cc5920889c8a2e8c1158676df7",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/workflows/__init__.py",
+      "source_blob": "6b888d41422c2aebcabc5b01418fea8dd13cf181",
+      "integration_blob": "6b888d41422c2aebcabc5b01418fea8dd13cf181",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/workflows/generate.py",
+      "source_blob": "d53c752991839096b384ac13e206a2dc69edeede",
+      "integration_blob": "d53c752991839096b384ac13e206a2dc69edeede",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/workflows/score.py",
+      "source_blob": "d92a0c8a6d0eeeff00337a6ed50cfdd994546a32",
+      "integration_blob": "d92a0c8a6d0eeeff00337a6ed50cfdd994546a32",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "generators/workflows/wave3_workflows.py",
+      "source_blob": "c3637db006a34e4dfde57a4d3f0f09749a3fba67",
+      "integration_blob": "c3637db006a34e4dfde57a4d3f0f09749a3fba67",
+      "disposition": "integrated-identical",
+      "reason": "File bytes match integration HEAD."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/.gitignore",
+      "source_blob": "952f95dd32c5a23e874b5f42de6920bb3e9ca4e4",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/high_roi_private/kestrel_reconcile/DATASET_CARD.md",
+      "source_blob": "b331099af25aef76628a98f1837a0a8df87c6678",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/high_roi_private/kestrel_reconcile/gold_anchor_60.jsonl",
+      "source_blob": "f5e7002c9a1793b7b8c41697a6e2899883012a61",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/high_roi_private/kestrel_reconcile/manifest.json",
+      "source_blob": "5b45917282e738fb13dddd9446a557c7947db0c1",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/high_roi_private/kestrel_reconcile/sample_20.jsonl",
+      "source_blob": "75dffa7a06ea1c997e7a8f87b5aa413ef99a88be",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/high_roi_private/vespera_doc_to_json/DATASET_CARD.md",
+      "source_blob": "f60f20b8fdf8a01b9f6de1186de553f298f18426",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/high_roi_private/vespera_doc_to_json/gold_anchor_60.jsonl",
+      "source_blob": "a563d88681cc98f3d96a3a56c415b510cd178110",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/high_roi_private/vespera_doc_to_json/manifest.json",
+      "source_blob": "dbe093fea779d162499a331c159761b6fca3d37e",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/high_roi_private/vespera_doc_to_json/sample_20.jsonl",
+      "source_blob": "b8a5baeb3a80428a84d847a17de3e6b289e8f2b5",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/high_roi_private/vespera_support/DATASET_CARD.md",
+      "source_blob": "3121ba723504eb3004f4914a54bf709380e5e76b",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/high_roi_private/vespera_support/gold_anchor_60.jsonl",
+      "source_blob": "e9829c54bd8ffe64b0bf6600e2d591e7b4601d61",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/high_roi_private/vespera_support/manifest.json",
+      "source_blob": "6f92cdf6ef6f05f22fce90ef3115aebcd92d647f",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/high_roi_private/vespera_support/sample_20.jsonl",
+      "source_blob": "d0e2187c9daf3d291eac9559d5c80db435537f21",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/high_roi_private/vespera_support_v3/DATASET_CARD.md",
+      "source_blob": "61e2d85a6723ca22f0b9097a2ff61288f75c7beb",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/high_roi_private/vespera_support_v3/gold_anchor_60.jsonl",
+      "source_blob": "17ab818444affec7f9c1d7f5682db0e93e94bbd1",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/high_roi_private/vespera_support_v3/manifest.json",
+      "source_blob": "df0d32d40341b59dee0063b20f77231e8fe25d64",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/high_roi_private/vespera_support_v3/sample_20.jsonl",
+      "source_blob": "5354e5f4b20afea2dc4d8490f15946e3366bb39b",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/high_roi_private/vespera_tools/DATASET_CARD.md",
+      "source_blob": "37313bda2687c6005b2990229b513d978bf11048",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/high_roi_private/vespera_tools/gold_anchor_60.jsonl",
+      "source_blob": "52200afe5cc32fefda0b47dc7276ea771629143b",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/high_roi_private/vespera_tools/manifest.json",
+      "source_blob": "955bcec437fd4ec1a4221b272046f4a61f7e8e55",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/high_roi_private/vespera_tools/sample_20.jsonl",
+      "source_blob": "33355cb66a48fa5ba9d84261504efcad342e5350",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/bank_statements/DATASET_CARD.md",
+      "source_blob": "6b2cdb71678e5ea4083707d016c3f499362ef66f",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/bank_statements/manifest.json",
+      "source_blob": "7c676d35b3eb927e3f6fe115c64f20251fe14a62",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/bank_statements/sample_20.jsonl",
+      "source_blob": "9a2cb24b1450027565de4c55d0e1f1d9b2eb51c5",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/business_docs/DATASET_CARD.md",
+      "source_blob": "82e98ea4a41561968ef9253d07ede320bb71a41d",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/business_docs/manifest.json",
+      "source_blob": "d44152b54875381cbde1fd5e4c347c2829886c3c",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/charts_vlm/DATASET_CARD.md",
+      "source_blob": "2ac6029ddf57bcdd6d3614b706385968c88391a2",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/charts_vlm/manifest.json",
+      "source_blob": "c6757529c67cbb5c908333003073f7430e841a29",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/charts_vlm/sample_20.jsonl",
+      "source_blob": "be7005b1aac0569165e4f7dac76b684fb79f4379",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/contracts_clauses/DATASET_CARD.md",
+      "source_blob": "a5535d67ba0fb91966c2592660f8bd7a5ebf8dad",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/contracts_clauses/manifest.json",
+      "source_blob": "5cd1a81b38ec057adcb48762e1154eed835ca090",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/contracts_clauses/sample_20.jsonl",
+      "source_blob": "02785b1ac5e8039334cc6390df416582c8a083d4",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/html_xml_feeds/DATASET_CARD.md",
+      "source_blob": "ea0282321bb635488707c002ddbe58c2fbd64c27",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/html_xml_feeds/manifest.json",
+      "source_blob": "2bb9abef2c627cad784c2d344c284c3878fc66ea",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/html_xml_feeds/sample_20.jsonl",
+      "source_blob": "a3fc57c40647b3b829cfc0e1bfdbaf5821c51979",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/insurance_claims/DATASET_CARD.md",
+      "source_blob": "9437d70beb40b08e972615c1c571ebab854f6732",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/insurance_claims/gold_anchor_60.jsonl",
+      "source_blob": "a7bdc66506c13b1afddf7f25667c8d7b212a1021",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/insurance_claims/manifest.json",
+      "source_blob": "67e800b56beb305fe35f205a83de088d4f1137fb",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/insurance_claims/sample_20.jsonl",
+      "source_blob": "2a8a7193d8df98a6414cacf714cfb85206b7fdd6",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/invoices/DATASET_CARD.md",
+      "source_blob": "587c16466ceb6243b38cd334ef72b801c93ad336",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/invoices/manifest.json",
+      "source_blob": "1fbfd7f103e7d5721786692e3f00f50f790ecc3e",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/invoices/sample_20.jsonl",
+      "source_blob": "cdc2d1cae6f88aff0a060ce1a773359d8ae93f28",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/medical_billing/DATASET_CARD.md",
+      "source_blob": "7761f1f5c3fbffd371ebdee11640fd97939b87e0",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/medical_billing/gold_anchor_60.jsonl",
+      "source_blob": "01bcd7a4d3d84dd00d916290b14bc06bbcf1a7d0",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/medical_billing/manifest.json",
+      "source_blob": "02ac7a9e48b3eb2a6fd644c430cf39923060039f",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/medical_billing/sample_20.jsonl",
+      "source_blob": "8b222d71214d87198333a5e4805b78993317c631",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/messy_tables/DATASET_CARD.md",
+      "source_blob": "72e572d557910edff5eb04116935501d4390b7cb",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/messy_tables/manifest.json",
+      "source_blob": "ca383a2b104d3245f5b64e3d6d31e141adb164fe",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/messy_tables/sample_20.jsonl",
+      "source_blob": "3c15099024469cccba83dbd156d12d05ea7374d0",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/payroll_stubs/DATASET_CARD.md",
+      "source_blob": "013e4e616ceaac05dc3f5426c913b847f7d00a8e",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/payroll_stubs/gold_anchor_60.jsonl",
+      "source_blob": "a2957d5bea2f5a936e4e828a4e9dd8ffc3dc5180",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/payroll_stubs/manifest.json",
+      "source_blob": "a00a830a297b554885de2486ccfa116f07ee803b",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/payroll_stubs/sample_20.jsonl",
+      "source_blob": "f079d24f588a4a468bf7d5aede2fc742176b7f78",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/purchase_orders/DATASET_CARD.md",
+      "source_blob": "9377a028dcab00e9186d9fb2da46f0895c777f6b",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/purchase_orders/gold_anchor_60.jsonl",
+      "source_blob": "446bbb2734765ddd8b154b01e9344c4e2870a6a9",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/purchase_orders/manifest.json",
+      "source_blob": "3e0aa4b9ed05872dfb117f5561ec2ab3838572d0",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/purchase_orders/sample_20.jsonl",
+      "source_blob": "f88531075829aed276bd15324ef44ef4dfbf1d4f",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/quarterly_reports/DATASET_CARD.md",
+      "source_blob": "381253597592d366c0b802d049b0f4dbabfb1513",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/quarterly_reports/manifest.json",
+      "source_blob": "8c26b3790f97b38db585c39fa819a839d6886024",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/quarterly_reports/sample_20.jsonl",
+      "source_blob": "8e3e7493da7bbf980c8995f2a2f9306c4c651241",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/shipping_manifests/DATASET_CARD.md",
+      "source_blob": "e1badfadca84bd5b755ba5155dd2a178312cb786",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/shipping_manifests/gold_anchor_60.jsonl",
+      "source_blob": "52b3a4a784b90ed2ff30143b6dfb9645128c6081",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/shipping_manifests/manifest.json",
+      "source_blob": "4d31a72124d8c279a017b35ade0e942e60fc2612",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/multimodal/shipping_manifests/sample_20.jsonl",
+      "source_blob": "94295b3abdf2cc39bca227be6d2b6b1ccd41850e",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/policy_judgment/insurance_claim_triage/DATASET_CARD.md",
+      "source_blob": "393c8f0ca57c2305362c2df07e8eed6b015d6c68",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/policy_judgment/insurance_claim_triage/gold_anchor_60.jsonl",
+      "source_blob": "eeaa539939548940f04b3ed50eb8130da8ba809c",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/policy_judgment/insurance_claim_triage/manifest.json",
+      "source_blob": "bb64c9e5f1a7626e6043a5b6f092def1f694dcad",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/policy_judgment/insurance_claim_triage/sample_20.jsonl",
+      "source_blob": "6ce42524ad7f8d10f11cc1dc908e0bfb5d0b83a2",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/policy_judgment/kestrel_refund_adjudication/DATASET_CARD.md",
+      "source_blob": "36586890b7c6f4c89a3a13d8ec36af257e41dfe0",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/policy_judgment/kestrel_refund_adjudication/gold_anchor_60.jsonl",
+      "source_blob": "0c47346d92954d022c014dce9e7d465af87378ca",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/policy_judgment/kestrel_refund_adjudication/manifest.json",
+      "source_blob": "ea796478fb864f5c6400d8943b6264341eece6bd",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/policy_judgment/kestrel_refund_adjudication/sample_20.jsonl",
+      "source_blob": "a18cbf8bdb9987a4e54e97af04e7ce4845bc5967",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/policy_judgment/vespera_access_approval/DATASET_CARD.md",
+      "source_blob": "c764a021cb27cc33dbacfff37c02a152fe0c528f",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/policy_judgment/vespera_access_approval/gold_anchor_60.jsonl",
+      "source_blob": "459508dc8527dae153efd78fac2a09b57abe3201",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/policy_judgment/vespera_access_approval/manifest.json",
+      "source_blob": "0b2dfe2f69c4e6e87444e49ba456e6af890995a3",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/policy_judgment/vespera_access_approval/sample_20.jsonl",
+      "source_blob": "63d76bad4a64d37244c5bea212cabab8cdd03563",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/text/api_snippets/gold_anchor_60.jsonl",
+      "source_blob": "eb77828a750694ec6b662441cc10f72ff5ff4906",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/text/api_snippets/manifest.json",
+      "source_blob": "b219192402b329164519fb9540e1243c9d56cfbd",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/text/api_snippets/sample_20.jsonl",
+      "source_blob": "371df8a316da8290a3dffd3079a20cd0059ea89f",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/text/lecture_advisor/gold_anchor_60.jsonl",
+      "source_blob": "6de3baa9b66b9339ff47a734b25f84da84094578",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/text/lecture_advisor/manifest.json",
+      "source_blob": "afbb3517510ebff80890edb5284500f35dd26879",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/text/lecture_advisor/sample_20.jsonl",
+      "source_blob": "a12743e6d6f1b568fee84ae1bb04291f2bcc960f",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/text/reconciliation_messy/gold_anchor_60.jsonl",
+      "source_blob": "7c1642d38eb90a1f8bf2e8fdf583954ee9fdb6ab",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/text/reconciliation_messy/manifest.json",
+      "source_blob": "2d157b4950440e2400f2c96a3d7736da530f67b5",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/text/reconciliation_messy/sample_20.jsonl",
+      "source_blob": "c7d71e3f7457ca6ff34e6e2453328dad0cd5c490",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/text/sql_challenge/gold_anchor_60.jsonl",
+      "source_blob": "9d889daa7cd2d570511ca1630c8934c26a6c4abd",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/text/sql_challenge/manifest.json",
+      "source_blob": "659abd1415c9a4e251b714518d96b45c954b4779",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/text/sql_challenge/sample_20.jsonl",
+      "source_blob": "d10788756c55101e2439822fdac680306ca35a45",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/text/support_escalation/DATASET_CARD.md",
+      "source_blob": "f23339beb021c71bf74f298fd1c6191732b7343b",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/text/support_escalation/gold_anchor_60.jsonl",
+      "source_blob": "501e90e2e1f5fa72e703d0ccb8e7b44323bd5ef7",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/text/support_escalation/manifest.json",
+      "source_blob": "b2346f441e6fdb3e3db9ceebf0d5e7b10f938ad3",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/text/support_escalation/sample_20.jsonl",
+      "source_blob": "0aacc3d88ed40e5f166d1f280e0ac4f721bd540e",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/text/tool_router/gold_anchor_60.jsonl",
+      "source_blob": "a495d25c1038ac391c5e6bedfaf44dcbc468daba",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/text/tool_router/manifest.json",
+      "source_blob": "ea8bfcd540afe963f9c724fc8dfc3042188fc04f",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/text/tool_router/sample_20.jsonl",
+      "source_blob": "3434702a9502837eb7a88829c4740b1df274a5de",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/vlm_staging/DATASET_CARD.md",
+      "source_blob": "3223b0d1bd9539431cbcd21a8ff2779d9608fd48",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/vlm_staging/manifest.json",
+      "source_blob": "b4504c1ccf3192cd74820388d1f4afed049a9cf8",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/vlm_staging/sample_20.jsonl",
+      "source_blob": "1bc87d44371b30eec6dfbadee690ff025bad1427",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/workflows/DATASET_CARD.md",
+      "source_blob": "11588c8b54a5928d914542deef81afdfa9e132a6",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/workflows/manifest.json",
+      "source_blob": "e741ed7ac11e026b6a1eeb33e8a988c4040bcab6",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "out/workflows/sample_20.jsonl",
+      "source_blob": "ac29be002d8edc7b117682deec7e012f623c47e9",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "src/model_training/service/training_service.py",
+      "source_blob": "c556373f9072265abec54f18f9203f78a026a8c6",
+      "integration_blob": "f333c1e91fb90ba1c91b60561e04a1cd7aefc63c",
+      "disposition": "review-adaptation",
+      "reason": "Path exists with different bytes. Compare semantic changes and current main before integration."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "tests/generators/test_base_eval.py",
+      "source_blob": "56b8232eabe9be3c52fef7221441d735a85bd15c",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "tests/generators/test_base_infer.py",
+      "source_blob": "e60c3216efe4bd760512e89e8037e45e7b1b3dbb",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "tests/generators/test_generators.py",
+      "source_blob": "41c4eaa62eb1dbf130ebb888c4fbd0b2bae599b7",
+      "integration_blob": "831f22bf75fd9afd2e07a1950a258cf5b3ac3ca1",
+      "disposition": "review-adaptation",
+      "reason": "Path exists with different bytes. Compare semantic changes and current main before integration."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "tests/generators/test_gold_gate_bypass.py",
+      "source_blob": "88bb44f22262016b3e90c751282a87c06e7c373f",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "tests/generators/test_hold_enforcement.py",
+      "source_blob": "58e0cbf6f6be7f6109b722086e1ada96a45769f7",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "tests/generators/test_support_escalation_hold.py",
+      "source_blob": "c528c686ff073daa7bd68ed1cb53df3cf3b123d0",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "trial/20261230/INVENTORY.csv",
+      "source_blob": "a11f0b8e9cc09d1578978cce1d6add4f0964dceb",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "trial/20261230/MORNING_BRIEF.md",
+      "source_blob": "de5e56ec1d768cca7073ceb0c266965a2ef8fd07",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "trial/20261230/PREFLIGHT.md",
+      "source_blob": "b6ba852ed819b89497c7777174a20b47385384b0",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "trial/20261230/PROGRESS.md",
+      "source_blob": "8aa4614751cdb0b6fbcff5c5a056111284eac9c9",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "trial/20261230/QUALITY_REPORT.md",
+      "source_blob": "344c6b1c40fd5c2ff11856b9652ed996a1b5ee1f",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "trial/20261230/REVIEW.md",
+      "source_blob": "e2b950aacd234a0873f745bde49eba3f10e74c20",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "trial/20261230/audit_summary.json",
+      "source_blob": "9e753407094812cb7ff4551c37e4844f9dc46b49",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "trial/20261230/offline_plans.json",
+      "source_blob": "aa3b9c6619f9555b9fba8a40885ff68c9482283a",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "trial/20261230/preflight.json",
+      "source_blob": "6b1be24e79676e2a1d9509437c2b78ec3e22a97e",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "trial/20261230/quality_report.json",
+      "source_blob": "c1b5cb80e515317638ea1444fd08866026ed39ca",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/data-run-20261230",
+      "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
+      "path": "trial/20261230/queue.json",
+      "source_blob": "7198db5d31116c89d5f02dc0a9864711bdbb0e94",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/JOB_CANDIDATES.md",
+      "source_blob": "8d8b13b8c4ef2062ef587cc1b325b45c1cf99025",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/candidates.json",
+      "source_blob": "73e7275a751a266107fc784d425fff4d44f44dab",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/dataset-cards/charts-vlm-png.md",
+      "source_blob": "8dfbc4e8737e2c4c7908fc2e0617051f92afa2de",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/dataset-cards/html-xml-feeds.md",
+      "source_blob": "e91cff8e7d6f25266253f967aeec6b4d19987b99",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/dataset-cards/image-vlm-staging.md",
+      "source_blob": "64783d02db397b28807c562f321ea58f771ab29c",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/dataset-cards/json-PENDING.md",
+      "source_blob": "bc0fb2fa3a4c97399f529bb63ed273c8e2a3842d",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/dataset-cards/kestrel_reconcile.md",
+      "source_blob": "7cac811d3e66e726dd804aa5aaf039ddec788af2",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/dataset-cards/lecture_advisor-text.md",
+      "source_blob": "86c7d0b0d9101489c7ce1a67411a712a6812afb4",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/dataset-cards/md-business-docs.md",
+      "source_blob": "0e0b902806221f6ca92152c15d89c4ce92d593e4",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/dataset-cards/md-contracts-clauses.md",
+      "source_blob": "fab825923a9340631dec559f0442f7fa5dcdaa71",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/dataset-cards/pdf-bank-statements.md",
+      "source_blob": "8c1d21346bbd6711ded21c3c6b83411d9cdb53db",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/dataset-cards/pdf-insurance-claims.md",
+      "source_blob": "1c4c18c58c89be4dd8e71137dc52ba1cd6f00e92",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/dataset-cards/pdf-invoices.md",
+      "source_blob": "587da3aafb64e8303e222825fe3a174b07dd9de9",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/dataset-cards/pdf-medical-billing.md",
+      "source_blob": "22bc2c15942633b5a9ef4a4cbad22ebb492f1d93",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/dataset-cards/pdf-payroll-stubs.md",
+      "source_blob": "e27ad34109d5cb20076b27621936d14c0e4761d3",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/dataset-cards/pdf-purchase-orders.md",
+      "source_blob": "1a0d9e148244604b539bdeddd9ca55ba8413813d",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/dataset-cards/pdf-quarterly-reports.md",
+      "source_blob": "729ecfaaee566cc080b70e91f57339ab6e71914a",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/dataset-cards/pdf-shipping-manifests.md",
+      "source_blob": "825148f08ecd7a4c70a638c78e5ca8613824eed1",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/dataset-cards/support-escalation.md",
+      "source_blob": "1e409eb53ae4778abb038852cbb47d3e0980b5f3",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/dataset-cards/table-messy-tables.md",
+      "source_blob": "7604c4ab6a5faf5fbeb7f4fb71f0e1d43bc1c937",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/dataset-cards/vespera_doc_to_json.md",
+      "source_blob": "c9c1b822011d90e5ff83b107554cd55017ec6d58",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/dataset-cards/vespera_support.md",
+      "source_blob": "1de887da95c5056d1965016c62dbf2524e036f27",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/dataset-cards/vespera_tools.md",
+      "source_blob": "cd6f91586d72052cd7356ff1cfc2252330c7610b",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/dataset-cards/workflows-multistep.md",
+      "source_blob": "82754d7cf24476865ece7284aa2c042da99eebe6",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/handoff-to-MadiPeni.md",
+      "source_blob": "c5713461e1fcf2ff4bfdaafeb39f6c8e9c4d7a82",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/review-cards/P1.md",
+      "source_blob": "409f7422cd4e697c8ffc73556cac595180a195f9",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/runbooks/C1-support-llama3b-quick-newdata.md",
+      "source_blob": "b0e6dc6fdf39e88f8cebeb895a1b2682ffa7b318",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/runbooks/G1-vespera-support-qwen3-8b.md",
+      "source_blob": "1d6369b692ea985b90ecb829af785f2d01025fa9",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/runbooks/G6-vespera-support-qwen3-4b.md",
+      "source_blob": "157aadd2e23818eec694422371a6c991d0f1e0ef",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/runbooks/P1-vespera-support-private-policy-llama3b.md",
+      "source_blob": "76f7342eea09d903bd2c94f3874e0c6b82aa0719",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/runbooks/P2-vespera-doc-private-schema-qwen06b.md",
+      "source_blob": "fc898071680e1f7dbf5bf9357b9167ae86811104",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/runbooks/P3-kestrel-reconcile-house-rules-mistral.md",
+      "source_blob": "ddf3880f5cdb02dba6dcf3e2494887ebe82209d1",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/runbooks/P4-vespera-tools-private-catalog-nemotron4b.md",
+      "source_blob": "5f1d169b8547615ba9d4aee4cea28e1cf10f9840",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/runbooks/README.md",
+      "source_blob": "f1e5b2136a56f702a8abe02efb10d73f2a95bfd8",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/scoring/decide_trio.py",
+      "source_blob": "55305708d3d77b174289e218c1aaed8ece5e6c57",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/scoring/score_challenge.py",
+      "source_blob": "716bcc59edf4d17185d2c912f5c386ea33e2bcf3",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/scoring/test_decide_trio.py",
+      "source_blob": "90c5f1c70fa78ea8c25e04327a528aca0f85ef85",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/scoring/test_scoring.py",
+      "source_blob": "0bcb6b42f5376b64b25fa183e4e8b5cf9fc59c6d",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/stretch/GO_NO_GO_MEMO_TEMPLATE.md",
+      "source_blob": "a27177d229daa525b8f2869f77f1ed8564133deb",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/stretch/pass_line_sensitivity.md",
+      "source_blob": "697fb203388868afdba3390ea3c99a5571d0b08d",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/jobs-20261230",
+      "source_commit": "687daa41bd04ae808d13df127f2ccf176b1713d3",
+      "path": "trial/20261230/jobs/stretch/value_ledger_draft.json",
+      "source_blob": "a2e87cdd299c2a8011e3e70366e8a4de9aa0c4e1",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/models-growth-20261230",
+      "source_commit": "3e0d2d043f207dffe96b555e5694d574f1478285",
+      "path": "catalog/models/muse-glimmer.yaml",
+      "source_blob": "fe3c51847ef3cdeb57438b9ec9fc879af1fcab6a",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/models-growth-20261230",
+      "source_commit": "3e0d2d043f207dffe96b555e5694d574f1478285",
+      "path": "catalog/models/qwen25-coder-7b.yaml",
+      "source_blob": "22294ee5bd8e731cde76d9cf877be266aa528611",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/models-growth-20261230",
+      "source_commit": "3e0d2d043f207dffe96b555e5694d574f1478285",
+      "path": "catalog/models/qwen3-14b.yaml",
+      "source_blob": "40f6f463d71bc80008f655ce6c39afcae7958ab0",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/models-growth-20261230",
+      "source_commit": "3e0d2d043f207dffe96b555e5694d574f1478285",
+      "path": "catalog/models/qwen3-4b.yaml",
+      "source_blob": "d24acb120dab7464edcccaadf558da669aa9f6a9",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/models-growth-20261230",
+      "source_commit": "3e0d2d043f207dffe96b555e5694d574f1478285",
+      "path": "catalog/models/qwen3-8b.yaml",
+      "source_blob": "0aa05cf35a741ea2bc69dc8b2fdd9fce187cbe79",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/models-growth-20261230",
+      "source_commit": "3e0d2d043f207dffe96b555e5694d574f1478285",
+      "path": "proposals/FELDY_CANDIDATES.md",
+      "source_blob": "6f95eaebb9fda0bd77d823b169ac1650fb845e3c",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/models-growth-20261230",
+      "source_commit": "3e0d2d043f207dffe96b555e5694d574f1478285",
+      "path": "proposals/GOLD_ANCHOR_DATASETS.md",
+      "source_blob": "2bd5b0fb77cc46e763ad5500a29850720596ac28",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/models-growth-20261230",
+      "source_commit": "3e0d2d043f207dffe96b555e5694d574f1478285",
+      "path": "proposals/GOLD_GATE_MODEL_MAP.md",
+      "source_blob": "75dab27ff2e1cb68dc045770504fa02bd57937f2",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/models-growth-20261230",
+      "source_commit": "3e0d2d043f207dffe96b555e5694d574f1478285",
+      "path": "proposals/MODEL_SCOUT.md",
+      "source_blob": "df3527a69cc9b71f260d95be1afc9356ab4978b0",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/models-growth-20261230",
+      "source_commit": "3e0d2d043f207dffe96b555e5694d574f1478285",
+      "path": "proposals/STRETCH_VLM_QLORA_WATCHLIST.md",
+      "source_blob": "c3275f406dfd0c780c09d0ba37f13fe08d6be62e",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/models-growth-20261230",
+      "source_commit": "3e0d2d043f207dffe96b555e5694d574f1478285",
+      "path": "proposals/doc-to-json-pdf.md",
+      "source_blob": "b7e2ad8e57afa53246b93dd25c1d98b47fb73df8",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/models-growth-20261230",
+      "source_commit": "3e0d2d043f207dffe96b555e5694d574f1478285",
+      "path": "proposals/internal-sdk-code.md",
+      "source_blob": "f7d632b55e9cef11568c38e3f27cb9743113f101",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/models-growth-20261230",
+      "source_commit": "3e0d2d043f207dffe96b555e5694d574f1478285",
+      "path": "proposals/multi-step-workflow-agent.md",
+      "source_blob": "2ba0b16ae63a923971aeb7ec28695b8b9c882180",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/models-growth-20261230",
+      "source_commit": "3e0d2d043f207dffe96b555e5694d574f1478285",
+      "path": "proposals/muse-glimmer-base-eval.md",
+      "source_blob": "e5b4d7f7fbac7bd945eca637cc929fe3f5c432c3",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/models-growth-20261230",
+      "source_commit": "3e0d2d043f207dffe96b555e5694d574f1478285",
+      "path": "proposals/page-image-vlm-extraction.md",
+      "source_blob": "fff3415161dc29c1197a72f565c304a426580f08",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/models-growth-20261230",
+      "source_commit": "3e0d2d043f207dffe96b555e5694d574f1478285",
+      "path": "proposals/private-policy-support.md",
+      "source_blob": "c06990f5289d7333dcba15bafe6eff51702713f9",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/roadmap-20261230",
+      "source_commit": "bbc33db7c94b5acdf985de3e9e9da2221f1cef34",
+      "path": "roadmap/ROADMAP.md",
+      "source_blob": "ce6e54c65f61956ae4f93176b17d88f9fe3c17d8",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    },
+    {
+      "branch": "origin/bots/vlm-support-20261230",
+      "source_commit": "9b23cf3b25175818b141e07a8f79e7c7339e1ead",
+      "path": "src/model_training/backends/hf_jobs.py",
+      "source_blob": "ab87eebd8dadf584f27db804dfa1fb1a9699d657",
+      "integration_blob": "38a52847830d79823f187162e42ab5a4e7793712",
+      "disposition": "review-adaptation",
+      "reason": "Path exists with different bytes. Compare semantic changes and current main before integration."
+    },
+    {
+      "branch": "origin/bots/vlm-support-20261230",
+      "source_commit": "9b23cf3b25175818b141e07a8f79e7c7339e1ead",
+      "path": "src/model_training/backends/local.py",
+      "source_blob": "615ba411693edf54257f57fefa460cf28ee1f495",
+      "integration_blob": "ce5170a58abe811d9ce54bc59468297b67353103",
+      "disposition": "review-adaptation",
+      "reason": "Path exists with different bytes. Compare semantic changes and current main before integration."
+    },
+    {
+      "branch": "origin/bots/vlm-support-20261230",
+      "source_commit": "9b23cf3b25175818b141e07a8f79e7c7339e1ead",
+      "path": "src/model_training/backends/workers/peft_worker.py",
+      "source_blob": "a0ec52de1ee85abf373760bfacb5d75d1851b2ea",
+      "integration_blob": "b67f34185a55c0c9cc25ab4d7f7a599c15ddb7a3",
+      "disposition": "review-adaptation",
+      "reason": "Path exists with different bytes. Compare semantic changes and current main before integration."
+    },
+    {
+      "branch": "origin/bots/vlm-support-20261230",
+      "source_commit": "9b23cf3b25175818b141e07a8f79e7c7339e1ead",
+      "path": "src/model_training/catalog.py",
+      "source_blob": "399105995cc4ae6c5326759f74244b2618078347",
+      "integration_blob": "d95b3c0beeadec9a888bc395c5a8bd84fcaeca75",
+      "disposition": "review-adaptation",
+      "reason": "Path exists with different bytes. Compare semantic changes and current main before integration."
+    },
+    {
+      "branch": "origin/bots/vlm-support-20261230",
+      "source_commit": "9b23cf3b25175818b141e07a8f79e7c7339e1ead",
+      "path": "src/model_training/cli/finetune/warmstart.py",
+      "source_blob": "5e11b4f28d5fb1e4e9365e799ab5f430453946f8",
+      "integration_blob": "e279fb9a2e01bed870f5c458bfdd3c24c3723ba8",
+      "disposition": "review-adaptation",
+      "reason": "Path exists with different bytes. Compare semantic changes and current main before integration."
+    },
+    {
+      "branch": "origin/bots/vlm-support-20261230",
+      "source_commit": "9b23cf3b25175818b141e07a8f79e7c7339e1ead",
+      "path": "src/model_training/service/training_service.py",
+      "source_blob": "e29562a3bb705925334361a4ce4ac21149dbcc38",
+      "integration_blob": "f333c1e91fb90ba1c91b60561e04a1cd7aefc63c",
+      "disposition": "review-adaptation",
+      "reason": "Path exists with different bytes. Compare semantic changes and current main before integration."
+    },
+    {
+      "branch": "origin/bots/vlm-support-20261230",
+      "source_commit": "9b23cf3b25175818b141e07a8f79e7c7339e1ead",
+      "path": "tests/test_vlm_support.py",
+      "source_blob": "acb07b81459d4b605d9dc0613e7895fd91c38c4c",
+      "integration_blob": null,
+      "disposition": "pending-review",
+      "reason": "Not present in integration HEAD. Review for adaptation, historical archive, or exclusion."
+    }
+  ]
+}

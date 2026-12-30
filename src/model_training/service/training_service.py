@@ -421,6 +421,9 @@ class TrainingService:
         if not val.valid:
             raise ValueError("Dataset validation failed: " + "; ".join(val.errors))
 
+        from model_training.service.held_snapshots import refuse_held_snapshot
+
+        refuse_held_snapshot(val.data_sha256, None if rows_override is not None else val.dataset)
         quote = self.provider.quote(
             api,
             params["flavor"],

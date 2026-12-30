@@ -202,6 +202,8 @@ def examples(svc, record, outcome, limit):
     generated = evidence["replay"]["outputs"]
     selected = approved["prompts"][evidence["selection"]["selected"]]
     matches = []
+    if not evidence.get("flags"):
+        raise ValueError("Per-case functional results are unavailable for this verification.")
     for row in adapter.locked_rows(prepared):
         key = row["id"]
         before, after = evidence["flags"][key]

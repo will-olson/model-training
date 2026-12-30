@@ -3,6 +3,8 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 uv sync --locked --extra dev
 .venv/bin/python -m pytest -q
+.venv/bin/python -m pytest -q generators/audit_independent/test_api_and_gold.py generators/audit_independent/test_baselines.py generators/audit_independent/test_retrieval_determinism.py
+.venv/bin/python -m generators.audit_independent.spec_pins > /dev/null
 .venv/bin/python codex/scripts/schemas.py --check
 node --input-type=module --check < src/model_training/web/app.js
 node --input-type=module --check < src/model_training/web/quick.js

@@ -71,7 +71,10 @@ def verification(v):
     say(
         f"95% grouped interval   {100 * v['interval'][0]:+.1f} to {100 * v['interval'][1]:+.1f} pp"
     )
-    say(f"{v['improved']} improved · {v['regressed']} regressed")
+    if v.get("improved") is None or v.get("regressed") is None:
+        say("Per-case functional results unavailable")
+    else:
+        say(f"{v['improved']} improved · {v['regressed']} regressed")
     groups = v["groups"]
     if isinstance(groups, dict):
         groups = [dict(name=k, **val) for k, val in groups.items()]
