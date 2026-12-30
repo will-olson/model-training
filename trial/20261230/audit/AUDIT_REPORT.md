@@ -1,4 +1,79 @@
-## Re-audit 1a619c8 (`N5 | KR1.3`)
+## Re-audit 820a144 (`N5 | KR1.3`)
+
+**Target:** `820a1447f4c18b4c6d63230a8195613a5ef4d979` (parent `c73ef656306f3e2036f238942418a28e71676e65`), audited in a separate clean export. Compared with the previous audit at `1a619c8`.
+
+**P1 verdict: SHIP-OK for Q1 alone**, using `/workspace/mt-jobs/pinned-fa7bfa0`. Its four Q1 files are byte-identical to the current data, and QUEUE-002 is resolved. Before launch, correct the stale snapshot metadata so the record matches Feldy's `fa7bfa0` pin. This does not authorize a paid run; William's GO is still required.
+
+**Full run: DO NOT SHIP.** All seven previously blocked families still yield 100% to simple prompt-only reconstruction. Q2–Q5, previously HOLD, are now READY.
+
+### Per-family pass/fail
+
+| Family | Changed since `1a619c8` | Strict gate | Previous wording-normalized baseline | Fresh reconstructed baseline | Exact retrieval (`--exact`) | Label agreement, challenge | Locked/eval leakage: exact prompt / pair / near-dup | Queue / manifest | Audit verdict |
+|---|---|---|---:|---:|---:|---:|---|---|---|
+| `kestrel_reconcile` | challenge, anchors, samples | PASS | 0/300 | **300/300 = 100%** | 0/300 | 300/300 | 0 / 0 / 0 | Q4 READY / eligible_pending_reaudit | **FAIL — BLOCKER-002; not held** |
+| `vespera_doc_to_json` | challenge, anchors, samples | PASS | 0/300 | **300/300 = 100%** | 0/300 | 300/300 | 0 / 0 / 0 | Q2 READY / eligible_pending_reaudit | **FAIL — BLOCKER-003; not held** |
+| `vespera_tools` | challenge, anchors, samples | PASS | 150/300 = 50% | **300/300 = 100%** | 103/300 = 34.33% | 300/300 | 0 / 0 / 0 | Q3 READY / eligible_pending_reaudit | **FAIL — BLOCKER-004; not held** |
+| `purchase_orders` | challenge, anchors | PASS | 0/60 | **60/60 = 100%** | 0/60 | 60/60 | 0 / 0 / 0 | not queued / eligible_pending_reaudit | **FAIL — NEW-B; not held** |
+| `payroll_stubs` | challenge, anchors | PASS | 0/60 | **60/60 = 100%** | 0/60 | 60/60 | 0 / 0 / 0 | not queued / eligible_pending_reaudit | **FAIL — NEW-B; not held** |
+| `insurance_claims` | challenge, anchors | PASS | 0/60 | **60/60 = 100%** | 0/60 | 60/60 | 0 / 0 / 0 | Q5 READY / eligible_pending_reaudit | **FAIL — NEW-B; not held** |
+| `medical_billing` | challenge, anchors | PASS | 0/60 | **60/60 = 100%** | 0/60 | 60/60 | 0 / 0 / 0 | not queued / eligible_pending_reaudit | **FAIL — NEW-B; not held** |
+| `vespera_support` | no | PASS | — | — | previous result | previous result | previous result | Q1 READY | **PASS — SHIP-OK for P1 alone** |
+| `support_escalation` | no | PASS | — | — | previous result | previous result | previous result | not queued | **PASS — eligible independently** |
+| `shipping_manifests` | no | PASS | — | — | previous result | previous result | previous result | not queued | **PASS — eligible independently** |
+| `reconciliation_messy` | no | PASS | — | — | previous result | previous result | previous result | not queued | **PASS — eligible independently** |
+| `tool_router` | no | PASS | — | — | previous result | previous result | previous result | not queued | **PASS — eligible independently** |
+| `lecture_advisor` | no | PASS | — | — | previous result | previous result | previous result | not queued | **PASS — eligible independently** |
+| `api_snippets` | no | PASS | — | — | previous result | previous result | previous result | not queued | **PASS — eligible independently** |
+| `sql_challenge` | no | PASS | — | — | previous result | previous result | previous result | not queued | **PASS — eligible independently** |
+| `mm_invoices` | no | PASS | — | — | previous result | previous result | previous result | not queued | **PASS — eligible independently** |
+| `mm_bank_statements` | no | PASS | — | — | previous result | previous result | previous result | not queued | **PASS — eligible independently** |
+| `mm_contracts_clauses` | no | PASS | — | — | previous result | previous result | previous result | not queued | **PASS — eligible independently** |
+| `mm_quarterly_reports` | no | PASS | — | — | previous result | previous result | previous result | not queued | **PASS — eligible independently** |
+| `mm_messy_tables` | no | PASS | — | — | previous result | previous result | previous result | not queued | **PASS — eligible independently** |
+
+The 13 unchanged families carry forward their previous independent results. Ten of them still have no registered strong baseline. Q6 remains HOLD because no vision recipe supports it. The >=70% strong-baseline bar remains in force.
+
+### Changed data and checks
+- Seven families changed: `kestrel_reconcile`, `vespera_doc_to_json`, `vespera_tools`, `purchase_orders`, `payroll_stubs`, `insurance_claims`, and `medical_billing`. Only evaluation data changed: challenge, `gold_anchor_60`, and the 20-row samples of the first three families. Training data is unchanged in every family.
+- Changed challenge prompts: 300/300 kestrel, 300/300 doc-to-json, 200/300 tools, and 60/60 for each document family. All IDs and targets remain the same. Every anchor changed its prompt except 20/60 tools anchors; no anchor target changed.
+- `c73ef65` made the substantive changes. `820a144` only updated snapshot metadata, correcting the previous record of `fa7bfa0` to `c73ef65`.
+- Fresh normalization in `generators/audit_independent/reconstructed_baselines.py`: read the text after Kestrel `Advice:`; remove superseded drafts from doc-to-json; map the new tools time phrases and remove the negated refusal phrase; calculate missing document totals from line items, deductions, deductibles, and caps. It uses prompts only; targets are used only for scoring. The same fresh baseline scores **100% on all 60 anchors in each family**.
+- Label re-derivation agrees on every checked row: 1,800 train_eval + 300 challenge + 60 anchors for each of kestrel, doc-to-json, and tools, using the independent checker API. Each document family agrees on 540 train_eval + 60 challenge + 60 anchors, using prompt-only extraction and arithmetic. For the four document families, this extraction is the same script used for the fresh baseline.
+- Leakage: **0 exact prompts, 0 exact prompt-target pairs, 0 near duplicates, and 0 near-duplicate warnings** across those 9,120 rows and the three changed 20-row samples. Near duplicates are word 5-gram Jaccard >= 0.70. All 63 indexed locked/eval source files, including 15 locked files, are identical to the target export.
+- Reproduce: `cd /workspace/mt-audit && python3 generators/audit_independent/surface_baselines.py <out-directory>` and `python3 generators/audit_independent/reconstructed_baselines.py <out-directory>`.
+
+### QUEUE-002 — RESOLVED for offline planning
+| Requirement | Result | Evidence |
+|---|---|---|
+| Policy included or referenced | **PASS** | Q1–Q4 reference existing policy YAML files with matching SHA-256 hashes. Q5 embeds a short insurance extraction contract in its rendered prompts. Every rendered prompt contains the policy and original prompt; rendered rows contain only `id` and `prompt`. |
+| Unknown tasks and models rejected | **PASS** | Both exit 2. |
+| Empty or malformed datasets rejected | **PASS** | Empty, malformed JSON, non-object row, missing fields, missing file, and training data each exit 2. |
+| Distinct output paths | **PASS** | Q1–Q5 in both modes use **10 distinct paths**. |
+| Round trip and idempotency | **PASS** | All ten repeated plans were identical. Zero-shot fake predictions scored 100%; each policy-mode file had one wrong prediction, and `base_eval` scored exactly one fewer. Nine planner and scorer tests passed. |
+
+Remaining non-blocking limitations: the planner is offline-only and does not submit inference jobs; an executor still has to produce the predictions. Q5's insurance policy is a generic one-paragraph extraction contract rather than a full rule specification.
+
+### HOLD-ENFORCEMENT — OPEN, regressed
+| Requirement | Result | Evidence |
+|---|---|---|
+| Holds recorded in manifests | **FAIL** | All seven manifests say `eligibility: eligible_pending_reaudit`, based only on the local normalized baseline. |
+| `gold_gate` enforcement | **FAIL** | The strict gate passed **20/20**, exit 0. With synthetic HOLD/ineligible flags added to all seven manifests in the isolated export, it still passed **20/20**. |
+| Quality report enforcement | **FAIL** | Committed and regenerated `quality_report.json` and `QUALITY_REPORT.md` pass all seven, including when the synthetic holds were present. |
+| Training CLI enforcement | **FAIL** | `train jobs plan` exited 0 and produced plans for Q1–Q5, both as committed and with synthetic holds on manifests and Q2–Q5. Neither `gold_gate.py` nor `src/` changed since `1a619c8`. |
+| `purchase_orders`, `payroll_stubs`, `medical_billing` held | **FAIL** | All three are `eligible_pending_reaudit` and pass the gate. They are not in the queue. |
+
+Q2, Q3, Q4, and Q5 changed from HOLD to READY and their hold reasons were removed. Restore explicit holds for all seven families and make the gate, quality report, and training CLI reject held families.
+
+### Snapshot
+- Q1/P1 records `data_snapshot_commit: c73ef656306f3e2036f238942418a28e71676e65`, matching its manifest. This is a **different commit** from Feldy's `fa7bfa0` P1 pin.
+- All 20 queue hashes (quick, pilot, full, challenge for Q1–Q5) match the actual files, current manifests, and `c73ef65` manifests. All ten updated family manifests match `c73ef65`. `820a144` has the same data as `c73ef65`.
+- **Q1 content matches `fa7bfa0`:** all four files match `/workspace/mt-jobs/pinned-fa7bfa0`. Hashes: quick `be4649ca97e1`, pilot `493e5694b2cf`, full `705012c2e69d`, challenge `397584bc5f3b`. Q1's three training files differ from the `07caf56` fallback.
+- **Q2–Q5 content differs from `fa7bfa0`:** their challenge files changed. Their training files are unchanged.
+- Every queue entry still records `pinned_p1_snapshot: 07caf565103c1d5e087868a58b2acdfff7ce0e6b`. Q1's status text also still describes `07caf56` as the P1 pin. Neither records Feldy's re-pin to `fa7bfa0`. Update these fields unless William overrides the pin.
+
+---
+
+## Historical: Re-audit 1a619c8 (`N5 | KR1.3`)
 
 **Target:** `1a619c8de7215eee56e7dba71a41f72113f58ea5` (parent `fa7bfa0`), audited in a separate export.
 **P1 verdict: DO NOT SHIP P1.** **Full run: DO NOT SHIP.**
