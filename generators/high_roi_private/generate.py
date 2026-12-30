@@ -88,7 +88,7 @@ def gen_vespera_support(seed: int, out_dir: Path) -> dict:
         "selection": {"NONE": "default SLA", "SOC2": "Type-II compliance", "HIPAA": "PHI medical BAA", "PCI": "PCI-DSS merchant"},
         "challenge": {"NONE": "general commercial", "SOC2": "SOC2 Type 2", "HIPAA": "covered healthcare PHI", "PCI": "card-processing PCI"},
     }
-    splits = [("train", 2000, "train"), ("selection", 200, "eval"), ("challenge", 300, "eval")]
+    splits = [("train", 4000, "train"), ("selection", 400, "eval"), ("challenge", 500, "eval")]
     prefixes = ["STD-", "PRO-", "VIP-", "FED-"]
     overlays = ["NONE", "SOC2", "HIPAA", "PCI"]
 
@@ -138,7 +138,9 @@ def gen_vespera_support(seed: int, out_dir: Path) -> dict:
     qm = [r for r in te if r["split"] == "train"][:64] + [r for r in te if r["split"] == "eval"][:32]
     f_te = write_jsonl(out_dir / "train_eval.jsonl", te)
     f_ch = write_jsonl(out_dir / "challenge.jsonl", ch)
+    pm = [r for r in te if r["split"] == "train"][:1200] + [r for r in te if r["split"] == "eval"][:160]
     f_qm = write_jsonl(out_dir / "quick_matched.jsonl", qm)
+    f_pm = write_jsonl(out_dir / "pilot_matched.jsonl", pm)
     f_sp = write_jsonl(out_dir / "sample_20.jsonl", te[:10] + ch[:10])
     base_res = support_priority_rule(ch)
     _write_card(
@@ -147,8 +149,8 @@ def gen_vespera_support(seed: int, out_dir: Path) -> dict:
         f"support_priority_rule accuracy on 300-row challenge = {base_res['accuracy']:.1%} ({base_res['correct']}/{base_res['n']}); headroom = {max(0.0, 0.95 - base_res['accuracy']):.1%}.",
         {"train": sum(1 for r in te if r["split"] == "train"), "selection": sum(1 for r in te if r["split"] == "eval"), "challenge": len(ch)},
     )
-    write_manifest(out_dir, task="vespera_support", master_seed=seed, scale="2000_200_300_v2", contract_source="v1.3.1-support-escalation", provisional=False,
-                   files={"train_eval": f_te, "challenge": f_ch, "quick_matched": f_qm, "sample_20": f_sp},
+    write_manifest(out_dir, task="vespera_support", master_seed=seed, scale="4000_400_500_v3", contract_source="v1.3.1-support-escalation", provisional=False,
+                   files={"train_eval": f_te, "challenge": f_ch, "quick_matched": f_qm, "pilot_matched": f_pm, "sample_20": f_sp},
                    counts={"train": sum(1 for r in te if r["split"] == "train"), "selection": sum(1 for r in te if r["split"] == "eval"), "challenge": len(ch)},
                    family_counts={"train": 48, "selection": 48, "challenge": 48},
                    extra={"rule_spec": "generators/rule_specs/support_policy_v2.yaml", "rule_baseline_challenge": base_res, "blocker_001_fixed": True})
@@ -156,7 +158,7 @@ def gen_vespera_support(seed: int, out_dir: Path) -> dict:
 
 
 def gen_vespera_tools(seed: int, out_dir: Path) -> dict:
-    splits = [("train", 2000, "train"), ("selection", 200, "eval"), ("challenge", 300, "eval")]
+    splits = [("train", 4000, "train"), ("selection", 400, "eval"), ("challenge", 500, "eval")]
     te, ch = [], []
     seen: set[str] = set()
     modes = ("us_read", "eu_read", "hot_audit", "cold_audit", "clarify_id", "refuse_write")
@@ -216,7 +218,9 @@ def gen_vespera_tools(seed: int, out_dir: Path) -> dict:
     qm = [r for r in te if r["split"] == "train"][:64] + [r for r in te if r["split"] == "eval"][:32]
     f_te = write_jsonl(out_dir / "train_eval.jsonl", te)
     f_ch = write_jsonl(out_dir / "challenge.jsonl", ch)
+    pm = [r for r in te if r["split"] == "train"][:1200] + [r for r in te if r["split"] == "eval"][:160]
     f_qm = write_jsonl(out_dir / "quick_matched.jsonl", qm)
+    f_pm = write_jsonl(out_dir / "pilot_matched.jsonl", pm)
     f_sp = write_jsonl(out_dir / "sample_20.jsonl", te[:10] + ch[:10])
     _write_card(
         out_dir, "Vespera Private Tool Catalog v2.0", "generators/rule_specs/private_tool_catalog_v2.yaml",
@@ -224,8 +228,8 @@ def gen_vespera_tools(seed: int, out_dir: Path) -> dict:
         "Zero-shot base model without tool catalog = ~0% exact tool-name accuracy (names are private/fictional).",
         {"train": sum(1 for r in te if r["split"] == "train"), "selection": sum(1 for r in te if r["split"] == "eval"), "challenge": len(ch)},
     )
-    write_manifest(out_dir, task="vespera_tools", master_seed=seed, scale="2000_200_300", contract_source="v1.3.1-tool-router", provisional=False,
-                   files={"train_eval": f_te, "challenge": f_ch, "quick_matched": f_qm, "sample_20": f_sp},
+    write_manifest(out_dir, task="vespera_tools", master_seed=seed, scale="4000_400_500_v3", contract_source="v1.3.1-tool-router", provisional=False,
+                   files={"train_eval": f_te, "challenge": f_ch, "quick_matched": f_qm, "pilot_matched": f_pm, "sample_20": f_sp},
                    counts={"train": sum(1 for r in te if r["split"] == "train"), "selection": sum(1 for r in te if r["split"] == "eval"), "challenge": len(ch)},
                    family_counts={"train": 18, "selection": 18, "challenge": 18},
                    extra={"rule_spec": "generators/rule_specs/private_tool_catalog_v2.yaml"})
@@ -233,7 +237,7 @@ def gen_vespera_tools(seed: int, out_dir: Path) -> dict:
 
 
 def gen_vespera_doc_to_json(seed: int, out_dir: Path) -> dict:
-    splits = [("train", 1500, "train"), ("selection", 150, "eval"), ("challenge", 200, "eval")]
+    splits = [("train", 4000, "train"), ("selection", 400, "eval"), ("challenge", 500, "eval")]
     cc_map = {"North_America": ("CC-NA-01", 0), "EMEA": ("CC-EU-02", 500), "APAC": ("CC-AP-03", 1000), "LATAM": ("CC-LA-04", 1500)}
     def fy_q(month: int) -> str:
         if month in (2, 3, 4): return "FY_Q1"
@@ -282,7 +286,9 @@ def gen_vespera_doc_to_json(seed: int, out_dir: Path) -> dict:
     qm = [r for r in te if r["split"] == "train"][:64] + [r for r in te if r["split"] == "eval"][:32]
     f_te = write_jsonl(out_dir / "train_eval.jsonl", te)
     f_ch = write_jsonl(out_dir / "challenge.jsonl", ch)
+    pm = [r for r in te if r["split"] == "train"][:1200] + [r for r in te if r["split"] == "eval"][:160]
     f_qm = write_jsonl(out_dir / "quick_matched.jsonl", qm)
+    f_pm = write_jsonl(out_dir / "pilot_matched.jsonl", pm)
     f_sp = write_jsonl(out_dir / "sample_20.jsonl", te[:10] + ch[:10])
     _write_card(
         out_dir, "Vespera ERP Proprietary Doc-to-JSON v2.0", "generators/rule_specs/doc_schema_v2.yaml",
@@ -290,8 +296,8 @@ def gen_vespera_doc_to_json(seed: int, out_dir: Path) -> dict:
         "Zero-shot base model fails on fiscal_quarter (~75% wrong) and cost_center/withholding (~100% wrong without schema prompt).",
         {"train": sum(1 for r in te if r["split"] == "train"), "selection": sum(1 for r in te if r["split"] == "eval"), "challenge": len(ch)},
     )
-    write_manifest(out_dir, task="vespera_doc_to_json", master_seed=seed, scale="1500_150_200", contract_source="v1.3.1-doc-to-json", provisional=False,
-                   files={"train_eval": f_te, "challenge": f_ch, "quick_matched": f_qm, "sample_20": f_sp},
+    write_manifest(out_dir, task="vespera_doc_to_json", master_seed=seed, scale="4000_400_500_v3", contract_source="v1.3.1-doc-to-json", provisional=False,
+                   files={"train_eval": f_te, "challenge": f_ch, "quick_matched": f_qm, "pilot_matched": f_pm, "sample_20": f_sp},
                    counts={"train": sum(1 for r in te if r["split"] == "train"), "selection": sum(1 for r in te if r["split"] == "eval"), "challenge": len(ch)},
                    family_counts={"train": 16, "selection": 16, "challenge": 16},
                    extra={"rule_spec": "generators/rule_specs/doc_schema_v2.yaml"})
@@ -299,7 +305,7 @@ def gen_vespera_doc_to_json(seed: int, out_dir: Path) -> dict:
 
 
 def gen_kestrel_reconcile(seed: int, out_dir: Path) -> dict:
-    splits = [("train", 1500, "train"), ("selection", 150, "eval"), ("challenge", 200, "eval")]
+    splits = [("train", 4000, "train"), ("selection", 400, "eval"), ("challenge", 500, "eval")]
     te, ch = [], []
     seen: set[str] = set()
     cases = ("usd_tol_match", "vip_zero_tol_mismatch", "eur_sepa_tol_match", "gbp_zero_tol_mismatch", "swift_fee_review", "multi_inv_review")
@@ -357,7 +363,9 @@ def gen_kestrel_reconcile(seed: int, out_dir: Path) -> dict:
     qm = [r for r in te if r["split"] == "train"][:64] + [r for r in te if r["split"] == "eval"][:32]
     f_te = write_jsonl(out_dir / "train_eval.jsonl", te)
     f_ch = write_jsonl(out_dir / "challenge.jsonl", ch)
+    pm = [r for r in te if r["split"] == "train"][:1200] + [r for r in te if r["split"] == "eval"][:160]
     f_qm = write_jsonl(out_dir / "quick_matched.jsonl", qm)
+    f_pm = write_jsonl(out_dir / "pilot_matched.jsonl", pm)
     f_sp = write_jsonl(out_dir / "sample_20.jsonl", te[:10] + ch[:10])
     _write_card(
         out_dir, "Kestrel House-Rules Reconciliation v2.0", "generators/rule_specs/reconcile_house_rules_v2.yaml",
@@ -365,8 +373,8 @@ def gen_kestrel_reconcile(seed: int, out_dir: Path) -> dict:
         "Generic exact-match rules misclassify every USD/EUR tolerance auto-match AND every VIP/GBP zero-tolerance exception.",
         {"train": sum(1 for r in te if r["split"] == "train"), "selection": sum(1 for r in te if r["split"] == "eval"), "challenge": len(ch)},
     )
-    write_manifest(out_dir, task="kestrel_reconcile", master_seed=seed, scale="1500_150_200", contract_source="v1.3.1-reconciliation-messy", provisional=False,
-                   files={"train_eval": f_te, "challenge": f_ch, "quick_matched": f_qm, "sample_20": f_sp},
+    write_manifest(out_dir, task="kestrel_reconcile", master_seed=seed, scale="4000_400_500_v3", contract_source="v1.3.1-reconciliation-messy", provisional=False,
+                   files={"train_eval": f_te, "challenge": f_ch, "quick_matched": f_qm, "pilot_matched": f_pm, "sample_20": f_sp},
                    counts={"train": sum(1 for r in te if r["split"] == "train"), "selection": sum(1 for r in te if r["split"] == "eval"), "challenge": len(ch)},
                    family_counts={"train": 12, "selection": 12, "challenge": 12},
                    extra={"rule_spec": "generators/rule_specs/reconcile_house_rules_v2.yaml"})

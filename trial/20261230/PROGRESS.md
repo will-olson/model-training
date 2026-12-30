@@ -14,3 +14,10 @@
 - [x] **Stage 6: Paid-Job Queue & Offline Plans** — `trial/20261230/queue.json` with cheap Step-0 base-model eval FIRST, `uv run train jobs run --dataset ...`, `value.py` ledger fields, Ergo eval-only reference, serving economics estimates, and Feldy's candidates merged & credited.
 - [x] **Stage 7: Pytest Suite & Full Repo Regression Check** — Generator pytest suite 6/6 passed; full repo pytest verified.
 - [x] **Stage 8: Final Deliverables & Local Commit** — `MORNING_BRIEF.md`, `INVENTORY.csv`, `queue.json`, `REVIEW.md` committed on `bots/data-run-20261230` (Draft PR skipped due to `.github/workflows/verify.yml` `on: [push, pull_request]`).
+
+### 2026-12-30 05:03 PT — Milestone W3-1 & W3-2: High-ROI Pilot+ Scaling + Document Mountain (4,790 PDFs, 1,678 PNGs, 332 MB)
+- **Done:**
+  1. Scaled all 4 High-ROI private-knowledge packs to Pilot+ scale (4,000 train / 400 eval / 500 challenge each = 19,592 rows) + emitted quick_matched (64/32) and pilot_matched (1,200/160) subsets. All 4 pass train data validate and keep nn_ngram_3_retrieval well under 70% (vespera_support 6.60%, vespera_tools 33.53%, vespera_doc_to_json 0.00%, kestrel_reconcile 0.00%).
+  2. Built generators/multimodal/wave3_mountain.py and generated 3,600 new synthetic PDFs + 900 new PNGs across 5 new enterprise doc types (purchase_orders, payroll_stubs, 2-page insurance_claims, multi-page shipping_manifests with tables spanning pages, synthetic medical_billing EOBs) + out/vlm_staging/ (600 scanned-look rotated/noisy PNGs + 600 scanned PDFs + JSON targets + DATASET_CARD referencing MadiPeni MODEL_SCOUT.md).
+- **Files:** generators/high_roi_private/generate.py, generators/multimodal/wave3_mountain.py, out/high_roi_private/*/(manifest.json,DATASET_CARD.md,sample_20.jsonl), out/multimodal/(purchase_orders,payroll_stubs,insurance_claims,shipping_manifests,medical_billing)/(manifest.json,DATASET_CARD.md,sample_20.jsonl), out/vlm_staging/(manifest.json,DATASET_CARD.md,sample_20.jsonl).
+- **Validation:** 4/4 high_roi_private + 5/5 new multimodal doc-to-json datasets valid=True via uv run train data validate; out/ = 332M, 4,790 PDFs, 1,678 PNGs.

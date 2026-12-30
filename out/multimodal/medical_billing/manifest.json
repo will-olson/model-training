@@ -1,0 +1,17 @@
+{
+  "family": "multimodal/medical_billing",
+  "recipe": "doc-to-json",
+  "seed": 20261230,
+  "synthetic": true,
+  "pdf_count": 600,
+  "png_count": 60,
+  "counts": {
+    "train": 480,
+    "eval": 60,
+    "challenge": 60
+  },
+  "files": {
+    "train_eval": "/workspace/mt-run/out/multimodal/medical_billing/train_eval.jsonl",
+    "challenge": "/workspace/mt-run/out/multimodal/medical_billing/challenge.jsonl"
+  }
+}
