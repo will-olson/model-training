@@ -165,7 +165,7 @@ TASKS = (
         "",
         "",
         "Compare invoice ID, amount and currency in structured records. No money movement or ledger writes.",
-        "Extract invoice references, amounts in minor units, currency and evidence spans. Ambiguity requires review.",
+        'Return only JSON with decision (match, mismatch, insufficient) and fields. Compare invoice ID, amount and currency. For missing values list only missing fields.',
         evaluator="portfolio",
         offers=(
             ModelOffer("mistral", "quick", "mistral-reconciliation-quick", lab="Mistral 7B Instruct", default=True),

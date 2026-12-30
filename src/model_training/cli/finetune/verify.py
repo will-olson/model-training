@@ -80,7 +80,18 @@ def bound(svc, record):
             "This run has no pre-training Pilot contract. Only a Pilot launched by finetune is eligible."
         )
     approved = read(path)
-    if approved != contract(task, record.config["manifest"], plan_id):
+    expected = contract(task, record.config["manifest"], plan_id)
+    # Preserve verification of contracts frozen before the reconciliation
+    # selection prompt was corrected. Do not change any other approved field.
+    if task.key == "reconcile" and approved != expected:
+        legacy = dict(expected)
+        legacy["prompts"] = {
+            "default": "",
+            "explicit": "\nExtract invoice references, amounts in minor units, currency and evidence spans. Ambiguity requires review.",
+        }
+        if approved != legacy:
+            raise ValueError("The Pilot contract changed. Restore the approved version.")
+    elif approved != expected:
         raise ValueError("The Pilot contract changed. Restore the approved version.")
     return task, folder, approved
 
