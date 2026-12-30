@@ -165,3 +165,15 @@
   - All 4 candidates: 0 leaked sentences on challenge & anchors (against own train + P1 train), all 3 lookups < 70% on challenge & anchors, gold gate PASS (100% hidden-state agreement), AST v1-import check CLEAN.
   - Hold tests: 7/7 passed. Spec-lint: 9/9 passed. Pinned P1 files untouched.
   - READY = 0 until NZChiefy clears a rebuilt family.
+
+## 2026-12-30 08:02 PT — NZChiefy HARD fails on 6632f0e (READY = 0)
+
+- Code/data commit: `bd675cd`.
+- Base-venv gold_gate import fixed by removing the top-level hidden_agreement import. Hold tests 7/7. gold_gate --all --bar strict runs in the base venv.
+- Refund spec 1.1 declares not_received_late, changed_mind_repeat, and desk_finding_overrides_buyer. Prompt-plus-spec agreement on refund: train_eval 100%, challenge 100%, anchors 100%.
+- Access and insurance specs 1.1 declare output_mapping for priority, queue, sla_hours, and needs_human. Same for refund.
+- Independent agreement re-derives labels from the rendered prompt plus the spec, not hidden state. All three judgment families and vespera_support_v3: 100% on train_eval, challenge, and anchors.
+- Deleted vespera_support_v2 and excluded it from the gate registry and phrase audit.
+- v3 challenge covers all 11 classes.
+- Structural issue left open: a spec parser on the fixed templates scores 100% on the 3 judgment families. William is deciding. Not solved here.
+- READY = 0.

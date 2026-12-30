@@ -1,8 +1,8 @@
 # Morning Brief — William's review packet
 
-**Updated:** 2026-12-30 07:49 PT  
+**Updated:** 2026-12-30 08:02 PT  
 **Branch / PR:** `bots/data-run-20261230` — PR #1 https://github.com/will-olson/model-training/pull/1  
-**Data snapshot:** `93d58fe` (see `git log -1` for docs head)  
+**Data snapshot:** `bd675cd` (see `git log -1` for docs head)  
 **Paid jobs submitted:** 0. No merges. No force pushes.
 
 ## One-screen summary
@@ -113,3 +113,30 @@ Data milestone: `ced2c5b`.
 | `insurance_claim_triage` | 45.3% / 33.3% | 36.7% / 31.7% | 45.3% / 33.3% | **0 / 0** | 100.0% / 100.0% | **PASS (pending NZChiefy)** |
 
 Oracle (generator access) is expected to be high and does not block. Hold tests: 7/7 passed. Spec-lint: 9/9 passed.
+
+
+## NZChiefy audit of 6632f0e: gate, refund spec, independent agreement (`bd675cd`)
+
+**READY = 0. NO LAUNCHABLE JOBS.**
+
+**Pending William decision:** NZChiefy's audit of `6632f0e` (PR #2 @ `5ad2389`) found that a spec parser reading the fixed templates scores 100% on all 3 judgment families. That is a structural issue. William is deciding it. This run did not try to solve it. Until he rules, the strict bar applies, and these families stay not READY.
+
+Fixes in `bd675cd`:
+
+1. gold_gate.py no longer imports hidden_agreement (and therefore faker) at module load. Base venv import of generators.gold_gate succeeds. test_hold_enforcement: 7 passed. gold_gate --all --bar strict completes in the base venv.
+2. kestrel_refund_policy_v1.yaml is version 1.1 and now declares not_received_late (not_received + unfulfilled + days > 30 -> manual_review), changed_mind_repeat (changed_mind in window with prior_refunds >= 1 -> manual_review), and desk_finding_overrides_buyer. It also declares duplicate_late, defective_late, and changed_mind_late.
+3. The three judgment specs declare output_mapping from each decision to category, priority, queue, sla_hours, and needs_human.
+4. Label agreement is re-derived from the rendered prompt plus the spec by generators/audit_local/prompt_agreement.py. It does not read generator hidden state. Hidden-state agreement is no longer the gate.
+
+| Family | Prompt+spec train_eval | Prompt+spec challenge | Prompt+spec anchors |
+|---|---:|---:|---:|
+| kestrel_refund_adjudication | 1800/1800 = 100% | 300/300 = 100% | 60/60 = 100% |
+| vespera_access_approval | 1800/1800 = 100% | 300/300 = 100% | 60/60 = 100% |
+| insurance_claim_triage | 1800/1800 = 100% | 300/300 = 100% | 60/60 = 100% |
+| vespera_support_v3 | 2250/2250 = 100% | 400/400 = 100% | 60/60 = 100% |
+
+Refund agreement against the strict spec is 100% on train_eval, challenge, and anchors. The 100% prompt-plus-spec score is also the structural finding William is deciding: a parser of the rendered prompt plus the spec recovers the label. It is reported, not treated as a clearance.
+
+5. vespera_support_v2 is deleted and removed from the gold-gate registry and the local phrase audit. vespera_support_v3 challenge covers all 11 classes (400 rows): bug/P3/tier2-eng 71, access/P2/identity-ops 67, bug/P2/tier2-eng 56, billing/P2/billing-ops 45, compliance/P1/fed-compliance 36, sales/P2/enterprise-sales 32, sales/P2/account-exec 30, security/P0/secops-incident 20, billing/P3/billing-ops 20, billing/P1/vip-finance 20, bug/P1/tier2-vip-eng 3.
+
+Pinned P1 files are untouched. No paid jobs. No merge.
