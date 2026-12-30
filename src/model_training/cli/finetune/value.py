@@ -122,6 +122,7 @@ def task_rollup(svc, task_key=None):
             "model": record.model_repo,
             "tier": tier,
             "stage": record.stage,
+            "data_sha256": record.config.get("manifest", {}).get("data_sha256"),
             "quote_usd": record.estimated_max_compute_usd,
             "billed_usd": inputs.get("billed"),
             "other_cost_usd": inputs.get("other_cost"),
@@ -133,11 +134,10 @@ def task_rollup(svc, task_key=None):
     return {
         "task": task_key,
         "attempts": len(items),
-        "completed": sum(r["stage"] == "COMPLETED" for r in items),
-        "failed": sum(
-            r["stage"] not in {"COMPLETED", "submitted", "staging", "submitting"}
-            for r in items
-        ),
+        "completed": sum(r["stage"].upper() == "COMPLETED" for r in items),
+        "failed": sum(r["stage"].upper() in {"FAILED", "ERROR", "TIMEOUT"} for r in items),
+        "canceled": sum(r["stage"].upper() in {"CANCELED", "CANCELLED", "DELETED"} for r in items),
+        "missing_bills": sum(r["billed_usd"] is None for r in items),
         "investment_usd": round(sum(r["investment_usd"] for r in known), 6) if known else None,
         "realized_usd": round(
             sum(r["realized_usd"] for r in known if r["realized_usd"] is not None), 6
