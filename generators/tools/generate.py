@@ -166,7 +166,7 @@ def generate(master_seed: int, scale: str, out_dir: Path) -> dict:
 
             prompt, target, grp = build_tool_case(action, pool, split_name, rng, faker)
             noise_tags: list[str] = []
-            prompt, had_typo = apply_typo(prompt, rng, rate=0.05)
+            prompt, had_typo = apply_typo(prompt, rng, rate=0.0)
             if had_typo:
                 noise_tags.append("typo")
             pkey = " ".join(prompt.casefold().split())

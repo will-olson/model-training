@@ -55,3 +55,5 @@
 - Determinism: two regenerations matched SHA-256.
 - Scaling not started. Queue: Q1 READY; Q2-Q6 HOLD.
 - Auditor spec-parser blockers 002/003/004 and NEW-B remain open at 100%.
+
+- 05:45 PT: tool_router regenerated from generator with typo noise off; manifest matches disk; determinism r1==r2. Inventory PDF/PNG and workflow counts refreshed. Gold gate still 20/20.

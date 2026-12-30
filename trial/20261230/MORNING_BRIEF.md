@@ -1,6 +1,6 @@
 # Morning Brief — William's review packet
 
-**Updated:** 2026-12-30 05:43 PT  
+**Updated:** 2026-12-30 05:45 PT  
 **Branch / PR:** `bots/data-run-20261230` — PR #1 https://github.com/will-olson/model-training/pull/1  
 **Baseline for this continuation:** `3ce5867`  
 **Paid jobs submitted:** 0. No merges. No force pushes.
@@ -72,3 +72,8 @@ Also HOLD for scaling: purchase_orders, payroll_stubs, medical_billing, for the 
 ## Decision needed
 
 Please say whether a correct spec-derived solver or regex extractor is subject to the same >=70% shortcut bar as retrieval and naive baselines. Until then those families stay HOLD, and volume is not scaled.
+
+## Inventory and tool_router
+
+- `INVENTORY.csv` PDF/PNG counts now match files on disk. Workflow scenarios are listed as 1,200.
+- `tool_router` typo noise is disabled in `generators/tools/generate.py`. Regenerating twice reproduced the same train_eval and challenge SHA-256s, and the manifest hashes match disk. Family gate still PASS (nn-3g 54.4%).

@@ -1,5 +1,5 @@
 {
-  "generated_at_pt": "2026-12-30 05:40 PT",
+  "generated_at_pt": "2026-12-30 05:44 PT",
   "spec_lint": {
     "all_ok": true,
     "specs": {
@@ -253,12 +253,12 @@
       "shortcut_ok": true,
       "shortcuts": {
         "regex_template_baseline": 0.0,
-        "nn_ngram_3_retrieval": 0.165,
+        "nn_ngram_3_retrieval": 0.1675,
         "baselines_py_rule": 0.0,
         "majority_baseline": 0.155,
         "empty_baseline": 0.0
       },
-      "max_shortcut": 0.165,
+      "max_shortcut": 0.1675,
       "has_provenance": true,
       "has_gold_anchor": true,
       "gold_anchor_rows": 60,
