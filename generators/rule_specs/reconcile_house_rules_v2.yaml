@@ -1,0 +1,17 @@
+version: "2.0"
+company: "Kestrel Clearing House (SYNTHETIC)"
+contract: "reconciliation-messy (invoice_refs, amount_minor, currency, evidence, disposition)"
+why_prompting_fails: >
+  House-specific minor-unit tolerance bands, corridor FX fee carveouts, and KCH/VSP
+  reference precedence cannot be guessed from pretraining. Base models falsely auto-match
+  short-pays or fail to apply house tolerance exceptions.
+house_rules:
+  auto_match_tolerance_minor:
+    USD: 50     # <= $0.50 variance auto-matches for non-VIP accounts ONLY
+    EUR: 100    # <= 1.00 EUR variance auto-matches for SEPA corridor ONLY
+    GBP: 0      # zero tolerance for GBP
+  vip_zero_tolerance_prefixes: ["KCH-VIP-", "VSP-GOV-"]
+  corridor_fee_carveout_minor: [1500, 2500]  # SWIFT fee deductions go to review, never match
+  multi_invoice_rule: "Always disposition=review; list all KCH-/VSP- invoice refs in order"
+  currency_mismatch_rule: "Always disposition=mismatch unless marked FX-HEDGED-AUTO"
+  null_amount_rule: "Always disposition=review with amount_minor=null"

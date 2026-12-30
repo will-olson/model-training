@@ -1,0 +1,48 @@
+version: "2.0"
+company: "Vespera Cloud Inc. (SYNTHETIC)"
+contract: "support-escalation (queue, escalation, reason_code)"
+why_prompting_fails: >
+  18 interacting precedence rules across 5 account-prefix tiers, 4 compliance overlays
+  (HIPAA, FedRAMP, PCI, SOC2), and 12 decoy-word carveouts (~3,400 tokens in prose).
+  At 50,000 tickets/day, pasting this policy into a frontier model costs ~170M input
+  tokens/day; fine-tuning Llama 3.2 3B internalizes the entire decision tree into weights.
+precedence_order:
+  - rule_id: R01_FEDRAMP_ANY_AUTH
+    condition: "org_prefix == 'FED-' and category in ('access', 'security', 'bug')"
+    output: {queue: security, escalation: security, reason_code: suspicious_login}
+  - rule_id: R02_HIPAA_EXPORT_OR_LOG
+    condition: "compliance == 'HIPAA' and ('export' in event or 'csv' in event or 'attachment' in event)"
+    output: {queue: security, escalation: security, reason_code: data_exposure}
+  - rule_id: R03_TOKEN_OR_SSO_ROTATION
+    condition: "event_code in ('EVT_KEY_ROT', 'EVT_ROGUE_ADMIN', 'EVT_S3_PUB')"
+    output: {queue: security, escalation: security, reason_code: account_takeover}
+  - rule_id: R04_PCI_CARD_VELOCITY
+    condition: "event_code == 'EVT_CARD_BURST' or (compliance == 'PCI' and 'gateway' in event)"
+    output: {queue: security, escalation: security, reason_code: fraud_charge}
+  - rule_id: R05_VIP_BILLING_DISPUTE_DECOY
+    condition: "org_prefix == 'VIP-' and event_code == 'EVT_REFUND_DELAY'"
+    output: {queue: billing, escalation: normal, reason_code: refund_status}
+  - rule_id: R06_VAT_OR_PO_REISSUE
+    condition: "event_code == 'EVT_VAT_PO'"
+    output: {queue: billing, escalation: normal, reason_code: invoice_question}
+  - rule_id: R07_ACH_MANDATE_SWITCH
+    condition: "event_code == 'EVT_ACH_SWITCH'"
+    output: {queue: billing, escalation: normal, reason_code: payment_method}
+  - rule_id: R08_ENT_SEAT_EXPANSION
+    condition: "event_code == 'EVT_SEAT_ADD'"
+    output: {queue: sales, escalation: normal, reason_code: upgrade}
+  - rule_id: R09_RFP_PROCUREMENT
+    condition: "event_code == 'EVT_RFP_QUOTE'"
+    output: {queue: sales, escalation: normal, reason_code: plan_quote}
+  - rule_id: R10_TOTP_REBIND
+    condition: "event_code == 'EVT_TOTP_LOST'"
+    output: {queue: access, escalation: normal, reason_code: mfa_help}
+  - rule_id: R11_RBAC_SCOPE
+    condition: "event_code == 'EVT_RBAC_403'"
+    output: {queue: access, escalation: normal, reason_code: permission}
+  - rule_id: R12_WEBHOOK_500
+    condition: "event_code == 'EVT_HTTP_500'"
+    output: {queue: bug, escalation: normal, reason_code: api_error}
+  - rule_id: R13_CLIENT_CRASH
+    condition: "event_code == 'EVT_SIGABRT'"
+    output: {queue: bug, escalation: normal, reason_code: crash_report}

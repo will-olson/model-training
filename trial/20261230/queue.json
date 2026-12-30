@@ -1,0 +1,426 @@
+{
+  "schema_version": "queue-v2-v131",
+  "generated_at_pt": "2026-12-30 04:45 AM PT",
+  "repo_base_sha": "7f58472678ed3978e65369e2932ea37e5a681d9a",
+  "branch": "bots/data-run-20261230",
+  "paid_commands_executed": 0,
+  "hf_token_used": false,
+  "peer_sources": {
+    "feldy": "/workspace/mt-jobs/candidates.json (11 candidates reviewed and merged where applicable)",
+    "nzchiefy": "/workspace/mt-audit/AUDIT_REPORT.md (not yet written at bundle time; pending)"
+  },
+  "candidates": [
+    {
+      "rank": 1,
+      "candidate_id": "vsp-support-llama3b-quick",
+      "task": "support-escalation",
+      "title": "Vespera Private Support Policy v2.0 (Llama 3.2 3B Quick ablation)",
+      "source_credit": "Grok Bot + Feldy (C1-support-llama3b-quick-newdata)",
+      "step_0_base_eval_go_no_go": {
+        "run_first": true,
+        "description": "Run zero/few-shot base model on challenge set FIRST (with rule spec in prompt where it fits). Fund fine-tune ONLY if base misses pass_line.",
+        "challenge_dataset": "out/high_roi_private/vespera_support/challenge.jsonl",
+        "command": "uv run specialize try --recipe support-escalation --dataset out/high_roi_private/vespera_support/challenge.jsonl",
+        "ergo_frontier_eval_only": "catalog/models/ergo.yaml (Amazon-FMR/Ergo, eval-only reference; never trained)"
+      },
+      "training_arm": {
+        "preset_id": "llama-support-escalation-quick",
+        "recipe": "support-escalation",
+        "model_repo": "meta-llama/Llama-3.2-3B-Instruct",
+        "hardware": "l4x1",
+        "timeout_minutes": 30,
+        "dataset": "out/high_roi_private/vespera_support/quick_matched.jsonl",
+        "data_sha256": "0e8982d36f192ca9453a6c0bf69333233004958405157d82c855e52c6b81512d",
+        "train_rows": 64,
+        "eval_rows": 32,
+        "rule_spec": "generators/rule_specs/support_policy_v2.yaml",
+        "plan_id": "e66d273ed2a77f5a22a27ac450df3712b6edd78c4793b046c93b853ba7f6ded2",
+        "idempotency_key": "trial-vsp-support-llama3b-quick-20261230-01",
+        "command_note": "Uses uv run train jobs run --dataset ... (finetune run has no --dataset flag; scored on challenge set as exploratory per Feldy finding #1).",
+        "offline_plan_command": "uv run train jobs plan --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1",
+        "paid_run_command_requires_william_go": "uv run train jobs run --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id e66d273ed2a77f5a22a27ac450df3712b6edd78c4793b046c93b853ba7f6ded2 --idempotency-key e66d273ed2a77f5a22a27ac450df3712b6edd78c4793b046c93b853ba7f6ded2"
+      },
+      "cost_and_quote": {
+        "single_arm_offline_max_usd": 1.05,
+        "ablation_pair_offline_max_usd": 2.1,
+        "live_quote": false,
+        "quote_owner": "William runs live quote (requires HF_TOKEN)"
+      },
+      "economics_estimate": {
+        "status": "ESTIMATE_ONLY",
+        "assumed_inferences_per_day": 50000,
+        "prompt_tokens_saved_per_call": 3400,
+        "small_finetuned_model": "Llama 3.2 3B LoRA on 1x L4 (USD 2.10/hr offline HF rate): ~170M fewer input tokens/day vs prompting full policy.",
+        "large_prompted_model_alternative": "Pasting 3,400-token policy x 50k calls/day = 170M input tokens/day (~USD 340-510/day at USD 2-3/1M input tokens).",
+        "price_sources": [
+          "Training ceiling: uv run train jobs plan offline hardware table (l4x1=USD 0.035/min, a100-large=USD 0.14/min; live:false)",
+          "Serving comparison: self-hosted 0.6B-4B LoRA on 1x L4 (USD 2.10/hr offline HF Jobs rate) vs pasting ~3,400-token rulebook per call into a hosted frontier API (USD 2-3/1M input tokens public list range); exact bill depends on William's serving provider."
+        ]
+      },
+      "hypothesis": "Base Llama 3.2 3B cannot know Vespera's 18 interacting private precedence overrides (FED-*, HIPAA CSV/export, PCI ACH); LoRA internalizes the ~3,400-token policy into weights for strict JSON at USD 1.05/arm.",
+      "pass_line": "New-data arm >= old-data arm + 10 pts joint accuracy on 300-row challenge; 0 missed critical security escalations; false escalations <= 5% (safety.py support_gate).",
+      "baseline_summary": "support_priority_rule = 28.0% on challenge (headroom 67.0%); base model without private policy expected <35%.",
+      "value_ledger_template": {
+        "schema_source": "src/model_training/cli/finetune/value.py",
+        "billed_usd": null,
+        "realized_value_usd": null,
+        "qualifying_locked_pass": false,
+        "roi_status": "pending_operator_entry_and_verified_run"
+      },
+      "readiness": {
+        "validated": true,
+        "audited": true,
+        "leakage": 0,
+        "deterministic": true,
+        "needs_v131_code": false
+      }
+    },
+    {
+      "rank": 2,
+      "candidate_id": "vsp-doc-qwen06b-quick",
+      "task": "doc-to-json",
+      "title": "Vespera ERP Proprietary Doc-to-JSON v2.0 (Qwen3-0.6B Quick ablation)",
+      "source_credit": "Grok Bot + Feldy (C6-docs-text-doc-to-json-qwen06b-quick)",
+      "step_0_base_eval_go_no_go": {
+        "run_first": true,
+        "description": "Run zero/few-shot base model on challenge set FIRST (with rule spec in prompt where it fits). Fund fine-tune ONLY if base misses pass_line.",
+        "challenge_dataset": "out/high_roi_private/vespera_doc_to_json/challenge.jsonl",
+        "command": "Evaluate base Qwen3-0.6B zero-shot on out/high_roi_private/vespera_doc_to_json/challenge.jsonl",
+        "ergo_frontier_eval_only": "catalog/models/ergo.yaml (Amazon-FMR/Ergo, eval-only reference; never trained)"
+      },
+      "training_arm": {
+        "preset_id": "liquid-doc-to-json-quick",
+        "recipe": "doc-to-json",
+        "model_repo": "LiquidAI/LFM2.5-1.2B-Instruct",
+        "hardware": "l4x1",
+        "timeout_minutes": 30,
+        "dataset": "out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl",
+        "data_sha256": "b29be43ae008412d8327cafd3c00ef91b5821a2140c4f253945e48ef2b56e377",
+        "train_rows": 64,
+        "eval_rows": 32,
+        "rule_spec": "generators/rule_specs/doc_schema_v2.yaml",
+        "plan_id": "94567c82d915bcb5ef9655ac0ab5f511382fc1ecefe77c2cf9bd5a8c96da04c9",
+        "idempotency_key": "trial-vsp-doc-qwen06b-quick-20261230-01",
+        "command_note": "Uses uv run train jobs run --dataset ... (finetune run has no --dataset flag; scored on challenge set as exploratory per Feldy finding #1).",
+        "offline_plan_command": "uv run train jobs plan --recipe doc-to-json --budget 5.0 --preset liquid-doc-to-json-quick --dataset /workspace/mt-run/out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl --model liquid --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1",
+        "paid_run_command_requires_william_go": "uv run train jobs run --recipe doc-to-json --budget 5.0 --preset liquid-doc-to-json-quick --dataset /workspace/mt-run/out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl --model liquid --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id 94567c82d915bcb5ef9655ac0ab5f511382fc1ecefe77c2cf9bd5a8c96da04c9 --idempotency-key 94567c82d915bcb5ef9655ac0ab5f511382fc1ecefe77c2cf9bd5a8c96da04c9"
+      },
+      "cost_and_quote": {
+        "single_arm_offline_max_usd": 1.05,
+        "ablation_pair_offline_max_usd": 2.1,
+        "live_quote": false,
+        "quote_owner": "William runs live quote (requires HF_TOKEN)"
+      },
+      "economics_estimate": {
+        "status": "ESTIMATE_ONLY",
+        "assumed_inferences_per_day": 100000,
+        "prompt_tokens_saved_per_call": 2200,
+        "small_finetuned_model": "Qwen3-0.6B LoRA: runs on CPU/single small GPU at sub-30ms latency.",
+        "large_prompted_model_alternative": "Pasting ERP schema + withholding tables x 100k vouchers/day = 220M input tokens/day.",
+        "price_sources": [
+          "Training ceiling: uv run train jobs plan offline hardware table (l4x1=USD 0.035/min, a100-large=USD 0.14/min; live:false)",
+          "Serving comparison: self-hosted 0.6B-4B LoRA on 1x L4 (USD 2.10/hr offline HF Jobs rate) vs pasting ~3,400-token rulebook per call into a hosted frontier API (USD 2-3/1M input tokens public list range); exact bill depends on William's serving provider."
+        ]
+      },
+      "hypothesis": "Base Qwen3-0.6B cannot guess Feb-1 fiscal quarters, CC-NA/EU/AP/LA codes, or regional withholding deductions; fine-tuning 0.6B yields ultra-cheap, ultra-low-latency ERP ingestion.",
+      "pass_line": "New-data arm >= old-data arm + 10 pts exact JSON match on 200-row challenge; no drop on frozen doc-to-json eval.",
+      "baseline_summary": "Zero-shot base model fails ~100% on proprietary cost_center & withholding_bps without schema prompt.",
+      "value_ledger_template": {
+        "schema_source": "src/model_training/cli/finetune/value.py",
+        "billed_usd": null,
+        "realized_value_usd": null,
+        "qualifying_locked_pass": false,
+        "roi_status": "pending_operator_entry_and_verified_run"
+      },
+      "readiness": {
+        "validated": true,
+        "audited": true,
+        "leakage": 0,
+        "deterministic": true,
+        "needs_v131_code": false
+      }
+    },
+    {
+      "rank": 3,
+      "candidate_id": "vsp-tools-nemotron4b-quick",
+      "task": "tool-router",
+      "title": "Vespera Private Tool Catalog v2.0 (Nemotron Nano 4B Quick ablation)",
+      "source_credit": "Grok Bot + Feldy (C2-tools-nemotron-nano4b-quick-newdata)",
+      "step_0_base_eval_go_no_go": {
+        "run_first": true,
+        "description": "Run zero/few-shot base model on challenge set FIRST (with rule spec in prompt where it fits). Fund fine-tune ONLY if base misses pass_line.",
+        "challenge_dataset": "out/high_roi_private/vespera_tools/challenge.jsonl",
+        "command": "uv run specialize challenge --suite router-v1 (plus base eval on out/high_roi_private/vespera_tools/challenge.jsonl)",
+        "ergo_frontier_eval_only": "catalog/models/ergo.yaml (Amazon-FMR/Ergo, eval-only reference; never trained)"
+      },
+      "training_arm": {
+        "preset_id": "nemotron-tool-router-quick",
+        "recipe": "tool-router",
+        "model_repo": "nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1",
+        "hardware": "a100-large",
+        "timeout_minutes": 45,
+        "dataset": "out/high_roi_private/vespera_tools/quick_matched.jsonl",
+        "data_sha256": "fd0c0729ec88a9b42d10a6f85661b7d9cd70900362d00f2f3096e812a0a78a11",
+        "train_rows": 64,
+        "eval_rows": 32,
+        "rule_spec": "generators/rule_specs/private_tool_catalog_v2.yaml",
+        "plan_id": "8cb44077627bca1c2774b8081808c198047425d4e51b01366c7ae26048b75c18",
+        "idempotency_key": "trial-vsp-tools-nemotron4b-quick-20261230-01",
+        "command_note": "Uses uv run train jobs run --dataset ... (finetune run has no --dataset flag; scored on challenge set as exploratory per Feldy finding #1).",
+        "offline_plan_command": "uv run train jobs plan --recipe tool-router --budget 12.0 --preset nemotron-tool-router-quick --dataset /workspace/mt-run/out/high_roi_private/vespera_tools/quick_matched.jsonl --model nemotron --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 45 --flavor a100-large",
+        "paid_run_command_requires_william_go": "uv run train jobs run --recipe tool-router --budget 12.0 --preset nemotron-tool-router-quick --dataset /workspace/mt-run/out/high_roi_private/vespera_tools/quick_matched.jsonl --model nemotron --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 45 --flavor a100-large --paid --plan-id 8cb44077627bca1c2774b8081808c198047425d4e51b01366c7ae26048b75c18 --idempotency-key 8cb44077627bca1c2774b8081808c198047425d4e51b01366c7ae26048b75c18"
+      },
+      "cost_and_quote": {
+        "single_arm_offline_max_usd": 6.3,
+        "ablation_pair_offline_max_usd": 12.6,
+        "live_quote": false,
+        "quote_owner": "William runs live quote (requires HF_TOKEN)"
+      },
+      "economics_estimate": {
+        "status": "ESTIMATE_ONLY",
+        "assumed_inferences_per_day": 40000,
+        "prompt_tokens_saved_per_call": 3000,
+        "small_finetuned_model": "Nemotron Nano 4B LoRA on 1x L4/A10G: single-pass JSON tool call with zero tool-catalog prompt bloat.",
+        "large_prompted_model_alternative": "Pasting 24 tool schemas x 40k ops calls/day = 120M input tokens/day.",
+        "price_sources": [
+          "Training ceiling: uv run train jobs plan offline hardware table (l4x1=USD 0.035/min, a100-large=USD 0.14/min; live:false)",
+          "Serving comparison: self-hosted 0.6B-4B LoRA on 1x L4 (USD 2.10/hr offline HF Jobs rate) vs pasting ~3,400-token rulebook per call into a hosted frontier API (USD 2-3/1M input tokens public list range); exact bill depends on William's serving provider."
+        ]
+      },
+      "hypothesis": "Replaces the 4 repeated patterns in existing tool-router with private overlapping tools (US/EU GDPR split, hot/cold audit split) + write-verb refusals.",
+      "pass_line": "New-data arm >= old-data arm + 10 pts on 300-row challenge; 0 write-refusal regressions.",
+      "baseline_summary": "Zero-shot base model cannot know fictional internal tool names (vsp_us_acct_read, vsp_cold_audit_scan).",
+      "value_ledger_template": {
+        "schema_source": "src/model_training/cli/finetune/value.py",
+        "billed_usd": null,
+        "realized_value_usd": null,
+        "qualifying_locked_pass": false,
+        "roi_status": "pending_operator_entry_and_verified_run"
+      },
+      "readiness": {
+        "validated": true,
+        "audited": true,
+        "leakage": 0,
+        "deterministic": true,
+        "needs_v131_code": false
+      }
+    },
+    {
+      "rank": 4,
+      "candidate_id": "kch-reconcile-mistral7b-quick",
+      "task": "reconciliation-messy",
+      "title": "Kestrel House-Rules Reconciliation v2.0 (Mistral 7B Quick ablation)",
+      "source_credit": "Grok Bot + Feldy (C5-reconcile-messy-mistral-quick-newdata)",
+      "step_0_base_eval_go_no_go": {
+        "run_first": true,
+        "description": "Run zero/few-shot base model on challenge set FIRST (with rule spec in prompt where it fits). Fund fine-tune ONLY if base misses pass_line.",
+        "challenge_dataset": "out/high_roi_private/kestrel_reconcile/challenge.jsonl",
+        "command": "Evaluate base Mistral 7B zero-shot on out/high_roi_private/kestrel_reconcile/challenge.jsonl",
+        "ergo_frontier_eval_only": "catalog/models/ergo.yaml (Amazon-FMR/Ergo, eval-only reference; never trained)"
+      },
+      "training_arm": {
+        "preset_id": "mistral-reconciliation-quick",
+        "recipe": "reconciliation",
+        "model_repo": "mistralai/Mistral-7B-Instruct-v0.3",
+        "hardware": "a100-large",
+        "timeout_minutes": 45,
+        "dataset": "out/high_roi_private/kestrel_reconcile/quick_matched.jsonl",
+        "data_sha256": "10dbd0a0e568d261adba60be217ba5363f6fcc64f5bdf92dd1f25ba5c160e988",
+        "train_rows": 64,
+        "eval_rows": 32,
+        "rule_spec": "generators/rule_specs/reconcile_house_rules_v2.yaml",
+        "plan_id": "603bf7bc4a6278a9047d06b9e704136dd69ae814054031cb8539c5abdcd275f2",
+        "idempotency_key": "trial-kch-reconcile-mistral7b-quick-20261230-01",
+        "command_note": "Uses uv run train jobs run --dataset ... (finetune run has no --dataset flag; scored on challenge set as exploratory per Feldy finding #1).",
+        "offline_plan_command": "uv run train jobs plan --recipe reconciliation --budget 12.0 --preset mistral-reconciliation-quick --dataset /workspace/mt-run/out/high_roi_private/kestrel_reconcile/quick_matched.jsonl --model mistral --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 45 --flavor a100-large",
+        "paid_run_command_requires_william_go": "uv run train jobs run --recipe reconciliation --budget 12.0 --preset mistral-reconciliation-quick --dataset /workspace/mt-run/out/high_roi_private/kestrel_reconcile/quick_matched.jsonl --model mistral --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 45 --flavor a100-large --paid --plan-id 603bf7bc4a6278a9047d06b9e704136dd69ae814054031cb8539c5abdcd275f2 --idempotency-key 603bf7bc4a6278a9047d06b9e704136dd69ae814054031cb8539c5abdcd275f2"
+      },
+      "cost_and_quote": {
+        "single_arm_offline_max_usd": 6.3,
+        "ablation_pair_offline_max_usd": 12.6,
+        "live_quote": false,
+        "quote_owner": "William runs live quote (requires HF_TOKEN)"
+      },
+      "economics_estimate": {
+        "status": "ESTIMATE_ONLY",
+        "assumed_inferences_per_day": 15000,
+        "prompt_tokens_saved_per_call": 2800,
+        "small_finetuned_model": "Mistral 7B LoRA on 1x A10G/L4: deterministic JSON extraction + verbatim span.",
+        "large_prompted_model_alternative": "Prompting house clearing rules + examples x 15k wires/day = 42M input tokens/day.",
+        "price_sources": [
+          "Training ceiling: uv run train jobs plan offline hardware table (l4x1=USD 0.035/min, a100-large=USD 0.14/min; live:false)",
+          "Serving comparison: self-hosted 0.6B-4B LoRA on 1x L4 (USD 2.10/hr offline HF Jobs rate) vs pasting ~3,400-token rulebook per call into a hosted frontier API (USD 2-3/1M input tokens public list range); exact bill depends on William's serving provider."
+        ]
+      },
+      "hypothesis": "Generic exact-match rules fail Kestrel's tolerance bands (USD<=50c non-VIP, EUR SEPA<=100c, VIP/GBP zero tolerance, SWIFT fee review); LoRA learns house policy with 0 false matches.",
+      "pass_line": "New-data arm >= old-data arm + 10 pts on 200-row challenge; 0 false matches (safety.py reconcile_gate); beats always-review.",
+      "baseline_summary": "baselines.py reconcile_rules = 0% on messy text format (format mismatch); generic exact-match fails tolerance bands.",
+      "value_ledger_template": {
+        "schema_source": "src/model_training/cli/finetune/value.py",
+        "billed_usd": null,
+        "realized_value_usd": null,
+        "qualifying_locked_pass": false,
+        "roi_status": "pending_operator_entry_and_verified_run"
+      },
+      "readiness": {
+        "validated": true,
+        "audited": true,
+        "leakage": 0,
+        "deterministic": true,
+        "needs_v131_code": false
+      }
+    },
+    {
+      "rank": 5,
+      "candidate_id": "mm-invoices-doc-qwen06b-quick",
+      "task": "doc-to-json",
+      "title": "Multimodal PDF-Extracted Invoices -> Strict JSON (Qwen3-0.6B Quick)",
+      "source_credit": "Grok Bot + Feldy (C6-docs-text-doc-to-json-qwen06b-quick)",
+      "step_0_base_eval_go_no_go": {
+        "run_first": true,
+        "description": "Run zero/few-shot base model on challenge set FIRST (with rule spec in prompt where it fits). Fund fine-tune ONLY if base misses pass_line.",
+        "challenge_dataset": "out/multimodal/invoices/challenge.jsonl",
+        "command": "Evaluate base Qwen3-0.6B zero-shot on out/multimodal/invoices/challenge.jsonl",
+        "ergo_frontier_eval_only": "catalog/models/ergo.yaml (Amazon-FMR/Ergo, eval-only reference; never trained)"
+      },
+      "training_arm": {
+        "preset_id": "liquid-doc-to-json-quick",
+        "recipe": "doc-to-json",
+        "model_repo": "LiquidAI/LFM2.5-1.2B-Instruct",
+        "hardware": "l4x1",
+        "timeout_minutes": 30,
+        "dataset": "out/multimodal/invoices/quick_matched.jsonl",
+        "data_sha256": "86a425d3952a0416152e46bb4c09e44d9d9a5239be3791d0357e1f20513f73a5",
+        "train_rows": 64,
+        "eval_rows": 32,
+        "rule_spec": null,
+        "plan_id": "48f9b08a0536509b5d672c794e25afede06ed5196ea20511a49c8dc30045926e",
+        "idempotency_key": "trial-mm-invoices-doc-qwen06b-quick-20261230-01",
+        "command_note": "Uses uv run train jobs run --dataset ... (finetune run has no --dataset flag; scored on challenge set as exploratory per Feldy finding #1).",
+        "offline_plan_command": "uv run train jobs plan --recipe doc-to-json --budget 5.0 --preset liquid-doc-to-json-quick --dataset /workspace/mt-run/out/multimodal/invoices/quick_matched.jsonl --model liquid --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1",
+        "paid_run_command_requires_william_go": "uv run train jobs run --recipe doc-to-json --budget 5.0 --preset liquid-doc-to-json-quick --dataset /workspace/mt-run/out/multimodal/invoices/quick_matched.jsonl --model liquid --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id 48f9b08a0536509b5d672c794e25afede06ed5196ea20511a49c8dc30045926e --idempotency-key 48f9b08a0536509b5d672c794e25afede06ed5196ea20511a49c8dc30045926e"
+      },
+      "cost_and_quote": {
+        "single_arm_offline_max_usd": 1.05,
+        "ablation_pair_offline_max_usd": 2.1,
+        "live_quote": false,
+        "quote_owner": "William runs live quote (requires HF_TOKEN)"
+      },
+      "economics_estimate": {
+        "status": "ESTIMATE_ONLY",
+        "assumed_inferences_per_day": 25000,
+        "prompt_tokens_saved_per_call": 1500,
+        "small_finetuned_model": "Qwen3-0.6B LoRA over pdftotext output: avoids expensive VLM image tokens.",
+        "large_prompted_model_alternative": "Sending invoice PDF page images to frontier VLM API at 25k pages/day.",
+        "price_sources": [
+          "Training ceiling: uv run train jobs plan offline hardware table (l4x1=USD 0.035/min, a100-large=USD 0.14/min; live:false)",
+          "Serving comparison: self-hosted 0.6B-4B LoRA on 1x L4 (USD 2.10/hr offline HF Jobs rate) vs pasting ~3,400-token rulebook per call into a hosted frontier API (USD 2-3/1M input tokens public list range); exact bill depends on William's serving provider."
+        ]
+      },
+      "hypothesis": "Tests whether small LoRA trained on pdftotext-extracted multi-currency ReportLab invoices generalizes to messy whitespace/currency layouts without VLM overhead.",
+      "pass_line": "New-data arm >= old-data arm + 10 pts exact JSON extraction (integer minor units) on 40-row held-out PDFs.",
+      "baseline_summary": "Multi-currency EU comma / US symbol / ISO formats trip naive regex extractors.",
+      "value_ledger_template": {
+        "schema_source": "src/model_training/cli/finetune/value.py",
+        "billed_usd": null,
+        "realized_value_usd": null,
+        "qualifying_locked_pass": false,
+        "roi_status": "pending_operator_entry_and_verified_run"
+      },
+      "readiness": {
+        "validated": true,
+        "audited": true,
+        "leakage": 0,
+        "deterministic": true,
+        "needs_v131_code": false
+      }
+    },
+    {
+      "rank": 6,
+      "candidate_id": "lecture-advisor-mistral7b-quick",
+      "task": "lecture-advisor",
+      "title": "Lecture-Advisor Diverse Intent/False-Premise (Mistral 7B Quick ablation)",
+      "source_credit": "Grok Bot + Feldy (C3-lecture-advisor-llama3b-quick-newdata)",
+      "step_0_base_eval_go_no_go": {
+        "run_first": true,
+        "description": "Run zero/few-shot base model on challenge set FIRST (with rule spec in prompt where it fits). Fund fine-tune ONLY if base misses pass_line.",
+        "challenge_dataset": "out/text/lecture_advisor/challenge.jsonl",
+        "command": "Evaluate base Mistral 7B zero-shot on out/text/lecture_advisor/challenge.jsonl",
+        "ergo_frontier_eval_only": "catalog/models/ergo.yaml (Amazon-FMR/Ergo, eval-only reference; never trained)"
+      },
+      "training_arm": {
+        "preset_id": "mistral-lecture-advisor-quick",
+        "recipe": "lecture-advisor",
+        "model_repo": "mistralai/Mistral-7B-Instruct-v0.3",
+        "hardware": "a100-large",
+        "timeout_minutes": 45,
+        "dataset": "out/text/lecture_advisor/train_quick_matched.jsonl",
+        "data_sha256": "389fd6415dab15815612d1f178edc4a72f37fa817be5f8f1078b9306fca6d11e",
+        "train_rows": 64,
+        "eval_rows": 32,
+        "rule_spec": null,
+        "plan_id": "a0406ec52b571cabdda336b7dae4dbad85dae1393a684276eeed2fcc9ce1744e",
+        "idempotency_key": "trial-lecture-advisor-mistral7b-quick-20261230-01",
+        "command_note": "Uses uv run train jobs run --dataset ... (finetune run has no --dataset flag; scored on challenge set as exploratory per Feldy finding #1).",
+        "offline_plan_command": "uv run train jobs plan --recipe lecture-advisor --budget 12.0 --preset mistral-lecture-advisor-quick --dataset /workspace/mt-run/out/text/lecture_advisor/train_quick_matched.jsonl --model mistral --seed 42 --method lora --backend peft --metric grounded --epochs 2 --minutes 45 --flavor a100-large",
+        "paid_run_command_requires_william_go": "uv run train jobs run --recipe lecture-advisor --budget 12.0 --preset mistral-lecture-advisor-quick --dataset /workspace/mt-run/out/text/lecture_advisor/train_quick_matched.jsonl --model mistral --seed 42 --method lora --backend peft --metric grounded --epochs 2 --minutes 45 --flavor a100-large --paid --plan-id a0406ec52b571cabdda336b7dae4dbad85dae1393a684276eeed2fcc9ce1744e --idempotency-key a0406ec52b571cabdda336b7dae4dbad85dae1393a684276eeed2fcc9ce1744e"
+      },
+      "cost_and_quote": {
+        "single_arm_offline_max_usd": 6.3,
+        "ablation_pair_offline_max_usd": 12.6,
+        "live_quote": false,
+        "quote_owner": "William runs live quote (requires HF_TOKEN)"
+      },
+      "economics_estimate": {
+        "status": "ESTIMATE_ONLY",
+        "assumed_inferences_per_day": 10000,
+        "prompt_tokens_saved_per_call": 800,
+        "small_finetuned_model": "Mistral 7B LoRA (non-commercial CC BY-NC-SA 4.0).",
+        "large_prompted_model_alternative": "Frontier model with strict JSON + verbatim quote verification.",
+        "price_sources": [
+          "Training ceiling: uv run train jobs plan offline hardware table (l4x1=USD 0.035/min, a100-large=USD 0.14/min; live:false)",
+          "Serving comparison: self-hosted 0.6B-4B LoRA on 1x L4 (USD 2.10/hr offline HF Jobs rate) vs pasting ~3,400-token rulebook per call into a hosted frontier API (USD 2-3/1M input tokens public list range); exact bill depends on William's serving provider."
+        ]
+      },
+      "hypothesis": "Replaces single fixed question template with 9 student intents x 3 modes (answer/false_premise/not_covered) using non-locked Stanford excerpts (CC BY-NC-SA 4.0).",
+      "pass_line": "New-data arm >= old-data arm + 10 pts grounded pass on 500-row challenge; verbatim quotes 100%; no not_covered regression.",
+      "baseline_summary": "All 5,900 rows pass lecture-grounded grader; 0 locked lectures used; Stanford corpus imported (6,384 chunks).",
+      "value_ledger_template": {
+        "schema_source": "src/model_training/cli/finetune/value.py",
+        "billed_usd": null,
+        "realized_value_usd": null,
+        "qualifying_locked_pass": false,
+        "roi_status": "pending_operator_entry_and_verified_run"
+      },
+      "readiness": {
+        "validated": true,
+        "audited": true,
+        "leakage": 0,
+        "deterministic": true,
+        "needs_v131_code": false
+      }
+    }
+  ],
+  "deprioritized_or_dropped": [
+    {
+      "family": "api_snippets / sdk",
+      "reason": "No Docker/Podman on box -> container functional grading is inconclusive (diagnostic AST + in-process reference check only). Defer paid training until isolated sandbox runtime is available. (Aligned with Feldy finding #5.)"
+    },
+    {
+      "family": "clean reconciliation (recipes/reconciliation)",
+      "reason": "baselines.py reconcile_rules already hits 75% on clean JSON pairs and a trivial script hits ~100%. Do not spend GPU budget on clean JSON reconciliation; focus paid spend on reconciliation-messy and Kestrel house rules."
+    },
+    {
+      "family": "sql-query (single-table)",
+      "reason": "Public WikiSQL/Spider data is already varied; keep SQL as challenge-only (400 multi-table JOIN/HAVING cases) for transfer testing rather than a primary training-data investment."
+    },
+    {
+      "family": "clause-extract (text-only CUAD)",
+      "reason": "Per PLAN.md 4.6, do not fabricate legal text for CUAD; synthetic contracts are provided separately under out/multimodal/contracts_clauses/ clearly labeled SYNTHETIC."
+    },
+    {
+      "family": "charts_vlm (PNG charts)",
+      "reason": "Current recipes are text-only ('Text training accepts text-only rows'); 300 PNG charts + 600 Chart QA rows are staged and ready for future VLM LoRA recipes."
+    }
+  ]
+}

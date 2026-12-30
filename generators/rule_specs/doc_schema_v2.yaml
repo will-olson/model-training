@@ -1,0 +1,22 @@
+version: "2.0"
+company: "Vespera ERP Proprietary Extraction Schema (SYNTHETIC)"
+contract: "doc-to-json (strict canonical JSON)"
+why_prompting_fails: >
+  Vespera uses a Feb-1 fiscal calendar (Feb-Apr=FY_Q1, May-Jul=FY_Q2, Aug-Oct=FY_Q3,
+  Nov-Jan=FY_Q4), proprietary cost-center codes (CC-NA-01..CC-AP-04), and net-of-withholding
+  integer minor units. Zero-shot base models consistently emit calendar quarters and gross amounts.
+fiscal_calendar:
+  Q1: [2, 3, 4]
+  Q2: [5, 6, 7]
+  Q3: [8, 9, 10]
+  Q4: [11, 12, 1]
+cost_centers:
+  North_America: "CC-NA-01"
+  EMEA: "CC-EU-02"
+  APAC: "CC-AP-03"
+  LATAM: "CC-LA-04"
+withholding_bps_by_region:
+  North_America: 0
+  EMEA: 500
+  APAC: 1000
+  LATAM: 1500

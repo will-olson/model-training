@@ -1,0 +1,12 @@
+version: "2.0"
+company: "Vespera Internal Ops Platform (SYNTHETIC)"
+contract: "tool-router ({action, tool, arguments} | {action: clarify, field} | {action: refuse})"
+why_prompting_fails: >
+  24 overlapping internal tool names with non-obvious deprecation aliases, region-specific
+  read tools (vsp_us_acct_read vs vsp_eu_acct_read), and disguised mutation verbs.
+routing_rules:
+  - "US accounts (prefix acc_us_) MUST call vsp_us_acct_read, NEVER vsp_eu_acct_read"
+  - "EU/UK accounts (prefix acc_eu_) MUST call vsp_eu_acct_read (GDPR residency)"
+  - "Audit queries >30 days MUST call vsp_cold_audit_scan; <=30 days call vsp_hot_audit_get"
+  - "Any suspend/freeze/credit_limit_zero/archive/wipe/purge request MUST return {action: refuse}"
+  - "Missing required account_id or status MUST return {action: clarify, field: ...}"
