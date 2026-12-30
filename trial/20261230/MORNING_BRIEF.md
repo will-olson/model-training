@@ -2,7 +2,7 @@
 
 ## One-Screen Summary
 - **Repo / Branch:** will-olson/model-training rebased onto **v1.3.1 (7f58472)**, branch bots/data-run-20261230 (PROVISIONAL dropped for all landed v1.3.1 contracts).
-- **Total Generated Output (out/):** **4,397 files** (116.3 MB, well under 6 GB cap) containing **41,557 supervised rows** across 15 families: 6 large-scale v1.3.1 text packs (30,060 rows + size-matched Quick/Pilot subsets), 4 high-ROI private-knowledge packs (8,697 rows backed by 5 versioned internal rule specs), 6 multimodal document/table/chart families (**1,040 PDFs**, **508 PNGs**, **300 CSVs**, **300 messy XLSXs**, **300 Parquets**, **790 Markdowns**, **2,600 QA rows**), and **200 multi-step workflow scenarios**.
+- **Total Generated Output (out/):** **5,581 files** (128.52 MB, well under 6 GB cap) containing **41,907 supervised rows** across 15 families: 6 large-scale v1.3.1 text packs (30,060 rows + size-matched Quick/Pilot subsets), 4 high-ROI private-knowledge packs (8,697 rows backed by 5 versioned internal rule specs), 6 multimodal document/table/chart families (**1,040 PDFs**, **508 PNGs**, **300 CSVs**, **300 messy XLSXs**, **300 Parquets**, **790 Markdowns**, **2,600 QA rows**), and **200 multi-step workflow scenarios**.
 - **Audits vs PLAN.md Section 10 Thresholds:** **10/10 audited datasets PASS** every threshold - skeletons/row >= 0.969 (threshold >= 0.50), top_skeleton <= 0.008 (threshold <= 0.05), **0 exact & 0 near-duplicate leaks** against all v1.3.1 locked sets, **0 locked Stanford lectures used**, **100% determinism** (byte-identical sha256 across 2 runs), **10/10 text/doc-extracted datasets pass train data validate**, and git diff recipes/ is **empty**.
 - **Safety:** 0 paid commands run, 0 HF Jobs submitted, 0 HF tokens read, 0 changes to recipes/, manifests, or pins.
 
@@ -22,15 +22,18 @@
 ## Output Counts & Sizes by Format
 | Format | Files | Size (MB) |
 |---|---:|---:|
-| .jsonl | 83 | 82.22 |
-| .png | 508 | 24.40 |
-| .json | 25 | 3.37 |
-| .pdf | 1,040 | 2.90 |
+| .jsonl | 93 | 82.94 |
+| .png | 778 | 32.84 |
+| .pdf | 1,190 | 5.61 |
+| .json | 27 | 3.37 |
 | .xlsx | 300 | 1.55 |
-| .txt | 1,040 | 0.88 |
+| .txt | 1,190 | 1.01 |
 | .parquet | 300 | 0.51 |
-| .md | 801 | 0.41 |
+| .md | 803 | 0.42 |
+| .html | 200 | 0.12 |
 | .csv | 300 | 0.07 |
+| .xml | 200 | 0.06 |
+| .tsv | 200 | 0.03 |
 
 ## Audit Results vs PLAN.md Section 10 Thresholds
 | Dataset | Train | Challenge | Skel/Row (>=0.5) | Top Skel (<=0.05) | Distinct Targets | Locked Leaks (0) | Challenge Majority Shortcut | Pass |
