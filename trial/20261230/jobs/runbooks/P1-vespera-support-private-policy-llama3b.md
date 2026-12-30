@@ -46,3 +46,5 @@ Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 - Data hash differs from the values above: stop and refresh.
 - Cost above the offline ceiling or budget: stop and report.
 - Results are exploratory: train jobs runs are not eligible for finetune verify.
+
+Note (04:55 PT): NZChiefy BLOCKER-001 demoted this candidate to rank 13. A 3-gram retrieval lookup scores 96.67% on its challenge. Do not fund (b) on the current pack.
