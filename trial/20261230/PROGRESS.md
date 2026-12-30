@@ -187,3 +187,5 @@
 - phrase_audit.py marked advisory only.
 - Tests: 11 passed.
 - Waiting on William's choice of paraphrase pass, relaxed bar, real benchmarks, or all three.
+
+- Docs commit: `1c98b88`.
