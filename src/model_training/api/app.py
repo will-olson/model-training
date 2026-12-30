@@ -49,6 +49,10 @@ def create_app(service: TrainingService | None = None) -> FastAPI:
     if inkling_charts.is_dir():
         app.mount("/recipe-assets/inkling/charts", StaticFiles(directory=str(inkling_charts)), name="inkling-charts")
 
+    @app.get("/favicon.ico", include_in_schema=False)
+    def serve_favicon():
+        return FileResponse(WEB_DIR / "assets" / "favicon.ico")
+
     @app.get("/", include_in_schema=False)
     def serve_index():
         return FileResponse(WEB_DIR / "index.html")
