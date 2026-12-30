@@ -67,3 +67,5 @@
 - Support train keyword baseline 53.9%.
 - wave3 --out flag added. workflows sample hash already matched. Anchors checked for content. sql fixtures accepted when stored as JSON strings.
 - Strict gate 20/20 PASS. Queue Q1-Q5 READY, Q6 HOLD. Determinism matched across two regenerations.
+
+- 06:40 PT: NZChiefy fa7bfa0 re-audit: original strong baselines below 70%, but surface-normalized baselines 100% on seven families. Q2-Q5 returned to HOLD. Added generators.base_infer offline planner for QUEUE-002, with zero-shot and policy-in-prompt dry-runs. Recorded data snapshot commit and full dataset hashes.

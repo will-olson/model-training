@@ -1,13 +1,13 @@
 # Morning Brief — William's review packet
 
-**Updated:** 2026-12-30 06:26 PT  
+**Updated:** 2026-12-30 06:40 PT  
 **Branch / PR:** `bots/data-run-20261230` — PR #1 https://github.com/will-olson/model-training/pull/1  
 **Delta baseline:** `e567209`  
 **Paid jobs submitted:** 0. No merges. No force pushes.
 
 ## One-screen summary
 
-Strict gold gate is the default: `uv run --with-requirements generators/requirements.txt python -m generators.gold_gate --all`. NZChiefy strong baselines at or above 70% now fail the family. `--bar relaxed` reports those scores without failing. **20/20 PASS on the strict bar.**
+Strict gold gate is the default: `uv run --with-requirements generators/requirements.txt python -m generators.gold_gate --all`. NZChiefy strong baselines at or above 70% now fail the family. `--bar relaxed` reports those scores without failing. **20/20 PASS on the strict bar against the original strong baselines.** NZChiefy's re-audit at `fa7bfa0` says that pass is not a ship verdict: simple surface normalization restores 100% on the seven previously blocked families. Those families are HOLD again. Verdict at `fa7bfa0`: DO NOT SHIP.
 
 | Family | Strong baseline on challenge now | At e567209 |
 |---|---:|---:|
@@ -48,23 +48,25 @@ Pass line: strict gold gate, including strong baseline < 70%, independent agreem
 - Validate: `uv run train data validate --recipe support-escalation --dataset out/high_roi_private/vespera_support/quick_matched.jsonl --method lora --json`
 - Offline plan: `uv run train jobs plan --preset llama-support-escalation-quick --dataset out/high_roi_private/vespera_support/quick_matched.jsonl --json`
 
-### Q2 — Vespera doc-to-json, Qwen3-0.6B, $1.05
+Q2–Q5 were READY in `fa7bfa0` and are HOLD after the `fa7bfa0` re-audit. Their commands remain listed for offline validation only.
+
+### Q2 — Vespera doc-to-json, Qwen3-0.6B, $1.05 — HOLD
 - Dry-run: `uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task doc-to-json --dataset out/high_roi_private/vespera_doc_to_json/challenge.jsonl --model Qwen/Qwen3-0.6B --dry-run --json`
 - Validate: `uv run train data validate --recipe doc-to-json --dataset out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl --method lora --json`
 - Offline plan: `uv run train jobs plan --preset qwen-small-doc-to-json-quick --dataset out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl --json`
 
-### Q3 — Vespera tools, Nemotron Nano 4B, $6.30
+### Q3 — HOLD — Vespera tools, Nemotron Nano 4B, $6.30
 - Model id: `nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1`
 - Dry-run: `uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task tool-router --dataset out/high_roi_private/vespera_tools/challenge.jsonl --model nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1 --dry-run --json`
 - Validate: `uv run train data validate --recipe tool-router --dataset out/high_roi_private/vespera_tools/quick_matched.jsonl --method lora --json`
 - Offline plan: `uv run train jobs plan --preset nemotron-tool-router-quick --dataset out/high_roi_private/vespera_tools/quick_matched.jsonl --json`
 
-### Q4 — Kestrel reconcile, Mistral 7B, $6.30
+### Q4 — HOLD — Kestrel reconcile, Mistral 7B, $6.30
 - Dry-run: `uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task reconciliation-messy --dataset out/high_roi_private/kestrel_reconcile/challenge.jsonl --model mistralai/Mistral-7B-Instruct-v0.3 --dry-run --json`
 - Validate: `uv run train data validate --recipe reconciliation-messy --dataset out/high_roi_private/kestrel_reconcile/quick_matched.jsonl --method lora --json`
 - Offline plan: `uv run train jobs plan --preset mistral-reconciliation-messy-quick --dataset out/high_roi_private/kestrel_reconcile/quick_matched.jsonl --json`
 
-### Q5 — Insurance claims, Qwen3-0.6B, $1.05
+### Q5 — HOLD — Insurance claims, Qwen3-0.6B, $1.05
 - Dry-run: `uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task doc-to-json --dataset out/multimodal/insurance_claims/challenge.jsonl --model Qwen/Qwen3-0.6B --dry-run --json`
 - Validate: `uv run train data validate --recipe doc-to-json --dataset out/multimodal/insurance_claims/train_eval.jsonl --method lora --json`
 - Offline plan: `uv run train jobs plan --preset qwen-small-doc-to-json-quick --dataset out/multimodal/insurance_claims/train_eval.jsonl --json`
@@ -73,7 +75,12 @@ Pass line: strict gold gate, including strong baseline < 70%, independent agreem
 
 | Job | Why |
 |---|---|
+| Q2 doc-to-json | Surface-normalized strong regex is 100% at `fa7bfa0`. |
+| Q3 tools | Surface-normalized strong phrase baseline is 100% at `fa7bfa0`. |
+| Q4 kestrel | Surface-normalized strong solver is 100% at `fa7bfa0`. |
+| Q5 insurance claims | Surface-normalized regex extraction is 100% at `fa7bfa0`. |
 | Q6 VLM scanned docs | No VLM recipe in v1.3.1; causal_lm only. |
+| QUEUE-002 | Base inference is planned offline by `generators.base_infer`; no predictions are generated and no job is submitted. |
 
 ## Decision still open
 

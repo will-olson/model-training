@@ -27,11 +27,17 @@
       "step2_offline_plan_cmd": "uv run train jobs plan --preset llama-support-escalation-quick --dataset out/high_roi_private/vespera_support/quick_matched.jsonl --json",
       "step3_submit_requires_william_go": "uv run train jobs run --preset llama-support-escalation-quick --dataset out/high_roi_private/vespera_support/quick_matched.jsonl",
       "step0_dry_run_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task support-escalation --dataset out/high_roi_private/vespera_support/challenge.jsonl --model meta-llama/Llama-3.2-3B-Instruct --dry-run --json",
-      "step0_validated": "dry-run exit 0; oracle JSON score 1.0; inference_ran false"
+      "step0_validated": "dry-run exit 0; oracle JSON score 1.0; inference_ran false",
+      "step0_zero_shot_plan_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_infer --task support-escalation --dataset out/high_roi_private/vespera_support/challenge.jsonl --model meta-llama/Llama-3.2-3B-Instruct --mode zero-shot --dry-run --json",
+      "step0_policy_plan_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_infer --task support-escalation --dataset out/high_roi_private/vespera_support/challenge.jsonl --model meta-llama/Llama-3.2-3B-Instruct --mode policy-in-prompt --dry-run --json"
     },
     "queue_status": "READY",
     "hold_reason": null,
-    "dataset_pilot_sha256": "493e5694b2cf3305d9e16fe3d0b525d0537ee15064932b68634ec0d2c20ea172"
+    "dataset_pilot_sha256": "493e5694b2cf3305d9e16fe3d0b525d0537ee15064932b68634ec0d2c20ea172",
+    "data_snapshot_commit": "fa7bfa05154ad6d0cf1f222a155cf958a904784e",
+    "pinned_p1_snapshot": "07caf565103c1d5e087868a58b2acdfff7ce0e6b",
+    "snapshot_note": "data_snapshot_commit is the commit whose working tree produced the recorded hashes. pinned_p1_snapshot is the earlier P1 pin and is not this data.",
+    "dataset_full_sha256": "705012c2e69dba20cfe49ea938ba30391e5e5325401b56c50b93a675d565951f"
   },
   {
     "rank": 2,
@@ -50,7 +56,7 @@
     "feldy_alignment": "Feldy top pick: Vespera doc schema on Qwen 0.6B",
     "dataset_quick_sha256": "939286cef90fce70e350a4fec34b78a48f2d8e703c787ef898493daf3b7c3d31",
     "challenge_sha256": "d43f6914bba5a3557bc949fe0091d5159db0ec35fd199e9718d9db420a8d2d67",
-    "gold_gate_status": "READY: family passes strict gold_gate, including NZChiefy strong baseline <70% on challenge. Paid submit still needs William GO.",
+    "gold_gate_status": "HOLD: NZChiefy fa7bfa0 re-audit says surface normalization restores the strong spec regex to 100% on challenge.",
     "offline_plan_verified": true,
     "hardware": "l4x1",
     "offline_estimated_max_usd": 1.05,
@@ -61,11 +67,17 @@
       "step2_offline_plan_cmd": "uv run train jobs plan --preset qwen-small-doc-to-json-quick --dataset out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl --json",
       "step3_submit_requires_william_go": "uv run train jobs run --preset qwen-small-doc-to-json-quick --dataset out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl",
       "step0_dry_run_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task doc-to-json --dataset out/high_roi_private/vespera_doc_to_json/challenge.jsonl --model Qwen/Qwen3-0.6B --dry-run --json",
-      "step0_validated": "dry-run exit 0; oracle JSON score 1.0; inference_ran false"
+      "step0_validated": "dry-run exit 0; oracle JSON score 1.0; inference_ran false",
+      "step0_zero_shot_plan_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_infer --task doc-to-json --dataset out/high_roi_private/vespera_doc_to_json/challenge.jsonl --model Qwen/Qwen3-0.6B --mode zero-shot --dry-run --json",
+      "step0_policy_plan_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_infer --task doc-to-json --dataset out/high_roi_private/vespera_doc_to_json/challenge.jsonl --model Qwen/Qwen3-0.6B --mode policy-in-prompt --dry-run --json"
     },
-    "queue_status": "READY",
-    "hold_reason": null,
-    "dataset_pilot_sha256": "df68bae6a5cfab9065488121ef32e207cdf225bd054fc5cb8c71d758a039ab11"
+    "queue_status": "HOLD",
+    "hold_reason": "HOLD: NZChiefy fa7bfa0 re-audit says surface normalization restores the strong spec regex to 100% on challenge.",
+    "dataset_pilot_sha256": "df68bae6a5cfab9065488121ef32e207cdf225bd054fc5cb8c71d758a039ab11",
+    "data_snapshot_commit": "fa7bfa05154ad6d0cf1f222a155cf958a904784e",
+    "pinned_p1_snapshot": "07caf565103c1d5e087868a58b2acdfff7ce0e6b",
+    "snapshot_note": "data_snapshot_commit is the commit whose working tree produced the recorded hashes. pinned_p1_snapshot is the earlier P1 pin and is not this data.",
+    "dataset_full_sha256": "e089aaae39936df8ed953af2ad32789038855d2db2b128b16a326d91b61a85d3"
   },
   {
     "rank": 3,
@@ -84,7 +96,7 @@
     "feldy_alignment": "Feldy top pick: Vespera tools on Nemotron",
     "dataset_quick_sha256": "fb43618ebeec40eeeb2a0044e40f84ca2e59a5d6452e484b35da90946763584f",
     "challenge_sha256": "a0a587569cacf71ed8026f61cfc5e20ff352900948fd10ff26fcdc4a8da5d844",
-    "gold_gate_status": "READY: family passes strict gold_gate, including NZChiefy strong baseline <70% on challenge. Paid submit still needs William GO.",
+    "gold_gate_status": "HOLD: NZChiefy fa7bfa0 re-audit says surface normalization restores the strong phrase baseline to 100% on challenge.",
     "offline_plan_verified": true,
     "hardware": "a100-large",
     "offline_estimated_max_usd": 6.3,
@@ -95,12 +107,18 @@
       "step2_offline_plan_cmd": "uv run train jobs plan --preset nemotron-tool-router-quick --dataset out/high_roi_private/vespera_tools/quick_matched.jsonl --json",
       "step3_submit_requires_william_go": "uv run train jobs run --preset nemotron-tool-router-quick --dataset out/high_roi_private/vespera_tools/quick_matched.jsonl",
       "step0_dry_run_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task tool-router --dataset out/high_roi_private/vespera_tools/challenge.jsonl --model nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1 --dry-run --json",
-      "step0_validated": "dry-run exit 0; oracle JSON score 1.0; inference_ran false"
+      "step0_validated": "dry-run exit 0; oracle JSON score 1.0; inference_ran false",
+      "step0_zero_shot_plan_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_infer --task tool-router --dataset out/high_roi_private/vespera_tools/challenge.jsonl --model nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1 --mode zero-shot --dry-run --json",
+      "step0_policy_plan_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_infer --task tool-router --dataset out/high_roi_private/vespera_tools/challenge.jsonl --model nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1 --mode policy-in-prompt --dry-run --json"
     },
-    "queue_status": "READY",
-    "hold_reason": null,
+    "queue_status": "HOLD",
+    "hold_reason": "HOLD: NZChiefy fa7bfa0 re-audit says surface normalization restores the strong phrase baseline to 100% on challenge.",
     "dataset_pilot_sha256": "6b7ecde251c87ea8fea6bd26f6a9341bf5538335f457b1b4acdbe5a555c484d8",
-    "model_id_note": "Matches recipes/nemotron/recipe.yaml repo for preset nemotron-tool-router-quick."
+    "model_id_note": "Matches recipes/nemotron/recipe.yaml repo for preset nemotron-tool-router-quick.",
+    "data_snapshot_commit": "fa7bfa05154ad6d0cf1f222a155cf958a904784e",
+    "pinned_p1_snapshot": "07caf565103c1d5e087868a58b2acdfff7ce0e6b",
+    "snapshot_note": "data_snapshot_commit is the commit whose working tree produced the recorded hashes. pinned_p1_snapshot is the earlier P1 pin and is not this data.",
+    "dataset_full_sha256": "bce9275876415d00f89ac57c5706eb2c021c27ee84707cea8383e02d3c2d866d"
   },
   {
     "rank": 4,
@@ -119,7 +137,7 @@
     "feldy_alignment": "Feldy top pick: Kestrel reconcile on Mistral",
     "dataset_quick_sha256": "80dc6c6e97b46db99afd3545551f6d047dbb23f9563259467c229f9b8f4376d0",
     "challenge_sha256": "f0e327da57ba4675aaa1718722d0945ec63d7fc8e51d1a16176f509edfc39042",
-    "gold_gate_status": "READY: family passes strict gold_gate, including NZChiefy strong baseline <70% on challenge. Paid submit still needs William GO.",
+    "gold_gate_status": "HOLD: NZChiefy fa7bfa0 re-audit says surface normalization restores the strong spec solver to 100% on challenge.",
     "offline_plan_verified": true,
     "hardware": "a100-large",
     "offline_estimated_max_usd": 6.3,
@@ -130,11 +148,17 @@
       "step2_offline_plan_cmd": "uv run train jobs plan --preset mistral-reconciliation-messy-quick --dataset out/high_roi_private/kestrel_reconcile/quick_matched.jsonl --json",
       "step3_submit_requires_william_go": "uv run train jobs run --preset mistral-reconciliation-messy-quick --dataset out/high_roi_private/kestrel_reconcile/quick_matched.jsonl",
       "step0_dry_run_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task reconciliation-messy --dataset out/high_roi_private/kestrel_reconcile/challenge.jsonl --model mistralai/Mistral-7B-Instruct-v0.3 --dry-run --json",
-      "step0_validated": "dry-run exit 0; oracle JSON score 1.0; inference_ran false"
+      "step0_validated": "dry-run exit 0; oracle JSON score 1.0; inference_ran false",
+      "step0_zero_shot_plan_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_infer --task reconciliation-messy --dataset out/high_roi_private/kestrel_reconcile/challenge.jsonl --model mistralai/Mistral-7B-Instruct-v0.3 --mode zero-shot --dry-run --json",
+      "step0_policy_plan_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_infer --task reconciliation-messy --dataset out/high_roi_private/kestrel_reconcile/challenge.jsonl --model mistralai/Mistral-7B-Instruct-v0.3 --mode policy-in-prompt --dry-run --json"
     },
-    "queue_status": "READY",
-    "hold_reason": null,
-    "dataset_pilot_sha256": "1ccff8e31542c7faab2e366282f5d07b07cf5528fa7d4c13b0dbe73e8a7c0df7"
+    "queue_status": "HOLD",
+    "hold_reason": "HOLD: NZChiefy fa7bfa0 re-audit says surface normalization restores the strong spec solver to 100% on challenge.",
+    "dataset_pilot_sha256": "1ccff8e31542c7faab2e366282f5d07b07cf5528fa7d4c13b0dbe73e8a7c0df7",
+    "data_snapshot_commit": "fa7bfa05154ad6d0cf1f222a155cf958a904784e",
+    "pinned_p1_snapshot": "07caf565103c1d5e087868a58b2acdfff7ce0e6b",
+    "snapshot_note": "data_snapshot_commit is the commit whose working tree produced the recorded hashes. pinned_p1_snapshot is the earlier P1 pin and is not this data.",
+    "dataset_full_sha256": "568f1213441c544894ee7824360a6e54f01e951dfa6fe425beef57309d941b15"
   },
   {
     "rank": 5,
@@ -153,7 +177,7 @@
     "feldy_alignment": "Wave 3 Multimodal Document Mountain showcase",
     "dataset_quick_sha256": "00bf825efd0e97c9fd5aeac684d215dc5869e6b201206e808986897f34bc97db",
     "challenge_sha256": "2faa4f0152013d1d24ea7c7678958e661c7947b487156a4c8b76fdad68cf5193",
-    "gold_gate_status": "READY: family passes strict gold_gate, including NZChiefy strong baseline <70% on challenge. Paid submit still needs William GO.",
+    "gold_gate_status": "HOLD: NZChiefy fa7bfa0 re-audit says surface normalization restores regex extraction to 100% on challenge.",
     "offline_plan_verified": true,
     "hardware": "l4x1",
     "offline_estimated_max_usd": 1.05,
@@ -164,11 +188,17 @@
       "step2_offline_plan_cmd": "uv run train jobs plan --preset qwen-small-doc-to-json-quick --dataset out/multimodal/insurance_claims/train_eval.jsonl --json",
       "step3_submit_requires_william_go": "uv run train jobs run --preset qwen-small-doc-to-json-quick --dataset out/multimodal/insurance_claims/train_eval.jsonl",
       "step0_dry_run_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task doc-to-json --dataset out/multimodal/insurance_claims/challenge.jsonl --model Qwen/Qwen3-0.6B --dry-run --json",
-      "step0_validated": "dry-run exit 0; oracle JSON score 1.0; inference_ran false"
+      "step0_validated": "dry-run exit 0; oracle JSON score 1.0; inference_ran false",
+      "step0_zero_shot_plan_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_infer --task doc-to-json --dataset out/multimodal/insurance_claims/challenge.jsonl --model Qwen/Qwen3-0.6B --mode zero-shot --dry-run --json",
+      "step0_policy_plan_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_infer --task doc-to-json --dataset out/multimodal/insurance_claims/challenge.jsonl --model Qwen/Qwen3-0.6B --mode policy-in-prompt --dry-run --json"
     },
-    "queue_status": "READY",
-    "hold_reason": null,
-    "dataset_pilot_sha256": "00bf825efd0e97c9fd5aeac684d215dc5869e6b201206e808986897f34bc97db"
+    "queue_status": "HOLD",
+    "hold_reason": "HOLD: NZChiefy fa7bfa0 re-audit says surface normalization restores regex extraction to 100% on challenge.",
+    "dataset_pilot_sha256": "00bf825efd0e97c9fd5aeac684d215dc5869e6b201206e808986897f34bc97db",
+    "data_snapshot_commit": "fa7bfa05154ad6d0cf1f222a155cf958a904784e",
+    "pinned_p1_snapshot": "07caf565103c1d5e087868a58b2acdfff7ce0e6b",
+    "snapshot_note": "data_snapshot_commit is the commit whose working tree produced the recorded hashes. pinned_p1_snapshot is the earlier P1 pin and is not this data.",
+    "dataset_full_sha256": "00bf825efd0e97c9fd5aeac684d215dc5869e6b201206e808986897f34bc97db"
   },
   {
     "rank": 6,
@@ -182,6 +212,9 @@
     "offline_estimated_max_usd": null,
     "feldy_alignment": "HOLD until VLM recipe merges",
     "queue_status": "HOLD",
-    "hold_reason": "HOLD \u2014 requires VLM vision recipe (v1.3.1 ModelProfile.architecture only supports causal_lm; see /workspace/mt-growth/MODEL_SCOUT.md)."
+    "hold_reason": "HOLD \u2014 requires VLM vision recipe (v1.3.1 ModelProfile.architecture only supports causal_lm; see /workspace/mt-growth/MODEL_SCOUT.md).",
+    "data_snapshot_commit": "fa7bfa05154ad6d0cf1f222a155cf958a904784e",
+    "pinned_p1_snapshot": "07caf565103c1d5e087868a58b2acdfff7ce0e6b",
+    "snapshot_note": "data_snapshot_commit is the commit whose working tree produced the recorded hashes. pinned_p1_snapshot is the earlier P1 pin and is not this data."
   }
 ]

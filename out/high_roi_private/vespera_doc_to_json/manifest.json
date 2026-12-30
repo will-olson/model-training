@@ -54,7 +54,7 @@
       "sha256": "e089aaae39936df8ed953af2ad32789038855d2db2b128b16a326d91b61a85d3"
     }
   },
-  "generator_git_sha": "07caf565103c1d5e087868a58b2acdfff7ce0e6b",
+  "generator_git_sha": "fa7bfa05154ad6d0cf1f222a155cf958a904784e",
   "generator_version": "gold-core-3.0.0",
   "gold_anchor_stats": {
     "anchor_count": 60,
@@ -157,5 +157,6 @@
   "spec_sha256": "6ef1270c500fb23e56411ee360f5a56c799faa9712684bde3f5c27e4f5a898af",
   "spec_version": "3.0",
   "synthetic": true,
-  "task": "vespera_doc_to_json"
+  "task": "vespera_doc_to_json",
+  "data_snapshot_commit": "fa7bfa05154ad6d0cf1f222a155cf958a904784e"
 }
