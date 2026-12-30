@@ -1,0 +1,9 @@
+id: qwen25-coder-7b
+repo: Qwen/Qwen2.5-Coder-7B-Instruct
+gated: false
+architecture: causal_lm
+target_modules: [q_proj, k_proj, v_proj, o_proj]
+lora_r: 16
+lora_alpha: 32
+template: chat
+methods: [lora, qlora, dpo]
