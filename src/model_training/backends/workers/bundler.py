@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import re
 from pathlib import Path
@@ -14,10 +15,16 @@ EMBED_MARKER = "# __EMBED_EVALUATION__"
 
 _RELATIVE_IMPORT_RE = re.compile(r"^from\s+\.\w+\s+import\s+.*$", re.MULTILINE)
 _FUTURE_IMPORT_RE = re.compile(r"^from\s+__future__\s+import\s+annotations\s*$", re.MULTILINE)
-_PKG_GUARD_RE = re.compile(
-    r"if __package__:\n(?:\s+.*\n)+",
-    re.MULTILINE,
-)
+
+
+def _remove_package_imports(source: str) -> str:
+    lines = source.splitlines(keepends=True)
+    for node in reversed(ast.parse(source).body):
+        if isinstance(node, ast.If) and isinstance(node.test, ast.Name) and node.test.id == "__package__":
+            if node.orelse or not all(isinstance(stmt, ast.ImportFrom) for stmt in node.body):
+                raise ValueError("Unexpected worker package guard")
+            del lines[node.lineno - 1 : node.end_lineno]
+    return "".join(lines)
 
 
 def _strip_module_boilerplate(source: str) -> str:
@@ -52,7 +59,7 @@ def bundle_worker(
     if method == "qlora":
         deps.append("bitsandbytes==0.48.2")
     if backend == "trl":
-        deps.extend(["trl>=0.16.0,<1.0.0", "datasets>=3.0.0,<4.0.0"])
+        deps.extend(["trl==0.24.0", "datasets==4.3.0"])
     if trackio:
         deps.append("trackio")
 
@@ -61,7 +68,7 @@ def bundle_worker(
     if EMBED_MARKER not in worker_src:
         raise RuntimeError(f"Missing {EMBED_MARKER} marker in {worker_file}")
 
-    worker_src = _PKG_GUARD_RE.sub("", worker_src)
+    worker_src = _remove_package_imports(worker_src)
     inlined = worker_src.replace(EMBED_MARKER, _inline_evaluation_source(), 1)
 
     header = (
@@ -73,4 +80,7 @@ def bundle_worker(
     )
     script = header + inlined.lstrip()
     compile(script, f"bundled_{backend}_worker.py", "exec")
+    functions = {node.name for node in ast.parse(script).body if isinstance(node, ast.FunctionDef)}
+    if not {"remote", "generate", "evaluate", "load_rows"} <= functions:
+        raise RuntimeError("Incomplete worker bundle")
     return script

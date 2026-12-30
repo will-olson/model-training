@@ -28,11 +28,12 @@ def find_repo_root(start: Path | None = None) -> Path:
 
 
 REPO_ROOT = find_repo_root()
-RECIPES_DIR = REPO_ROOT / "recipes"
+RESOURCE_ROOT = REPO_ROOT if (REPO_ROOT / "recipes").is_dir() else PACKAGE_DIR / "resources"
+RECIPES_DIR = RESOURCE_ROOT / "recipes"
 RUNS_DIR = REPO_ROOT / "runs"
 ENV_FILE = REPO_ROOT / ".env"
 WEB_DIR = PACKAGE_DIR / "web"
-TRAIN_REQUIREMENTS = REPO_ROOT / "requirements-train.txt"
+TRAIN_REQUIREMENTS = RESOURCE_ROOT / "requirements-train.txt"
 
 DEFAULT_UI_HOST = "127.0.0.1"
 DEFAULT_UI_PORT = 8420

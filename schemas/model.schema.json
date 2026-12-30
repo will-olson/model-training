@@ -1,0 +1,83 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+      "title": "Id",
+      "type": "string"
+    },
+    "repo": {
+      "pattern": "^[\\w.-]+/[\\w.-]+$",
+      "title": "Repo",
+      "type": "string"
+    },
+    "gated": {
+      "default": false,
+      "title": "Gated",
+      "type": "boolean"
+    },
+    "architecture": {
+      "const": "causal_lm",
+      "default": "causal_lm",
+      "title": "Architecture",
+      "type": "string"
+    },
+    "target_modules": {
+      "default": [
+        "q_proj",
+        "v_proj"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Target Modules",
+      "type": "array"
+    },
+    "lora_r": {
+      "default": 8,
+      "maximum": 256,
+      "minimum": 1,
+      "title": "Lora R",
+      "type": "integer"
+    },
+    "lora_alpha": {
+      "default": 16,
+      "minimum": 1,
+      "title": "Lora Alpha",
+      "type": "integer"
+    },
+    "template": {
+      "default": "task",
+      "enum": [
+        "task",
+        "chat"
+      ],
+      "title": "Template",
+      "type": "string"
+    },
+    "methods": {
+      "default": [
+        "lora",
+        "qlora",
+        "dpo"
+      ],
+      "items": {
+        "enum": [
+          "lora",
+          "qlora",
+          "dpo"
+        ],
+        "type": "string"
+      },
+      "title": "Methods",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "repo"
+  ],
+  "title": "ModelProfile",
+  "type": "object"
+}

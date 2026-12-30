@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import os
 import re
 import secrets
 import time
@@ -11,7 +10,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from huggingface_hub import CommitOperationAdd, HfApi, Volume, hf_hub_download
+from huggingface_hub import CommitOperationAdd, HfApi, Volume
 
 from model_training.core.auth import redact_secrets
 from model_training.core.models import RunRecord
@@ -182,6 +181,7 @@ def drive_course(api: HfApi, doc: dict[str, Any], save, token: str, pause=time.s
             raise RuntimeError("Check HF Jobs before recovering a failed or ambiguous submission.")
         while True:
             state = api.inspect_job(job_id=step["job"]).status.stage
+            state = getattr(state, "value", state)
             if state in ("COMPLETED", "CANCELED", "ERROR", "DELETED", "FAILED", "CANCELLED", "TIMEOUT"):
                 break
             pause(45)
@@ -204,13 +204,11 @@ def submit_course_pipeline(
     slug: str | None = None,
     sha: str | None = None,
     preset_id: str | None = None,
+    plan,
     idempotency_key: str | None = None,
 ) -> RunRecord:
-    if idempotency_key:
-        existing = store.find_by_idempotency_key(idempotency_key)
-        if existing is not None:
-            return existing
-
+    if not plan.quote.live or not plan.quote.within_budget:
+        raise ValueError("Course requires an admitted live plan")
     user = api.whoami()["name"]
     name = slug or f"mt-course-{secrets.token_hex(4)}"
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,40}[a-z0-9]", name):
@@ -218,7 +216,10 @@ def submit_course_pipeline(
     repo = f"{user}/{name}"
     resolved_sha = resolve_course_revision(sha) if through else ""
     steps = build_course_plan(repo, through)
-    doc = {"prefix": repo, "sha": resolved_sha, "steps": steps}
+    for step, approved in zip(steps, plan.course_steps, strict=True):
+        if step["unit"] != 7:
+            step.update(minutes=approved["minutes"], max_usd=approved["max_usd"])
+    doc = {"prefix": repo, "sha": resolved_sha, "steps": steps, "plan_id": plan.plan_id}
 
     for file_path in sorted({s["file"] for s in steps if s["file"]}):
         with urllib.request.urlopen(script_url(resolved_sha, file_path), timeout=30) as resp:
@@ -234,21 +235,7 @@ def submit_course_pipeline(
         CommitOperationAdd(path_in_repo="status.json", path_or_fileobj=json.dumps(doc, indent=2).encode("utf-8")),
         CommitOperationAdd(path_in_repo="controller.py", path_or_fileobj=controller_script.encode("utf-8")),
     ]
-    api.create_commit(repo_id=repo, repo_type="space", operations=ops, commit_message="Initialize course run")
-
-    import tempfile
-
-    with tempfile.TemporaryDirectory() as tmp_dir:
-        ctrl = Path(tmp_dir) / "controller.py"
-        ctrl.write_text(controller_script, encoding="utf-8")
-        job = api.run_uv_job(
-            str(ctrl),
-            flavor="cpu-basic",
-            timeout="23h",
-            attempts=1,
-            secrets={"HF_TOKEN": token},
-            env={"LAB_REPO": repo},
-        )
+    initial = api.create_commit(repo_id=repo, repo_type="space", operations=ops, commit_message="Initialize course run")
 
     now = int(time.time())
     record = RunRecord(
@@ -261,20 +248,37 @@ def submit_course_pipeline(
         backend="course",
         metric="python",
         flavor="cpu-basic",
-        stage="submitted",
-        job_id=job.id,
-        job_url=getattr(job, "url", None),
+        stage="submitting",
         output_repo=repo,
         output_url=f"https://huggingface.co/spaces/{repo}",
         space_url=f"https://huggingface.co/spaces/{repo}",
         timeout_minutes=1380,
-        admission_usd="35" if through > 2 else "10",
-        estimated_max_compute_usd="23.0" if through > 2 else "3.0",
+        admission_usd=str(plan.budget_usd),
+        estimated_max_compute_usd=str(plan.quote.estimated_max_usd),
         idempotency_key=idempotency_key,
         created_at=now,
         updated_at=now,
-        config={"through": through, "sha": resolved_sha, "prefix": repo, "steps": len(steps)},
+        config={"manifest": plan.manifest, "plan_id": plan.plan_id, "through": through, "sha": resolved_sha, "prefix": repo, "steps": len(steps)},
     )
+    store.upsert(record)
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        ctrl = Path(tmp_dir) / "controller.py"
+        ctrl.write_text(controller_script, encoding="utf-8")
+        job = api.run_uv_job(
+            str(ctrl),
+            flavor="cpu-basic",
+            labels={"plan": plan.plan_id, "run": name},
+            timeout="23h",
+            attempts=1,
+            secrets={"HF_TOKEN": token},
+            env={"LAB_REPO": repo, "LAB_HEAD": initial.oid},
+        )
+
+    record.stage = "submitted"
+    record.job_id = job.id
+    record.job_url = getattr(job, "url", None)
     return store.upsert(record)
 
 
@@ -285,6 +289,7 @@ def _build_standalone_course_controller() -> str:
 # ///
 """Remote course controller executed on HF Jobs (cpu-basic)."""
 import json, os, re, time
+from decimal import Decimal
 from pathlib import Path
 from huggingface_hub import HfApi, Volume, hf_hub_download
 
@@ -317,7 +322,7 @@ def main():
     token = os.environ["HF_TOKEN"]
     repo = os.environ["LAB_REPO"]
     api = HfApi(token=token)
-    head = api.repo_info(repo, repo_type="space").sha
+    head = os.environ["LAB_HEAD"]
     doc = json.loads(Path(hf_hub_download(repo, "status.json", repo_type="space", revision=head)).read_text())
 
     def save():
@@ -340,6 +345,10 @@ def main():
             save()
             continue
         if step["state"] == "waiting":
+            hw = next(h for h in api.list_jobs_hardware() if h.name == step["flavor"])
+            cost = Decimal(str(hw.unit_cost_usd)) * step["minutes"]
+            if hw.unit_label != "minute" or not cost.is_finite() or not 0 < cost <= Decimal(step["max_usd"]):
+                raise RuntimeError("Child price outside approved budget")
             step["state"] = "submitting"
             save()
             opts = dict(flavor=step["flavor"], timeout=step["timeout"], attempts=1)
@@ -360,6 +369,7 @@ def main():
             save()
         while True:
             state = api.inspect_job(job_id=step["job"]).status.stage
+            state = getattr(state, "value", state)
             if state in ("COMPLETED", "CANCELED", "ERROR", "DELETED", "FAILED", "CANCELLED", "TIMEOUT"):
                 break
             time.sleep(45)

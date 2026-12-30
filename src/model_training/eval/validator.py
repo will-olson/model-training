@@ -23,6 +23,7 @@ def validate_rows(
     metric: str,
     *,
     method: str = "lora",
+    single: bool = False,
 ) -> list[dict[str, Any]]:
     ids: set[str] = set()
     prompts: set[str] = set()
@@ -57,7 +58,7 @@ def validate_rows(
         except Exception:
             raise ValueError(f"Invalid reference target for metric '{metric}' at row {idx}") from None
 
-    if {r["split"] for r in rows} != {"train", "eval"}:
+    if not single and {r["split"] for r in rows} != {"train", "eval"}:
         raise ValueError("Dataset must contain both 'train' and 'eval' splits")
 
     if method == "dpo" and any("rejected" not in r for r in rows if r["split"] == "train"):
@@ -66,16 +67,53 @@ def validate_rows(
     return rows
 
 
-def load_rows(path: str | Path, metric: str, *, method: str = "lora") -> list[dict[str, Any]]:
+def iter_rows(path):
     dataset_path = Path(path)
     if not dataset_path.is_file():
         raise FileNotFoundError(f"Dataset file not found: {dataset_path}")
+    if dataset_path.suffix.lower() == ".parquet":
+        from pyarrow.parquet import ParquetFile
+        for batch in ParquetFile(dataset_path).iter_batches(batch_size=1024):
+            for row in batch.to_pylist():
+                yield {k: v for k, v in row.items() if v is not None}
+        return
     with dataset_path.open(encoding="utf-8-sig", newline="") as handle:
         if dataset_path.suffix.lower() == ".csv":
-            rows = [
-                {k: v for k, v in r.items() if v is not None and v != ""}
-                for r in csv.DictReader(handle)
-            ]
+            for row in csv.DictReader(handle):
+                yield {k: v for k, v in row.items() if v is not None and v != ""}
         else:
-            rows = [json.loads(line) for line in handle if line.strip()]
-    return validate_rows(rows, metric, method=method)
+            for line in handle:
+                if line.strip():
+                    yield json.loads(line)
+
+
+def load_rows(path: str | Path, metric: str, *, method: str = "lora") -> list[dict[str, Any]]:
+    return validate_rows(list(iter_rows(path)), metric, method=method)
+
+
+def profile_rows(path, metric, method="lora", tokenizer=None):
+    import hashlib
+    from collections import Counter
+    tok = None
+    if tokenizer:
+        from tokenizers import Tokenizer
+        tok = Tokenizer.from_file(str(tokenizer))
+    counts = Counter()
+    fingerprint = hashlib.sha256()
+    seen_ids, prompts = set(), set()
+    for row in iter_rows(path):
+        validate_rows([row], metric, method=method, single=True)
+        fingerprint.update((canonical(row) + "\n").encode())
+        prompt = " ".join(row["prompt"].casefold().split()) + "|" + row.get("image", "")
+        key = hashlib.sha256(prompt.encode()).digest()
+        counts["duplicates"] += int(key in prompts or row["id"] in seen_ids)
+        prompts.add(key)
+        seen_ids.add(row["id"])
+        counts[row["split"]] += 1
+        if tok:
+            head = len(tok.encode("### Task\n" + row["prompt"] + "\n### Answer\n", add_special_tokens=False).ids)
+            tail = max(len(tok.encode(row[k], add_special_tokens=False).ids) + 1
+                       for k in ("target", "rejected") if k in row)
+            counts["over_limit"] += int(head + tail > 1024 or tail > 128)
+            counts["longest"] = max(counts["longest"], head + tail)
+    return dict(counts, data_sha256=fingerprint.hexdigest(), both_splits=bool(counts["train"] and counts["eval"]))

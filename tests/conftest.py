@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import inspect
+import hashlib
 from pathlib import Path
 from types import SimpleNamespace as N
 
@@ -100,6 +101,8 @@ class FakeHfApi:
         cfg = json.loads(cfg_json)
         report = {
             **cfg,
+            "artifacts": {name: hashlib.sha256(b"{}").hexdigest()
+                          for name in allow_patterns if name != "report.json"},
             "n": 8,
             "baseline": 0.25,
             "candidate": 0.75,

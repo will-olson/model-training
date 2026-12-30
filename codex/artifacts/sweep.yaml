@@ -1,0 +1,10 @@
+recipe_key: llama
+budget_usd: 5
+gate:
+  minimum_score: 0.85
+  minimum_gain: 0.05
+  max_regression: 0.05
+  min_rows: 30
+candidates:
+  - model_id: qwen-small
+  - model_id: qwen

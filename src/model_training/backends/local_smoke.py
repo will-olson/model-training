@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import subprocess
 import tempfile
 from pathlib import Path
@@ -46,8 +47,18 @@ def run_local_smoke(output_dir: str | Path) -> dict[str, Any]:
     for line in reversed(proc.stdout.splitlines()):
         line = line.strip()
         if line.startswith("{") and line.endswith("}"):
-            return json.loads(line)
-    return {"status": "passed", "output_dir": str(target), "stdout": proc.stdout.strip()}
+            summary = json.loads(line)
+            if summary.get("status") != "passed" or summary.get("updates", 0) < 1:
+                break
+            for name in ("adapter_config.json", "adapter_model.safetensors", "report.json"):
+                artifact = target / name
+                if not artifact.is_file() or not artifact.stat().st_size:
+                    raise RuntimeError(f"Missing smoke artifact {name}")
+            report = json.loads((target / "report.json").read_text())
+            if (report.get("n", 0) > 0 and len(report.get("loss", [])) == summary["updates"]
+                    and all(map(math.isfinite, report["loss"])) and "sample_generation" in summary):
+                return summary
+    raise RuntimeError("Smoke worker produced no verified result")
 
 
 def run_local_compare(adapter_dir: str | Path, prompt: str) -> dict[str, Any]:

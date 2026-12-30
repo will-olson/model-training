@@ -47,9 +47,16 @@ def create_mcp_server(service: TrainingService | None = None) -> FastMCP:
         ).model_dump(mode="json")
 
     @mcp.tool()
+    def catalog():
+        """Discover models, tasks, strategies and supported combinations."""
+        return svc.capabilities()
+
+    @mcp.tool()
     def plan_job(
+        trackio_project: str | None = None,
         recipe: str | None = None,
         preset_id: str | None = None,
+        model_id: str | None = None,
         dataset_path: str | None = None,
         method: MethodKind | None = None,
         backend: BackendKind | None = None,
@@ -62,6 +69,7 @@ def create_mcp_server(service: TrainingService | None = None) -> FastMCP:
     ) -> dict[str, Any]:
         """Preview a training job plan and live USD cost quote without spending compute."""
         return svc.plan_job(
+            model_id=model_id, trackio_project=trackio_project,
             recipe_key=recipe,
             preset_id=preset_id,
             dataset_path=dataset_path,
@@ -79,8 +87,10 @@ def create_mcp_server(service: TrainingService | None = None) -> FastMCP:
     def submit_job(
         paid: bool,
         idempotency_key: str,
+        plan_id: str,
         recipe: str | None = None,
         preset_id: str | None = None,
+        model_id: str | None = None,
         dataset_path: str | None = None,
         method: MethodKind | None = None,
         backend: BackendKind | None = None,
@@ -94,6 +104,7 @@ def create_mcp_server(service: TrainingService | None = None) -> FastMCP:
     ) -> dict[str, Any]:
         """Submit a paid Hugging Face training job. Requires paid=True and a unique idempotency_key."""
         return svc.submit_job(
+            model_id=model_id, plan_id=plan_id,
             recipe_key=recipe,
             preset_id=preset_id,
             dataset_path=dataset_path,
@@ -109,6 +120,18 @@ def create_mcp_server(service: TrainingService | None = None) -> FastMCP:
             idempotency_key=idempotency_key,
             trackio_project=trackio_project,
         ).model_dump(mode="json")
+
+    @mcp.tool()
+    def compare_experiments(run_ids: list[str]):
+        """Rank exported runs on common held-out data."""
+        from model_training.experiments import compare
+        return compare(svc, run_ids)
+
+    @mcp.tool()
+    def plan_experiment(spec: dict[str, Any]):
+        """Preview a bounded sequential experiment without submitting any jobs."""
+        from model_training.experiments import Experiment, sweep
+        return sweep(svc, Experiment.model_validate(spec))
 
     @mcp.tool()
     def list_jobs(

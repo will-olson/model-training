@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Any
 
@@ -23,13 +22,31 @@ class RecipeRegistry:
         self.reload()
 
     def reload(self) -> None:
-        self._cache.clear()
+        cache = {}
+        presets = set()
         if not self.recipes_dir.is_dir():
             return
         for manifest in sorted(self.recipes_dir.glob("*/recipe.yaml")):
             raw = yaml.safe_load(manifest.read_text(encoding="utf-8"))
+            if raw.get("default_model"):
+                raw.setdefault("repo", raw["default_model"])
             spec = RecipeSpec.model_validate(raw)
-            self._cache[spec.key] = spec
+            if spec.key != manifest.parent.name or spec.key in cache:
+                raise ValueError(f"Conflicting recipe key in {manifest}")
+            for preset in spec.presets:
+                if preset.id in presets:
+                    raise ValueError(f"Duplicate preset {preset.id}")
+                presets.add(preset.id)
+            cache[spec.key] = spec
+        self._cache = cache
+        from model_training.catalog import profiles
+        models = profiles(self)
+        for spec in cache.values():
+            if spec.default_model:
+                if spec.default_model not in models:
+                    raise ValueError(f"Unknown task model: {spec.default_model}")
+                profile = models[spec.default_model]
+                spec.repo, spec.gated = profile.repo, profile.gated
 
     def list(self, trainable_only: bool = False) -> list[RecipeSpec]:
         ordered_keys = [k for k in RECIPE_ORDER if k in self._cache]
@@ -82,8 +99,10 @@ class RecipeRegistry:
 
     def load_sample_rows(self, key: str, limit: int = 50) -> list[dict[str, Any]]:
         path = self.dataset_path(key)
-        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-        return rows[:limit]
+        from itertools import islice
+
+        from model_training.eval.validator import iter_rows
+        return list(islice(iter_rows(path), max(0, limit)))
 
 
 _DEFAULT_REGISTRY: RecipeRegistry | None = None

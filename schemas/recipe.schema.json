@@ -104,7 +104,20 @@
     }
   },
   "properties": {
+    "default_model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Default Model"
+    },
     "key": {
+      "pattern": "^[a-z0-9][a-z0-9_-]*$",
       "title": "Key",
       "type": "string"
     },

@@ -69,6 +69,28 @@
     }
   },
   "properties": {
+    "plan_id": {
+      "default": "",
+      "title": "Plan Id",
+      "type": "string"
+    },
+    "manifest": {
+      "additionalProperties": true,
+      "title": "Manifest",
+      "type": "object"
+    },
+    "data_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Data Sha256"
+    },
     "recipe": {
       "title": "Recipe",
       "type": "string"

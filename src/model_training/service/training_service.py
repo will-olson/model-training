@@ -9,9 +9,17 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any, Iterator
 
-from model_training.backends.course import build_course_plan, submit_course_pipeline
+from model_training import catalog
+from model_training.backends.base import ComputeProvider
+from model_training.backends.course import (
+    _build_standalone_course_controller,
+    build_course_plan,
+    resolve_course_revision,
+    submit_course_pipeline,
+)
 from model_training.backends.hf_jobs import TERMINAL_STAGES, HFJobsProvider
 from model_training.backends.local_smoke import run_local_compare, run_local_smoke
+from model_training.backends.workers.bundler import bundle_worker
 from model_training.core.auth import AuthManager
 from model_training.core.models import (
     AuthStatus,
@@ -25,7 +33,15 @@ from model_training.core.models import (
     RunRecord,
     ValidationResult,
 )
-from model_training.eval import canonical, digest, evaluate, load_rows, paired, validate_rows
+from model_training.eval import (
+    canonical,
+    digest,
+    evaluate,
+    load_rows,
+    paired,
+    validate_rows,
+)
+from model_training.planning import course_quote, seal
 from model_training.recipes import RecipeRegistry
 from model_training.state import RunStore
 
@@ -39,11 +55,12 @@ class TrainingService:
         registry: RecipeRegistry | None = None,
         auth: AuthManager | None = None,
         store: RunStore | None = None,
+        provider: ComputeProvider | None = None,
     ) -> None:
         self.registry = registry or RecipeRegistry()
         self.auth = auth or AuthManager()
         self.store = store or RunStore()
-        self.provider = HFJobsProvider(self.store)
+        self.provider = provider or HFJobsProvider(self.store)
 
     # ── Authentication ────────────────────────────────────────────────────
 
@@ -110,7 +127,11 @@ class TrainingService:
                 errors=[str(exc)],
             )
 
-        encoded = ("\n".join(map(canonical, rows)) + "\n").encode("utf-8")
+        import hashlib
+
+        fingerprint = hashlib.sha256()
+        for row in rows:
+            fingerprint.update((canonical(row) + "\n").encode())
         train_n = sum(1 for r in rows if r["split"] == "train")
         eval_n = sum(1 for r in rows if r["split"] == "eval")
         return ValidationResult(
@@ -122,7 +143,7 @@ class TrainingService:
             total_rows=len(rows),
             train_rows=train_n,
             eval_rows=eval_n,
-            data_sha256=digest(encoded),
+            data_sha256=fingerprint.hexdigest(),
         )
 
     # ── Job Planning & Submission ─────────────────────────────────────────
@@ -149,8 +170,13 @@ class TrainingService:
                 raise ValueError(f"Preset '{preset_id}' belongs to recipe '{spec.key}', not '{recipe_key}'.")
         elif recipe_key:
             spec = self.registry.get(recipe_key)
-            if spec.presets:
-                preset = spec.presets[0]
+            compatible = [
+                p
+                for p in spec.presets
+                if p.kind == "adapter" and p.method == (method or "lora") and p.backend == (backend or "peft")
+            ]
+            if len(compatible) == 1:
+                preset = compatible[0]
         else:
             raise ValueError("Specify either --recipe or --preset.")
 
@@ -163,7 +189,9 @@ class TrainingService:
         eff_minutes = minutes if minutes is not None else (preset.minutes if preset else 45)
         eff_budget = budget_usd if budget_usd is not None else (preset.budget_usd if preset else 5.0)
         eff_through = through if through is not None else (preset.through if preset else None)
-        explicit_dataset = dataset_path or (preset.dataset if (preset and preset.dataset) else None)
+        explicit_dataset = dataset_path or (
+            preset.dataset if (preset and preset.method == eff_method and preset.dataset) else None
+        )
         return {
             "spec": spec,
             "preset": preset,
@@ -180,29 +208,13 @@ class TrainingService:
             "dataset_explicit": explicit_dataset,
         }
 
-    def _build_cli_commands(self, params: dict[str, Any], dataset_label: str | None) -> tuple[str, str]:
-        spec: RecipeSpec = params["spec"]
-        parts = [f"--recipe {spec.key}"]
-        if params["preset_id"]:
-            parts.append(f"--preset {params['preset_id']}")
-        if params["kind"] == "adapter":
-            parts.extend(
-                [
-                    f"--method {params['method']}",
-                    f"--backend {params['backend']}",
-                    f"--epochs {params['epochs']}",
-                    f"--minutes {params['minutes']}",
-                    f"--budget {params['budget_usd']}",
-                ]
-            )
-            if dataset_label and not dataset_label.endswith(
-                (spec.default_dataset, spec.preferences_dataset or "")
-            ):
-                parts.append(f"--dataset {dataset_label}")
-        elif params["through"] is not None:
-            parts.append(f"--through {params['through']}")
-        arg_str = " ".join(parts)
-        return f"uv run train jobs plan {arg_str}", f"uv run train jobs run {arg_str} --paid"
+    def capabilities(self):
+        return {
+            "models": [m.model_dump() for m in catalog.profiles(self.registry).values()],
+            "strategies": catalog.STRATEGIES,
+            "backends": catalog.BACKENDS,
+            "tasks": [s.key for s in self.registry.list(trainable_only=True)],
+        }
 
     def plan_job(
         self,
@@ -219,6 +231,10 @@ class TrainingService:
         budget_usd: float | None = None,
         through: int | None = None,
         rows_override: list[dict[str, Any]] | None = None,
+        model_id: str | None = None,
+        trackio_project: str | None = None,
+        sha: str | None = None,
+        slug: str | None = None,
     ) -> JobPlan:
         params = self._resolve_job_params(
             recipe_key=recipe_key,
@@ -243,21 +259,20 @@ class TrainingService:
         api = self.auth.get_api(token) if token else None
         warnings: list[str] = []
 
+        owner = api.whoami()["name"] if api else None
         if params["kind"] == "course":
+            if model_id or dataset_path or rows_override is not None or trackio_project:
+                raise ValueError("Course uses a fixed model, dataset and monitoring configuration")
             eff_through = params["through"] if params["through"] is not None else 2
+            if not 0 <= eff_through <= 7:
+                raise ValueError("Invalid course unit")
             steps = build_course_plan("you/mt-course", eff_through)
-            quote = self.provider.quote(
-                api,
-                params["flavor"],
-                params["minutes"],
-                Decimal(str(params["budget_usd"])),
-                strict=False,
-            )
+            quote = course_quote(self.provider, api, steps, params["budget_usd"])
+            revision = resolve_course_revision(sha) if eff_through and (api or sha) else None
             warnings.append(
                 "Course runs launch sequential child HF Jobs via a private Space controller and do not enforce a hard billing cap."
             )
-            plan_cmd, paid_cmd = self._build_cli_commands(params, None)
-            return JobPlan(
+            plan = JobPlan(
                 recipe=spec.key,
                 preset_id=params["preset_id"],
                 kind="course",
@@ -265,20 +280,46 @@ class TrainingService:
                 method="lora",
                 backend="peft",
                 metric=params["metric"],
-                flavor=params["flavor"],
+                flavor="cpu-basic",
                 epochs=params["epochs"],
-                minutes=params["minutes"],
+                minutes=1380,
                 budget_usd=params["budget_usd"],
                 dataset="upstream-course",
                 train_rows=0,
-                eval_rows=257,
+                eval_rows=0,
                 quote=quote,
-                cli_command=plan_cmd,
-                paid_cli_command=paid_cmd,
+                cli_command="",
+                paid_cli_command="",
                 course_steps=steps,
                 warnings=warnings,
             )
 
+            return seal(
+                plan,
+                owner=owner,
+                through=eff_through,
+                sha=revision,
+                slug=slug,
+                worker_sha256=digest(_build_standalone_course_controller().encode()),
+            )
+
+        if sha or slug or through is not None:
+            raise ValueError("Course-only options on adapter job")
+        if not 1 <= params["epochs"] <= 5 or not 5 <= params["minutes"] <= 720:
+            raise ValueError("Invalid epochs or timeout")
+        if params["flavor"].startswith(("cpu", "t4")):
+            raise ValueError("BF16 GPU required")
+        profile, settings = catalog.resolve(
+            self.registry, model_id or spec.default_model or spec.key, params["backend"], params["method"]
+        )
+        if trackio_project:
+            if params["backend"] != "trl":
+                raise ValueError("Trackio requires TRL")
+            settings["trackio_project"] = trackio_project
+        revision = api.model_info(profile.repo).sha if api else None
+        worker = bundle_worker(
+            backend=params["backend"], method=params["method"], trackio=bool(trackio_project)
+        )
         val = self.validate_dataset(
             spec.key,
             dataset_path=dataset_path if dataset_path is not None else params["dataset_explicit"],
@@ -300,19 +341,19 @@ class TrainingService:
             warnings.append(
                 f"Estimated max timeout cost (${quote.estimated_max_usd}) exceeds admission budget (${quote.budget_usd})."
             )
-        if spec.gated:
+        if profile.gated:
             warnings.append(
-                f"Gated model ({spec.repo}): ensure terms are accepted on Hugging Face and token has canReadGatedRepos."
+                f"Gated model ({profile.repo}): ensure terms are accepted on Hugging Face and token has canReadGatedRepos."
             )
         if params["method"] == "qlora":
             warnings.append("QLoRA requires a CUDA GPU with bitsandbytes support.")
 
-        plan_cmd, paid_cmd = self._build_cli_commands(params, val.dataset)
-        return JobPlan(
+        plan = JobPlan(
+            data_sha256=val.data_sha256,
             recipe=spec.key,
             preset_id=params["preset_id"],
             kind="adapter",
-            model_repo=spec.repo,
+            model_repo=profile.repo,
             method=params["method"],
             backend=params["backend"],
             metric=params["metric"],
@@ -324,9 +365,13 @@ class TrainingService:
             train_rows=val.train_rows,
             eval_rows=val.eval_rows,
             quote=quote,
-            cli_command=plan_cmd,
-            paid_cli_command=paid_cmd,
+            cli_command="",
+            paid_cli_command="",
             warnings=warnings,
+        )
+
+        return seal(
+            plan, owner=owner, settings=settings, revision=revision, worker_sha256=digest(worker.encode())
         )
 
     def submit_job(
@@ -343,6 +388,8 @@ class TrainingService:
         minutes: int | None = None,
         budget_usd: float | None = None,
         through: int | None = None,
+        plan_id: str | None = None,
+        model_id: str | None = None,
         paid: bool = False,
         idempotency_key: str | None = None,
         trackio_project: str | None = None,
@@ -355,64 +402,75 @@ class TrainingService:
                 "Paid Hugging Face compute requires explicit confirmation (`--paid` in CLI or paid=true in API)."
             )
 
-        params = self._resolve_job_params(
+        plan = self.plan_job(
             recipe_key=recipe_key,
             preset_id=preset_id,
             dataset_path=dataset_path,
-            metric=metric,
             method=method,
             backend=backend,
+            metric=metric,
             flavor=flavor,
             epochs=epochs,
             minutes=minutes,
             budget_usd=budget_usd,
             through=through,
+            rows_override=rows_override,
+            model_id=model_id,
+            sha=sha,
+            slug=slug,
+            trackio_project=trackio_project,
         )
+        if not plan.quote.live or not plan.quote.within_budget:
+            raise ValueError("Missing live quote or estimate exceeds admission budget")
+        if plan_id != plan.plan_id:
+            raise ValueError("Missing or changed plan ID. Review a fresh jobs plan before submitting.")
         token = self.auth.require_token()
         api = self.auth.get_api(token)
-
-        if params["kind"] == "course":
+        if api.whoami()["name"] != plan.manifest["owner"]:
+            raise ValueError("Account changed since planning")
+        if plan.kind == "course":
+            existing = self.store.reserve(idempotency_key, plan_id)
+            if existing:
+                return existing
             return submit_course_pipeline(
                 api,
                 token,
                 self.store,
-                through=params["through"] if params["through"] is not None else 2,
+                through=plan.manifest["through"],
                 slug=slug,
-                sha=sha,
-                preset_id=params["preset_id"],
+                sha=plan.manifest["sha"],
+                preset_id=plan.preset_id,
                 idempotency_key=idempotency_key,
+                plan=plan,
             )
 
-        spec: RecipeSpec = params["spec"]
-        if rows_override is not None:
-            rows = validate_rows(rows_override, params["metric"], method=params["method"])
-        else:
-            resolved = self.registry.dataset_path(
-                spec.key,
-                method=params["method"],
-                explicit=dataset_path if dataset_path is not None else params["dataset_explicit"],
-            )
-            rows = load_rows(resolved, params["metric"], method=params["method"])
-
-        settings: dict[str, Any] = {
-            "metric": params["metric"],
-            "epochs": params["epochs"],
-            "method": params["method"],
-            "backend": params["backend"],
-            "flavor": params["flavor"],
+        rows = (
+            validate_rows(rows_override, plan.metric, method=plan.method)
+            if rows_override is not None
+            else load_rows(plan.dataset, plan.metric, method=plan.method)
+        )
+        if any("image" in row for row in rows):
+            raise ValueError("Text-only worker cannot consume images")
+        spec = self.registry.get(plan.recipe).model_copy(update={"repo": plan.model_repo})
+        settings = {
+            **plan.manifest["settings"],
+            "metric": plan.metric,
+            "epochs": plan.epochs,
+            "method": plan.method,
+            "backend": plan.backend,
+            "flavor": plan.flavor,
+            "plan_id": plan_id,
+            "manifest": plan.manifest,
         }
-        if trackio_project:
-            settings["trackio_project"] = trackio_project
-
         return self.provider.submit_adapter(
             api,
             token,
             spec,
             rows,
             settings,
-            minutes=params["minutes"],
-            budget=Decimal(str(params["budget_usd"])),
-            preset_id=params["preset_id"],
+            minutes=plan.minutes,
+            budget=Decimal(str(plan.budget_usd)),
+            preset_id=plan.preset_id,
             idempotency_key=idempotency_key,
         )
 
@@ -457,6 +515,8 @@ class TrainingService:
     def wait_for_run(self, identifier: str, *, poll_seconds: int = 30) -> RunRecord:
         record = self.get_run(identifier, refresh=True)
         while record.stage.upper() not in TERMINAL_STAGES:
+            if not record.job_id:
+                raise RuntimeError("Missing job ID. Reconcile the submission with jobs list --sync.")
             time.sleep(max(1, poll_seconds))
             record = self.get_run(identifier, refresh=True)
         return record
@@ -469,6 +529,8 @@ class TrainingService:
     def export_run(self, identifier: str) -> RunRecord:
         record = self.get_run(identifier, refresh=False)
         api = self.auth.get_api()
+        if record.kind == "course":
+            raise ValueError("Inspect the course Space for per-step outputs")
         return self.provider.export(api, record)
 
     # ── Evaluation, Comparison & Smoke Test ───────────────────────────────

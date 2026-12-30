@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Any, Literal
+
 from pydantic import BaseModel, Field
 
 MethodKind = Literal["lora", "dpo", "qlora"]
@@ -30,7 +31,8 @@ class JobPreset(BaseModel):
 
 
 class RecipeSpec(BaseModel):
-    key: str
+    default_model: str | None = None
+    key: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]*$")
     name: str
     repo: str
     logo: str
@@ -96,6 +98,9 @@ class HardwareQuote(BaseModel):
 
 
 class JobPlan(BaseModel):
+    plan_id: str = ""
+    manifest: dict[str, Any] = Field(default_factory=dict)
+    data_sha256: str | None = None
     recipe: str
     preset_id: str | None = None
     kind: PresetKind = "adapter"

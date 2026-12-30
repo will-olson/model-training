@@ -24,7 +24,7 @@ def create_app(service: TrainingService | None = None) -> FastAPI:
     svc = service or get_service()
     app = FastAPI(
         title="model-training",
-        version="0.3.0",
+        version="0.4.0",
         docs_url="/api/docs",
         redoc_url=None,
     )
@@ -36,7 +36,7 @@ def create_app(service: TrainingService | None = None) -> FastAPI:
             return JSONResponse({"detail": "Only loopback hosts are permitted."}, status_code=403)
         if request.method in ("POST", "PUT", "PATCH", "DELETE"):
             origin = request.headers.get("origin")
-            if origin and not _is_loopback_origin(origin):
+            if origin and (not _is_loopback_origin(origin) or urlparse(origin).netloc.lower() != request.headers.get("host", "").lower()):
                 return JSONResponse({"detail": "Cross-origin mutation rejected."}, status_code=403)
         return await call_next(request)
 

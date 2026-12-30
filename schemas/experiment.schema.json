@@ -1,0 +1,135 @@
+{
+  "$defs": {
+    "Candidate": {
+      "additionalProperties": false,
+      "properties": {
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "method": {
+          "default": "lora",
+          "title": "Method",
+          "type": "string"
+        },
+        "backend": {
+          "default": "peft",
+          "title": "Backend",
+          "type": "string"
+        },
+        "epochs": {
+          "default": 2,
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Epochs",
+          "type": "integer"
+        },
+        "minutes": {
+          "default": 30,
+          "maximum": 720,
+          "minimum": 5,
+          "title": "Minutes",
+          "type": "integer"
+        },
+        "flavor": {
+          "default": "l4x1",
+          "title": "Flavor",
+          "type": "string"
+        }
+      },
+      "required": [
+        "model_id"
+      ],
+      "title": "Candidate",
+      "type": "object"
+    },
+    "Gate": {
+      "additionalProperties": false,
+      "properties": {
+        "minimum_score": {
+          "default": 0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Minimum Score",
+          "type": "number"
+        },
+        "minimum_gain": {
+          "default": 0,
+          "maximum": 1,
+          "minimum": -1,
+          "title": "Minimum Gain",
+          "type": "number"
+        },
+        "max_regression": {
+          "default": 1,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Max Regression",
+          "type": "number"
+        },
+        "min_rows": {
+          "default": 30,
+          "minimum": 1,
+          "title": "Min Rows",
+          "type": "integer"
+        }
+      },
+      "title": "Gate",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "recipe_key": {
+      "title": "Recipe Key",
+      "type": "string"
+    },
+    "dataset_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Dataset Path"
+    },
+    "budget_usd": {
+      "exclusiveMinimum": 0,
+      "title": "Budget Usd",
+      "type": "number"
+    },
+    "candidates": {
+      "items": {
+        "$ref": "#/$defs/Candidate"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Candidates",
+      "type": "array"
+    },
+    "gate": {
+      "$ref": "#/$defs/Gate",
+      "default": {
+        "minimum_score": 0.0,
+        "minimum_gain": 0.0,
+        "max_regression": 1.0,
+        "min_rows": 30
+      }
+    },
+    "stop_on_accept": {
+      "default": false,
+      "title": "Stop On Accept",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "recipe_key",
+    "budget_usd",
+    "candidates"
+  ],
+  "title": "Experiment",
+  "type": "object"
+}

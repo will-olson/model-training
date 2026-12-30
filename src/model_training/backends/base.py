@@ -19,6 +19,7 @@ class ComputeProvider(Protocol):
         flavor: str,
         minutes: int,
         budget: Decimal,
+        *, strict: bool = False,
     ) -> HardwareQuote: ...
 
     def submit_adapter(
@@ -44,3 +45,5 @@ class ComputeProvider(Protocol):
     def cancel(self, api: HfApi, record: RunRecord) -> RunRecord: ...
 
     def export(self, api: HfApi, record: RunRecord) -> RunRecord: ...
+
+    def sync_remote_jobs(self, api: HfApi) -> list[RunRecord]: ...

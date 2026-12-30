@@ -1,0 +1,5 @@
+id: qwen-small
+repo: Qwen/Qwen3-0.6B
+target_modules: [q_proj, v_proj]
+lora_r: 8
+lora_alpha: 16

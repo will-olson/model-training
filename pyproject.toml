@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "model-training"
-version = "0.3.0"
+version = "0.4.0"
 description = "Out-of-the-box open-source model training platform with minimalist localhost UI, agent-native CLI, and MCP server."
 readme = "README.md"
 license = { text = "Apache-2.0" }
@@ -35,3 +35,9 @@ packages = ["src/model_training"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src", "."]
+
+[tool.hatch.build.targets.wheel.force-include]
+"recipes" = "model_training/resources/recipes"
+"catalog" = "model_training/resources/catalog"
+"examples" = "model_training/resources/examples"
+"requirements-train.txt" = "model_training/resources/requirements-train.txt"

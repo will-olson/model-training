@@ -30,7 +30,7 @@ uv run train data validate --recipe llama --dataset path/to/data.jsonl --method 
 uv run train jobs plan --preset nemotron-lora-crm --budget 5 --json
 
 # 5. Submit paid job (ONLY after user confirms budget & scope)
-uv run train jobs run --preset nemotron-lora-crm --budget 5 --paid --idempotency-key crm-pilot-01 --json
+uv run train jobs run --preset nemotron-lora-crm --budget 5 --paid --plan-id PLAN_ID --idempotency-key crm-pilot-01 --json
 
 # 6. Monitor asynchronously (prefer status/logs over tight polling loops)
 uv run train jobs status <run_id> --json

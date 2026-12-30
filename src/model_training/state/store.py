@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
+import tempfile
 import time
 from pathlib import Path
 from typing import Any
@@ -12,6 +14,9 @@ from model_training.core.config import RUNS_DIR
 from model_training.core.models import RunRecord
 
 SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS submissions (
+    key TEXT PRIMARY KEY, fingerprint TEXT NOT NULL, created INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS runs (
     run_id TEXT PRIMARY KEY,
     recipe TEXT NOT NULL,
@@ -64,7 +69,26 @@ class RunStore:
         with self._connect() as conn:
             conn.executescript(SCHEMA_SQL)
 
+    def reserve(self, key: str, fingerprint: str) -> RunRecord | None:
+        """Commit the claim before any staging. Never replay an uncertain remote call."""
+        if not key or not key.strip() or len(key) > 200:
+            raise ValueError("A stable idempotency key is required")
+        with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            claim = conn.execute("SELECT fingerprint FROM submissions WHERE key=?", (key,)).fetchone()
+            existing = self.find_by_idempotency_key(key)
+            if claim is None and existing is None:
+                conn.execute("INSERT INTO submissions VALUES (?,?,?)", (key, fingerprint, int(time.time())))
+                return None
+            if claim is None or claim[0] != fingerprint:
+                raise ValueError("Idempotency key already used for a different or legacy plan")
+            if existing is None or not existing.job_id:
+                raise RuntimeError("Submission pending or uncertain. Reconcile with provider before retrying.")
+            return existing
+
     def run_dir(self, run_id: str) -> Path:
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", run_id):
+            raise ValueError("Invalid run identifier")
         path = self.runs_dir / run_id
         path.mkdir(parents=True, exist_ok=True)
         return path
@@ -91,9 +115,9 @@ class RunStore:
             "updated_at": record.updated_at,
             "config": record.config,
         }
-        tmp = receipt.with_suffix(".tmp")
-        tmp.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-        tmp.replace(receipt)
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=run_folder, delete=False) as tmp:
+            json.dump(payload, tmp, indent=2)
+        Path(tmp.name).replace(receipt)
         return receipt
 
     def upsert(self, record: RunRecord, *, write_receipt_file: bool = True) -> RunRecord:
@@ -172,7 +196,6 @@ class RunStore:
                 """
                 SELECT * FROM runs
                 WHERE idempotency_key = ?
-                  AND stage NOT IN ('FAILED', 'ERROR', 'CANCELED', 'CANCELLED', 'DELETED')
                 ORDER BY created_at DESC
                 LIMIT 1
                 """,
@@ -222,7 +245,7 @@ class RunStore:
             return None
         cfg = raw.get("config", {})
         run_id = raw.get("run_id") or receipt_file.parent.name
-        adapter_dir = receipt_file.parent / "adapter"
+        adapter_dir = receipt_file.parent / ("result" if cfg.get("provider") == "local" else "adapter")
         report_file = adapter_dir / "report.json"
         now = int(receipt_file.stat().st_mtime)
         record = RunRecord(

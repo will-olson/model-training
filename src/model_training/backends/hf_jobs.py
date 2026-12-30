@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+import logging
 import secrets
 import tempfile
 import time
+from collections import deque
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Iterator
@@ -83,7 +85,7 @@ class HFJobsProvider:
                     unit_label="minute",
                     unit_cost_usd=float(unit_cost),
                     minutes=minutes,
-                    estimated_max_usd=round(float(cost), 4),
+                    estimated_max_usd=float(cost),
                     budget_usd=float(budget),
                     within_budget=within,
                     live=True,
@@ -97,7 +99,7 @@ class HFJobsProvider:
 
         approx_rate = FALLBACK_PER_MINUTE_USD.get(flavor)
         est = round(approx_rate * minutes, 4) if approx_rate is not None else None
-        within = (est <= float(budget)) if est is not None else True
+        within = (est <= float(budget)) if est is not None else False
         return HardwareQuote(
             flavor=flavor,
             unit_label="minute",
@@ -125,11 +127,6 @@ class HFJobsProvider:
     ) -> RunRecord:
         if spec.mode != "trainable":
             raise ValueError(f"Recipe '{spec.key}' is evaluation-only and cannot launch GPU training.")
-
-        if idempotency_key:
-            existing = self.store.find_by_idempotency_key(idempotency_key)
-            if existing is not None:
-                return existing
 
         flavor = settings.get("flavor") or spec.default_flavor
         quote = self.quote(api, flavor, minutes, budget, strict=True)
@@ -166,6 +163,15 @@ class HFJobsProvider:
             "method": method,
         }
 
+        manifest = settings["manifest"]
+        if (manifest["revision"] != revision or manifest["owner"] != owner
+                or manifest["data_sha256"] != cfg["data_sha256"]
+                or manifest["worker_sha256"] != cfg["worker_sha256"]
+                or manifest["quote"] != quote.model_dump()):
+            raise ValueError("Plan inputs changed before staging")
+        existing = self.store.reserve(idempotency_key, settings["plan_id"])
+        if existing:
+            return existing
         now = int(time.time())
         record = RunRecord(
             run_id=run_id,
@@ -220,6 +226,7 @@ class HFJobsProvider:
             job = api.run_uv_job(
                 str(script_path),
                 python="3.12",
+                labels={"plan": settings["plan_id"], "run": run_id},
                 flavor=flavor,
                 attempts=1,
                 timeout=f"{minutes}m",
@@ -239,7 +246,7 @@ class HFJobsProvider:
         job = api.inspect_job(job_id=record.job_id)
         stage = getattr(getattr(job, "status", None), "stage", None)
         if stage:
-            record.stage = str(stage)
+            record.stage = str(getattr(stage, "value", stage))
         url = getattr(job, "url", None)
         if url:
             record.job_url = url
@@ -249,13 +256,11 @@ class HFJobsProvider:
         if not record.job_id:
             raise ValueError(f"Run '{record.run_id}' has no recorded Hugging Face job_id.")
         raw = api.fetch_job_logs(job_id=record.job_id)
-        lines: list[str] = []
+        lines = deque(maxlen=tail if tail and tail > 0 else None)
         for chunk in raw:
             for line in str(chunk).splitlines():
                 lines.append(redact_secrets(line))
-        if tail is not None and tail > 0:
-            return lines[-tail:]
-        return lines
+        return list(lines)
 
     def stream_logs(self, api: HfApi, record: RunRecord) -> Iterator[str]:
         if not record.job_id:
@@ -280,38 +285,42 @@ class HFJobsProvider:
 
         run_folder = self.store.run_dir(record.run_id)
         out_dir = run_folder / "adapter"
-        if out_dir.exists():
-            record.adapter_path = str(out_dir.resolve())
-            report_file = out_dir / "report.json"
-            if report_file.is_file():
-                record.report_path = str(report_file.resolve())
-            return self.store.upsert(record)
-
         files = ["report.json", "adapter_model.safetensors", "adapter_config.json"]
-        with tempfile.TemporaryDirectory(dir=run_folder) as tmp_dir:
-            api.snapshot_download(
-                record.config["output"],
-                local_dir=tmp_dir,
-                allow_patterns=files,
-            )
-            if any(not (Path(tmp_dir) / name).is_file() for name in files):
-                raise ValueError("Incomplete adapter export: missing expected artifact files")
-            report = json.loads((Path(tmp_dir) / "report.json").read_text(encoding="utf-8"))
+
+        def verify(folder):
+            if any(not (folder / name).is_file() for name in files):
+                raise ValueError("Incomplete adapter export")
+            report = json.loads((folder / "report.json").read_text(encoding="utf-8"))
             if any(report.get(k) != v for k, v in record.config.items()):
                 raise ValueError("Mismatched report metadata against local receipt")
-            Path(tmp_dir).rename(out_dir)
+            for name in files[1:]:
+                if report.get("artifacts", {}).get(name) != digest((folder / name).read_bytes()):
+                    raise ValueError(f"Missing or mismatched artifact digest for {name}")
+
+        if out_dir.exists():
+            verify(out_dir)
+        else:
+            with tempfile.TemporaryDirectory(dir=run_folder) as tmp_dir:
+                api.snapshot_download(record.config["output"], local_dir=tmp_dir, allow_patterns=files)
+                verify(Path(tmp_dir))
+                Path(tmp_dir).rename(out_dir)
 
         record.adapter_path = str(out_dir.resolve())
         record.report_path = str((out_dir / "report.json").resolve())
         return self.store.upsert(record)
 
     def sync_remote_jobs(self, api: HfApi) -> list[RunRecord]:
-        """Refresh active local runs and discover any remote HF Jobs launched externally."""
-        local_runs = self.store.list(limit=200)
-        for rec in local_runs:
-            if rec.job_id and rec.stage.upper() not in TERMINAL_STAGES:
-                try:
+        """Recover a lost submission response only on an unambiguous label match."""
+        for rec in self.store.list(limit=200):
+            if rec.stage.upper() in TERMINAL_STAGES or rec.config.get("provider") == "local":
+                continue
+            try:
+                if not rec.job_id and rec.stage == "submitting" and rec.config.get("plan_id"):
+                    matches = list(api.list_jobs(labels={"plan": rec.config["plan_id"], "run": rec.run_id}))
+                    if len(matches) == 1:
+                        rec.job_id = matches[0].id
+                if rec.job_id:
                     self.refresh_status(api, rec)
-                except Exception:
-                    pass
+            except Exception as exc:
+                logging.getLogger(__name__).warning("Sync failed for %s (%s)", rec.run_id, type(exc).__name__)
         return self.store.list(limit=200)

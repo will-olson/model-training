@@ -6,6 +6,24 @@ Connect your fine-grained `HF_TOKEN` once to unlock pre-built fine-tuning jobs (
 
 ---
 
+## Version 0.4.0
+
+**Paid submission has changed.** Authenticate, review the live plan, then use its generated command with the same inputs, `--plan-id` and a stable `--idempotency-key`. API and MCP clients pass `plan_id` and `idempotency_key`. The UI supplies both. A changed price, account, dataset, worker or model revision requires another review. Course admission includes controller and child timeouts. No quote is a billing cap.
+
+See the [engineering record](codex/README.md) for verification, recovery, limitations and how to add models or tasks. The following commands spend no cloud compute.
+
+```bash
+uv run train catalog
+uv run train jobs plan --recipe llama --model qwen-small --method lora --json
+uv run train data profile llama
+uv run train experiments sweep codex/artifacts/sweep.yaml
+uv run train eval metric llama recipes/llama/oracle.json macro_f1
+```
+
+Use `train jobs local RECIPE REVISION --model MODEL_ID` for local training with an exact Hub model commit. It downloads weights and uses local compute. Optional `--python` selects an existing worker environment. Use `train data fetch REPOSITORY FILENAME REVISION` for a pinned dataset file. For Parquet install pyarrow with `uv run --with pyarrow train data profile RECIPE --dataset FILE`. For the default PEFT task template, supply `--tokenizer tokenizer.json` with `uv run --with tokenizers train data profile` to estimate token overflow.
+
+Use `train experiments replan RUN_ID` to inspect configuration drift or preview a fork with `--model` or `--epochs`. Compare exported runs with `train experiments compare RUN_A RUN_B`. A sweep preview returns a total maximum estimate and an approval digest. Only after reviewing the live estimate and approving all candidates, repeat the same sweep command with `--paid --approval DIGEST`. An identical retry resumes through the local run registry. The sample gate requires 30 held-out rows, so small starter sets deliberately yield inconclusive results.
+
 ## 60-Second Quickstart
 
 ### Prerequisites
@@ -136,7 +154,7 @@ Every screen in the localhost UI calls the exact same `TrainingService` as the C
 | Browse models & presets | **Launch** catalog cards | `uv run train recipes list --trainable-only --json` |
 | Validate custom dataset | **Data & Smoke** file validator | `uv run train data validate --recipe llama --dataset my.jsonl --json` |
 | Preview plan & live USD quote | **Launch** live quote panel | `uv run train jobs plan --preset nemotron-lora-crm --json` |
-| Launch paid GPU job | **Confirm & Submit Paid Job** | `uv run train jobs run --preset nemotron-lora-crm --paid --idempotency-key run-1 --json` |
+| Launch paid GPU job | **Confirm & Submit Paid Job** | `uv run train jobs run --preset nemotron-lora-crm --paid --plan-id PLAN_ID --idempotency-key run-1 --json` |
 | List & sync runs | **Runs** → **Sync with HF Jobs** | `uv run train jobs list --sync --json` |
 | Stream redacted live logs | **Runs** → **Logs** SSE drawer | `uv run train jobs logs <run_id> --follow` |
 | Wait for completion (CI/agents) | Auto-sync in **Runs** | `uv run train jobs wait <run_id> --poll 30 --json` |
@@ -222,7 +240,7 @@ model-training/
 │   ├── core/                 # Config, token resolver (.env 0600 / env / HF cache), Pydantic models
 │   ├── recipes/              # YAML recipe & preset registry
 │   ├── eval/                 # Pluggable graders (python/crm/json/exact), validator, bootstrap
-│   ├── state/                # SQLite run registry (runs/registry.db) + immutable receipt.json
+│   ├── state/                # SQLite run registry (runs/registry.db) + receipt.json snapshots
 │   ├── backends/             # HFJobsProvider, Course orchestrator, local smoke, PEFT & TRL workers
 │   ├── service/              # Shared TrainingService (single source of truth)
 │   ├── cli/                  # Typer agent-native CLI (`uv run train`)
@@ -244,8 +262,8 @@ uv run --extra dev pytest -v
 
 - **Loopback-only UI:** `train ui` binds strictly to `127.0.0.1` and rejects non-loopback `Host` headers and cross-origin mutating requests (`POST`/`DELETE`).
 - **Private artifacts by default:** Every submitted run creates private dataset and model repos and verifies `.private is True` before uploading data or running training.
-- **Idempotency:** Pass `--idempotency-key <key>` on `train jobs run --paid` (required in MCP `submit_job`) so agent retries return the existing run instead of spawning duplicate paid jobs.
-- **Stop spending immediately:** Run `uv run train jobs cancel <run_id> --yes`, click **Cancel** in the UI **Runs** tab, or cancel directly at [huggingface.co/jobs](https://huggingface.co/jobs). Closing your browser or terminal does **not** stop a remote HF Job.
+- **Idempotency:** Use the approved plan ID and pass `--idempotency-key <key>` on `train jobs run --paid --plan-id PLAN_ID` (required in MCP `submit_job`) so agent retries return the existing run instead of spawning duplicate paid jobs.
+- **Request cancellation:** Run `uv run train jobs cancel <run_id> --yes`, click **Cancel** in the UI **Runs** tab, or cancel directly at [huggingface.co/jobs](https://huggingface.co/jobs). For course runs, check and cancel active child jobs separately. Closing your browser or terminal does **not** stop a remote HF Job.
 - **Common errors:**
   - `401 Unauthorized` / `403 Forbidden`: Re-check fine-grained token scopes (`repo.write`, `job.write`, `canReadGatedRepos`) with `uv run train auth status`.
   - `Gated model access required`: Accept the license on the model's Hugging Face page (e.g., `meta-llama/Llama-3.2-3B-Instruct`), then re-run `uv run train auth status`.

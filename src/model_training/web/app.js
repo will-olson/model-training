@@ -236,6 +236,7 @@ function currentRecipe() {
 function applyPreset(recipeKey, presetId = null) {
   state.selectedRecipe = recipeKey;
   const spec = currentRecipe();
+  state.form.model_id = spec.default_model || recipeKey;
   const preset =
     (presetId && spec.presets.find((p) => p.id === presetId)) ||
     spec.presets[0] ||
@@ -255,7 +256,10 @@ function applyPreset(recipeKey, presetId = null) {
   }
 }
 
+let planVersion = 0;
 async function refreshPlan() {
+  const version = ++planVersion;
+  state.launchConfirm = false;
   const spec = currentRecipe();
   if (!spec || spec.mode !== "trainable") {
     state.plan = null;
@@ -266,6 +270,7 @@ async function refreshPlan() {
   const payload = {
     recipe: spec.key,
     preset_id: state.selectedPresetId,
+        model_id: preset?.kind === "course" ? null : state.form.model_id,
     method: state.form.method,
     backend: state.form.backend,
     flavor: state.form.flavor,
@@ -273,13 +278,16 @@ async function refreshPlan() {
     minutes: Number(state.form.minutes),
     budget_usd: Number(state.form.budget_usd),
     through: preset?.kind === "course" ? Number(state.form.through) : null,
-    custom_content: state.form.custom_content,
+    custom_content: preset?.kind === "course" ? null : state.form.custom_content,
     custom_filename: state.form.custom_filename,
   };
   try {
-    state.plan = await api.planJob(payload);
+    const next = await api.planJob(payload);
+    if (version !== planVersion) return;
+    state.plan = next;
     state.planError = null;
   } catch (err) {
+    if (version !== planVersion) return;
     state.plan = null;
     state.planError = err.message;
   }
@@ -472,6 +480,10 @@ function renderLaunchView() {
                 isCourse
                   ? `<div class="form-grid">
                       <div class="field">
+                        <label for="f-budget">Total admission budget (USD)</label>
+                        <input id="f-budget" type="number" min="0.01" step="0.01" value="${esc(state.form.budget_usd)}" />
+                      </div>
+                      <div class="field">
                         <label for="f-through">Course Units (0..7)</label>
                         <select id="f-through">
                           ${[0, 1, 2, 4, 7]
@@ -482,9 +494,15 @@ function renderLaunchView() {
                     </div>`
                   : `<div class="form-grid">
                       <div class="field">
+                        <label for="f-model">Base model</label>
+                        <select id="f-model">
+                          ${state.catalog.models.map(m => `<option value="${esc(m.id)}" ${state.form.model_id === m.id ? "selected" : ""}>${esc(m.repo)}</option>`).join("")}
+                        </select>
+                      </div>
+                      <div class="field">
                         <label for="f-method">Method</label>
                         <select id="f-method">
-                          ${["lora", "dpo", "qlora"]
+                          ${state.catalog.backends[state.form.backend].filter(v => state.catalog.models.find(m => m.id === state.form.model_id)?.methods.includes(v))
                             .map((v) => `<option value="${v}" ${state.form.method === v ? "selected" : ""}>${v.toUpperCase()}</option>`)
                             .join("")}
                         </select>
@@ -511,7 +529,7 @@ function renderLaunchView() {
                         <input id="f-minutes" type="number" min="5" max="120" value="${esc(state.form.minutes)}" />
                       </div>
                       <div class="field">
-                        <label for="f-budget">Budget Cap (USD)</label>
+                        <label for="f-budget">Admission budget (USD)</label>
                         <input id="f-budget" type="number" min="0.5" step="0.5" value="${esc(state.form.budget_usd)}" />
                       </div>
                     </div>
@@ -555,7 +573,8 @@ function renderLaunchView() {
                       </div>
                     </div>
 
-                    <p style="font-size:12px">${esc(plan.quote.note)}</p>
+                    <p style="font-size:12px">${esc(plan.model_repo)} · ${esc(plan.quote.note)}</p>
+                    ${plan.course_steps.length ? `<details><summary>Proposed step limits</summary>${plan.course_steps.map(step => `<p>${esc(step.name)} · ${esc(step.flavor)} · ${esc(step.timeout)} · $${esc(step.max_usd || "0")}</p>`).join("")}</details>` : ""}
                     ${(plan.warnings || []).map((w) => `<div class="badge warn" style="display:block;padding:8px 10px;border-radius:8px;margin-bottom:8px;white-space:normal">${esc(w)}</div>`).join("")}
 
                     <div class="divider"></div>
@@ -569,13 +588,13 @@ function renderLaunchView() {
                     ${
                       !auth.authenticated
                         ? `<button class="primary-btn" style="width:100%" id="panel-unlock-btn">Connect HF Token to Launch →</button>`
-                        : !plan.quote.within_budget
+                        : !plan.quote.live ? `<button disabled>Live pricing required</button>` : !plan.quote.within_budget
                         ? `<button class="primary-btn" style="width:100%" disabled>Raise Budget Above $${Number(plan.quote.estimated_max_usd).toFixed(2)} to Launch</button>`
                         : !state.launchConfirm
                         ? `<button class="primary-btn" style="width:100%" id="arm-launch-btn">Review &amp; Launch Paid HF Job →</button>`
                         : `<div style="padding:12px;border-radius:10px;border:1px solid var(--amber);background:var(--amber-dim)">
                             <strong style="display:block;margin-bottom:4px">Confirm Paid Cloud Submission</strong>
-                            <p style="font-size:12px;margin-bottom:10px">Creates private Hub dataset &amp; model repos under <code>@${esc(auth.username)}</code> and submits a <code>${esc(plan.flavor)}</code> HF Job (${plan.minutes}m timeout).</p>
+                            <p style="font-size:12px;margin-bottom:10px">${isCourse ? "Creates a private controller Space and submits sequential child jobs under" : "Creates private Hub dataset and model repos under"} <code>@${esc(auth.username)}</code> and submits a <code>${esc(plan.flavor)}</code> HF Job (${plan.minutes}m timeout).</p>
                             <div class="row-actions">
                               <button class="primary-btn" id="confirm-launch-btn" ${state.launching ? "disabled" : ""}>${state.launching ? "Submitting..." : "Confirm & Submit Paid Job"}</button>
                               <button class="secondary-btn" id="cancel-launch-btn">Cancel</button>
@@ -610,6 +629,7 @@ function renderRunsView() {
             <div style="font-size:12px;color:var(--muted)">${esc(r.model_repo)}</div>
           </td>
           <td><span class="badge ${cls}">${esc(r.stage)}</span></td>
+          <td class="mono">${r.evaluation ? `${(100*r.evaluation.score).toFixed(1)}% · Δ ${(100*r.evaluation.gain).toFixed(1)} pp<br>${esc(r.evaluation.decision)} · n=${r.evaluation.n}` : "—"}</td>
           <td>${esc(r.method)} <span class="badge">${esc(r.backend)}</span></td>
           <td class="mono">${esc(r.flavor)} · ${r.timeout_minutes}m</td>
           <td class="mono">${r.estimated_max_compute_usd ? `$${r.estimated_max_compute_usd}` : "-"}</td>
@@ -619,7 +639,7 @@ function renderRunsView() {
               ${r.job_url ? `<a class="ghost-btn" href="${esc(r.job_url)}" target="_blank" rel="noreferrer">HF Job ↗</a>` : ""}
               ${r.output_url ? `<a class="ghost-btn" href="${esc(r.output_url)}" target="_blank" rel="noreferrer">Repo ↗</a>` : ""}
               ${!isTerminal && r.job_id ? `<button class="danger-btn" data-cancel="${esc(r.run_id)}">Cancel</button>` : ""}
-              ${stageUpper === "COMPLETED" && !r.report_path ? `<button class="primary-btn" data-export="${esc(r.run_id)}">Export</button>` : ""}
+              ${r.kind === "adapter" && stageUpper === "COMPLETED" && !r.report_path ? `<button class="primary-btn" data-export="${esc(r.run_id)}">Export</button>` : ""}
               ${r.report_path ? `<button class="primary-btn" data-open-report="${esc(r.run_id)}">Report →</button>` : ""}
             </div>
           </td>
@@ -641,13 +661,14 @@ function renderRunsView() {
     <section class="panel">
       ${
         state.runs.length === 0
-          ? `<p style="margin:0">No runs recorded yet. Launch a preset from the <strong>Launch</strong> tab or run <code>uv run train jobs run --preset qwen-lora-quick --paid</code>.</p>`
+          ? `<p style="margin:0">No runs recorded yet. Launch a preset from the <strong>Launch</strong> tab or run <code>uv run train jobs run --preset qwen-lora-quick --paid --plan-id PLAN_ID --idempotency-key run-1</code>.</p>`
           : `<div class="table-wrap">
               <table>
                 <thead>
                   <tr>
                     <th>Run / Model</th>
                     <th>Stage</th>
+                    <th>Score / gain</th>
                     <th>Method</th>
                     <th>Hardware</th>
                     <th>Max Est.</th>
@@ -966,11 +987,17 @@ function bindLaunchEvents() {
     if (!el) return;
     el.onchange = async () => {
       state.form[key] = num ? Number(el.value) : el.value;
+      if (key === "backend" || key === "model_id") {
+        const model = state.catalog.models.find(m => m.id === state.form.model_id);
+        const supported = state.catalog.backends[state.form.backend].filter(v => model.methods.includes(v));
+        if (!supported.includes(state.form.method)) state.form.method = supported[0];
+      }
       state.launchConfirm = false;
       await refreshPlan();
       render();
     };
   };
+  bindField("#f-model", "model_id");
   bindField("#f-method", "method");
   bindField("#f-backend", "backend");
   bindField("#f-flavor", "flavor");
@@ -1024,6 +1051,7 @@ function bindLaunchEvents() {
       const rec = await api.runJob({
         recipe: spec.key,
         preset_id: state.selectedPresetId,
+        model_id: preset?.kind === "course" ? null : state.form.model_id,
         method: state.form.method,
         backend: state.form.backend,
         flavor: state.form.flavor,
@@ -1031,9 +1059,11 @@ function bindLaunchEvents() {
         minutes: Number(state.form.minutes),
         budget_usd: Number(state.form.budget_usd),
         through: preset?.kind === "course" ? Number(state.form.through) : null,
-        custom_content: state.form.custom_content,
+        custom_content: preset?.kind === "course" ? null : state.form.custom_content,
         custom_filename: state.form.custom_filename,
         paid: true,
+        plan_id: state.plan.plan_id,
+        idempotency_key: state.plan.plan_id,
       });
       state.launchConfirm = false;
       toast(`Submitted ${rec.run_id}`);
@@ -1212,11 +1242,13 @@ async function init() {
   };
 
   try {
-    const [auth, recipes, runs] = await Promise.all([
+    const [auth, recipes, runs, catalog] = await Promise.all([
       api.authStatus(),
       api.listRecipes(),
       api.listJobs(false),
+      api.catalog(),
     ]);
+    state.catalog = catalog;
     state.auth = auth;
     state.recipes = recipes;
     state.runs = runs;

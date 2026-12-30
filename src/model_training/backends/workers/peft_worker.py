@@ -14,6 +14,8 @@ if __package__:
 
 
 def encode(tok, prompt: str) -> list[int]:
+    if getattr(tok, "_training_template", None) == "chat":
+        return tok.apply_chat_template([{"role": "user", "content": prompt}], tokenize=True, add_generation_prompt=True)
     return tok.encode("### Task\n" + prompt + "\n### Answer\n", add_special_tokens=False)
 
 
@@ -87,7 +89,7 @@ def train(model, tok, rows, config: dict, out: str | Path) -> dict:
             r=int(config.get("lora_r", 8)),
             lora_alpha=int(config.get("lora_alpha", 16)),
             lora_dropout=0 if method == "dpo" else 0.05,
-            target_modules=["q_proj", "v_proj"],
+            target_modules=config.get("target_modules", ["q_proj", "v_proj"]),
             task_type="CAUSAL_LM",
         ),
     )
@@ -142,6 +144,8 @@ def train(model, tok, rows, config: dict, out: str | Path) -> dict:
         train_rows=len(examples),
     )
     adapted.save_pretrained(str(out_dir), safe_serialization=True, save_embedding_layers=False)
+    result["artifacts"] = {name: digest((out_dir / name).read_bytes())
+                           for name in ("adapter_config.json", "adapter_model.safetensors")}
     (out_dir / "report.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     return result
 
@@ -229,6 +233,7 @@ def base_model(config: dict):
 
     opts: dict = {"revision": config["revision"], "trust_remote_code": False}
     tok = AutoTokenizer.from_pretrained(config["model"], **opts)
+    tok._training_template = config.get("template", "task")
     if config.get("method") == "qlora":
         from transformers import BitsAndBytesConfig
 
@@ -283,6 +288,16 @@ def remote() -> None:
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "smoke":
         smoke(sys.argv[2])
+    elif sys.argv[1:2] == ["local"]:
+        import torch
+        torch.manual_seed(42)
+        config = json.loads(os.environ["AP_CONFIG"])
+        path = Path(sys.argv[2])
+        if digest(path.read_bytes()) != config["data_sha256"]:
+            raise ValueError("Training dataset checksum mismatch")
+        rows = load_rows(path, config["metric"], method=config["method"])
+        model, tok = base_model(config)
+        train(model, tok, rows, config, "result")
     elif len(sys.argv) > 1 and sys.argv[1] == "compare":
         from peft import PeftModel
 

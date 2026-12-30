@@ -10,7 +10,11 @@ from typing import Any, Optional
 
 import typer
 
-from model_training.core.config import DEFAULT_UI_HOST, DEFAULT_UI_PORT, PREFILLED_HF_TOKEN_URL
+from model_training.core.config import (
+    DEFAULT_UI_HOST,
+    DEFAULT_UI_PORT,
+    PREFILLED_HF_TOKEN_URL,
+)
 from model_training.core.models import BackendKind, MethodKind, MetricKind, PersistMode
 from model_training.service import TrainingService, get_service
 
@@ -25,7 +29,7 @@ app = typer.Typer(
         "  uv run train smoke --json\n"
         "  uv run train recipes list --json\n"
         "  uv run train jobs plan --preset qwen-lora-quick --json\n"
-        "  uv run train jobs run --preset nemotron-lora-crm --paid --json"
+        "  uv run train jobs run --preset nemotron-lora-crm --paid --plan-id PLAN_ID --idempotency-key run-1 --json"
     ),
     no_args_is_help=True,
     add_completion=False,
@@ -65,7 +69,7 @@ jobs_app = typer.Typer(
         "Plan, launch, monitor, stream logs, cancel, and export training jobs.\n\n"
         "Examples:\n"
         "  uv run train jobs plan --preset qwen-lora-quick --json\n"
-        "  uv run train jobs run --preset nemotron-lora-crm --paid --idempotency-key crm-v1 --json\n"
+        "  uv run train jobs run --preset nemotron-lora-crm --paid --plan-id PLAN_ID --idempotency-key crm-v1 --json\n"
         "  uv run train jobs list --sync --json\n"
         "  uv run train jobs status <run_id> --json\n"
         "  uv run train jobs logs <run_id> --tail 50\n"
@@ -202,7 +206,7 @@ def cmd_auth_status(
         typer.echo(f"create_token_url: {PREFILLED_HF_TOKEN_URL}")
         typer.echo("next: uv run train auth set --stdin  (or launch `uv run train ui`)")
         return
-    typer.echo(f"authenticated: true")
+    typer.echo("authenticated: true")
     typer.echo(f"username: {status.username}")
     typer.echo(f"source: {status.source}")
     typer.echo(f"token: {status.token_masked}")
@@ -360,6 +364,10 @@ def cmd_data_validate(
 
 @jobs_app.command("plan")
 def cmd_jobs_plan(
+    trackio_project: Optional[str] = typer.Option(None, "--trackio-project"),
+    slug: Optional[str] = typer.Option(None, "--slug"),
+    sha: Optional[str] = typer.Option(None, "--sha"),
+    model_id: Optional[str] = typer.Option(None, "--model"),
     recipe: Optional[str] = typer.Option(None, "--recipe", "-r", help="Recipe key (qwen, nemotron, llama, liquid)."),
     preset: Optional[str] = typer.Option(None, "--preset", "-p", help="Pre-built preset ID (e.g., qwen-lora-quick)."),
     dataset: Optional[Path] = typer.Option(None, "--dataset", "-d", help="Custom JSONL or CSV dataset."),
@@ -381,7 +389,8 @@ def cmd_jobs_plan(
     """
     try:
         plan = _svc().plan_job(
-            recipe_key=recipe,
+            sha=sha, slug=slug, trackio_project=trackio_project,
+            recipe_key=recipe, model_id=model_id,
             preset_id=preset,
             dataset_path=dataset,
             metric=metric,
@@ -412,6 +421,8 @@ def cmd_jobs_plan(
 
 @jobs_app.command("run")
 def cmd_jobs_run(
+    plan_id: Optional[str] = typer.Option(None, "--plan-id"),
+    model_id: Optional[str] = typer.Option(None, "--model"),
     recipe: Optional[str] = typer.Option(None, "--recipe", "-r", help="Recipe key (qwen, nemotron, llama, liquid)."),
     preset: Optional[str] = typer.Option(None, "--preset", "-p", help="Pre-built preset ID."),
     dataset: Optional[Path] = typer.Option(None, "--dataset", "-d", help="Custom JSONL or CSV dataset."),
@@ -433,13 +444,14 @@ def cmd_jobs_run(
     """Launch a training job on Hugging Face Jobs (requires --paid).
 
     Examples:
-      uv run train jobs run --preset qwen-lora-quick --paid --json
-      uv run train jobs run --recipe nemotron --method dpo --budget 8 --paid --idempotency-key crm-dpo-1
+      uv run train jobs run --preset qwen-lora-quick --paid --plan-id PLAN_ID --idempotency-key run-1 --json
+      uv run train jobs run --recipe nemotron --method dpo --budget 8 --paid --plan-id PLAN_ID --idempotency-key crm-dpo-1
     """
     if not paid:
         try:
             plan = _svc().plan_job(
-                recipe_key=recipe,
+                sha=sha, slug=slug, trackio_project=trackio_project,
+                recipe_key=recipe, model_id=model_id,
                 preset_id=preset,
                 dataset_path=dataset,
                 metric=metric,
@@ -462,7 +474,8 @@ def cmd_jobs_run(
 
     try:
         rec = _svc().submit_job(
-            recipe_key=recipe,
+            plan_id=plan_id,
+            recipe_key=recipe, model_id=model_id,
             preset_id=preset,
             dataset_path=dataset,
             metric=metric,
@@ -702,6 +715,102 @@ def cmd_eval_compare(
     else:
         typer.echo("Baseline:\n" + str(result.get("baseline", "")))
         typer.echo("\nAdapter:\n" + str(result.get("adapter", "")))
+
+
+experiments_app = typer.Typer(no_args_is_help=True, help="Plan, resume and compare controlled experiments.")
+app.add_typer(experiments_app, name="experiments")
+
+
+@experiments_app.command("sweep")
+def experiment_sweep(config: Path, paid: bool = typer.Option(False, "--paid"),
+                     approval: Optional[str] = typer.Option(None, "--approval")):
+    """Preview a YAML sweep. Repeat with approval and --paid to run or resume it."""
+    import yaml
+
+    from model_training.experiments import Experiment, sweep
+    try:
+        _emit(sweep(_svc(), Experiment.model_validate(yaml.safe_load(config.read_text())),
+                    paid=paid, approval=approval), True)
+    except Exception as exc:
+        _fail(str(exc), as_json=True)
+
+
+@experiments_app.command("compare")
+def experiment_compare(runs: list[str]):
+    """Rank comparable exported runs or paired report files."""
+    from model_training.experiments import compare
+    try:
+        _emit(compare(_svc(), runs), True)
+    except Exception as exc:
+        _fail(str(exc), as_json=True)
+
+
+@jobs_app.command("local")
+def local_train(recipe: str, revision: str, model: Optional[str] = None,
+                dataset: Optional[Path] = None, backend: BackendKind = "peft",
+                method: MethodKind = "lora", epochs: int = typer.Option(2, min=1, max=5),
+                python: Optional[Path] = None):
+    """Train on local CPU or GPU using a pinned Hub revision. Never submits remote jobs."""
+    from model_training.backends.local import train_local
+    try:
+        _emit(train_local(_svc(), recipe, model, revision, dataset, backend, method, epochs, python), True)
+    except Exception as exc:
+        _fail(str(exc), as_json=True)
+
+
+@data_app.command("profile")
+def data_profile(recipe: str, dataset: Optional[Path] = None, method: MethodKind = "lora",
+                 tokenizer: Optional[Path] = None):
+    """Profile a dataset. Optionally check PEFT token limits with a tokenizer.json file."""
+    from model_training.eval.validator import profile_rows
+    try:
+        svc = _svc()
+        path = svc.registry.dataset_path(recipe, method, dataset)
+        _emit(profile_rows(path, svc.registry.get(recipe).metric, method, tokenizer), True)
+    except Exception as exc:
+        _fail(str(exc), as_json=True)
+
+
+@experiments_app.command("replan")
+def replan_command(run_id: str, dataset: Optional[Path] = None, model: Optional[str] = None,
+                   epochs: Optional[int] = None):
+    """Reproduce a plan or preview a fork with a new model, epoch count or dataset."""
+    from model_training.experiments import replan
+    try:
+        _emit(replan(_svc(), run_id, dataset, model, epochs), True)
+    except Exception as exc:
+        _fail(str(exc), as_json=True)
+
+
+@eval_app.command("metric")
+def metric_command(recipe: str, predictions: Path, metric: str, dataset: Optional[Path] = None):
+    """Score macro_f1 for classes or field_f1 for structured JSON predictions."""
+    from model_training.eval import load_rows
+    from model_training.eval.metrics import score
+    svc = _svc()
+    try:
+        rows = load_rows(svc.registry.dataset_path(recipe, explicit=dataset), svc.registry.get(recipe).metric)
+        _emit(score(rows, json.loads(predictions.read_text()), metric), True)
+    except Exception as exc:
+        _fail(str(exc), as_json=True)
+
+
+@data_app.command("fetch")
+def fetch_dataset(repository: str, filename: str, revision: str):
+    """Cache a pinned Hub dataset file and return its local path for --dataset."""
+    import re
+    from huggingface_hub import hf_hub_download
+    if not re.fullmatch("[a-f0-9]{40}", revision):
+        _fail("Expected full dataset commit SHA", as_json=True)
+    token, _ = _svc().auth.resolve_token()
+    path = hf_hub_download(repository, filename, revision=revision, repo_type="dataset", token=token or False)
+    _emit(dict(dataset=path, revision=revision, repository=repository), True)
+
+
+@app.command("catalog")
+def catalog_command():
+    """Print available models, tasks and compatible strategies as JSON."""
+    _emit(_svc().capabilities(), True)
 
 
 def run() -> None:

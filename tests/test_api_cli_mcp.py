@@ -78,7 +78,7 @@ def test_fastapi_endpoints_security_and_sse(tmp_path: Path, monkeypatch):
     # Paid run + SSE log stream + export + report
     run = client.post(
         "/api/v1/jobs/run",
-        json={"preset_id": "qwen-lora-quick", "paid": True, "idempotency_key": "api-run-1"},
+        json={"preset_id": "qwen-lora-quick", "paid": True, "plan_id": plan["plan_id"], "idempotency_key": "api-run-1"},
     ).json()
     run_id = run["run_id"]
     assert len(client.get("/api/v1/jobs").json()) == 1
@@ -131,7 +131,7 @@ def test_cli_json_contracts(tmp_path: Path, monkeypatch):
     # Paid run via CLI
     r_run = runner.invoke(
         cli_app,
-        ["jobs", "run", "--preset", "qwen-lora-quick", "--paid", "--idempotency-key", "cli-1", "--json"],
+        ["jobs", "run", "--preset", "qwen-lora-quick", "--paid", "--plan-id", svc.plan_job(preset_id="qwen-lora-quick").plan_id, "--idempotency-key", "cli-1", "--json"],
     )
     assert r_run.exit_code == 0
     run_id = json.loads(r_run.stdout)["run_id"]

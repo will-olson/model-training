@@ -29,6 +29,7 @@ export const api = {
     }),
   clearToken: () => request("/auth/token", { method: "DELETE" }),
 
+  catalog: () => request("/catalog"),
   listRecipes: () => request("/recipes"),
   getSamples: (key, limit = 50) => request(`/recipes/${encodeURIComponent(key)}/samples?limit=${limit}`),
 

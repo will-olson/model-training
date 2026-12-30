@@ -35,7 +35,7 @@ Operate this repository headlessly and safely across Claude Code, OpenAI Codex, 
 2. Report to the user: `model_repo`, `flavor`, `minutes`, `quote.estimated_max_usd`, `quote.within_budget`, and any `warnings`.
 3. Only after explicit user confirmation, submit with `--paid` and a unique `--idempotency-key`:
    ```bash
-   uv run train jobs run --preset <preset_id> --paid --idempotency-key <unique-slug> --json
+   uv run train jobs run --preset <preset_id> --paid --plan-id PLAN_ID --idempotency-key <unique-slug> --json
    ```
 4. Return `run_id`, `job_id`, `job_url`, `output_url`, and `receipt_path`.
 

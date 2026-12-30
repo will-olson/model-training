@@ -31,9 +31,10 @@ def test_job_admission_privacy_idempotency_and_lifecycle(tmp_path: Path, monkeyp
         svc.submit_job(recipe_key="inkling", paid=True)
 
     # Non-private repo rejected before running job
+    approval = svc.plan_job(preset_id="nemotron-lora-crm").plan_id
     fake.private = False
     with pytest.raises(RuntimeError, match="Expected private"):
-        svc.submit_job(preset_id="nemotron-lora-crm", paid=True)
+        svc.submit_job(preset_id="nemotron-lora-crm", paid=True, plan_id=approval, idempotency_key="private-test")
     assert not fake.submitted_jobs
     fake.private = True
 
@@ -42,7 +43,7 @@ def test_job_admission_privacy_idempotency_and_lifecycle(tmp_path: Path, monkeyp
         preset_id="nemotron-lora-crm",
         budget_usd=5.0,
         paid=True,
-        idempotency_key="crm-idemp-1",
+        plan_id=approval, idempotency_key="crm-idemp-1",
     )
     assert rec1.stage == "submitted"
     assert rec1.job_id == "job-1"
@@ -55,7 +56,7 @@ def test_job_admission_privacy_idempotency_and_lifecycle(tmp_path: Path, monkeyp
         preset_id="nemotron-lora-crm",
         budget_usd=5.0,
         paid=True,
-        idempotency_key="crm-idemp-1",
+        plan_id=approval, idempotency_key="crm-idemp-1",
     )
     assert rec2.run_id == rec1.run_id
     assert len(fake.submitted_jobs) == 1

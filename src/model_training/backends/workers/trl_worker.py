@@ -11,14 +11,16 @@ if __package__:
     from model_training.eval import digest, evaluate, load_rows, paired
 
 
-def format_prompt(prompt: str) -> str:
+def format_prompt(tok, prompt: str) -> str:
+    if getattr(tok, "_training_template", None) == "chat":
+        return tok.apply_chat_template([{"role": "user", "content": prompt}], tokenize=False, add_generation_prompt=True)
     return "### Task\n" + prompt + "\n### Answer\n"
 
 
 def generate(model, tok, prompt: str, limit: int = 128) -> str:
     import torch
 
-    ids = tok.encode(format_prompt(prompt), add_special_tokens=False)
+    ids = tok.encode(format_prompt(tok, prompt), add_special_tokens=False)
     model.eval()
     with torch.inference_mode():
         x = torch.tensor([ids], device=model.device)
@@ -32,7 +34,7 @@ def generate(model, tok, prompt: str, limit: int = 128) -> str:
     return tok.decode(y[0, len(ids) :], skip_special_tokens=True).strip()
 
 
-def remote() -> None:
+def remote(local=None) -> None:
     import peft
     import torch
     import transformers
@@ -44,18 +46,22 @@ def remote() -> None:
     from trl import DPOConfig, DPOTrainer, SFTConfig, SFTTrainer
 
     torch.manual_seed(42)
-    if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported():
+    gpu = torch.cuda.is_available() and torch.cuda.is_bf16_supported()
+    if not local and not gpu:
         raise RuntimeError("TRL worker requires a BF16-capable CUDA GPU")
 
     config = json.loads(os.environ["AP_CONFIG"])
-    data_path = Path("/mnt/training/data.jsonl")
+    data_path = Path(local or "/mnt/training/data.jsonl")
     if digest(data_path.read_bytes()) != config["data_sha256"]:
         raise ValueError("Training dataset checksum mismatch")
     method = config.get("method", "lora")
+    if method not in ("lora", "dpo"):
+        raise ValueError("Unsupported TRL method")
     rows = load_rows(data_path, config["metric"], method=method)
 
     opts: dict = {"revision": config["revision"], "trust_remote_code": False}
     tok = AutoTokenizer.from_pretrained(config["model"], **opts)
+    tok._training_template = config.get("template", "task")
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
 
@@ -63,8 +69,8 @@ def remote() -> None:
         config["model"],
         **opts,
         use_safetensors=True,
-        dtype=torch.bfloat16,
-    ).to("cuda")
+        dtype=torch.bfloat16 if gpu else torch.float32,
+    ).to("cuda" if gpu else "cpu")
 
     def assess(net):
         pred = {
@@ -84,7 +90,7 @@ def remote() -> None:
         r=int(config.get("lora_r", 16)),
         lora_alpha=int(config.get("lora_alpha", 32)),
         lora_dropout=0.0 if method == "dpo" else 0.05,
-        target_modules=["q_proj", "v_proj"],
+        target_modules=config.get("target_modules", ["q_proj", "v_proj"]),
         task_type="CAUSAL_LM",
     )
     report_to = "trackio" if config.get("trackio_project") else "none"
@@ -93,7 +99,7 @@ def remote() -> None:
         ds = Dataset.from_list(
             [
                 {
-                    "prompt": format_prompt(r["prompt"]),
+                    "prompt": format_prompt(tok, r["prompt"]),
                     "chosen": r["target"],
                     "rejected": r["rejected"],
                 }
@@ -108,7 +114,8 @@ def remote() -> None:
                 per_device_train_batch_size=int(config.get("batch_size", 2)),
                 gradient_accumulation_steps=int(config.get("grad_accum", 4)),
                 learning_rate=float(config.get("lr", 5e-5)),
-                bf16=True,
+                bf16=gpu,
+                use_cpu=not gpu,
                 logging_steps=1,
                 save_strategy="no",
                 report_to=report_to,
@@ -121,7 +128,7 @@ def remote() -> None:
     else:
         ds = Dataset.from_list(
             [
-                {"prompt": format_prompt(r["prompt"]), "completion": r["target"] + (tok.eos_token or "")}
+                {"prompt": format_prompt(tok, r["prompt"]), "completion": r["target"] + (tok.eos_token or "")}
                 for r in train_rows
             ]
         )
@@ -133,7 +140,8 @@ def remote() -> None:
                 per_device_train_batch_size=int(config.get("batch_size", 2)),
                 gradient_accumulation_steps=int(config.get("grad_accum", 4)),
                 learning_rate=float(config.get("lr", 2e-4)),
-                bf16=True,
+                bf16=gpu,
+                use_cpu=not gpu,
                 logging_steps=1,
                 save_strategy="no",
                 report_to=report_to,
@@ -168,8 +176,12 @@ def remote() -> None:
     )
 
     trainer.model.save_pretrained(str(out_dir), safe_serialization=True, save_embedding_layers=False)
+    result["artifacts"] = {name: digest((out_dir / name).read_bytes())
+                           for name in ("adapter_config.json", "adapter_model.safetensors")}
     (out_dir / "report.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
 
+    if local:
+        return
     api = HfApi()
     if not api.repo_info(config["output"]).private:
         raise RuntimeError("Private destination repository is required")
@@ -182,4 +194,5 @@ def remote() -> None:
 
 
 if __name__ == "__main__":
-    remote()
+    import sys
+    remote(sys.argv[2] if sys.argv[1:2] == ["local"] else None)

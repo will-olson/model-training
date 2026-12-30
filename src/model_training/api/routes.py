@@ -11,7 +11,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from model_training.core.config import REPO_ROOT
+from model_training.core.config import RESOURCE_ROOT
 from model_training.core.models import (
     BackendKind,
     MethodKind,
@@ -49,14 +49,16 @@ class PlanJobRequest(BaseModel):
     through: int | None = Field(default=None, ge=0, le=7)
     custom_content: str | None = None
     custom_filename: str | None = None
+    model_id: str | None = None
+    trackio_project: str | None = None
+    slug: str | None = None
+    sha: str | None = None
 
 
 class RunJobRequest(PlanJobRequest):
     paid: bool = False
     idempotency_key: str | None = None
-    trackio_project: str | None = None
-    slug: str | None = None
-    sha: str | None = None
+    plan_id: str | None = None
 
 
 class CompareRequest(BaseModel):
@@ -100,6 +102,10 @@ def build_router(svc: TrainingService) -> APIRouter:
         return svc.auth_clear().model_dump(mode="json")
 
     # ── Recipes & Data ────────────────────────────────────────────────────
+
+    @router.get("/catalog")
+    def catalog():
+        return svc.capabilities()
 
     @router.get("/recipes")
     def list_recipes(trainable_only: bool = False):
@@ -161,6 +167,7 @@ def build_router(svc: TrainingService) -> APIRouter:
                 raise HTTPException(status_code=400, detail=f"Invalid custom dataset: {exc}") from exc
         try:
             plan = svc.plan_job(
+                model_id=body.model_id, trackio_project=body.trackio_project, slug=body.slug, sha=body.sha,
                 recipe_key=body.recipe,
                 preset_id=body.preset_id,
                 method=body.method,
@@ -187,6 +194,7 @@ def build_router(svc: TrainingService) -> APIRouter:
                 raise HTTPException(status_code=400, detail=f"Invalid custom dataset: {exc}") from exc
         try:
             rec = svc.submit_job(
+                model_id=body.model_id, plan_id=body.plan_id,
                 recipe_key=body.recipe,
                 preset_id=body.preset_id,
                 method=body.method,
@@ -213,7 +221,19 @@ def build_router(svc: TrainingService) -> APIRouter:
     @router.get("/jobs")
     def list_jobs(sync: bool = False, status: str | None = None, recipe: str | None = None, limit: int = 100):
         runs = svc.list_runs(sync=sync, status=status, recipe=recipe, limit=min(limit, 500))
-        return [r.model_dump(mode="json") for r in runs]
+        from model_training.experiments import Gate
+        results = []
+        for run in runs:
+            item = run.model_dump(mode="json")
+            if run.report_path:
+                try:
+                    report = svc.load_report(run.run_id)
+                    item["evaluation"] = dict(score=report.candidate, gain=report.gain, n=report.n,
+                                              decision=Gate().assess(report))
+                except (OSError, ValueError, ZeroDivisionError):
+                    item["evaluation"] = None
+            results.append(item)
+        return results
 
     @router.get("/jobs/{run_id}")
     def get_job(run_id: str, refresh: bool = True):
@@ -282,7 +302,7 @@ def build_router(svc: TrainingService) -> APIRouter:
 
     @router.get("/eval/example-report")
     def example_report():
-        sample = REPO_ROOT / "examples" / "report.json"
+        sample = RESOURCE_ROOT / "examples" / "report.json"
         if not sample.is_file():
             raise HTTPException(status_code=404, detail="Sample report.json not found.")
         return svc.load_report(sample).model_dump(mode="json")
