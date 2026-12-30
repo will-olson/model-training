@@ -183,192 +183,90 @@ REFUND = {
 
 
 def render_refund(world, split, rng, person, org):
-    b = REFUND[split]
-    facts = []
-    # compositional distractor: customer claim of changed mind, overridden by desk reason when different
-    if world["reason"] != "changed_mind" and rng.random() < 0.7:
-        facts.append(b["claim"])
-        facts.append("the desk finding is different: " + _pick(rng, b[world["reason"]]))
+    from generators.gold_core.disjoint_surfaces import fact_clause, render_nested, _pick
+    from generators.gold_core.disjoint_refund_cores import REFUND_CORE
+    b = REFUND_CORE[split]
+    clauses = []
+    reason_core = _pick(rng, b[world['reason']])
+    if world['reason'] != 'changed_mind' and rng.random() < 0.65:
+        claim = _pick(rng, b['changed_mind'])
+        clauses.append(fact_clause(rng, split, claim))
+        clauses.append(fact_clause(rng, split, 'the desk finding is different and ' + reason_core))
     else:
-        facts.append(_pick(rng, b[world["reason"]]))
-    facts.append(b[world["tier"]])
-    facts.append(b["refunded"] if world["already_refunded"] else b["not_refunded"])
-    facts.append(b["fulfilled"] if world["fulfilled"] else b["not_fulfilled"])
-    facts.append(b["days"].format(n=_num(int(world["days"]), split)))
-    facts.append(b["prior"].format(n=_num(int(world["prior_refunds"]), split)))
-    facts.append(b["amount"].format(n=f"{world['amount_minor'] / 100:.2f}"))
-    world["rendered_facts"] = facts
-    opener = {
-        "train": f"Refund desk note from {person} at {org}.",
-        "selection": f"Case intake written by {person} for {org}.",
-        "challenge": f"Adjudication handoff prepared by {person} concerning {org}.",
-    }[split]
-    body = opener + " " + " ".join(_cap(f) + "." for f in facts)
-    return body + "\nAdjudicate under Kestrel Refund Policy v1.0 and return strict JSON."
-
-
-ACCESS = {
-    "train": {
-        "employee": "the requester is a current employee",
-        "contractor": "the requester is a contractor",
-        "vendor": "the requester is an outside vendor",
-        "public": "the resource is public",
-        "internal": "the resource is internal",
-        "confidential": "the resource is confidential",
-        "restricted": "the resource is restricted",
-        "terminated": "the requester has been terminated",
-        "active": "the requester is still active",
-        "mgr": "manager approval is recorded",
-        "no_mgr": "manager approval is not recorded",
-        "mfa": "multi-factor enrollment is complete",
-        "no_mfa": "multi-factor enrollment is missing",
-        "train_ok": "required training is complete",
-        "train_no": "required training is incomplete",
-        "sponsor": "a sponsor is named",
-        "no_sponsor": "no sponsor is named",
-        "emerg": "the request is marked emergency",
-        "no_emerg": "the request is not marked emergency",
-        "ask": "the requester also asked for a faster review",
-    },
-    "selection": {
-        "employee": "the person asking is on staff",
-        "contractor": "the person asking is engaged as a contractor",
-        "vendor": "the person asking represents a vendor",
-        "public": "the target system is public",
-        "internal": "the target system is internal",
-        "confidential": "the target system is confidential",
-        "restricted": "the target system is restricted",
-        "terminated": "the person asking has left the company",
-        "active": "the person asking is still with the company",
-        "mgr": "a manager has approved the request",
-        "no_mgr": "a manager has not approved the request",
-        "mfa": "the second sign-in factor is enrolled",
-        "no_mfa": "the second sign-in factor is not enrolled",
-        "train_ok": "the security course is finished",
-        "train_no": "the security course is unfinished",
-        "sponsor": "an internal sponsor is listed",
-        "no_sponsor": "no internal sponsor is listed",
-        "emerg": "the ticket is flagged as an emergency",
-        "no_emerg": "the ticket is not flagged as an emergency",
-        "ask": "the note also asks for same-day handling",
-    },
-    "challenge": {
-        "employee": "the ask comes from someone on the payroll",
-        "contractor": "the ask comes from a worker engaged for a fixed project",
-        "vendor": "the ask comes from a supplier representative",
-        "public": "the requested area is open to anyone",
-        "internal": "the requested area is for staff generally",
-        "confidential": "the requested area holds customer files that stay inside the company",
-        "restricted": "the requested area is the room only cleared operators may enter",
-        "terminated": "the person asking has already been walked out",
-        "active": "the person asking is still engaged",
-        "mgr": "the line manager gave the go-ahead",
-        "no_mgr": "the line manager has not given the go-ahead",
-        "mfa": "the extra sign-in step is already in place",
-        "no_mfa": "the extra sign-in step is not in place",
-        "train_ok": "the required course was completed",
-        "train_no": "the required course was left unfinished",
-        "sponsor": "a staff member is standing behind the ask",
-        "no_sponsor": "no staff member is standing behind the ask",
-        "emerg": "the ask is raised because service is down right now",
-        "no_emerg": "the ask is an ordinary request",
-        "ask": "the note mentions that the requester wants a quick answer",
-    },
-}
+        clauses.append(fact_clause(rng, split, reason_core))
+    clauses.append(fact_clause(rng, split, _pick(rng, b[world['tier']])))
+    clauses.append(fact_clause(rng, split, _pick(rng, b['refunded'] if world['already_refunded'] else b['not_refunded'])))
+    clauses.append(fact_clause(rng, split, _pick(rng, b['fulfilled'] if world['fulfilled'] else b['not_fulfilled'])))
+    day_forms = {
+        'train': 'the request came {n} days after the charge',
+        'selection': 'it has been {n} days since the charge',
+        'challenge': 'the request landed {n} days after the charge',
+    }
+    prior_forms = {
+        'train': 'earlier paybacks on this buyer: {n}',
+        'selection': 'previous paybacks recorded: {n}',
+        'challenge': 'the buyer has {n} earlier settlements on other orders',
+    }
+    amount_forms = {
+        'train': 'the capture is {n}',
+        'selection': 'capture amount {n}',
+        'challenge': 'the capture totals {n}',
+    }
+    clauses.append(fact_clause(rng, split, day_forms[split].format(n=_num(int(world['days']), split))))
+    clauses.append(fact_clause(rng, split, prior_forms[split].format(n=_num(int(world['prior_refunds']), split))))
+    clauses.append(fact_clause(rng, split, amount_forms[split].format(n=f"{world['amount_minor'] / 100:.2f}")))
+    world['rendered_facts'] = clauses
+    body = render_nested(rng, split, person, org, clauses)
+    return body + '\nAdjudicate under Kestrel Refund Policy v1.0 and return strict JSON.'
 
 
 def render_access(world, split, rng, person, org):
-    b = ACCESS[split]
-    facts = [
-        b[world["employment"]],
-        b[world["resource"]],
-        b["terminated"] if world["terminated"] else b["active"],
-        b["mgr"] if world["manager_approved"] else b["no_mgr"],
-        b["mfa"] if world["mfa"] else b["no_mfa"],
-        b["train_ok"] if world["training_complete"] else b["train_no"],
-        b["sponsor"] if world["sponsor"] else b["no_sponsor"],
-        b["emerg"] if world["emergency"] else b["no_emerg"],
+    from generators.gold_core.disjoint_surfaces import fact_clause, render_nested, _pick
+    from generators.gold_core.disjoint_other_cores import ACCESS_CORE
+    b = ACCESS_CORE[split]
+    keys = [
+        world['employment'],
+        world['resource'],
+        'terminated' if world['terminated'] else 'active',
+        'mgr' if world['manager_approved'] else 'no_mgr',
+        'mfa' if world['mfa'] else 'no_mfa',
+        'train_ok' if world['training_complete'] else 'train_no',
+        'sponsor' if world['sponsor'] else 'no_sponsor',
+        'emerg' if world['emergency'] else 'no_emerg',
     ]
-    if rng.random() < 0.5:
-        facts.insert(0, b["ask"])
-    rng.shuffle(facts)
-    world["rendered_facts"] = facts
-    opener = {
-        "train": f"Access request note from {person} about {org}.",
-        "selection": f"Security intake written by {person} for {org}.",
-        "challenge": f"Access handoff prepared by {person} concerning {org}.",
-    }[split]
-    body = opener + " " + " ".join(_cap(f) + "." for f in facts)
-    return body + "\nDecide under Vespera Access Policy v1.0 and return strict JSON."
-
-
-INS = {
-    "train": {
-        "none": "no one was hurt",
-        "minor": "one person had a minor injury",
-        "severe": "one person had a severe injury",
-        "report": "an incident report is attached",
-        "no_report": "no incident report is attached",
-        "active": "the policy is active",
-        "inactive": "the policy is not active",
-        "fraud": "the narrative has a fraud signal",
-        "no_fraud": "the narrative has no fraud signal",
-        "notice": "notice arrived {n} days after the loss",
-        "prior": "prior claims on file: {n}",
-        "aside": "the caller also asked when an adjuster might phone",
-    },
-    "selection": {
-        "none": "there were no injuries",
-        "minor": "the injury was minor",
-        "severe": "the injury was severe",
-        "report": "a police report is on the file",
-        "no_report": "no police report is on the file",
-        "active": "coverage is in force",
-        "inactive": "coverage has ended",
-        "fraud": "the adjuster flagged a fraud concern",
-        "no_fraud": "the adjuster flagged no fraud concern",
-        "notice": "the loss was reported {n} days later",
-        "prior": "earlier claims recorded: {n}",
-        "aside": "the caller asked about rental coverage in passing",
-    },
-    "challenge": {
-        "none": "nobody involved needed medical attention",
-        "minor": "one person was shaken but walked away with a scrape",
-        "severe": "one person was taken from the scene and kept overnight",
-        "report": "the responding officer left a written account with the file",
-        "no_report": "the responding officer left no written account with the file",
-        "active": "premiums were current when the loss happened",
-        "inactive": "premiums had stopped before the loss happened",
-        "fraud": "parts of the story conflict with the photos",
-        "no_fraud": "the story lines up with the photos",
-        "notice": "the desk first heard about the loss {n} days afterward",
-        "prior": "the file lists {n} earlier losses",
-        "aside": "the caller wondered how long a review usually takes",
-    },
-}
+    clauses = [fact_clause(rng, split, _pick(rng, b[k])) for k in keys]
+    rng.shuffle(clauses)
+    world['rendered_facts'] = clauses
+    body = render_nested(rng, split, person, org, clauses)
+    return body + '\nDecide under Vespera Access Policy v1.0 and return strict JSON.'
 
 
 def render_insurance(world, split, rng, person, org):
-    b = INS[split]
-    facts = [
-        b[world["injury"]],
-        b["report"] if world["report_present"] else b["no_report"],
-        b["active"] if world["policy_active"] else b["inactive"],
-        b["notice"].format(n=_num(int(world["notice_days"]), split)),
-        b["prior"].format(n=_num(int(world["prior_claims"]), split)),
-        b["fraud"] if world["fraud_signal"] else b["no_fraud"],
+    from generators.gold_core.disjoint_surfaces import fact_clause, render_nested, _pick
+    from generators.gold_core.disjoint_other_cores import INS_CORE
+    b = INS_CORE[split]
+    clauses = [
+        fact_clause(rng, split, _pick(rng, b[world['injury']])),
+        fact_clause(rng, split, _pick(rng, b['report'] if world['report_present'] else b['no_report'])),
+        fact_clause(rng, split, _pick(rng, b['active'] if world['policy_active'] else b['inactive'])),
+        fact_clause(rng, split, _pick(rng, b['fraud'] if world['fraud_signal'] else b['no_fraud'])),
     ]
-    if rng.random() < 0.6:
-        facts.append(b["aside"])
-    rng.shuffle(facts)
-    world["rendered_facts"] = facts
-    opener = {
-        "train": f"Claim narrative taken by {person} for {org}.",
-        "selection": f"Claim intake written by {person} for {org}.",
-        "challenge": f"Claim handoff prepared by {person} concerning {org}.",
-    }[split]
-    body = opener + " " + " ".join(_cap(f) + "." for f in facts)
-    return body + "\nTriage under Insurance Claim Triage Policy v1.0 and return strict JSON."
+    notice_forms = {
+        'train': 'notice arrived {n} days after the loss',
+        'selection': 'the loss was reported {n} days later',
+        'challenge': 'the desk first heard about the loss {n} days afterward',
+    }
+    prior_forms = {
+        'train': 'prior claims on file: {n}',
+        'selection': 'earlier claims recorded: {n}',
+        'challenge': 'the file lists {n} earlier losses',
+    }
+    clauses.append(fact_clause(rng, split, notice_forms[split].format(n=_num(int(world['notice_days']), split))))
+    clauses.append(fact_clause(rng, split, prior_forms[split].format(n=_num(int(world['prior_claims']), split))))
+    rng.shuffle(clauses)
+    world['rendered_facts'] = clauses
+    body = render_nested(rng, split, person, org, clauses)
+    return body + '\nTriage under Insurance Claim Triage Policy v1.0 and return strict JSON.'
 
 
 def _world_refund(rng):
@@ -460,8 +358,8 @@ def migrate_policy_family(family: str, seed: int, n_train: int = 1600, n_sel: in
             rng = seeded_rng(seed, family, sp, i)
             faker = make_faker(seed, family, sp, 'f0', i)
             world = world_fn(rng)
-            person = faker.name()
-            org = faker.company()
+            from generators.gold_core.disjoint_surfaces import persona
+            person, org = persona(rng, sp)
             prompt = renderer(world, sp, rng, person, org)
             sol = solver(world, spec)
             cands.append(CandidateRow(

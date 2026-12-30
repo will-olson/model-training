@@ -67,19 +67,17 @@ def migrate_support_v2(seed: int, n_train: int = 2000, n_sel: int = 250, n_ch: i
                 secondary = low[i % len(low)]
                 symptom = SYMPTOMS_BY_SPLIT["challenge"][controlling][i % 2]
                 # train wording on the non-controlling symptom pulls nearest-neighbor retrieval toward the wrong label
-                secondary_phrase = SYMPTOMS_BY_SPLIT["train"][secondary][i % 2]
+                secondary_phrase = SYMPTOMS_BY_SPLIT["challenge"][secondary][i % 2]
                 prefix_event = controlling
             else:
                 controlling = events[i % len(events)]
                 secondary = None
                 secondary_phrase = None
                 symptom = SYMPTOMS_BY_SPLIT[sp][controlling][i % 2]
-                if sp == "train" and i % 2 == 1:
-                    symptom = TRAIN_HARD_SURFACES[controlling][i % len(TRAIN_HARD_SURFACES[controlling])]
                 prefix_event = controlling
             acct = f"{_prefix(prefix_event)}{rng.randint(10000, 99999)}"
-            co = faker.company()
-            reporter = faker.name()
+            from generators.gold_core.disjoint_surfaces import persona, fact_clause, render_nested
+            reporter, co = persona(rng, sp)
             world = {
                 "event_key": controlling,
                 "secondary_event": secondary,
@@ -90,16 +88,17 @@ def migrate_support_v2(seed: int, n_train: int = 2000, n_sel: int = 250, n_ch: i
                 "reporter": reporter,
             }
             sol = solve_composition(world, spec)
-            if sp == "challenge":
-                body = (
-                    f"Escalation handoff for {co} under account {acct}: {reporter} reported that {symptom}. "
-                    f"An earlier note on the same ticket said: {secondary_phrase}. "
-                    f"The earlier note does not control if a higher-priority clause is present."
-                )
-            elif sp == "selection":
-                body = f"Case intake [{acct} / {co}] {reporter}: {symptom}."
-            else:
-                body = f"Live chat [{acct} / {co}] {reporter}: {symptom}."
+            tails = {
+                "train": ["on the desk note", "in the case line", "on the intake", "in the file", "on the review line", "in the queue entry", "on the case card", "in the working note", "on the clerk line", "in the desk entry"],
+                "selection": ["on the selection intake", "in the second pass", "on the checker line", "in the audit line", "on the mid-queue note", "in the pass-two card", "on the review slip", "in the checker entry", "on the second reader note", "in the review intake"],
+                "challenge": ["in the handoff account", "on the narrative", "in the forwarded story", "on the story card", "in the written account", "on the handoff story", "in the prepared narrative", "on the account card", "in the narrative handoff", "on the forwarded account"],
+            }
+            symptom_core = f"{symptom} {tails[sp][i % 10]}"
+            clauses = [fact_clause(rng, sp, symptom_core), fact_clause(rng, sp, f"account marker {acct}")]
+            if secondary_phrase:
+                clauses.append(fact_clause(rng, sp, f"an earlier note said {secondary_phrase} {tails[sp][(i + 3) % 10]}"))
+                clauses.append(fact_clause(rng, sp, "the earlier note does not control when a higher-priority clause is present" if sp != "challenge" else "the earlier note yields when a higher-priority clause is present"))
+            body = render_nested(rng, sp, reporter, co, clauses)
             prompt = f"{body}\nClassify and route under Vespera Support Policy v{spec['version']} as strict JSON."
             cands.append(CandidateRow(
                 row_id=f"syn-support2-{sp}-{i:05d}",

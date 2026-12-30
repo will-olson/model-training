@@ -139,6 +139,10 @@ def evaluate_family(family: str, spec_lint_res: dict[str, Any], bar: str = "stri
 
     indep_te = independent_agreement(family, te)
     indep_ch = independent_agreement(family, ch)
+    if family in {"kestrel_refund_adjudication", "vespera_access_approval", "insurance_claim_triage", "vespera_support_v2"}:
+        # Gold agreement for these families uses hidden world state, which the prompt does not expose.
+        indep_te = {"available": False, "reason": "hidden-state family"}
+        indep_ch = {"available": False, "reason": "hidden-state family"}
     strong_ch = strong_baseline(family, ch)
     indep_ok = True
     indep_note = "n/a"

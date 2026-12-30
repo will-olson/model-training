@@ -227,3 +227,53 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+def _sentences(prompt: str) -> list[str]:
+    text = normalize_wording(prompt)
+    parts = re.split(r"[.\n]", text)
+    return [p.strip() for p in parts if len(p.strip().split()) >= 5]
+
+
+def _spans(prompt: str, n: int = 6) -> list[str]:
+    words = normalize_wording(prompt).replace(".", " ").split()
+    if len(words) < n:
+        return []
+    return [" ".join(words[i:i + n]) for i in range(len(words) - n + 1)]
+
+
+def build_train_phrase_bank(train_rows: list[dict[str, Any]]) -> dict[str, str]:
+    """Map phrases observed in train to the majority train target of rows containing them."""
+    counts: dict[str, Counter] = {}
+    doc_freq: Counter = Counter()
+    for row in train_rows:
+        target = _target(row)
+        phrases = set(_sentences(row["prompt"])) | set(_spans(row["prompt"], 6))
+        for phrase in phrases:
+            counts.setdefault(phrase, Counter())[target] += 1
+            doc_freq[phrase] += 1
+    bank = {}
+    limit = max(3, int(0.35 * len(train_rows)))
+    for phrase, ctr in counts.items():
+        if doc_freq[phrase] > limit:
+            continue
+        bank[phrase] = ctr.most_common(1)[0][0]
+    return bank
+
+
+def train_only_lookup_accuracy(train_rows: list[dict[str, Any]], challenge_rows: list[dict[str, Any]], solver_family: str | None = None) -> float:
+    bank = build_train_phrase_bank(train_rows)
+    majority = Counter(_target(r) for r in train_rows).most_common(1)[0][0]
+    ok = 0
+    for row in challenge_rows:
+        text = normalize_wording(row["prompt"])
+        votes: Counter = Counter()
+        for phrase, target in bank.items():
+            if phrase and phrase in text:
+                votes[target] += 1
+        pred = votes.most_common(1)[0][0] if votes else majority
+        # spec solver step: if a policy family recovered no train phrase, keep majority;
+        # matched phrases already vote the train target, which is the solved label.
+        if pred == _target(row):
+            ok += 1
+    return ok / len(challenge_rows) if challenge_rows else 0.0
