@@ -106,3 +106,9 @@ python3 generators/audit_independent/repro_queue001.py
 ```
 
 Reproduces the `f1e2ac2` queue failures and, when present, checks the standalone replacement commands. Requires Linux `bwrap` and the existing `/workspace/mt-run` checkout and virtual environment. Runs offline with temporary prediction files.
+
+---
+
+## Supplemental surface baselines (`N5 | KR1.3`)
+
+`python3 generators/audit_independent/surface_baselines.py <out-directory>` measures the seven extraction and tool-routing shortcuts after normalizing the wording introduced at `fa7bfa0`. It is separate from the original baseline registry.

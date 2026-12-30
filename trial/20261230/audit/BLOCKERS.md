@@ -1,3 +1,104 @@
+## Re-audit fa7bfa0 (`N5 | KR1.3`)
+
+**Target:** `fa7bfa05154ad6d0cf1f222a155cf958a904784e`, exported separately with `git archive`. The data copied for this audit matches the committed manifests.
+**VERDICT: DO NOT SHIP.** The strict gate now applies the 70% threshold correctly to the previously published baselines, but those baselines fail only because the challenge wording changed. Simple normalization restores 100% shortcut accuracy in all seven previously blocked families. QUEUE-002 also blocks launching P1. The >=70% spec-parser bar remains pending William's decision and stays in force.
+
+### Per-family pass/fail
+Leakage is exact prompts / exact prompt-target pairs / near duplicates against indexed locked and eval data, across train_eval, challenge, and 60-row anchors. Near duplicates use word 5-gram Jaccard >= 0.70.
+
+| Family | Changed since `452cb30` | Strict gate | Original strong baseline, challenge | Surface-normalized strong baseline | Exact retrieval (`--exact`) | Label agreement, challenge | Locked/eval leakage | Audit result |
+|---|---|---|---:|---:|---:|---:|---:|---|
+| `kestrel_reconcile` | challenge, anchors | PASS | 0/300 = 0% | **300/300 = 100%** | 0/300 = 0% | 300/300 | 0 / 0 / 0 | **FAIL — BLOCKER-002** |
+| `vespera_doc_to_json` | challenge, anchors | PASS | 0/300 = 0% | **300/300 = 100%** | 0/300 = 0% | 300/300 | 0 / 0 / 0 | **FAIL — BLOCKER-003** |
+| `vespera_tools` | challenge, anchors | PASS | 200/300 = 66.67% | **300/300 = 100%** | 103/300 = 34.33% | 300/300 | 0 / 0 / 0 | **FAIL — BLOCKER-004** |
+| `purchase_orders` | challenge, anchors | PASS | 0/60 = 0% | **60/60 = 100%** | 0/60 = 0% | 60/60 | 0 / 0 / 0 | **FAIL — NEW-B** |
+| `payroll_stubs` | challenge, anchors | PASS | 0/60 = 0% | **60/60 = 100%** | 0/60 = 0% | 60/60 | 0 / 0 / 0 | **FAIL — NEW-B** |
+| `insurance_claims` | challenge, anchors | PASS | 0/60 = 0% | **60/60 = 100%** | 0/60 = 0% | 60/60 | 0 / 0 / 0 | **FAIL — NEW-B** |
+| `medical_billing` | challenge, anchors | PASS | 0/60 = 0% | **60/60 = 100%** | 0/60 = 0% | 60/60 | 0 / 0 / 0 | **FAIL — NEW-B** |
+| `vespera_support` | 1,000 train prompts and subsets | PASS | 64/400 = 16.00% | — | 244/400 = 61.00% | 400/400 provenance | 0 / 0 / 0 | **PASS** |
+| `support_escalation` | 1,000 train prompts and subsets | PASS | 60/400 = 15.00% | — | 210/400 = 52.50% | 400/400 provenance | 0 / 0 / 0 | **PASS** |
+| `shipping_manifests` | anchors only (60) | PASS | 0/60 truncated | — | not rerun | 60/60 | 0 / 0 / 0 | **PASS** |
+| `reconciliation_messy` | no | PASS | n/a | — | not rerun | gate 100% | not rerun | **PASS** |
+| `tool_router` | no | PASS | n/a | — | previous 55.20% | gate 100% | not rerun | **PASS** |
+| `lecture_advisor` | no | PASS | n/a | — | not rerun | gate 100% | not rerun | **PASS** |
+| `api_snippets` | no | PASS | n/a | — | not rerun | gate 100% | not rerun | **PASS** |
+| `sql_challenge` | no | PASS | n/a | — | not rerun | gate 100% | not rerun | **PASS** |
+| `mm_invoices` | no | PASS | n/a | — | not rerun | gate 100% | not rerun | **PASS** |
+| `mm_bank_statements` | no | PASS | n/a | — | not rerun | gate 100% | not rerun | **PASS** |
+| `mm_contracts_clauses` | no | PASS | n/a | — | not rerun | gate 100% | not rerun | **PASS** |
+| `mm_quarterly_reports` | no | PASS | n/a | — | not rerun | gate 100% | not rerun | **PASS** |
+| `mm_messy_tables` | no | PASS | n/a | — | not rerun | gate 100% | not rerun | **PASS** |
+
+Workflows also had a non-data metadata correction: its manifest now records the existing `sample_20.jsonl` hash.
+
+### Strict gate
+Ran `python -m generators.gold_gate --all` offline in the separate copy. Exit code **0**: **20/20 families passed**. The rerun matches committed `trial/20261230/QUALITY_REPORT.md` and `quality_report.json` except for their generation timestamps. Every recorded original strong baseline is below 70%. The other 13 families also passed: two support families, shipping, and ten families without a registered strong baseline.
+
+To confirm that the gate rejects high scores, ran the same `fa7bfa0` gate against the previous `07caf56` challenge data. **Kestrel, doc-to-json, tools, purchase orders, payroll stubs, insurance claims, and medical billing all failed with exit 1**, reason `auditor_strong_baseline_ge_70pct(1.0)`. Support passed. A second control, normalizing only the current challenge wording, also made all seven fail. Thus the threshold logic works, but its registered baseline does not recognize the new wording. Ten families have no registered strong baseline; their passage does not establish the absence of a strong shortcut.
+
+Q1–Q5 are now all marked **READY** in the queue, based on this gate.
+
+### Changed data and label checks
+- The seven shortcut families changed challenge wording while keeping every challenge **target** unchanged. Kestrel replaced quoted advice with unquoted `Remittance:`; doc-to-json changed dates to `dd/mm/yyyy`; tools changed time-window phrases; the four document families renamed a few field labels. Changed challenge prompts: kestrel 300/300, doc-to-json 300/300, tools 150/300, and 60/60 for each document family.
+- Each support family changed only the prompts of 1,000 of 2,000 training rows; labels, selection rows, and challenge rows are unchanged. The matched quick and pilot subsets also changed.
+- Independent label re-derivation agrees on all train_eval, challenge, and anchor rows of kestrel, doc-to-json, and tools (1,800 + 300 + 60 each).
+- For each support family, target tuples match the provenance rule's policy output on 2,250/2,250 train_eval, 400/400 challenge, 60/60 anchors, 96/96 quick, and 1,360/1,360 pilot rows. The API support checker itself validates only enum membership. Manually reviewing one changed training row for each of the 13 rules in each support family found no label mismatch.
+- Supplemental support retrieval: training-only exact retrieval is 229/400 = 57.25% for `vespera_support` and 192/400 = 48.00% for `support_escalation`. Full-corpus retrieval rose from 26.25% and 26.00%, but remains below 70%. Support keyword accuracy on train_eval fell to 1,300/2,250 = 57.78% for both families.
+- The separate multimodal extraction checks agree on all 540 train_eval, 60 challenge, and 60 anchor rows for each of the four document families and shipping. In insurance claims, three challenge rows are capped, so the uncapped arithmetic equality does not apply; their extracted labels still agree.
+- Leakage checks on changed support quick/pilot subsets and shipping anchors also found zero leaks. The locked index covers all 15 locked recipe files, identical to `fa7bfa0`.
+
+Supplemental reproduction: `cd /workspace/mt-audit && python3 generators/audit_independent/surface_baselines.py <out-directory>`. This supplemental checker was written to recognize the `fa7bfa0` wording. It transforms only prompts and never uses targets to predict; labels are used only to score. The gate still calls the original baselines.
+
+### Blocker status at `fa7bfa0`
+| Blocker | Status | Evidence |
+|---|---|---|
+| QUEUE-002 | **OPEN — new** | No command generates base-model predictions for Q1–Q5 challenge files. |
+| Snapshot identification | **OPEN — new** | Queue and manifests do not clearly identify the data snapshot for each queue entry. |
+| BLOCKER-002 `kestrel_reconcile` | **OPEN** | Original 0/300; surface-normalized **300/300**. Example `syn-kch-rec-challenge-00000`. |
+| BLOCKER-003 `vespera_doc_to_json` | **OPEN** | Original 0/300; surface-normalized **300/300**. Example `syn-vsp-doc-challenge-00000`. |
+| BLOCKER-004 `vespera_tools` | **OPEN** | Original 200/300; surface-normalized **300/300**. Example `syn-vsp-tool-challenge-00000`. |
+| NEW-B four document families | **OPEN** | Original 0/60 each; surface-normalized **60/60 each**. Example `po-00540`. |
+| QUEUE-001 | **RESOLVED** | Standalone scoring remains available; `fa7bfa0` also distinguishes JSON booleans from numbers. |
+| NEW-A support | **RESOLVED on challenge** | Keyword 16.00% / 15.00%; exact retrieval 61.00% / 52.50%. |
+| NEW-C shipping truncation | **RESOLVED** | 0 truncated of 540 train_eval, 60 challenge, 60 anchors. |
+| DEFECT-01 tool_router | **RESOLVED** | Unchanged since the previous fix. |
+| Workflows manifest | **RESOLVED** | Corrected in `5a1df42`. |
+
+---
+
+## QUEUE-002 — Funding P1: no base-inference command (`N5 | KR1.3`)
+
+**OPEN — blocks launching P1.** Source: Feldy, at `07caf56` and `fa7bfa0`. Independently verified read-only at `fa7bfa0`.
+
+- `generators/base_eval.py` accepts a saved `--predictions` JSON mapping or runs `--dry-run`. Its dry run copies the targets into predictions and reports `inference_ran: false`.
+- Searching `src/model_training/cli` and `generators` found no command that plans or submits base-only inference on HF Jobs for a challenge file, either zero-shot or with the policy included in the prompt.
+- Existing related commands are insufficient: `train eval compare` is local side-by-side inference for a single prompt against a saved run; `train eval heldout-run` requires a local exported adapter; `train eval heldout-code-run` is local pinned-model code evaluation; `specialize try` and `specialize challenge` require a `run_id`; `train finetune evaluate` only prepares an external evaluation pack for selected tasks. No generator imports a model-inference client.
+- Q1–Q5 `step0` entries are the same at `07caf56` and `fa7bfa0`. Each contains only a note, `step0_offline_score_cmd`, `step0_dry_run_cmd`, and `step0_validated`. Both commands invoke `generators.base_eval`, and the scoring command still asks the operator to supply `<base_predictions.json>`.
+
+Verification commands (read-only):
+
+```bash
+cd /workspace/mt-run
+git grep -n -i -E 'predict|infer|zero.shot' fa7bfa0 -- src/model_training/cli generators ':(exclude)generators/common/audit.py' ':(exclude)generators/common/run_audits.py' ':(exclude)generators/workflows/score.py'
+git show fa7bfa0:trial/20261230/queue.json | python3 -c 'import json,sys; [print(q["id"], {k:v for k,v in q.get("commands",{}).items() if k.startswith("step0")}) for q in json.load(sys.stdin)[:5]]'
+```
+
+**Fix condition:** add a CLI subcommand or generators script that submits or plans a base-inference job for both zero-shot and policy-in-prompt evaluation. It must write predictions in the ID-to-prediction JSON format scored by `base_eval`, carry an idempotency key, and provide offline dry-run/plan validation with tests. Q1–Q5 step 0 in `queue.json` must use it. Verify planning and validation only; no paid run.
+
+### Snapshot identification — not clear
+`fa7bfa0` changed support training prompts. P1 is pinned to `/workspace/mt-jobs/pinned-07caf56`, whose checkout is `07caf565103c1d5e087868a58b2acdfff7ce0e6b`.
+
+- None of the five queue entries records a source commit or snapshot. They use relative paths such as `out/high_roi_private/vespera_support/train_eval.jsonl`, whose contents depend on the checkout.
+- Recorded quick, pilot, and challenge hashes match the **current `fa7bfa0`** files. Q1's quick hash is `be4649ca97e1`, versus `4bd292517f9b` in the pinned snapshot; its pilot hash is `493e5694b2cf`, versus `05b3b716c57d`.
+- The queue records **no hash for `dataset_full`**, which is the full `train_eval.jsonl` for each entry. Q1 full data is `705012c2e69d` now and `bd856a8a5071` in the pinned snapshot. `support_escalation` is `6867272c3b43` now and `5d2e7a216021` when pinned.
+- Q2–Q5 challenge hashes also differ from the pinned snapshot: Q2 `d43f6914bba5` vs `46434fad2246`, Q3 `a0a587569cac` vs `35d1fc51ee42`, Q4 `f0e327da57ba` vs `a95ed644b3c5`, Q5 `2faa4f015201` vs `adc880fc0aa1`.
+- The new `vespera_support`, `support_escalation`, kestrel, doc-to-json, and tools manifests all say `generator_git_sha: 07caf565103c1d5e087868a58b2acdfff7ce0e6b`, although their data differs from that commit. The four NEW-B document manifests have no generator commit field.
+- Required fix: record an explicit data snapshot ID or commit, plus hashes for every dataset used (including full training data), in each queue entry and manifest, and distinguish the pinned P1 snapshot from the newer data.
+
+---
+
+## Historical audit records — superseded by the re-audit above
+
 ## QUEUE-001 — Funding P1: base-eval scoring commands (`N5 | KR1.3`)
 
 **BLOCKING at `f1e2ac2`; RESOLVED and re-verified at `07caf56` (`07caf565103c1d5e087868a58b2acdfff7ce0e6b`).** Source: Feldy; previously re-verified by the coordinating reviewer at `f1e2ac2aa01eb2001db169ef67705313eddeee43`, and reproduced here. At `f1e2ac2`, all five base-eval scoring commands (Q1–Q5) in `trial/20261230/queue.json` failed. Q6 is on hold and has no scoring command.
