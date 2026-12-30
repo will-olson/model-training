@@ -1,3 +1,69 @@
+## Re-audit 1a619c8 (`N5 | KR1.3`)
+
+**Target:** `1a619c8de7215eee56e7dba71a41f72113f58ea5` (parent `fa7bfa0`), audited in a separate export.
+**P1 verdict: DO NOT SHIP P1.** **Full run: DO NOT SHIP.**
+QUEUE-002 remains open. Q1 describes snapshot `fa7bfa0`, whereas P1 is pinned to `07caf56`. Holds exist only in the queue. No committed dataset file changed between `fa7bfa0` and `1a619c8`. The local mt-run checkout had separate uncommitted changes affecting four multimodal challenge files; those changes were not part of this audit.
+
+### Per-family verdict
+| Family | Strict gate | Surface-normalized baseline | Queue | Manifest hold | Audit verdict |
+|---|---|---:|---|---|---|
+| `vespera_support` | PASS | — | Q1 READY | none | Data PASS; P1 launch blocked by QUEUE-002 and snapshot choice |
+| `kestrel_reconcile` | PASS | **300/300 = 100%** | Q4 HOLD | none | HOLD (blocked, excluded from queue only) |
+| `vespera_doc_to_json` | PASS | **300/300 = 100%** | Q2 HOLD | none | HOLD (blocked, excluded from queue only) |
+| `vespera_tools` | PASS | **300/300 = 100%** | Q3 HOLD | none | HOLD (blocked, excluded from queue only) |
+| `insurance_claims` | PASS | **60/60 = 100%** | Q5 HOLD | none | HOLD (blocked, excluded from queue only) |
+| `purchase_orders` | PASS | **60/60 = 100%** | not queued | none | **FAIL — blocked, no hold recorded** |
+| `payroll_stubs` | PASS | **60/60 = 100%** | not queued | none | **FAIL — blocked, no hold recorded** |
+| `medical_billing` | PASS | **60/60 = 100%** | not queued | none | **FAIL — blocked, no hold recorded** |
+| `support_escalation` | PASS | — | not queued | none | Data PASS; not queued |
+| `shipping_manifests` | PASS | — | not queued | none | Data PASS; not queued |
+| `reconciliation_messy` | PASS | — | not queued | none | Data PASS; not queued |
+| `tool_router` | PASS | — | not queued | none | Data PASS; not queued |
+| `lecture_advisor` | PASS | — | not queued | none | Data PASS; not queued |
+| `api_snippets` | PASS | — | not queued | none | Data PASS; not queued |
+| `sql_challenge` | PASS | — | not queued | none | Data PASS; not queued |
+| `mm_invoices` | PASS | — | not queued | none | Data PASS; not queued |
+| `mm_bank_statements` | PASS | — | not queued | none | Data PASS; not queued |
+| `mm_contracts_clauses` | PASS | — | not queued | none | Data PASS; not queued |
+| `mm_quarterly_reports` | PASS | — | not queued | none | Data PASS; not queued |
+| `mm_messy_tables` | PASS | — | not queued | none | Data PASS; not queued |
+
+The unchanged committed data carries forward the `fa7bfa0` independent retrieval, leakage, and label-agreement results. Q6 remains HOLD because it has no vision recipe.
+
+### QUEUE-002 — OPEN
+`generators/base_infer.py` creates offline plans for `zero-shot` and `policy-in-prompt`. Q1–Q5 step 0 now includes both planning commands. All ten plans exited 0. Each repeated plan produced the same SHA-256 idempotency key, and the two modes produced different keys.
+
+Round trip: for each of the ten plans, a temporary prediction file was written to the planned `predictions_path` as an ID-to-string JSON object and scored with the plan's `score_command`. All ten scoring runs exited 0. Zero-shot fake predictions scored 400/400, 300/300, 300/300, 300/300, and 60/60 for Q1–Q5. Policy-mode files each contained one deliberately wrong prediction, and each scored one fewer. The three new `test_base_infer.py` tests and four `test_base_eval.py` tests passed (7/7).
+
+Planning without submitting is permitted by the previous fix condition, but this plan is incomplete:
+- `policy-in-prompt` changes only the mode label, idempotency key, and output names. The plan contains **no policy text, policy path, policy hash, or rendered prompts**, so it does not define the policy-in-prompt evaluation.
+- The planner only names a prediction path; it does not generate predictions or describe an HF Jobs execution plan. Another process would still be needed to produce the predictions.
+- Validation rejects a missing file and an unknown mode (exit 2), but exits 0 for an unknown task and model, a malformed JSONL dataset, an empty dataset, and a training file. The key is computed from inputs; no recorded key is checked to prevent duplicate runs.
+- Q2 and Q5 have the **same default output path** for each mode, `trial/20261230/base_predictions/doc-to-json-{zero-shot,policy-in-prompt}.json`. Their queue commands do not pass `--out`, so later predictions could overwrite each other.
+- Tests cover only happy-path planning and refusal to run without `--dry-run`.
+
+Fix: record the policy source and hash and define how it is inserted into prompts; validate task, model, and challenge rows; use distinct output paths per queue entry; connect the validated plan to a submit path protected by the idempotency key. Add tests for these cases.
+
+### Snapshot identification — RESOLVED as identification; P1 pin still conflicts
+Q1–Q5 now record `data_snapshot_commit: fa7bfa05154ad6d0cf1f222a155cf958a904784e`, matching all ten updated manifests. `1a619c8` contains the same committed data. All 20 quick, pilot, full, and challenge hashes across Q1–Q5 match the actual files and their manifests.
+- Every entry also records `pinned_p1_snapshot: 07caf565103c1d5e087868a58b2acdfff7ce0e6b` and states that this earlier pin **is not this data**.
+- Therefore the records are now clear, but the two selections disagree. Q1's quick, pilot, and full support data differ from `/workspace/mt-jobs/pinned-07caf56` (full: `705012c2e69d` versus `bd856a8a5071`). Q1 remains READY. William needs to choose which snapshot P1 will use, or explicitly update the pin.
+- This is a separate remaining launch condition; no paid command was run.
+
+### Holds — partial, queue metadata only
+- None of the ten updated manifests marks a family HOLD or ineligible. Each manifest change only adds the data snapshot and, for some families, updates `generator_git_sha`.
+- The queue marks Q2, Q3, **Q4 `kestrel_reconcile`**, and **Q5 `insurance_claims`** as `HOLD`, with reasons. This excludes them from the list of READY queue entries. Q1 is the only READY entry.
+- `purchase_orders`, `payroll_stubs`, and `medical_billing` are not queued, but have no recorded hold flag in a manifest or gate result.
+- `python -m generators.gold_gate --all` passed **20/20**, exit 0, including all seven affected families. The committed and rerun quality reports likewise show those families as PASS. The gate reads neither queue holds nor the wording-normalized baseline.
+- The held queue entries retain their `step3_submit_requires_william_go` training commands. No code was found that makes the training CLI reject a held queue entry. Enforcement therefore depends on the operator reading `queue_status`.
+- Rerunning `generators/audit_independent/surface_baselines.py` reproduced **300/300** for kestrel, doc-to-json, and tools, and **60/60** for each of the four NEW-B families. Underlying BLOCKER-002, BLOCKER-003, BLOCKER-004, and NEW-B data defects remain present.
+
+The 13 other families passed the data audit previously and at the current gate. They are not approved for a P1 launch while QUEUE-002 and the P1 snapshot conflict remain. Ten of those families also have no registered strong baseline.
+
+---
+
+## Historical audit records — superseded by the re-audit above
+
 ## Re-audit fa7bfa0 (`N5 | KR1.3`)
 
 **Target:** `fa7bfa05154ad6d0cf1f222a155cf958a904784e`, exported separately with `git archive`. The data copied for this audit matches the committed manifests.
@@ -96,8 +162,6 @@ git show fa7bfa0:trial/20261230/queue.json | python3 -c 'import json,sys; [print
 - Required fix: record an explicit data snapshot ID or commit, plus hashes for every dataset used (including full training data), in each queue entry and manifest, and distinguish the pinned P1 snapshot from the newer data.
 
 ---
-
-## Historical audit records — superseded by the re-audit above
 
 ## QUEUE-001 — Funding P1: base-eval scoring commands (`N5 | KR1.3`)
 
