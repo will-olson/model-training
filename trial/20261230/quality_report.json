@@ -1,5 +1,5 @@
 {
-  "generated_at_pt": "2026-12-30 05:17 PT",
+  "generated_at_pt": "2026-12-30 05:40 PT",
   "spec_lint": {
     "all_ok": true,
     "specs": {
@@ -29,6 +29,7 @@
     {
       "family": "kestrel_reconcile",
       "recipe": "reconciliation-messy",
+      "kind": "text",
       "passed": true,
       "reasons": [],
       "train_rows": 1600,
@@ -47,11 +48,41 @@
       },
       "max_shortcut": 0.0,
       "has_provenance": true,
-      "has_gold_anchor": true
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 1800,
+        "n": 1800,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_challenge": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 300,
+        "n": 300,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_note": "100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "family": "kestrel_reconcile",
+        "baseline": "spec_solver",
+        "accuracy": 1.0,
+        "correct": 300,
+        "n": 300,
+        "fails_70_bar": true,
+        "available": true,
+        "registry_family": "kestrel_reconcile"
+      }
     },
     {
       "family": "vespera_doc_to_json",
       "recipe": "doc-to-json",
+      "kind": "text",
       "passed": true,
       "reasons": [],
       "train_rows": 1600,
@@ -70,11 +101,41 @@
       },
       "max_shortcut": 0.0,
       "has_provenance": true,
-      "has_gold_anchor": true
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 1800,
+        "n": 1800,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_challenge": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 300,
+        "n": 300,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_note": "100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "family": "vespera_doc_to_json",
+        "baseline": "spec_regex",
+        "accuracy": 1.0,
+        "correct": 300,
+        "n": 300,
+        "fails_70_bar": true,
+        "available": true,
+        "registry_family": "vespera_doc_to_json"
+      }
     },
     {
       "family": "vespera_tools",
       "recipe": "tool-router",
+      "kind": "text",
       "passed": true,
       "reasons": [],
       "train_rows": 1600,
@@ -85,19 +146,49 @@
       "schema_ok": true,
       "shortcut_ok": true,
       "shortcuts": {
-        "regex_template_baseline": 0.5,
+        "regex_template_baseline": 0.1667,
         "nn_ngram_3_retrieval": 0.3333,
         "baselines_py_rule": 0.0,
         "majority_baseline": 0.1667,
         "empty_baseline": 0.0
       },
-      "max_shortcut": 0.5,
+      "max_shortcut": 0.3333,
       "has_provenance": true,
-      "has_gold_anchor": true
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 1800,
+        "n": 1800,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_challenge": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 300,
+        "n": 300,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_note": "100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "family": "vespera_tools",
+        "baseline": "spec_phrase_table",
+        "accuracy": 1.0,
+        "correct": 300,
+        "n": 300,
+        "fails_70_bar": true,
+        "available": true,
+        "registry_family": "vespera_tools"
+      }
     },
     {
       "family": "vespera_support",
       "recipe": "support-escalation",
+      "kind": "text",
       "passed": true,
       "reasons": [],
       "train_rows": 2000,
@@ -109,18 +200,48 @@
       "shortcut_ok": true,
       "shortcuts": {
         "regex_template_baseline": 0.0,
-        "nn_ngram_3_retrieval": 0.25,
+        "nn_ngram_3_retrieval": 0.205,
         "baselines_py_rule": 0.0,
         "majority_baseline": 0.155,
         "empty_baseline": 0.0
       },
-      "max_shortcut": 0.25,
+      "max_shortcut": 0.205,
       "has_provenance": true,
-      "has_gold_anchor": true
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 2250,
+        "n": 2250,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_challenge": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 400,
+        "n": 400,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_note": "100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "family": "vespera_support",
+        "baseline": "spec_keyword",
+        "accuracy": 0.16,
+        "correct": 64,
+        "n": 400,
+        "fails_70_bar": false,
+        "available": true,
+        "registry_family": "vespera_support"
+      }
     },
     {
       "family": "support_escalation",
       "recipe": "support-escalation",
+      "kind": "text",
       "passed": true,
       "reasons": [],
       "train_rows": 2000,
@@ -132,18 +253,48 @@
       "shortcut_ok": true,
       "shortcuts": {
         "regex_template_baseline": 0.0,
-        "nn_ngram_3_retrieval": 0.2225,
+        "nn_ngram_3_retrieval": 0.165,
         "baselines_py_rule": 0.0,
         "majority_baseline": 0.155,
         "empty_baseline": 0.0
       },
-      "max_shortcut": 0.2225,
+      "max_shortcut": 0.165,
       "has_provenance": true,
-      "has_gold_anchor": true
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 2250,
+        "n": 2250,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_challenge": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 400,
+        "n": 400,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_note": "100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "family": "support_escalation",
+        "baseline": "spec_keyword",
+        "accuracy": 0.15,
+        "correct": 60,
+        "n": 400,
+        "fails_70_bar": false,
+        "available": true,
+        "registry_family": "support_escalation"
+      }
     },
     {
       "family": "reconciliation_messy",
       "recipe": "reconciliation-messy",
+      "kind": "text",
       "passed": true,
       "reasons": [],
       "train_rows": 5000,
@@ -162,11 +313,35 @@
       },
       "max_shortcut": 0.0,
       "has_provenance": true,
-      "has_gold_anchor": true
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 5400,
+        "n": 5400,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_challenge": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 500,
+        "n": 500,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_note": "100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      }
     },
     {
       "family": "tool_router",
       "recipe": "tool-router",
+      "kind": "text",
       "passed": true,
       "reasons": [],
       "train_rows": 5000,
@@ -185,11 +360,35 @@
       },
       "max_shortcut": 0.544,
       "has_provenance": true,
-      "has_gold_anchor": true
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 5400,
+        "n": 5400,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_challenge": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 500,
+        "n": 500,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_note": "100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      }
     },
     {
       "family": "lecture_advisor",
       "recipe": "lecture-advisor",
+      "kind": "text",
       "passed": true,
       "reasons": [],
       "train_rows": 5000,
@@ -208,11 +407,35 @@
       },
       "max_shortcut": 0.0,
       "has_provenance": true,
-      "has_gold_anchor": true
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 5400,
+        "n": 5400,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_challenge": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 500,
+        "n": 500,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_note": "100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      }
     },
     {
       "family": "api_snippets",
       "recipe": "api-snippets",
+      "kind": "text",
       "passed": true,
       "reasons": [],
       "train_rows": 5000,
@@ -231,11 +454,35 @@
       },
       "max_shortcut": 0.0,
       "has_provenance": true,
-      "has_gold_anchor": true
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 5400,
+        "n": 5400,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_challenge": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 500,
+        "n": 500,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_note": "100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      }
     },
     {
       "family": "sql_challenge",
       "recipe": "sql-query",
+      "kind": "text",
       "passed": true,
       "reasons": [],
       "train_rows": 120,
@@ -254,11 +501,280 @@
       },
       "max_shortcut": 0.0,
       "has_provenance": true,
-      "has_gold_anchor": true
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 160,
+        "n": 160,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_challenge": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 400,
+        "n": 400,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_note": "100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      }
+    },
+    {
+      "family": "mm_invoices",
+      "recipe": "doc-to-json",
+      "kind": "multimodal",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 220,
+      "eval_rows": 40,
+      "challenge_rows": 40,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": false,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 260,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 40,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_note": "mm 100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      }
+    },
+    {
+      "family": "mm_bank_statements",
+      "recipe": "doc-to-json",
+      "kind": "multimodal",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 180,
+      "eval_rows": 35,
+      "challenge_rows": 35,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": false,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 215,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 35,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_note": "mm 100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      }
+    },
+    {
+      "family": "mm_contracts_clauses",
+      "recipe": "doc-to-json",
+      "kind": "multimodal",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 180,
+      "eval_rows": 35,
+      "challenge_rows": 35,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.5429,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.2571,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.5429,
+      "has_provenance": false,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 215,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 35,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_note": "mm 100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      }
+    },
+    {
+      "family": "mm_quarterly_reports",
+      "recipe": "doc-to-json",
+      "kind": "multimodal",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 110,
+      "eval_rows": 20,
+      "challenge_rows": 20,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": false,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 130,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 20,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_note": "mm 100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      }
+    },
+    {
+      "family": "mm_messy_tables",
+      "recipe": "doc-to-json",
+      "kind": "multimodal",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 880,
+      "eval_rows": 160,
+      "challenge_rows": 160,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0625,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0813,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0813,
+      "has_provenance": false,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 1040,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 160,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_note": "mm 100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      }
     },
     {
       "family": "mm_purchase_orders",
       "recipe": "doc-to-json",
+      "kind": "multimodal",
       "passed": true,
       "reasons": [],
       "train_rows": 480,
@@ -277,11 +793,43 @@
       },
       "max_shortcut": 0.0,
       "has_provenance": true,
-      "has_gold_anchor": true
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 540,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 60,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_note": "mm 100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "family": "purchase_orders",
+        "baseline": "mm_regex_extraction",
+        "accuracy": 1.0,
+        "correct": 60,
+        "n": 60,
+        "fails_70_bar": true,
+        "available": true,
+        "registry_family": "purchase_orders"
+      }
     },
     {
       "family": "mm_payroll_stubs",
       "recipe": "doc-to-json",
+      "kind": "multimodal",
       "passed": true,
       "reasons": [],
       "train_rows": 480,
@@ -300,11 +848,43 @@
       },
       "max_shortcut": 0.0,
       "has_provenance": true,
-      "has_gold_anchor": true
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 540,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 60,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_note": "mm 100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "family": "payroll_stubs",
+        "baseline": "mm_regex_extraction",
+        "accuracy": 1.0,
+        "correct": 60,
+        "n": 60,
+        "fails_70_bar": true,
+        "available": true,
+        "registry_family": "payroll_stubs"
+      }
     },
     {
       "family": "mm_insurance_claims",
       "recipe": "doc-to-json",
+      "kind": "multimodal",
       "passed": true,
       "reasons": [],
       "train_rows": 480,
@@ -323,11 +903,43 @@
       },
       "max_shortcut": 0.0,
       "has_provenance": true,
-      "has_gold_anchor": true
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 540,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 60,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_note": "mm 100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "family": "insurance_claims",
+        "baseline": "mm_regex_extraction",
+        "accuracy": 1.0,
+        "correct": 60,
+        "n": 60,
+        "fails_70_bar": true,
+        "available": true,
+        "registry_family": "insurance_claims"
+      }
     },
     {
       "family": "mm_shipping_manifests",
       "recipe": "doc-to-json",
+      "kind": "multimodal",
       "passed": true,
       "reasons": [],
       "train_rows": 480,
@@ -346,11 +958,46 @@
       },
       "max_shortcut": 0.0,
       "has_provenance": true,
-      "has_gold_anchor": true
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 540,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 60,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_note": "mm 100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "family": "shipping_manifests",
+        "baseline": "shipping_truncation_grounding_check",
+        "accuracy": 1.0,
+        "correct": 60,
+        "n": 60,
+        "truncated_count": 0,
+        "truncated_ids": [],
+        "fails_70_bar": false,
+        "fails_grounding_gate": false,
+        "available": true,
+        "registry_family": "shipping_manifests"
+      }
     },
     {
       "family": "mm_medical_billing",
       "recipe": "doc-to-json",
+      "kind": "multimodal",
       "passed": true,
       "reasons": [],
       "train_rows": 480,
@@ -369,7 +1016,38 @@
       },
       "max_shortcut": 0.0,
       "has_provenance": true,
-      "has_gold_anchor": true
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 540,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 60,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_note": "mm 100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "family": "medical_billing",
+        "baseline": "mm_regex_extraction",
+        "accuracy": 1.0,
+        "correct": 60,
+        "n": 60,
+        "fails_70_bar": true,
+        "available": true,
+        "registry_family": "medical_billing"
+      }
     }
   ]
 }

@@ -14,19 +14,19 @@
   },
   "files": {
     "challenge": {
-      "bytes": 198456,
+      "bytes": 202641,
       "path": "challenge.jsonl",
-      "sha256": "262cb8d71e5823cf6a96278dacd6ab6d56074bcc380f58a100ce5f047948d88f"
+      "sha256": "f73f9ede132d3c7b313143eb6fa58faf8e47495e31b60fe634d1eea89dd1a23a"
     },
     "gold_anchor_60": {
-      "bytes": 48916,
+      "bytes": 53356,
       "path": "gold_anchor_60.jsonl",
-      "sha256": "715260588726202161bc6fc0666ee1a5e58b060648859ab8202da39850c8a6a0"
+      "sha256": "bff44a8e2cea65ceabb5e88650d8a606775439f73a04cbf8d98b901f9270c7f0"
     },
     "pilot_matched": {
       "bytes": 632574,
       "path": "pilot_matched.jsonl",
-      "sha256": "d5e24a9fc68aa3d25d5aae4ef7f0d1b6d42fc47e0869ef87dfa1566530ee9894"
+      "sha256": "ead9c6b3d7560616eead66344f0767252abbc2a9b9bfb8e369362a5c02461152"
     },
     "provenance": {
       "bytes": 1015682,
@@ -41,25 +41,25 @@
     "quick_matched": {
       "bytes": 44934,
       "path": "quick_matched.jsonl",
-      "sha256": "7aa8c34f6afa31af6201a94f776f98c083fa8ca540ec02c47aea41354e5e0d22"
+      "sha256": "25a260d3c016c97b0016ec2b5686d9ddd3cb02321de5877d06a9c41d9e51ced8"
     },
     "sample_20": {
-      "bytes": 9467,
+      "bytes": 9582,
       "path": "sample_20.jsonl",
-      "sha256": "217aef189052c75c309a57695e1c984e951b9e18dbeca69a98ffcbb3a4e3fca5"
+      "sha256": "80426db4556aee83ad18fb52e99659b613324bfdd786989ced04ccaa817165cf"
     },
     "train_eval": {
       "bytes": 1045982,
       "path": "train_eval.jsonl",
-      "sha256": "d9d63e208fced513eaf4614c82a5e391b71fb114dd9d3afd2518fe907b7d694f"
+      "sha256": "5d2e7a21602143a19eb5e44791983e7121e67b5bfa1da9660aa6f5805e4e9e9a"
     }
   },
-  "generator_git_sha": "fe7abb59a6939df631f5ea42a8e3b4dffd3d2e5b",
+  "generator_git_sha": "3ce58674801c9efd31e41a9bad5ff63a2c0ab320",
   "generator_version": "gold-core-3.0.0",
   "gold_anchor_stats": {
     "anchor_count": 60,
     "anchor_file": "gold_anchor_60.jsonl",
-    "anchor_sha256": "715260588726202161bc6fc0666ee1a5e58b060648859ab8202da39850c8a6a0",
+    "anchor_sha256": "bff44a8e2cea65ceabb5e88650d8a606775439f73a04cbf8d98b901f9270c7f0",
     "anchor_stats": {
       "count": 60,
       "difficulty_counts": {
@@ -67,9 +67,9 @@
         "hard": 12,
         "medium": 24
       },
-      "len_mean": 254.4,
-      "len_p50": 248,
-      "len_p90": 346,
+      "len_mean": 294.6,
+      "len_p50": 285,
+      "len_p90": 397,
       "rule_counts": {
         "R01_sec_takeover": 5,
         "R02_sec_exposure": 5,
@@ -92,9 +92,9 @@
         "hard": 133,
         "medium": 133
       },
-      "len_mean": 299.1,
-      "len_p50": 278,
-      "len_p90": 387,
+      "len_mean": 309.6,
+      "len_p50": 289,
+      "len_p90": 398,
       "rule_counts": {
         "R01_sec_takeover": 31,
         "R02_sec_exposure": 31,

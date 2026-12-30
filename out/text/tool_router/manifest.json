@@ -20,7 +20,7 @@
     "challenge": {
       "bytes": 354555,
       "path": "challenge.jsonl",
-      "sha256": "6197dab01203e60860789d22ca68c67da57c829450882bcb27795e467597aaa7"
+      "sha256": "5f7998a59238077da146d09be9d81010eb09e927f2bf5d8df6c348f04261cbf3"
     },
     "challenge_groups": {
       "bytes": 80627,
@@ -45,7 +45,7 @@
     "train_eval": {
       "bytes": 3746087,
       "path": "train_eval.jsonl",
-      "sha256": "d42eabdb5ca5e05785fa2d3ffcf9f60fba0cfb82adc5737302059c7d74971abc"
+      "sha256": "efd2b419c47a9f7799f744e268575e273d3a8ffa83bdc325b795debdab7d3a46"
     },
     "training_groups": {
       "bytes": 833426,

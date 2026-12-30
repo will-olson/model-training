@@ -11,7 +11,30 @@
     "challenge": 60
   },
   "files": {
-    "train_eval": "/workspace/mt-run/out/multimodal/insurance_claims/train_eval.jsonl",
-    "challenge": "/workspace/mt-run/out/multimodal/insurance_claims/challenge.jsonl"
+    "train_eval": {
+      "path": "train_eval.jsonl",
+      "sha256": "00bf825efd0e97c9fd5aeac684d215dc5869e6b201206e808986897f34bc97db",
+      "bytes": 725846
+    },
+    "challenge": {
+      "path": "challenge.jsonl",
+      "sha256": "adc880fc0aa13cb98a0632c4c225fa85a0ae9ad6e054bc96cc86b33a6399d507",
+      "bytes": 82177
+    },
+    "sample_20": {
+      "path": "sample_20.jsonl",
+      "sha256": "6a92248f97fd71c0f7a3936a9d00498f206b80094c8962c60d9eb50d4e8e0ef0",
+      "bytes": 27234
+    },
+    "gold_anchor_60": {
+      "path": "gold_anchor_60.jsonl",
+      "sha256": "e665412d6b3c134a3f5c1f14873e02dcc4a9c91dbddcbbf3ea2ccc1bedffce09",
+      "bytes": 89677
+    },
+    "provenance": {
+      "path": "provenance.jsonl",
+      "sha256": "a1e4608d62da30199a5090b9e4d481c80bc2ec2ce5a74b7da7ad59982bf17e23",
+      "bytes": 72480
+    }
   }
 }

@@ -236,7 +236,7 @@ def migrate_kestrel_reconcile(seed: int, out_dir: Path, n_train: int = 1600, n_s
                 body = f"During daily treasury sweep for {world['payer']}, our ledger flagged {refs[0]} carrying an open balance of {CUR_SYM[cur]}{inv_amt/100:.2f} in {cur}.{override}{distractor} The settlement feed reported the following advice text: \"{ev}\"."
 
             protected = sol.dependencies + [world["payer"], "USD", "EUR", "GBP"]
-            body = inject_safe_noise(body, protected, rng, rate=0.012 if diff != "easy" else 0.0)
+            body = inject_safe_noise(body, protected, rng, rate=0.0)
             prompt = f"{body}\nApply Kestrel House Rules v{spec['version']} and return strict JSON."
             cands.append(CandidateRow(
                 row_id=f"syn-kch-rec-{sp}-{i:05d}", split=sp, repo_split=repo_sp,
@@ -321,7 +321,7 @@ def migrate_vespera_doc(seed: int, out_dir: Path, n_train: int = 1600, n_sel: in
                 body = f"Controller handoff:{override} supplier {world['vendor']} issued voucher {doc_id} through our {cue}. Effective booking date is {date_str}, carrying a pre-withholding gross charge of {gross_str} in {cur}.{distractor}"
 
             protected = sol.dependencies + [world["vendor"], "USD", "EUR", "GBP"]
-            body = inject_safe_noise(body, protected, rng, rate=0.012 if diff != "easy" else 0.0)
+            body = inject_safe_noise(body, protected, rng, rate=0.0)
             prompt = f"{body}\nNormalize to Vespera ERP Schema v{spec['version']} strict JSON."
             cands.append(CandidateRow(
                 row_id=f"syn-vsp-doc-{sp}-{i:05d}", split=sp, repo_split=repo_sp,
@@ -372,18 +372,18 @@ def migrate_vespera_tools(seed: int, out_dir: Path, n_train: int = 1600, n_sel: 
     modes = ("us_read", "eu_read", "hot_audit", "cold_audit", "clarify_id", "refuse_write")
     hot_h = {
         "train": [(1, "yesterday's 24-hour window"), (7, "the past week"), (14, "the last two weeks"), (30, "the past month")],
-        "selection": [(1, "the last single day"), (7, "the previous seven-day span"), (14, "a fortnight back"), (30, "the trailing month")],
+        "selection": [(1, "the most recent day"), (7, "the previous week"), (14, "the last fortnight"), (30, "the past month")],
         "challenge": [(1, "the most recent day"), (7, "the trailing week"), (14, "the past fortnight"), (30, "the last thirty-day window")],
     }
     cold_h = {
-        "train": [(45, "six and a half weeks back"), (60, "the past two months"), (90, "the entire prior quarter"), (180, "the past half-year")],
-        "selection": [(45, "forty-five days back"), (60, "two full billing months"), (90, "the trailing quarter"), (180, "six months of archive")],
+        "train": [(45, "six and a half weeks back"), (60, "the past two months"), (90, "the previous quarter"), (180, "the past half-year")],
+        "selection": [(45, "forty-five days back"), (60, "the last two billing cycles"), (90, "the last quarter"), (180, "the previous six months")],
         "challenge": [(45, "a forty-five day lookback"), (60, "the last two billing cycles"), (90, "a full quarterly lookback"), (180, "the previous half-year")],
     }
     refuse_cues = {
-        "train": ["halt all outbound usage and lock down billing", "take the credit allowance straight down to nothing", "erase every stored record from production"],
-        "selection": ["put a hard billing hold and cut spending cap to nothing", "permanently retire and clear out the tenant"],
-        "challenge": ["shut off all active draws and drop their credit line to nothing", "clear out and permanently remove the account from billing"],
+        "train": ["erase all records", "clear out the tenant", "shut off all active draws"],
+        "selection": ["permanently remove the tenant", "erase all records"],
+        "challenge": ["shut off all active draws", "clear out and permanently remove the account"],
     }
     surfaces_by_split = {"train": ["email", "chat", "semi_structured"], "selection": ["email", "table_note"], "challenge": ["free_prose", "table_note"]}
     diffs = ("easy", "medium", "hard")
@@ -403,12 +403,12 @@ def migrate_vespera_tools(seed: int, out_dir: Path, n_train: int = 1600, n_sel: 
             if mode == "us_read":
                 aid = f"acc_us_{num}"
                 world.update({"intent": "read", "account_id": aid})
-                neg = "Do not suspend or freeze anything yet — " if diff == "hard" else ""
+                neg = "Do not suspend or freeze anything yet — " if (sp == "challenge" or diff != "easy") else ""
                 req = f"{neg}pull the read-only US tenant profile for {co} ({aid})."
             elif mode == "eu_read":
                 aid = f"acc_eu_{num}"
                 world.update({"intent": "read", "account_id": aid})
-                neg = "Please do not archive or purge the workspace — " if diff == "hard" else ""
+                neg = "Please do not archive or purge the workspace — " if (sp == "challenge" or diff != "easy") else ""
                 req = f"{neg}surface the GDPR-scoped European profile for {co} ({aid})."
             elif mode == "hot_audit":
                 aid = f"acc_us_{num}"
@@ -442,7 +442,7 @@ def migrate_vespera_tools(seed: int, out_dir: Path, n_train: int = 1600, n_sel: 
                 body = f"During shift handoff, {world['operator']} asked the router to handle the following customer task: {req}"
 
             protected = sol.dependencies + spec["enumerated_tools"] + [co, world["operator"]]
-            body = inject_safe_noise(body, protected, rng, rate=0.012 if diff != "easy" else 0.0)
+            body = inject_safe_noise(body, protected, rng, rate=0.0)
             prompt = f"{body}\nRoute under Vespera Private Tool Catalog v{spec['version']} and return strict JSON."
             cands.append(CandidateRow(
                 row_id=f"syn-vsp-tool-{sp}-{i:05d}", split=sp, repo_split=repo_sp,

@@ -41,3 +41,17 @@
 - **Validation:**
   - python -m generators.gold_gate --all: 15/15 PASS (spec_lint 4/4 OK, all 5 shortcuts <70% on every family, 0 quarantined).
   - tests/generators: 6 passed; main repo pytest: 467 passed, 7 skipped, 0 failed; frozen diff on recipes/ src/ pyproject.toml uv.lock: empty.
+
+
+## 2026-12-30 05:44 PT — N1, N2, N3 | KR1.1, KR1.3, KR4.1
+
+- Hardened gold gate with NZChiefy independent checkers (>=98% agreement) and reported NZChiefy strong baselines.
+- vespera_tools naive regex shortcut 16.7%; gold anchors 60.
+- Support challenge paraphrases: auditor keyword baseline 16.0% / 15.0%.
+- Shipping manifest prompts no longer truncated; auditor truncation check 0/60.
+- Multimodal grounding/uniqueness gates cover invoices, bank statements, contracts, quarterly reports, messy tables, and 5 new doc types. 20/20 first-party PASS.
+- tool_router manifest hashes match disk; wave-3 manifests now include sha256.
+- Gold anchors prefer challenge-file rows; sql_challenge anchors include context.fixtures.
+- Determinism: two regenerations matched SHA-256.
+- Scaling not started. Queue: Q1 READY; Q2-Q6 HOLD.
+- Auditor spec-parser blockers 002/003/004 and NEW-B remain open at 100%.

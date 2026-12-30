@@ -16,17 +16,17 @@
     "challenge": {
       "bytes": 178583,
       "path": "challenge.jsonl",
-      "sha256": "8b237c5448abf459afbe5b3c764564c23b42bf67745e3cf8d0b51dac7688b588"
+      "sha256": "a95ed644b3c51f8f5b94718fed0c9803ee3d2c13edb870401716237d847a44fd"
     },
     "gold_anchor_60": {
-      "bytes": 54639,
+      "bytes": 57784,
       "path": "gold_anchor_60.jsonl",
-      "sha256": "5d294b63243c93cb75f5c8f7d755923c96ca593dca8d990152563e7d67b3f486"
+      "sha256": "e48e49b42121ed8c975de10006e325ac1ef48fb696cb81aeaf2fe3ed57e3b094"
     },
     "pilot_matched": {
       "bytes": 755590,
       "path": "pilot_matched.jsonl",
-      "sha256": "33bd5ff65c953daa12940fb26312ebc578978d46e31cf37af1be08b32aa9551f"
+      "sha256": "1ccff8e31542c7faab2e366282f5d07b07cf5528fa7d4c13b0dbe73e8a7c0df7"
     },
     "provenance": {
       "bytes": 805429,
@@ -41,25 +41,25 @@
     "quick_matched": {
       "bytes": 53508,
       "path": "quick_matched.jsonl",
-      "sha256": "ce3ac6fbc2bff8cf1fe74066b7de633349dde598491b400b938019358bcb80ab"
+      "sha256": "80dc6c6e97b46db99afd3545551f6d047dbb23f9563259467c229f9b8f4376d0"
     },
     "sample_20": {
       "bytes": 11650,
       "path": "sample_20.jsonl",
-      "sha256": "c924096d1fc5b097906cb37ad331999bbacebc7e8be1a35a6aac6c04a336fb2a"
+      "sha256": "c7ad6f4b1ba96d8102a16f3a193df45c1a6bd8e70ceda444b1f08b37a7d029ca"
     },
     "train_eval": {
       "bytes": 998671,
       "path": "train_eval.jsonl",
-      "sha256": "a600b6b1ba7d889cc34fff9b45aee497edef9a76a24a59911665e1e503fe81fb"
+      "sha256": "568f1213441c544894ee7824360a6e54f01e951dfa6fe425beef57309d941b15"
     }
   },
-  "generator_git_sha": "c67af475f8660c55b68680e02e8661310beac188",
+  "generator_git_sha": "3ce58674801c9efd31e41a9bad5ff63a2c0ab320",
   "generator_version": "gold-core-3.0.0",
   "gold_anchor_stats": {
     "anchor_count": 60,
     "anchor_file": "gold_anchor_60.jsonl",
-    "anchor_sha256": "5d294b63243c93cb75f5c8f7d755923c96ca593dca8d990152563e7d67b3f486",
+    "anchor_sha256": "e48e49b42121ed8c975de10006e325ac1ef48fb696cb81aeaf2fe3ed57e3b094",
     "anchor_stats": {
       "count": 60,
       "difficulty_counts": {
@@ -67,9 +67,9 @@
         "hard": 6,
         "medium": 26
       },
-      "len_mean": 256.9,
-      "len_p50": 244,
-      "len_p90": 357,
+      "len_mean": 299.1,
+      "len_p50": 289,
+      "len_p90": 386,
       "rule_counts": {
         "eur_sepa_tol_rule": 9,
         "gbp_zero_tol_rule": 9,

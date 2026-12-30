@@ -1,33 +1,74 @@
-# Morning Brief — Model-Training Corpus Expansion Run (Wave 3)
+# Morning Brief — William's review packet
 
-**Updated:** 2026-12-30 05:17 PT  
-**Branch / PR:** bots/data-run-20261230 — PR #1 (https://github.com/will-olson/model-training/pull/1)  
-**Zero Paid Jobs Submitted:** All estimates are offline dry-run plans (uv run train jobs plan --json). William holds exclusive GO/merge authority.
+**Updated:** 2026-12-30 05:43 PT  
+**Branch / PR:** `bots/data-run-20261230` — PR #1 https://github.com/will-olson/model-training/pull/1  
+**Baseline for this continuation:** `3ce5867`  
+**Paid jobs submitted:** 0. No merges. No force pushes.
 
-## Wave 3 Scale & Deltas (vs. Wave 2 ee960d8)
+## One-screen summary
 
-| Metric | Wave 2 (ee960d8) | Wave 3 (Now) | Delta |
-|---|---:|---:|---:|
-| Disk footprint (out/) | 128.4 MB | **335M** | **+~204 MB** (well under 6 GB cap) |
-| Total files in out/ | 5,581 | **10,177** | **+4,596** |
-| Total PDFs | 1,190 | **4,790** | **+3,600** |
-| Total PNGs | 778 | **1,678** | **+900** |
-| High-ROI private rows | 8,697 | **19,600** (4k/400/500 x 4) | **+10,903** |
-| Multi-step workflow scenarios | 200 | **1,200** (6 suites, 0 safety violations) | **+1,000** |
-| Families inventoried | 17 | **25** | **+8** |
+First-party gold gate `uv run --with-requirements generators/requirements.txt python -m generators.gold_gate --all` passes **20/20** families, including NZChiefy independent re-derivation at **100%** where a checker is registered, and multimodal grounding/uniqueness at **100%**.
 
-## Peer Audit & Job-Queue Reconciliation
-- **Feldy queue.json bugs fixed (a/b/c):** (a) removed invalid specialize try/challenge flags and documented verified offline train eval score command; (b) Ranks 2 & 5 now use real qwen-small-doc-to-json-quick ($1.05); (c) Rank 4 now uses real mistral-reconciliation-messy-quick ($6.30).
-- **NZChiefy M2 Blockers fixed (001-004):** BLOCKER-001 (vespera_support nn_ngram_3=6.60%), BLOCKER-002 (kestrel_reconcile 0 ungrounded amounts + messy prose, nn_ngram_3=0.00%), BLOCKER-003 (vespera_doc_to_json integer-floor rounding documented + messy prose, nn_ngram_3=0.00%), BLOCKER-004 (vespera_tools clarify field aligned to account_id + indirect NL horizons/negated reads/disguised mutations, nn_ngram_3=0.40%).
-- **MadiPeni VLM Handoff:** out/vlm_staging/ has 600 scanned-look rotated/noisy PNGs + 600 scanned PDFs + JSON targets with DATASET_CARD.md referencing /workspace/mt-growth/MODEL_SCOUT.md.
+That PASS is not the same as NZChiefy's ship verdict. At `3ce5867` the auditor verdict is **DO NOT SHIP**, and the >=70% bar on strong spec-derived parsers stays in force until you decide otherwise.
 
-## Ranked Paid-Job Queue (trial/20261230/queue.json, Offline-Plan Verified)
+On the current uncommitted data:
 
-| Rank | ID | Preset | Model | Offline Max USD | Feldy Alignment |
-|---:|---|---|---|---:|---|
-| 1 | Q1-vespera-support-llama3b | llama-support-escalation-quick | meta-llama/Llama-3.2-3B-Instruct | $1.05 | Feldy P1 (#1 rank) |
-| 2 | Q2-vespera-doc-to-json-qwen06b | qwen-small-doc-to-json-quick | Qwen/Qwen3-0.6B | $1.05 | Feldy top pick: Vespera doc schema on Qwen 0.6B |
-| 3 | Q3-vespera-tools-nemotron4b | nemotron-tool-router-quick | nvidia/NVIDIA-Nemotron-Nano-4B-v1.1 | $6.3 | Feldy top pick: Vespera tools on Nemotron |
-| 4 | Q4-kestrel-reconcile-mistral7b | mistral-reconciliation-messy-quick | mistralai/Mistral-7B-Instruct-v0.3 | $6.3 | Feldy top pick: Kestrel reconcile on Mistral |
-| 5 | Q5-multimodal-claims-doc-to-json-qwen06b | qwen-small-doc-to-json-quick | Qwen/Qwen3-0.6B | $1.05 | Wave 3 Multimodal Document Mountain showcase |
-| 6 | Q6-vlm-scanned-docs-HOLD | none | TBD (MadiPeni PR #4 / VLM proposal) | $None | HOLD until VLM recipe merges |
+| Auditor item | At 3ce5867 | Now | Status |
+|---|---:|---:|---|
+| BLOCKER-002 kestrel strong spec solver | 100% | 100% | OPEN |
+| BLOCKER-003 doc strong spec regex | 100% | 100% | OPEN |
+| BLOCKER-004 tools strong spec heuristic | 100% | 100% (naive regex now 16.7%) | OPEN |
+| NEW-A support keyword, vespera_support | 99.2% | **16.0%** | cleared on current data, auditor has not rechecked |
+| NEW-A support keyword, support_escalation | 99.5% | **15.0%** | cleared on current data, auditor has not rechecked |
+| NEW-B regex extraction, 4 new doc types | 100% | 100% | OPEN |
+| NEW-C shipping prompt truncation | 45/60 challenge | **0/60**, anchors 0/60 | fixed on current data, auditor has not rechecked |
+
+The remaining 100% scores are correct spec solvers or field extractors. Driving them under 70% would mean making the label unrecoverable from the spec, which conflicts with the >=98% independent re-derivation requirement and with keeping labels true. Those families stay **HOLD** pending your decision on the spec-parser bar.
+
+Scaling (Pilot x2-3) was **not** started. Determinism was checked by regenerating the migrated private/support families and wave-3 docs twice: train_eval and challenge SHA-256s matched across both regenerations.
+
+Support caveat: NZChiefy's independent support checker only checks that the target tuple is in the policy enum. It does not re-read the prompt. Prompt-to-label consistency was checked against provenance `rule_id`: 0 mismatches on train_eval and challenge for both support families.
+
+## Suggested merge order (PRs #1-#5)
+
+You are the only merge authority. Suggested order:
+
+1. **PR #5** roadmap (`bots/roadmap-20261230`, `bbc33db`) — planning doc, review first.
+2. **PR #2** independent audit tooling (`bots/audit-20261230`, `9f412f4`) — so the checker/baseline API is on main before judging data.
+3. **PR #4** new model profiles (`bots/models-growth-20261230`, `3e0d2d0`) — roadmap says merge #4 before new-model trios.
+4. **PR #1** this corpus (`bots/data-run-20261230`, currently pushed `3ce5867`; later milestone commits will move the SHA). Do not merge until you decide the spec-parser bar and name the exact SHA.
+5. **PR #3** Feldy job candidates (`bots/jobs-20261230`, `342c12c`) — after #1, because the queue statuses changed.
+
+PR #6 (VLM path, `9b23cf3`) is outside #1-#5 and stays separate. VLM jobs remain HOLD.
+
+## READY jobs
+
+Only one queued job is READY under both the first-party gate and the auditor bar currently in force. Submitting it is still a paid command and needs your GO.
+
+### Q1 — Vespera private support, Llama 3.2 3B
+
+- Preset: `llama-support-escalation-quick`
+- Offline estimated max: **$1.05**
+- Dataset: `out/high_roi_private/vespera_support/quick_matched.jsonl`
+- Challenge: `out/high_roi_private/vespera_support/challenge.jsonl`
+- Pass line: first-party shortcuts <70%, independent agreement >=98%, auditor keyword baseline <70%. Current keyword baseline **16.0%**.
+- Validate: `uv run train data validate --recipe support-escalation --dataset out/high_roi_private/vespera_support/quick_matched.jsonl --method lora --json`
+- Offline plan: `uv run train jobs plan --preset llama-support-escalation-quick --dataset out/high_roi_private/vespera_support/quick_matched.jsonl --json`
+- Offline score after local base inference: `uv run train eval score llama <base_predictions.json> --dataset out/high_roi_private/vespera_support/challenge.jsonl --json`
+- Submit, only with your GO: `uv run train jobs run --preset llama-support-escalation-quick --dataset out/high_roi_private/vespera_support/quick_matched.jsonl`
+
+## HOLD
+
+| Job | Cost if later approved | Why HOLD |
+|---|---:|---|
+| Q2 vespera_doc_to_json, Qwen3-0.6B, `qwen-small-doc-to-json-quick` | $1.05 | BLOCKER-003 strong spec regex 100% |
+| Q3 vespera_tools, Nemotron Nano 4B, `nemotron-tool-router-quick` | $6.30 | BLOCKER-004 strong spec heuristic 100% |
+| Q4 kestrel_reconcile, Mistral 7B, `mistral-reconciliation-messy-quick` | $6.30 | BLOCKER-002 strong spec solver 100% |
+| Q5 insurance claims, Qwen3-0.6B, `qwen-small-doc-to-json-quick` | $1.05 | NEW-B regex extraction 100% |
+| Q6 VLM scanned docs | n/a | No VLM recipe in v1.3.1; causal_lm only |
+
+Also HOLD for scaling: purchase_orders, payroll_stubs, medical_billing, for the same NEW-B reason. support_escalation is not a queued paid job; its keyword baseline is now 15.0%.
+
+## Decision needed
+
+Please say whether a correct spec-derived solver or regex extractor is subject to the same >=70% shortcut bar as retrieval and naive baselines. Until then those families stay HOLD, and volume is not scaled.

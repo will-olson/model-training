@@ -11,7 +11,30 @@
     "challenge": 60
   },
   "files": {
-    "train_eval": "/workspace/mt-run/out/multimodal/purchase_orders/train_eval.jsonl",
-    "challenge": "/workspace/mt-run/out/multimodal/purchase_orders/challenge.jsonl"
+    "train_eval": {
+      "path": "train_eval.jsonl",
+      "sha256": "83554b7ccf9cc441f363218eb7cbae4393c69c7ccc3f9b0a5aa956efb258ed4b",
+      "bytes": 528857
+    },
+    "challenge": {
+      "path": "challenge.jsonl",
+      "sha256": "d4f5ff43e34c2071fd7e8311a2d647dd191cbe3b1657a32785dd8bd7bde37401",
+      "bytes": 58593
+    },
+    "sample_20": {
+      "path": "sample_20.jsonl",
+      "sha256": "a2d3ea4fdb07b0fd0d9327262e678a783216fc85f3c1a1d65bcf3eb50721ac0a",
+      "bytes": 19751
+    },
+    "gold_anchor_60": {
+      "path": "gold_anchor_60.jsonl",
+      "sha256": "20e5153a647677b05911829c928633f4d1a9a242c3fb2fbd6bc022230ac3572c",
+      "bytes": 66033
+    },
+    "provenance": {
+      "path": "provenance.jsonl",
+      "sha256": "372d6482ab85ea1ec4c9147002fb2c5b95da89b396f3be61ed37bc2b8a39c51f",
+      "bytes": 71880
+    }
   }
 }

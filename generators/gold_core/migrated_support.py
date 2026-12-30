@@ -72,19 +72,19 @@ SYMPTOMS_BY_SPLIT: dict[str, dict[str, list[str]]] = {
         "api_error_or_crash": ["batch upload endpoint returns a 500 internal error on UTF-8 files", "macOS companion app crashes immediately upon opening workspace settings"],
     },
     "challenge": {
-        "account_takeover": ["foreign IP hijacked an owner login and disabled our SSO enforcement", "rogue session rotated production OAuth secrets without approval"],
-        "data_exposure": ["anonymous callers can read tenant backup archives through an exposed link", "misconfigured report permalink is serving private ledger rows publicly"],
-        "fraud_charge": ["automated botnet is running rapid stolen-card probes on our billing API", "spike of fraudulent authorization attempts hit our merchant endpoint"],
-        "fed_escalation": ["federal agency CISO demanded an urgent FedRAMP incident package", "defense contractor compliance lead escalated a mandatory federal review"],
-        "vip_api_error": ["flagship enterprise sync jobs are failing with persistent 504 gateway timeouts", "top-tier customer real-time ledger API has been down since market open"],
-        "vip_billing": ["enterprise procurement VP disputed a $48,000 annual true-up statement", "premier tier finance lead flagged a double-billed enterprise contract"],
-        "refund_status": ["following up on when our approved prorated credit will reach our bank", "duplicate charge refund was promised five days ago and has not arrived"],
-        "invoice_question": ["please explain the regional sales tax percentage on our March bill", "our auditor needs a corrected PDF receipt showing our tax ID"],
-        "payment_method": ["we need to move our subscription from manual wire to automated ACH", "replacing our primary corporate card on file for next month's renewal"],
-        "upgrade": ["ready to upgrade our workspace to Business and provision fifty new seats", "team is scaling up and wants to move onto the higher collaborator plan"],
-        "plan_quote": ["sourcing committee requires an official three-year enterprise RFP quote", "requesting custom enterprise volume pricing for 300 global seats"],
-        "mfa_help": ["new laptop migration left our engineer without two-factor recovery codes", "staff member lost their hardware security key and needs MFA reset"],
-        "api_error_or_crash": ["GET /v2/reports/summary throws an unhandled 500 null-pointer exception", "Windows desktop tool terminates unexpectedly while parsing multi-sheet XLSX"],
+        "account_takeover": ["someone outside our staff began acting as the workspace owner and changed who is trusted to sign people in", "an unfamiliar operator assumed control of the owner seat and replaced the trust material we rely on"],
+        "data_exposure": ["people with no login are opening files that should stay inside the tenant", "a shared location is handing private records to visitors who never signed in"],
+        "fraud_charge": ["a burst of tiny payment probes is cycling through numbers that do not belong to the buyers", "many small authorization attempts arrived together from buyers we do not recognize"],
+        "fed_escalation": ["the agency desk wants the control package before their review window closes", "a public-sector reviewer escalated a mandatory oversight request"],
+        "vip_api_error": ["the flagship tenant cannot complete its overnight sync and the pipeline stays stalled", "the strategic account's live ledger feed has been unavailable since the open"],
+        "vip_billing": ["the strategic account's finance lead contests a large annual adjustment on the renewal", "the premier customer's controller says the renewal statement does not match the signed deal"],
+        "refund_status": ["we are still waiting for the money from the cancelled seats to come back to us", "the promised return of the duplicate payment has not landed"],
+        "invoice_question": ["please explain why the regional percentage changed on the March statement", "our reviewer needs a corrected statement that shows our registration number"],
+        "payment_method": ["we want future collections pulled straight from the bank instead of a manual transfer", "please switch how the monthly amount is collected before the next renewal"],
+        "upgrade": ["we want to move onto the larger plan and bring on fifty more colleagues", "the team is growing and wants the next tier with room for more people"],
+        "plan_quote": ["the buying committee needs a written multi-year commercial figure before they decide", "please send the commercial numbers for three hundred people across regions"],
+        "mfa_help": ["after moving to a new laptop our engineer cannot complete the second login step", "a staff member no longer has the device that confirms sign-in and needs that step reset"],
+        "api_error_or_crash": ["the summary endpoint returns an unexpected server failure instead of the report", "the desktop tool shuts itself down while opening a multi-sheet workbook"],
     },
 }
 
@@ -130,7 +130,7 @@ def migrate_support_family(family: str, out_dir: Path, seed: int, n_train: int =
                 body = f"Escalation handoff for {co} under account {acct_tag}:{override} {world['reporter']} reported that {symptom}.{distractor}"
 
             protected = sol.dependencies + [co, world["reporter"]]
-            body = inject_safe_noise(body, protected, rng, rate=0.012 if diff != "easy" else 0.0)
+            body = inject_safe_noise(body, protected, rng, rate=0.0)
             prompt = f"{body}\nClassify and route under Vespera Support Policy v{spec['version']} as strict JSON."
             cands.append(CandidateRow(
                 row_id=f"syn-{family[:8]}-{sp}-{i:05d}", split=sp, repo_split=repo_sp,

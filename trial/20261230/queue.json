@@ -14,9 +14,9 @@
     "rule_spec": "generators/rule_specs/support_policy_v2.yaml",
     "why_finetune": "Private fictional company escalation precedence & compliance overlays withheld from prompt; baselines.py=18.6%, nn_ngram_3=6.60% (BLOCKER-001 fixed).",
     "feldy_alignment": "Feldy P1 (#1 rank)",
-    "dataset_quick_sha256": "ea9874cb36e2aef650a85be2e997df9edff1412d9aab833ec14ee8f0a3a55804",
-    "challenge_sha256": "5e6adeed3eefcc757a5c15ba710528790b8612c121a5ee904c7df399097cc028",
-    "gold_gate_status": "READY (passed python -m generators.gold_gate --all)",
+    "dataset_quick_sha256": "4bd292517f9bcf90ca5bde892d65bc6dbb9fd7a42eb0b0d5ddbfc88d2fab22fe",
+    "challenge_sha256": "320a42ca98d8d3cf0dc1b6b65265e920b427d6d8c02db6faf5c30faad95dd54d",
+    "gold_gate_status": "READY: First-party gold gate PASS. NZChiefy spec-keyword baseline on current challenge is 64/400 = 16.0% (<70%). Independent checker for this family is enum-only (target tuple membership), so prompt-to-label consistency was checked against provenance rule_id (0 mismatches). Paid submit still needs William GO.",
     "offline_plan_verified": true,
     "hardware": "l4x1",
     "offline_estimated_max_usd": 1.05,
@@ -26,7 +26,10 @@
       "step1_validate_cmd": "uv run train data validate --recipe support-escalation --dataset out/high_roi_private/vespera_support/quick_matched.jsonl --method lora --json",
       "step2_offline_plan_cmd": "uv run train jobs plan --preset llama-support-escalation-quick --dataset out/high_roi_private/vespera_support/quick_matched.jsonl --json",
       "step3_submit_requires_william_go": "uv run train jobs run --preset llama-support-escalation-quick --dataset out/high_roi_private/vespera_support/quick_matched.jsonl"
-    }
+    },
+    "queue_status": "READY",
+    "hold_reason": null,
+    "dataset_pilot_sha256": "05b3b716c57d4ed674692e45a9107cf689bb4de83b38e4733d6697460ec263a2"
   },
   {
     "rank": 2,
@@ -43,9 +46,9 @@
     "rule_spec": "generators/rule_specs/doc_schema_v2.yaml",
     "why_finetune": "Feb-1 fiscal calendar, regional cost centers, integer-floor withholding over messy voucher prose; nn_ngram_3=0.00% (BLOCKER-003 fixed; uses real qwen-small-doc-to-json-quick preset).",
     "feldy_alignment": "Feldy top pick: Vespera doc schema on Qwen 0.6B",
-    "dataset_quick_sha256": "096cbbbc21d86166fdb6204072f5ea88cc61944f0ce4b69434438a64104f1b9e",
-    "challenge_sha256": "67cb1c01346614c9778a041134ede9d82f36db71aafe76d50478e87824eb7183",
-    "gold_gate_status": "READY (passed python -m generators.gold_gate --all)",
+    "dataset_quick_sha256": "939286cef90fce70e350a4fec34b78a48f2d8e703c787ef898493daf3b7c3d31",
+    "challenge_sha256": "46434fad2246c3b78d22d8f3de2b203db45d83a1ced4c58a935cac42dc20a402",
+    "gold_gate_status": "HOLD: First-party gold gate PASS, but BLOCKER-003 remains open: NZChiefy strong spec-regex baseline is 300/300 = 100% on challenge. The >=70% spec-parser bar stays in force until William waives it. A correct spec parser is expected to recover these labels, which is also what the >=98% independent-agreement gate requires.",
     "offline_plan_verified": true,
     "hardware": "l4x1",
     "offline_estimated_max_usd": 1.05,
@@ -55,7 +58,10 @@
       "step1_validate_cmd": "uv run train data validate --recipe doc-to-json --dataset out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl --method lora --json",
       "step2_offline_plan_cmd": "uv run train jobs plan --preset qwen-small-doc-to-json-quick --dataset out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl --json",
       "step3_submit_requires_william_go": "uv run train jobs run --preset qwen-small-doc-to-json-quick --dataset out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl"
-    }
+    },
+    "queue_status": "HOLD",
+    "hold_reason": "First-party gold gate PASS, but BLOCKER-003 remains open: NZChiefy strong spec-regex baseline is 300/300 = 100% on challenge. The >=70% spec-parser bar stays in force until William waives it. A correct spec parser is expected to recover these labels, which is also what the >=98% independent-agreement gate requires.",
+    "dataset_pilot_sha256": "df68bae6a5cfab9065488121ef32e207cdf225bd054fc5cb8c71d758a039ab11"
   },
   {
     "rank": 3,
@@ -72,9 +78,9 @@
     "rule_spec": "generators/rule_specs/private_tool_catalog_v2.yaml",
     "why_finetune": "Region-residency read routing, natural-language hot/cold audit thresholds, negated reads, disguised mutation refusals; nn_ngram_3=0.40%, account_id spec aligned (BLOCKER-004 fixed).",
     "feldy_alignment": "Feldy top pick: Vespera tools on Nemotron",
-    "dataset_quick_sha256": "30110a5b0fe59c18a722159fc4f8833e7701ce5e23e284769ee1610afe88a9ee",
-    "challenge_sha256": "5639d784a7eaaad35d63ba1558aeee659858f02ca8f423d36c4b3ff76e08b43b",
-    "gold_gate_status": "READY (passed python -m generators.gold_gate --all)",
+    "dataset_quick_sha256": "fb43618ebeec40eeeb2a0044e40f84ca2e59a5d6452e484b35da90946763584f",
+    "challenge_sha256": "35d1fc51ee425688b1f182bcd463d31d6ab2fc643b39d7b34802e5ecffd6c3c7",
+    "gold_gate_status": "HOLD: First-party gold gate PASS and naive regex shortcut is 16.7%, but BLOCKER-004 remains open: NZChiefy strong spec phrase/horizon heuristic is 300/300 = 100% on challenge. Held until that bar is waived or a compositional challenge defeats the strong heuristic without breaking independent agreement.",
     "offline_plan_verified": true,
     "hardware": "a100-large",
     "offline_estimated_max_usd": 6.3,
@@ -84,7 +90,10 @@
       "step1_validate_cmd": "uv run train data validate --recipe tool-router --dataset out/high_roi_private/vespera_tools/quick_matched.jsonl --method lora --json",
       "step2_offline_plan_cmd": "uv run train jobs plan --preset nemotron-tool-router-quick --dataset out/high_roi_private/vespera_tools/quick_matched.jsonl --json",
       "step3_submit_requires_william_go": "uv run train jobs run --preset nemotron-tool-router-quick --dataset out/high_roi_private/vespera_tools/quick_matched.jsonl"
-    }
+    },
+    "queue_status": "HOLD",
+    "hold_reason": "First-party gold gate PASS and naive regex shortcut is 16.7%, but BLOCKER-004 remains open: NZChiefy strong spec phrase/horizon heuristic is 300/300 = 100% on challenge. Held until that bar is waived or a compositional challenge defeats the strong heuristic without breaking independent agreement.",
+    "dataset_pilot_sha256": "6b7ecde251c87ea8fea6bd26f6a9341bf5538335f457b1b4acdbe5a555c484d8"
   },
   {
     "rank": 4,
@@ -101,9 +110,9 @@
     "rule_spec": "generators/rule_specs/reconcile_house_rules_v2.yaml",
     "why_finetune": "Proprietary USD/EUR/GBP/VIP tolerance bands & SWIFT fee review over messy remittance memos; 0 ungrounded amounts, nn_ngram_3=0.00% (BLOCKER-002 fixed; uses real mistral-reconciliation-messy-quick preset).",
     "feldy_alignment": "Feldy top pick: Kestrel reconcile on Mistral",
-    "dataset_quick_sha256": "ce3ac6fbc2bff8cf1fe74066b7de633349dde598491b400b938019358bcb80ab",
-    "challenge_sha256": "8b237c5448abf459afbe5b3c764564c23b42bf67745e3cf8d0b51dac7688b588",
-    "gold_gate_status": "READY (passed python -m generators.gold_gate --all)",
+    "dataset_quick_sha256": "80dc6c6e97b46db99afd3545551f6d047dbb23f9563259467c229f9b8f4376d0",
+    "challenge_sha256": "a95ed644b3c51f8f5b94718fed0c9803ee3d2c13edb870401716237d847a44fd",
+    "gold_gate_status": "HOLD: First-party gold gate PASS, but BLOCKER-002 remains open: NZChiefy strong spec-solver baseline is 300/300 = 100% on challenge. Held under the in-force >=70% spec-parser bar.",
     "offline_plan_verified": true,
     "hardware": "a100-large",
     "offline_estimated_max_usd": 6.3,
@@ -113,7 +122,10 @@
       "step1_validate_cmd": "uv run train data validate --recipe reconciliation-messy --dataset out/high_roi_private/kestrel_reconcile/quick_matched.jsonl --method lora --json",
       "step2_offline_plan_cmd": "uv run train jobs plan --preset mistral-reconciliation-messy-quick --dataset out/high_roi_private/kestrel_reconcile/quick_matched.jsonl --json",
       "step3_submit_requires_william_go": "uv run train jobs run --preset mistral-reconciliation-messy-quick --dataset out/high_roi_private/kestrel_reconcile/quick_matched.jsonl"
-    }
+    },
+    "queue_status": "HOLD",
+    "hold_reason": "First-party gold gate PASS, but BLOCKER-002 remains open: NZChiefy strong spec-solver baseline is 300/300 = 100% on challenge. Held under the in-force >=70% spec-parser bar.",
+    "dataset_pilot_sha256": "1ccff8e31542c7faab2e366282f5d07b07cf5528fa7d4c13b0dbe73e8a7c0df7"
   },
   {
     "rank": 5,
@@ -132,7 +144,7 @@
     "feldy_alignment": "Wave 3 Multimodal Document Mountain showcase",
     "dataset_quick_sha256": "00bf825efd0e97c9fd5aeac684d215dc5869e6b201206e808986897f34bc97db",
     "challenge_sha256": "adc880fc0aa13cb98a0632c4c225fa85a0ae9ad6e054bc96cc86b33a6399d507",
-    "gold_gate_status": "READY (passed python -m generators.gold_gate --all)",
+    "gold_gate_status": "HOLD: First-party multimodal grounding/uniqueness PASS, but NEW-B remains open: NZChiefy regex extraction is 60/60 = 100% on insurance_claims challenge. These rows are field extraction from printed totals, so a correct extractor scores 100%. Held under the in-force spec/regex bar.",
     "offline_plan_verified": true,
     "hardware": "l4x1",
     "offline_estimated_max_usd": 1.05,
@@ -142,7 +154,10 @@
       "step1_validate_cmd": "uv run train data validate --recipe doc-to-json --dataset out/multimodal/insurance_claims/train_eval.jsonl --method lora --json",
       "step2_offline_plan_cmd": "uv run train jobs plan --preset qwen-small-doc-to-json-quick --dataset out/multimodal/insurance_claims/train_eval.jsonl --json",
       "step3_submit_requires_william_go": "uv run train jobs run --preset qwen-small-doc-to-json-quick --dataset out/multimodal/insurance_claims/train_eval.jsonl"
-    }
+    },
+    "queue_status": "HOLD",
+    "hold_reason": "First-party multimodal grounding/uniqueness PASS, but NEW-B remains open: NZChiefy regex extraction is 60/60 = 100% on insurance_claims challenge. These rows are field extraction from printed totals, so a correct extractor scores 100%. Held under the in-force spec/regex bar.",
+    "dataset_pilot_sha256": "00bf825efd0e97c9fd5aeac684d215dc5869e6b201206e808986897f34bc97db"
   },
   {
     "rank": 6,
@@ -151,9 +166,11 @@
     "recipe": "vlm_vision_staged",
     "preset": "none",
     "model": "TBD (MadiPeni PR #4 / VLM proposal)",
-    "gold_gate_status": "HOLD \u2014 requires VLM vision recipe (v1.3.1 ModelProfile.architecture only supports causal_lm; see /workspace/mt-growth/MODEL_SCOUT.md)",
+    "gold_gate_status": "HOLD: HOLD \u2014 requires VLM vision recipe (v1.3.1 ModelProfile.architecture only supports causal_lm; see /workspace/mt-growth/MODEL_SCOUT.md).",
     "offline_plan_verified": false,
     "offline_estimated_max_usd": null,
-    "feldy_alignment": "HOLD until VLM recipe merges"
+    "feldy_alignment": "HOLD until VLM recipe merges",
+    "queue_status": "HOLD",
+    "hold_reason": "HOLD \u2014 requires VLM vision recipe (v1.3.1 ModelProfile.architecture only supports causal_lm; see /workspace/mt-growth/MODEL_SCOUT.md)."
   }
 ]

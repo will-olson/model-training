@@ -11,7 +11,30 @@
     "challenge": 60
   },
   "files": {
-    "train_eval": "/workspace/mt-run/out/multimodal/medical_billing/train_eval.jsonl",
-    "challenge": "/workspace/mt-run/out/multimodal/medical_billing/challenge.jsonl"
+    "train_eval": {
+      "path": "train_eval.jsonl",
+      "sha256": "f61dd261513dd618c2285e8aff1307be4180481aff5a881146903b03a1626b40",
+      "bytes": 534617
+    },
+    "challenge": {
+      "path": "challenge.jsonl",
+      "sha256": "540947fc0043ac6693ad00644da1986d5e411430380448efccfecfeb76275bff",
+      "bytes": 59722
+    },
+    "sample_20": {
+      "path": "sample_20.jsonl",
+      "sha256": "3c2df0cd5f6680b004e4e266cb0e4981b458de3c187488f378f838dfa1972963",
+      "bytes": 20108
+    },
+    "gold_anchor_60": {
+      "path": "gold_anchor_60.jsonl",
+      "sha256": "328d045fba23fbd6f49b3e5d9cddb0417615d12b943fed6a0aee941762b4de7b",
+      "bytes": 67222
+    },
+    "provenance": {
+      "path": "provenance.jsonl",
+      "sha256": "e1c3f3ba0fb59d28a0d5f6bc0146977d1f65cb210b224b2102700965809df3a3",
+      "bytes": 72480
+    }
   }
 }

@@ -220,11 +220,20 @@ def _gen_medbill_one(args: tuple[int, int, str, bool]) -> dict[str, Any]:
     target = {"doc_type": "medical_billing_synthetic", "eob_id": eob_id, "patient_account": acct, "provider_id": prov, "billed_cents": billed_t, "allowed_cents": allowed_t, "copay_cents": copay_t, "insurer_owed_cents": insurer_owed}
     return {"id": f"eob-{idx:05d}", "pdf": str(pdf_path.relative_to(ROOT)), "png": png_path, "text": _pdf_text(pdf_path), "target": target}
 
+
+def _manifest_files(out_dir: Path) -> dict[str, Any]:
+    files: dict[str, Any] = {}
+    for name in ("train_eval.jsonl", "challenge.jsonl", "sample_20.jsonl", "gold_anchor_60.jsonl", "provenance.jsonl"):
+        fp = out_dir / name
+        if fp.exists():
+            files[name.replace(".jsonl", "")] = {"path": name, "sha256": sha256_file(fp), "bytes": fp.stat().st_size}
+    return files
+
 def _write_family_outputs(name: str, items: list[dict[str, Any]], out_dir: Path, seed: int, notes: str) -> dict[str, Any]:
     te_rows, ch_rows = [], []
     for i, it in enumerate(items):
         sp = _split_for(i, len(items))
-        row = sanitize_repo_row({"id": it["id"], "split": "eval" if sp == "challenge" else sp, "prompt": f"Extract the structured JSON record from this {name} document. Return valid JSON only.\n\n" + it["text"][:3200], "target": json.dumps(it["target"], separators=(",", ":"))})
+        row = sanitize_repo_row({"id": it["id"], "split": "eval" if sp == "challenge" else sp, "prompt": f"Extract the structured JSON record from this {name} document. Return valid JSON only.\n\n" + it["text"], "target": json.dumps(it["target"], separators=(",", ":"))})
         (ch_rows if sp == "challenge" else te_rows).append(row)
     f_te = write_jsonl(out_dir / "train_eval.jsonl", te_rows)
     f_ch = write_jsonl(out_dir / "challenge.jsonl", ch_rows)
@@ -233,7 +242,7 @@ def _write_family_outputs(name: str, items: list[dict[str, Any]], out_dir: Path,
     with (out_dir / "index.csv").open("w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(flat[0].keys())); w.writeheader(); w.writerows(flat)
     pq.write_table(pa.Table.from_pylist(flat), out_dir / "index.parquet")
-    write_manifest(out_dir, {"family": f"multimodal/{name}", "recipe": "doc-to-json", "seed": seed, "synthetic": True, "pdf_count": len(items), "png_count": sum(1 for it in items if it["png"]), "counts": {"train": sum(1 for r in te_rows if r["split"]=="train"), "eval": sum(1 for r in te_rows if r["split"]=="eval"), "challenge": len(ch_rows)}, "files": {"train_eval": f_te, "challenge": f_ch}})
+    write_manifest(out_dir, {"family": f"multimodal/{name}", "recipe": "doc-to-json", "seed": seed, "synthetic": True, "pdf_count": len(items), "png_count": sum(1 for it in items if it["png"]), "counts": {"train": sum(1 for r in te_rows if r["split"]=="train"), "eval": sum(1 for r in te_rows if r["split"]=="eval"), "challenge": len(ch_rows)}, "files": _manifest_files(out_dir)})
     write_dataset_card(out_dir, f"Multimodal {name} ({len(items)} PDFs)", [f"100% synthetic seeded {name} PDFs + pdftotext extraction JSONL + Parquet/CSV index.", notes])
     return {"family": name, "pdfs": len(items), "pngs": sum(1 for it in items if it["png"]), "rows": len(te_rows) + len(ch_rows)}
 

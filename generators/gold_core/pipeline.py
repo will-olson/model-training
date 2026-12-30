@@ -176,13 +176,29 @@ def emit_gold_anchors_and_stats(
     per_rule = max(1, math.ceil(n_anchors / max(1, len(rule_keys))))
     for rk in rule_keys:
         # Take balanced easy/medium/hard from challenge + train
-        pool = by_rule[rk]
+        pool = sorted(by_rule[rk], key=lambda x: (0 if x.split == "challenge" else 1 if x.split == "selection" else 2))
         chosen = []
         for diff in ("easy", "medium", "hard"):
             dp = [x for x in pool if x.difficulty == diff]
             if dp:
                 chosen.extend(dp[: max(1, per_rule // 3 + 1)])
+        if len(chosen) < per_rule:
+            seen_ids = {x.row_id for x in chosen}
+            for x in pool:
+                if x.row_id not in seen_ids:
+                    chosen.append(x)
+                    seen_ids.add(x.row_id)
+                if len(chosen) >= per_rule:
+                    break
         anchors.extend(chosen[:per_rule])
+    if len(anchors) < n_anchors:
+        seen_ids = {x.row_id for x in anchors}
+        for c in accepted:
+            if c.row_id not in seen_ids:
+                anchors.append(c)
+                seen_ids.add(c.row_id)
+            if len(anchors) >= n_anchors:
+                break
     anchors = anchors[:n_anchors]
 
     anchor_rows = [
