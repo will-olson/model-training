@@ -7,35 +7,35 @@
     "preset": "llama-support-escalation-quick",
     "private_knowledge": "high: fictional company policy withheld from prompt",
     "dataset": {
-      "new_arm": "/workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/quick_matched.jsonl",
-      "sha256": "4bd292517f9bcf90ca5bde892d65bc6dbb9fd7a42eb0b0d5ddbfc88d2fab22fe",
-      "validator_sha256": "919fd9ed39be3d5fd2f76a520395db2bd9091ad8ea3fbe4d0788b77c1a227579",
+      "new_arm": "/workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/quick_matched.jsonl",
+      "sha256": "be4649ca97e13402d895e947e7cd813ccac5a77d895d464ed0c923766b107686",
+      "validator_sha256": "39e124a4012b64567d166f25e5bdf81dbe29c24f928c2a33e15a3afd4e50754e",
       "rows": "64 train / 32 eval",
-      "full_train_eval_sha256": "bd856a8a507170161b664754d977bcef287b2a3dd8e8520de73033ebeacbd163",
-      "challenge": "/workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/challenge.jsonl (400 rows)",
+      "full_train_eval_sha256": "705012c2e69dba20cfe49ea938ba30391e5e5325401b56c50b93a675d565951f",
+      "challenge": "/workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/challenge.jsonl (400 rows)",
       "challenge_sha256": "397584bc5f3b0a208e2139f9934f3318c2ff9559f886e9d23e189b74cc697ef1",
       "seed": 20261230,
-      "manifest_sha256": "df55778960027d5098fc9e0824c80931672e2c22f11d163faf52f00394a49a00",
-      "rule_spec": "/workspace/mt-jobs/pinned-07caf56/generators/rule_specs/support_policy_v2.yaml",
+      "manifest_sha256": "98ca34e1d093f21ae04fa036e20b36b80977b27b9417feda1e72e428ea8d2818",
+      "rule_spec": "/workspace/mt-jobs/pinned-fa7bfa0/generators/rule_specs/support_policy_v2.yaml",
       "old_arm": "recipes/support-escalation/data.jsonl (64/32)",
-      "status": "PR #1 at 07caf56; all eight manifest files checked in preserved snapshot",
+      "status": "Primary pin: PR #1 fa7bfa0; all eight manifest files checked in preserved snapshot. Fallback: 07caf56.",
       "full_counts": {
         "train": 2000,
         "selection": 250,
         "challenge": 400
       },
       "pilot_matched": {
-        "path": "/workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/pilot_matched.jsonl",
-        "sha256": "05b3b716c57d4ed674692e45a9107cf689bb4de83b38e4733d6697460ec263a2",
+        "path": "/workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/pilot_matched.jsonl",
+        "sha256": "493e5694b2cf3305d9e16fe3d0b525d0537ee15064932b68634ec0d2c20ea172",
         "rows": "1200 train / 160 eval",
         "proposed_for_funding": false
       }
     },
     "hypothesis": "A 3B LoRA can internalize Vespera's private precedence rules (event codes, FED-/VIP- prefixes, compliance overlays) that a base model cannot know without the policy in the prompt.",
-    "baseline_to_beat": "07caf56, 400 challenge rows: spec-keyword 16.00%, full-corpus exact retrieval 26.25% (105/400), train-only default retrieval 19.25% (77/400), train-only exact retrieval 22.25% (89/400), majority 15.50%. Base model: not measured.",
+    "baseline_to_beat": "fa7bfa0, 400 challenge rows: spec-keyword 16.00%, full-corpus exact retrieval 61.00% (244/400), train-only default retrieval 56.50% (226/400), train-only exact retrieval 57.25% (229/400), majority 15.50%. Base model: not measured.",
     "trio": {
       "a_base_eval": {
-        "challenge_set": "/workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/challenge.jsonl",
+        "challenge_set": "/workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/challenge.jsonl",
         "prompt_setup": "two passes: zero-shot, and with support_policy_v2.yaml pasted in the prompt",
         "command": "none: no eval-only CLI path",
         "route": "Queue command scores saved predictions offline only. A paid HF Jobs inference run still needs to be prepared and approved by William. Use the strict authoritative scorer for funding decisions.",
@@ -43,16 +43,16 @@
         "role": "go/no-go: fund (b) only if (a) misses the pass line",
         "pass_line": "If either base pass reaches >=360/400 with complete predictions, 0 missed critical and <=5% false escalations, do not fund (b); otherwise (b) and (c) are eligible for separate approval.",
         "offline_cost_usd": 1.05,
-        "pricing_command": "uv run train jobs plan --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --json",
+        "pricing_command": "uv run train jobs plan --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --json",
         "requires_approval": true,
         "pricing_basis": "Offline train jobs plan timeout estimate. The planner only plans training jobs; this command is for cost estimation only and must not be submitted as an evaluation.",
         "public_price_equivalent_usd": 0.4,
         "scoring_command": "uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task support-escalation --dataset out/high_roi_private/vespera_support/challenge.jsonl --model meta-llama/Llama-3.2-3B-Instruct --predictions <base_predictions.json> --json",
-        "scoring_command_cwd": "/workspace/mt-jobs/pinned-07caf56",
-        "authoritative_scoring_command": "uv run --offline python trial/20261230/jobs/scoring/score_challenge.py --task support-private --challenge /workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/challenge.jsonl --predictions <predictions.json> --json"
+        "scoring_command_cwd": "/workspace/mt-jobs/pinned-fa7bfa0",
+        "authoritative_scoring_command": "uv run --offline python trial/20261230/jobs/scoring/score_challenge.py --task support-private --challenge /workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/challenge.jsonl --predictions <predictions.json> --json"
       },
       "b_new_data_finetune": {
-        "command": "uv run train jobs run --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID_B --idempotency-key datarun-vespera-support-quick-new-20261230-01",
+        "command": "uv run train jobs run --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID_B --idempotency-key datarun-vespera-support-quick-new-20261230-01",
         "offline_cost_usd": 1.05,
         "time": "<= 30 min timeout",
         "condition": "only if (a) misses"
@@ -69,36 +69,36 @@
       "new_arm": "datarun-vespera-support-quick-new-20261230-01",
       "old_arm": "datarun-vespera-support-quick-old-20261230-01"
     },
-    "observed_plan_id": "fa76c8d3dd8aafb97c1c816b2ce044031225697bda15e45278ee4004ef5042fd (Feldy offline plan at PR #1 07caf56; re-plan before launch)",
+    "observed_plan_id": "6360eedabc03ef11379749f52ac5397b8692b1daed8fa12911cad7143c47173a (Feldy offline plan at PR #1 fa7bfa0; re-plan before launch)",
     "risk": "Old pack puts its policy in the prompt, so (c) measures transfer from a different policy. Quick cannot verify a gain; label exploratory.",
     "quote": "William runs quote",
     "needs_v131": false,
     "funding_status": "PROMOTED for review; no paid step approved",
-    "nzchiefy_flag": "Passes PR #1 07caf56 strict quality report and NZChiefy's 452cb30 re-audit; data unchanged through 07caf56. Feldy rerun: spec-keyword 64/400 (16%). QUEUE-001 resolved for offline scoring.",
+    "nzchiefy_flag": "Passes PR #1 fa7bfa0 strict quality report and NZChiefy's re-audit of 1a619c8 (PR #2 eacbf80); identical support data. Feldy rerun: spec-keyword 64/400 (16%), full-corpus exact retrieval 244/400 (61%). Launch remains blocked by QUEUE-002 and requires William's approval.",
     "tier_recommendation": "recommended single pick",
     "retrieval_baseline_current": {
       "n": 400,
-      "full_corpus_exact": 105,
-      "full_corpus_default": 101,
-      "train_only_default": 77,
-      "train_only_exact": 89,
-      "source": "Feldy rerun at 07caf56"
+      "full_corpus_exact": 244,
+      "full_corpus_default": 243,
+      "train_only_default": 226,
+      "train_only_exact": 229,
+      "source": "Feldy rerun at fa7bfa0"
     },
     "gold_gate": {
       "decision": "PROMOTED",
       "family": "vespera_support",
       "both_pass": true,
       "quality_report": "PASS",
-      "quality_report_source": "PR #1 07caf56, trial/20261230/quality_report.json",
+      "quality_report_source": "PR #1 fa7bfa0, trial/20261230/quality_report.json",
       "nzchiefy_verdict": "PASS (NEW-A resolved on challenge)",
       "blocker_ids": [],
-      "reason": "Passes PR #1 07caf56 strict quality report and NZChiefy's 452cb30 re-audit; data unchanged through 07caf56. Feldy rerun: spec-keyword 64/400 (16%). QUEUE-001 resolved for offline scoring.",
-      "audit_source": "NZChiefy PR #2 b5fd7d1, AUDIT_REPORT.md; data audited at 452cb30, scoring rechecked at 07caf56"
+      "reason": "Passes PR #1 fa7bfa0 strict quality report and NZChiefy's re-audit of 1a619c8 (PR #2 eacbf80); identical support data. Feldy rerun: spec-keyword 64/400 (16%), full-corpus exact retrieval 244/400 (61%). Launch remains blocked by QUEUE-002 and requires William's approval.",
+      "audit_source": "NZChiefy PR #2 eacbf80, AUDIT_REPORT.md; re-audit of PR #1 1a619c8, data identical to fa7bfa0"
     },
     "offline_validation": {
       "b": {
         "exit": 0,
-        "command": "uv run train jobs plan --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --json",
+        "command": "uv run train jobs plan --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --json",
         "cost": 1.05,
         "train_rows": 64,
         "eval_rows": 32,
@@ -136,14 +136,181 @@
       "total_trio_cost_usd": 3.15,
       "payback_days_including_base_eval": 1.0
     },
-    "caveat": "Keyword baselines solve about 98% of the combined train/eval data (2216/2250 = 98.5%) and 99.8% of training rows alone. Expect fast training convergence; it does not show generalization to the paraphrased challenge set.",
+    "caveat": "At fa7bfa0, spec-keyword scores 1300/2250 = 57.8% on combined train/eval data and 1079/2000 = 53.95% on training rows. Full-corpus exact retrieval rose to 244/400 = 61%, still below 70%. Judge generalization on the challenge set.",
     "recommended_single_pick": true,
     "pass_lines": {
       "a_base_eval": "If either base pass reaches >=360/400 with complete predictions, 0 missed critical and <=5% false escalations, do not fund (b); otherwise (b) and (c) are eligible for separate approval.",
       "b_vs_c": "(b) >= (a best) and >= (c) + 10 pts on the 400-row challenge; 0 missed critical; false security escalations <= 5%"
     },
     "review_card": "trial/20261230/jobs/review-cards/P1.md",
-    "scorer_workaround": "07caf56 base_eval treats booleans and numbers as equal. Use strict score_challenge.py and decide_trio.py for needs_human and sla_hours; strict result controls."
+    "scorer_workaround": "fa7bfa0 distinguishes booleans and numbers; fallback 07caf56 does not. Use strict score_challenge.py and decide_trio.py for needs_human and sla_hours on either pin; strict result controls.",
+    "data_pins": {
+      "primary": {
+        "commit": "fa7bfa05154ad6d0cf1f222a155cf958a904784e",
+        "root": "/workspace/mt-jobs/pinned-fa7bfa0",
+        "manifest_path": "/workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/manifest.json",
+        "manifest_sha256": "98ca34e1d093f21ae04fa036e20b36b80977b27b9417feda1e72e428ea8d2818",
+        "counts": {
+          "challenge": 400,
+          "quarantined": 0,
+          "selection": 250,
+          "train": 2000
+        },
+        "files": {
+          "challenge": {
+            "path": "/workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/challenge.jsonl",
+            "sha256": "397584bc5f3b0a208e2139f9934f3318c2ff9559f886e9d23e189b74cc697ef1",
+            "rows": 400,
+            "splits": {
+              "eval": 400
+            }
+          },
+          "gold_anchor_60": {
+            "path": "/workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/gold_anchor_60.jsonl",
+            "sha256": "e271482008d2f64bd1246bab971e5de94147d44f7ef03aa8faa8463f454adde7",
+            "rows": 60,
+            "splits": {
+              "challenge": 60
+            }
+          },
+          "pilot_matched": {
+            "path": "/workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/pilot_matched.jsonl",
+            "sha256": "493e5694b2cf3305d9e16fe3d0b525d0537ee15064932b68634ec0d2c20ea172",
+            "rows": 1360,
+            "splits": {
+              "train": 1200,
+              "eval": 160
+            }
+          },
+          "provenance": {
+            "path": "/workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/provenance.jsonl",
+            "sha256": "4d662b4fa5a53edcb331b77f45aab1d3c25fc1d3fb98ba8bddb60b75eff6e8ed",
+            "rows": 2650,
+            "splits": null
+          },
+          "quarantine": {
+            "path": "/workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/quarantine/rejected.jsonl",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "rows": 0,
+            "splits": {}
+          },
+          "quick_matched": {
+            "path": "/workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/quick_matched.jsonl",
+            "sha256": "be4649ca97e13402d895e947e7cd813ccac5a77d895d464ed0c923766b107686",
+            "rows": 96,
+            "splits": {
+              "train": 64,
+              "eval": 32
+            }
+          },
+          "sample_20": {
+            "path": "/workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/sample_20.jsonl",
+            "sha256": "83f34bf2b0d9a4dc0bec14bb2f84ffe8ced68900ecadc8010d71fe45f4464ce3",
+            "rows": 20,
+            "splits": {
+              "train": 10,
+              "eval": 10
+            }
+          },
+          "train_eval": {
+            "path": "/workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/train_eval.jsonl",
+            "sha256": "705012c2e69dba20cfe49ea938ba30391e5e5325401b56c50b93a675d565951f",
+            "rows": 2250,
+            "splits": {
+              "train": 2000,
+              "eval": 250
+            }
+          }
+        }
+      },
+      "fallback": {
+        "commit": "07caf565103c1d5e087868a58b2acdfff7ce0e6b",
+        "root": "/workspace/mt-jobs/pinned-07caf56",
+        "manifest_path": "/workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/manifest.json",
+        "manifest_sha256": "df55778960027d5098fc9e0824c80931672e2c22f11d163faf52f00394a49a00",
+        "counts": {
+          "challenge": 400,
+          "quarantined": 0,
+          "selection": 250,
+          "train": 2000
+        },
+        "files": {
+          "challenge": {
+            "path": "/workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/challenge.jsonl",
+            "sha256": "397584bc5f3b0a208e2139f9934f3318c2ff9559f886e9d23e189b74cc697ef1",
+            "rows": 400,
+            "splits": {
+              "eval": 400
+            }
+          },
+          "gold_anchor_60": {
+            "path": "/workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/gold_anchor_60.jsonl",
+            "sha256": "e271482008d2f64bd1246bab971e5de94147d44f7ef03aa8faa8463f454adde7",
+            "rows": 60,
+            "splits": {
+              "challenge": 60
+            }
+          },
+          "pilot_matched": {
+            "path": "/workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/pilot_matched.jsonl",
+            "sha256": "05b3b716c57d4ed674692e45a9107cf689bb4de83b38e4733d6697460ec263a2",
+            "rows": 1360,
+            "splits": {
+              "train": 1200,
+              "eval": 160
+            }
+          },
+          "provenance": {
+            "path": "/workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/provenance.jsonl",
+            "sha256": "4d662b4fa5a53edcb331b77f45aab1d3c25fc1d3fb98ba8bddb60b75eff6e8ed",
+            "rows": 2650,
+            "splits": null
+          },
+          "quarantine": {
+            "path": "/workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/quarantine/rejected.jsonl",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "rows": 0,
+            "splits": {}
+          },
+          "quick_matched": {
+            "path": "/workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/quick_matched.jsonl",
+            "sha256": "4bd292517f9bcf90ca5bde892d65bc6dbb9fd7a42eb0b0d5ddbfc88d2fab22fe",
+            "rows": 96,
+            "splits": {
+              "train": 64,
+              "eval": 32
+            }
+          },
+          "sample_20": {
+            "path": "/workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/sample_20.jsonl",
+            "sha256": "7a76c804bb2d5e81a7d8725705850242b5a8df5e299e07a3b7768beb00f6983f",
+            "rows": 20,
+            "splits": {
+              "train": 10,
+              "eval": 10
+            }
+          },
+          "train_eval": {
+            "path": "/workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/train_eval.jsonl",
+            "sha256": "bd856a8a507170161b664754d977bcef287b2a3dd8e8520de73033ebeacbd163",
+            "rows": 2250,
+            "splits": {
+              "train": 2000,
+              "eval": 250
+            }
+          }
+        }
+      },
+      "override": "William can override the pin. Update the review card, runbook, and candidates.json together and create fresh plans before approval."
+    },
+    "launch_gate": {
+      "status": "BLOCKED",
+      "blocker_ids": [
+        "QUEUE-002"
+      ],
+      "requires_william_approval": true,
+      "rule": "Blocked until QUEUE-002 (the base-inference command) is fixed AND William approves the paid run."
+    }
   },
   {
     "id": "G6-vespera-support-qwen3-4b",

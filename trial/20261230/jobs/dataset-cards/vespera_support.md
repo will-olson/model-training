@@ -43,3 +43,7 @@ Keyword baselines solve about 98% of the combined train/eval data (2216/2250 = 9
 ## Recheck at PR #1 07caf56 (N6 | KR2.1, KR2.2)
 
 All eight files in /workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/ match the committed manifest. Counts: 2,000 train, 250 eval, 400 challenge. Spec-keyword: 64/400. No leaks found. Later commit fa7bfa0 changed training data in /workspace/mt-run; P1 uses the preserved snapshot. See [../review-cards/P1.md](../review-cards/P1.md).
+
+## Recheck at PR #1 fa7bfa0 (N6 | KR2.1, KR2.2)
+
+P1's primary pin is now /workspace/mt-jobs/pinned-fa7bfa0/ (fa7bfa05154ad6d0cf1f222a155cf958a904784e). All eight files match manifest 98ca34e1d093f21ae04fa036e20b36b80977b27b9417feda1e72e428ea8d2818. train_eval.jsonl: 2,000 train / 250 eval, 705012c2e69dba20cfe49ea938ba30391e5e5325401b56c50b93a675d565951f; quick_matched.jsonl: 64 train / 32 eval, be4649ca97e13402d895e947e7cd813ccac5a77d895d464ed0c923766b107686; challenge.jsonl: 400 rows, 397584bc5f3b0a208e2139f9934f3318c2ff9559f886e9d23e189b74cc697ef1. Spec-keyword: 64/400; full-corpus exact retrieval: 244/400; no leaks found. The earlier 07caf56 snapshot remains the fallback. William can override the pin. Blocked until QUEUE-002 (the base-inference command) is fixed AND William approves the paid run. See [../review-cards/P1.md](../review-cards/P1.md). The historical table above describes the earlier snapshot.

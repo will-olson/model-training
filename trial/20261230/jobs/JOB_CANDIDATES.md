@@ -2,22 +2,47 @@
 
 ## P1 REVIEW CARD: Vespera private support policy, Llama 3.2 3B
 
-**N6 | KR2.1, KR2.2** | Dec 30, 2026 | PR #1 pinned at `07caf565103c1d5e087868a58b2acdfff7ce0e6b`.
+**N6 | KR2.1, KR2.2** | Dec 30, 2026 | Primary pin: PR #1 **fa7bfa0** (`fa7bfa05154ad6d0cf1f222a155cf958a904784e`). Fallback: **07caf56** (`07caf565103c1d5e087868a58b2acdfff7ce0e6b`).
 
-**Status: ready for William's review. Recommended single pick. Not approved to spend.** P1 passes the strict quality report at 07caf56 and NZChiefy's independent audit of 452cb30; P1's data is unchanged through 07caf56. QUEUE-001 is resolved for offline scoring. The paid inference job that generates base predictions still has to be prepared and approved. The later PR #1 commit fa7bfa0 changed P1's training data; the commands below point to a preserved 07caf56 snapshot.
+**Status: ready for William's review. Recommended single pick. LAUNCH BLOCKED: blocked until QUEUE-002 (the base-inference command) is fixed AND William approves the paid run.** fa7bfa0 is primary because Q1 uses it, its support data passes NZChiefy's re-audit of 1a619c8 (PR #2 eacbf80), and Feldy verified its hashes, counts, baselines, and leakage checks. That audit clears the data, not the launch. QUEUE-001 is resolved for offline scoring.
+
+**William can override the pin.** Only William's explicit choice switches P1 to the fallback or another snapshot. If he does, update this card, the runbook, and candidates.json together, recheck hashes, and create fresh plans before requesting approval.
 
 ### Data
 
 | File | Rows | SHA-256 |
 |---|---|---|
-| `/workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/quick_matched.jsonl` (b) | 64 train / 32 eval | `4bd292517f9bcf90ca5bde892d65bc6dbb9fd7a42eb0b0d5ddbfc88d2fab22fe` |
-| `/workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/train_eval.jsonl` | 2,000 train / 250 eval | `bd856a8a507170161b664754d977bcef287b2a3dd8e8520de73033ebeacbd163` |
-| `/workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/challenge.jsonl` | 400 challenge | `397584bc5f3b0a208e2139f9934f3318c2ff9559f886e9d23e189b74cc697ef1` |
-| `/workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/manifest.json` | all 8 files match | `df55778960027d5098fc9e0824c80931672e2c22f11d163faf52f00394a49a00` |
-| `/workspace/mt-jobs/pinned-07caf56/generators/rule_specs/support_policy_v2.yaml` | private policy | `c7470e9c9f522c03dd87c49dafb33559dbd323d807b6bb36f70acfd84d476ea1` |
+| `/workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/quick_matched.jsonl` (b) | 64 train / 32 eval | `be4649ca97e13402d895e947e7cd813ccac5a77d895d464ed0c923766b107686` |
+| `/workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/train_eval.jsonl` | 2,000 train / 250 eval | `705012c2e69dba20cfe49ea938ba30391e5e5325401b56c50b93a675d565951f` |
+| `/workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/challenge.jsonl` | 400 challenge | `397584bc5f3b0a208e2139f9934f3318c2ff9559f886e9d23e189b74cc697ef1` |
+| `/workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/manifest.json` | all 8 files match | `98ca34e1d093f21ae04fa036e20b36b80977b27b9417feda1e72e428ea8d2818` |
+| `/workspace/mt-jobs/pinned-fa7bfa0/generators/rule_specs/support_policy_v2.yaml` | private policy | `c7470e9c9f522c03dd87c49dafb33559dbd323d807b6bb36f70acfd84d476ea1` |
 | `/workspace/mt-jobs/repo/recipes/support-escalation/data.jsonl` (c) | 64 train / 32 eval | `a536d9d60374c96c1f0b407c55784b10ab2cf9dcb2bb0e1a8d32b1251b458f80` |
 
 Compare `sha256sum` of each file with this table before every paid step. Send only the prompt to the model, never the target, provenance, or rule ID.
+
+### Primary and fallback pins
+
+- **Primary:** PR #1 `fa7bfa05154ad6d0cf1f222a155cf958a904784e`, `/workspace/mt-jobs/pinned-fa7bfa0`. Same data as current Q1.
+- **Fallback:** PR #1 `07caf565103c1d5e087868a58b2acdfff7ce0e6b`, `/workspace/mt-jobs/pinned-07caf56`. Preserved and unchanged.
+
+Support files below are under `out/high_roi_private/vespera_support/` in each snapshot.
+
+| File | Rows in each pin | Primary fa7bfa0 SHA-256 | Fallback 07caf56 SHA-256 |
+|---|---|---|---|
+| `quick_matched.jsonl` | 64 train / 32 eval | `be4649ca97e13402d895e947e7cd813ccac5a77d895d464ed0c923766b107686` | `4bd292517f9bcf90ca5bde892d65bc6dbb9fd7a42eb0b0d5ddbfc88d2fab22fe` |
+| `train_eval.jsonl` | 2,000 train / 250 eval | `705012c2e69dba20cfe49ea938ba30391e5e5325401b56c50b93a675d565951f` | `bd856a8a507170161b664754d977bcef287b2a3dd8e8520de73033ebeacbd163` |
+| `pilot_matched.jsonl` | 1,200 train / 160 eval | `493e5694b2cf3305d9e16fe3d0b525d0537ee15064932b68634ec0d2c20ea172` | `05b3b716c57d4ed674692e45a9107cf689bb4de83b38e4733d6697460ec263a2` |
+| `challenge.jsonl` | 400 challenge | `397584bc5f3b0a208e2139f9934f3318c2ff9559f886e9d23e189b74cc697ef1` | `397584bc5f3b0a208e2139f9934f3318c2ff9559f886e9d23e189b74cc697ef1` |
+| `gold_anchor_60.jsonl` | 60 challenge copies | `e271482008d2f64bd1246bab971e5de94147d44f7ef03aa8faa8463f454adde7` | `e271482008d2f64bd1246bab971e5de94147d44f7ef03aa8faa8463f454adde7` |
+| `provenance.jsonl` | 2,650 rows | `4d662b4fa5a53edcb331b77f45aab1d3c25fc1d3fb98ba8bddb60b75eff6e8ed` | `4d662b4fa5a53edcb331b77f45aab1d3c25fc1d3fb98ba8bddb60b75eff6e8ed` |
+| `sample_20.jsonl` | 10 train / 10 eval | `83f34bf2b0d9a4dc0bec14bb2f84ffe8ced68900ecadc8010d71fe45f4464ce3` | `7a76c804bb2d5e81a7d8725705850242b5a8df5e299e07a3b7768beb00f6983f` |
+| `rejected.jsonl` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `manifest.json` | all 8 files match | `98ca34e1d093f21ae04fa036e20b36b80977b27b9417feda1e72e428ea8d2818` | `df55778960027d5098fc9e0824c80931672e2c22f11d163faf52f00394a49a00` |
+
+Compared with the fallback, fa7bfa0 changes the prompts of 1,000 training rows, including 32 rows in the quick set. Labels, selection rows, the challenge set, and the policy are unchanged. PR #1 1a619c8 has the same data files; its manifest differs only in metadata.
+
+**William can override the pin**, as stated above. An override does not lift the launch gate. Do not mix files or results from different pins. If switching after a job was submitted, check existing jobs and obtain new approval and a new idempotency key for any different training data; the fallback's previously observed training plan was `fa76c8d3dd8aafb97c1c816b2ce044031225697bda15e45278ee4004ef5042fd`.
 
 ### (a) Base evaluation: exact commands and cost
 
@@ -26,14 +51,14 @@ Compare `sha256sum` of each file with this table before every paid step. Send on
 **No executable paid base-inference command exists yet.** `generators/base_eval.py` only scores saved predictions; it does not load weights, run inference, or submit jobs. Offline dry run, using oracle targets:
 
 ```bash
-cd /workspace/mt-jobs/pinned-07caf56
+cd /workspace/mt-jobs/pinned-fa7bfa0
 uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task support-escalation --dataset out/high_roi_private/vespera_support/challenge.jsonl --model meta-llama/Llama-3.2-3B-Instruct --dry-run --json
 ```
 
 Score saved predictions with Q1's queue command, once for `base_predictions.json` and once for `base_with_spec_predictions.json`:
 
 ```bash
-cd /workspace/mt-jobs/pinned-07caf56
+cd /workspace/mt-jobs/pinned-fa7bfa0
 uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task support-escalation --dataset out/high_roi_private/vespera_support/challenge.jsonl --model meta-llama/Llama-3.2-3B-Instruct --predictions <base_predictions.json> --json
 ```
 
@@ -41,7 +66,7 @@ uv run --with-requirements generators/requirements.txt python -m generators.base
 
 ```bash
 cd /workspace/mt-jobs/repo
-uv run --offline python trial/20261230/jobs/scoring/score_challenge.py --task support-private --challenge /workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/challenge.jsonl --predictions <predictions.json> --json
+uv run --offline python trial/20261230/jobs/scoring/score_challenge.py --task support-private --challenge /workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/challenge.jsonl --predictions <predictions.json> --json
 uv run --offline python trial/20261230/jobs/scoring/decide_trio.py --candidate P1-vespera-support-private-policy-llama3b --task support-private --base <base_predictions.json> --base-with-spec <base_with_spec_predictions.json>
 ```
 
@@ -49,7 +74,7 @@ Offline pricing command, **cost estimation only**. It plans a training job and m
 
 ```bash
 cd /workspace/mt-jobs/repo
-uv run train jobs plan --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --json
+uv run train jobs plan --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --json
 ```
 
 ### Trio commands and idempotency keys
@@ -64,7 +89,7 @@ uv run train jobs plan --recipe support-escalation --budget 5.0 --preset llama-s
 
 ```bash
 cd /workspace/mt-jobs/repo
-uv run train jobs run --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID_B --idempotency-key datarun-vespera-support-quick-new-20261230-01
+uv run train jobs run --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID_B --idempotency-key datarun-vespera-support-quick-new-20261230-01
 ```
 
 **(c) Old data ablation, paid. Do not run without separate approval:**
@@ -74,7 +99,7 @@ cd /workspace/mt-jobs/repo
 uv run train jobs run --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-jobs/repo/recipes/support-escalation/data.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID_C --idempotency-key datarun-vespera-support-quick-old-20261230-01
 ```
 
-Both arms use the same base model, seed 42, LoRA, 2 epochs, and 64 train / 32 eval rows. Replace the plan placeholders with fresh `plan_id` values from the same commands using `train jobs plan` and removing `--paid`, `--plan-id`, and `--idempotency-key`. Offline plans observed now: (b) `fa76c8d3dd8aafb97c1c816b2ce044031225697bda15e45278ee4004ef5042fd`; (c) `67519a63d148c03287a8d9beb493cd062b61b65882c4db03c14cc290af356715`. Reuse the same key on retries; check for an existing job before resubmitting. The (c) command uses the same CLI as (b) instead of the interactive `finetune run`, which does not accept an idempotency key. Its offline plan succeeded.
+Both arms use the same base model, seed 42, LoRA, 2 epochs, and 64 train / 32 eval rows. Replace the plan placeholders with fresh `plan_id` values from the same commands using `train jobs plan` and removing `--paid`, `--plan-id`, and `--idempotency-key`. Offline plans observed now: (b) `6360eedabc03ef11379749f52ac5397b8692b1daed8fa12911cad7143c47173a`; (c) `67519a63d148c03287a8d9beb493cd062b61b65882c4db03c14cc290af356715`. Reuse the same key on retries; check for an existing job before resubmitting. The (c) command uses the same CLI as (b) instead of the interactive `finetune run`, which does not accept an idempotency key. Its offline plan succeeded.
 
 ### Pass line and go/no-go rule
 
@@ -106,16 +131,18 @@ These are offline timeout estimates, not live quotes. The CLI's $5 admission bud
 
 ### Verification and risks
 
-- All eight manifest files match 07caf56. Spec-keyword baseline: **64/400 = 16%** on challenge. Full-corpus exact retrieval: **105/400 = 26.25%**; train-only default retrieval: **77/400 = 19.25%**; train-only exact retrieval: **89/400 = 22.25%**.
-- No challenge prompt or ID overlap with training data, old ablation data, or the sibling support family's training data. Locked-data leakage checks found 0 leaks. The 60 gold-anchor rows are copies of challenge rows and must never be used for training or counted as independent evidence.
-- **Training shortcut:** spec-keyword scores **2,216/2,250 = 98.5%** on combined train/eval data, **1,995/2,000 = 99.75%** on training rows, and **64/64 = 100%** on the quick training split. Fast convergence is expected and does not show generalization to paraphrased tickets. Judge results on the challenge set.
-- **Scorer quirk:** `generators/base_eval.py` at 07caf56 treats JSON `true` as equal to `1` and `false` as equal to `0`. P1 outputs include boolean `needs_human` and integer `sla_hours`. Replacing every `needs_human` value with 1 or 0 scored 400/400 in that tool but 0/400 with strict scoring. Replacing `sla_hours: 1` with `true` is also accepted by that tool. One wrong type can therefore cross the 360/400 line or hide a critical miss. **Workaround:** use `score_challenge.py --task support-private` and `decide_trio.py` for every funding decision. Require exactly five fields; `needs_human` must be a JSON boolean and `sla_hours` a JSON integer. Do not convert or repair predictions before scoring. If the two scorers disagree, the strict result controls. Later commit fa7bfa0 adds strict boolean comparison to the queue scorer; this card remains pinned to 07caf56.
+- All eight manifest files match fa7bfa0. Spec-keyword baseline: **64/400 = 16%** on challenge. Full-corpus exact retrieval: **244/400 = 61.00%**; train-only default retrieval: **226/400 = 56.50%**; train-only exact retrieval: **229/400 = 57.25%**. Fallback full-corpus exact retrieval was **105/400 = 26.25%**.
+- No challenge prompt or ID overlap with training data, old ablation data, or the sibling support family's training data. Locked-data leakage checks found 0 leaks. No training row matched a challenge row at word 5-gram Jaccard >= 0.70 (maximum 0.512). The 60 gold-anchor rows are copies of challenge rows and must never be used for training or counted as independent evidence.
+- **Training shortcut and retrieval:** at fa7bfa0, spec-keyword scores **1,300/2,250 = 57.8%** on combined train/eval data, **1,079/2,000 = 53.95%** on training rows, and **35/64 = 54.69%** on the quick training split. The fallback scored 98.5% on combined train/eval data. Retrieval is now much stronger (**61%**, up from 26.25%), and remains below the 70% hard-fail bar. It is 36 rows (9 percentage points) below that bar, so compare any trained P1 model against this retrieval baseline as well. Judge generalization on the challenge set.
+- **Scorer quirk:** `generators/base_eval.py` at fallback 07caf56 treats JSON `true` as equal to `1` and `false` as equal to `0`. P1 outputs include boolean `needs_human` and integer `sla_hours`. Replacing every `needs_human` value with 1 or 0 previously scored 400/400 in that tool but 0/400 with strict scoring; that tool also accepted `true` for `sla_hours: 1`. One wrong type can therefore cross the 360/400 line or hide a critical miss. At fa7bfa0, both scorers rejected that integer-substituted file (0/400). **Workaround:** use `score_challenge.py --task support-private` and `decide_trio.py` for every funding decision on either pin. Require exactly five fields; `needs_human` must be a JSON boolean and `sla_hours` a JSON integer. Do not convert or repair predictions before scoring. If the two scorers disagree, the strict result controls.
 - The queue scorer exits 0 for a completed run even when every prediction is wrong, and it only records the model name without verifying it. Its dry run scores copied targets and is not evidence of model quality. Save predictions with the actual job ID and model revision.
 - The data is synthetic. Labels match provenance and policy on 400/400 challenge rows and 2,250/2,250 train/eval rows, but NZChiefy's automated support checker only validates allowed policy values. The quick new-data arm trains on only 64 rows.
 - The old ablation uses a different policy and output schema provided in its prompt, so it measures transfer from that older task.
 - Llama is gated. A real inference job needs access to its weights; no weights were downloaded for this review.
 
 ### Stop conditions
+
+- Blocked until QUEUE-002 (the base-inference command) is fixed AND William approves the paid run.
 
 - Stop before any paid step if William has not approved that step, or if the live quote exceeds the per-step ceiling or the $3.15 total.
 - Stop if any data, policy, or manifest hash differs, or if a leak, quality failure, or new independent audit blocker appears.
@@ -126,8 +153,8 @@ These are offline timeout estimates, not live quotes. The CLI's $5 admission bud
 
 ### Approval order for William
 
-1. **Review this card.** Choose the pinned 07caf56 data, or ask for a new review if using later data. The pending decision on the 70% spec-parser bar is not required for P1 because P1 is below that bar; the bar remains in force for held candidates.
-2. **Approve only (a), up to $1.05.** Before launch, present the prepared inference job, pinned model revision, both prompt settings, and live quote. William confirms access to the gated Llama model and gives explicit approval.
+1. **Review this card.** P1 uses primary pin fa7bfa0; William can override this and choose fallback 07caf56. The pending decision on the 70% spec-parser bar is not required for P1 because P1 is below that bar; the bar remains in force for held candidates.
+2. **Approve only (a), up to $1.05.** Blocked until QUEUE-002 (the base-inference command) is fixed AND William approves the paid run. The offline planner added at 1a619c8 does not generate predictions or define the policy-in-prompt inputs. Before launch, present the fixed inference command, pinned model revision, both prompt settings, and live quote. William confirms access to the gated Llama model and gives explicit approval.
 3. **Review (a) results.** Stop if either base pass succeeds. If both fail, William separately approves **(b) and (c), up to $1.05 each**, after fresh plans and live quotes.
 4. **Review the trio results.** Any larger pilot, additional verification job, or deployment needs a separate approval.
 
@@ -135,7 +162,7 @@ Standalone copy: [review-cards/P1.md](review-cards/P1.md).
 
 ---
 
-P1 was finalized against PR #1 07caf56; its review card above is authoritative for P1. The remaining candidates retain the f1e2ac2 review. Later PR #1 commit fa7bfa0 changed the support training data in /workspace/mt-run; stop and refresh before using those changed files for any other candidate.
+P1's primary pin is PR #1 fa7bfa0; 07caf56 remains the fallback, and William can override the pin. The review card above is authoritative for P1. The remaining candidates retain the f1e2ac2 review. fa7bfa0 changed the support training data in /workspace/mt-run; stop and refresh before using those changed files for any other candidate.
 
 ## Final review list for William
 
@@ -273,7 +300,7 @@ Base evaluations are small paid HF Jobs and require William's approval before ru
 
 | Candidate | Base eval ceiling | Timeout and hardware | Offline pricing command (cost only) | Checkout |
 |---|---|---|---|---|
-| P1-vespera-support-private-policy-llama3b | $1.05 | 30 min l4x1 | `uv run train jobs plan --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --json` | main |
+| P1-vespera-support-private-policy-llama3b | $1.05 | 30 min l4x1 | `uv run train jobs plan --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --json` | main |
 | G6-vespera-support-qwen3-4b | $1.05 | 30 min l4x1 | `uv run train jobs plan --recipe support-escalation --dataset /workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl --model qwen3-4b --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --budget 5.0 --seed 42 --json` | PR #4 |
 | G1-vespera-support-qwen3-8b | $1.05 | 30 min l4x1 | `uv run train jobs plan --recipe support-escalation --dataset /workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl --model qwen3-8b --method qlora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --budget 5.0 --seed 42 --json` | PR #4 |
 | C3-lecture-advisor-llama3b-quick-newdata | $0.525 | 15 min l4x1 | `uv run train jobs plan --recipe lecture-advisor --budget 5.0 --preset llama-lecture-advisor-quick --dataset /workspace/mt-run/out/text/lecture_advisor/train_quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric grounded --epochs 2 --minutes 15 --flavor l4x1 --json` | main |
@@ -334,17 +361,17 @@ Caveats: serverless per-token prices only. Dedicated hosting, caching, retries a
 ### 1. P1-vespera-support-private-policy-llama3b
 
 - Model: meta-llama/Llama-3.2-3B-Instruct (license accepted by William)
-- Data: {"new_arm": "/workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/quick_matched.jsonl", "sha256": "4bd292517f9bcf90ca5bde892d65bc6dbb9fd7a42eb0b0d5ddbfc88d2fab22fe", "validator_sha256": "919fd9ed39be3d5fd2f76a520395db2bd9091ad8ea3fbe4d0788b77c1a227579", "rows": "64 train / 32 eval", "full_train_eval_sha256": "bd856a8a507170161b664754d977bcef287b2a3dd8e8520de73033ebeacbd163", "challenge": "/workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/challenge.jsonl (400 rows)", "challenge_sha256": "397584bc5f3b0a208e2139f9934f3318c2ff9559f886e9d23e189b74cc697ef1", "seed": 20261230, "manifest_sha256": "df55778960027d5098fc9e0824c80931672e2c22f11d163faf52f00394a49a00", "rule_spec": "/workspace/mt-jobs/pinned-07caf56/generators/rule_specs/support_policy_v2.yaml", "old_arm": "recipes/support-escalation/data.jsonl (64/32)", "status": "PR #1 at 07caf56; all eight manifest files checked in preserved snapshot", "full_counts": {"train": 2000, "selection": 250, "challenge": 400}, "pilot_matched": {"path": "/workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/pilot_matched.jsonl", "sha256": "05b3b716c57d4ed674692e45a9107cf689bb4de83b38e4733d6697460ec263a2", "rows": "1200 train / 160 eval", "proposed_for_funding": false}}
+- Data: {"new_arm": "/workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/quick_matched.jsonl", "sha256": "be4649ca97e13402d895e947e7cd813ccac5a77d895d464ed0c923766b107686", "validator_sha256": "39e124a4012b64567d166f25e5bdf81dbe29c24f928c2a33e15a3afd4e50754e", "rows": "64 train / 32 eval", "full_train_eval_sha256": "705012c2e69dba20cfe49ea938ba30391e5e5325401b56c50b93a675d565951f", "challenge": "/workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/challenge.jsonl (400 rows)", "challenge_sha256": "397584bc5f3b0a208e2139f9934f3318c2ff9559f886e9d23e189b74cc697ef1", "seed": 20261230, "manifest_sha256": "98ca34e1d093f21ae04fa036e20b36b80977b27b9417feda1e72e428ea8d2818", "rule_spec": "/workspace/mt-jobs/pinned-fa7bfa0/generators/rule_specs/support_policy_v2.yaml", "old_arm": "recipes/support-escalation/data.jsonl (64/32)", "status": "PR #1 at 07caf56; all eight manifest files checked in preserved snapshot", "full_counts": {"train": 2000, "selection": 250, "challenge": 400}, "pilot_matched": {"path": "/workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/pilot_matched.jsonl", "sha256": "493e5694b2cf3305d9e16fe3d0b525d0537ee15064932b68634ec0d2c20ea172", "rows": "1200 train / 160 eval", "proposed_for_funding": false}}
 - Hypothesis: A 3B LoRA can internalize Vespera's private precedence rules (event codes, FED-/VIP- prefixes, compliance overlays) that a base model cannot know without the policy in the prompt.
-- Baseline: 07caf56, 400 challenge rows: spec-keyword 16.00%, full-corpus exact retrieval 26.25% (105/400), train-only default retrieval 19.25% (77/400), train-only exact retrieval 22.25% (89/400), majority 15.50%. Base model: not measured.
-- (a) Base eval: /workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/challenge.jsonl; two passes: zero-shot, and with support_policy_v2.yaml pasted in the prompt. Cost: estimated ceiling $1.05 on HF Jobs (l4x1, 30 min); small cost requiring William's approval. Pass line: If either base pass reaches >=360/400 with complete predictions, 0 missed critical and <=5% false escalations, do not fund (b); otherwise (b) and (c) are eligible for separate approval.
-- (b) New-data fine-tune (only if (a) misses): `uv run train jobs run --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID --idempotency-key datarun-vespera-support-quick-new-20261230-01` ($1.05)
+- Baseline: fa7bfa0, 400 challenge rows: spec-keyword 16.00%, full-corpus exact retrieval 61.00% (244/400), train-only default retrieval 56.50% (226/400), train-only exact retrieval 57.25% (229/400), majority 15.50%. Base model: not measured.
+- (a) Base eval: /workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/challenge.jsonl; two passes: zero-shot, and with support_policy_v2.yaml pasted in the prompt. Cost: estimated ceiling $1.05 on HF Jobs (l4x1, 30 min); small cost requiring William's approval. Pass line: If either base pass reaches >=360/400 with complete predictions, 0 missed critical and <=5% false escalations, do not fund (b); otherwise (b) and (c) are eligible for separate approval.
+- (b) New-data fine-tune (only if (a) misses): `uv run train jobs run --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-jobs/pinned-fa7bfa0/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID --idempotency-key datarun-vespera-support-quick-new-20261230-01` ($1.05)
 - (c) Old-data ablation: `uv run train jobs run --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-jobs/repo/recipes/support-escalation/data.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID_C --idempotency-key datarun-vespera-support-quick-old-20261230-01` ($1.05). Pass line: (b) >= (a best) and >= (c) + 10 pts on the 400-row challenge; 0 missed critical; false security escalations <= 5%
 - Idempotency: {"base_eval_proposed": "datarun-vespera-support-quick-base-20261230-01", "new_arm": "datarun-vespera-support-quick-new-20261230-01", "old_arm": "datarun-vespera-support-quick-old-20261230-01"}
 - Risk: Old pack puts its policy in the prompt, so (c) measures transfer from a different policy. Quick cannot verify a gain; label exploratory.
-- Audit: Passes PR #1 07caf56 strict quality report and NZChiefy's 452cb30 re-audit; data unchanged through 07caf56. Feldy rerun: spec-keyword 64/400 (16%). QUEUE-001 resolved for offline scoring.
-- Gold gate: PROMOTED — Passes PR #1 07caf56 strict quality report and NZChiefy's 452cb30 re-audit; data unchanged through 07caf56. Feldy rerun: spec-keyword 64/400 (16%). QUEUE-001 resolved for offline scoring.
-- Training caveat: Keyword baselines solve about 98% of the combined train/eval data (2216/2250 = 98.5%) and 99.8% of training rows alone. Expect fast training convergence; it does not show generalization to the paraphrased challenge set.
+- Audit: Passes PR #1 fa7bfa0 strict quality report and NZChiefy's re-audit of 1a619c8 (PR #2 eacbf80); identical support data. Feldy rerun: spec-keyword 64/400 (16%), full-corpus exact retrieval 244/400 (61%). Launch remains blocked by QUEUE-002 and requires William's approval.
+- Gold gate: PROMOTED — Passes PR #1 fa7bfa0 strict quality report and NZChiefy's re-audit of 1a619c8 (PR #2 eacbf80); identical support data. Feldy rerun: spec-keyword 64/400 (16%), full-corpus exact retrieval 244/400 (61%). Launch remains blocked by QUEUE-002 and requires William's approval.
+- Training caveat: At fa7bfa0, spec-keyword scores 1300/2250 = 57.8% on combined train/eval data and 1079/2000 = 53.95% on training rows. Full-corpus exact retrieval rose to 244/400 = 61%, still below 70%. Judge generalization on the challenge set.
 - Economics (ESTIMATE): $0.0101 vs $0.3238 per 1,000 calls; payback 1.00 days including base evaluation. Sources: https://docs.fireworks.ai/serverless/pricing, https://fireworks.ai/pricing, https://www.together.ai/pricing.
 - Recommendation: P1 is the single recommended pick; fund at most one trio.
 
@@ -795,3 +822,5 @@ G4 alternative: Qwen3-14B on A100 is $8.40 per arm; a matched pair would be $16.
 - Pass-line sensitivity: stretch/pass_line_sensitivity.md.
 
 6:29 AM PT | N6 | KR2.1, KR2.2 | Finalized P1 review card at PR #1 07caf56.
+
+6:40 AM PT | N6 | KR2.1, KR2.2 | Re-pinned P1 to verified fa7bfa0; kept 07caf56 as fallback.
