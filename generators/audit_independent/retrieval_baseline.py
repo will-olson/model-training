@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Prompt-style heuristic baseline (c): nearest-neighbor n-gram retrieval from train split.
 Predicts the target of the most similar training prompt (word 3-gram Jaccard).
+Default: up to 50 indexed candidates, ordered by shared-gram count (descending)
+and original corpus index (ascending). Similarity ties use the earliest corpus index.
+exact=True compares every corpus row. Separate corpus files are used in full,
+including selection/eval rows, unless train_only=True.
 """
 import json
 import sys
@@ -22,11 +26,14 @@ def canonical_target(t: Any) -> str:
     return json.dumps(t, sort_keys=True, separators=(",", ":"))
 
 
-def run_nn_retrieval(train_path: Path, eval_path: Path, n: int = 3, max_eval: int = 2000) -> Dict[str, Any]:
+def run_nn_retrieval(train_path: Path, eval_path: Path, n: int = 3, max_eval: int = 2000,
+                     exact: bool = False, train_only: bool = False) -> Dict[str, Any]:
     train_docs: List[Tuple[str, Set[str]]] = []
     inv: Dict[str, List[int]] = defaultdict(list)
 
     for row in iter_jsonl(train_path):
+        if train_only and row.get("split") != "train":
+            continue
         if train_path == eval_path and row.get("split") != "train":
             continue
         grams = word_ngrams(str(row.get("prompt", "")), n)
@@ -56,15 +63,16 @@ def run_nn_retrieval(train_path: Path, eval_path: Path, n: int = 3, max_eval: in
         truth = canonical_target(row.get("target", ""))
         grams = word_ngrams(str(row.get("prompt", "")), n)
         cand = defaultdict(int)
-        for g in grams:
+        for g in sorted(grams):
             if g in inv:
                 for idx in inv[g]:
                     cand[idx] += 1
         best_sim = -1.0
         best_tgt = ""
-        # Check top 50 candidates by shared gram count
-        top_cands = sorted(cand.items(), key=lambda kv: -kv[1])[:50]
-        for idx, _ in top_cands:
+        # Check top 50 candidates by shared gram count, breaking ties by file order.
+        top_cands = sorted(cand.items(), key=lambda kv: (-kv[1], kv[0]))[:50]
+        indices = range(len(train_docs)) if exact else sorted(idx for idx, _ in top_cands)
+        for idx in indices:
             sim = jaccard(grams, train_docs[idx][1])
             if sim > best_sim:
                 best_sim = sim
@@ -84,7 +92,11 @@ def run_nn_retrieval(train_path: Path, eval_path: Path, n: int = 3, max_eval: in
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 3:
-        print("Usage: retrieval_baseline.py <train.jsonl> <eval_or_challenge.jsonl>")
-        sys.exit(2)
-    print(json.dumps(run_nn_retrieval(Path(sys.argv[1]), Path(sys.argv[2])), indent=2))
+    import argparse
+    parser = argparse.ArgumentParser(description="Word 3-gram nearest-neighbor retrieval baseline")
+    parser.add_argument("train", type=Path)
+    parser.add_argument("eval", type=Path)
+    parser.add_argument("--exact", action="store_true", help="Compare every corpus row")
+    parser.add_argument("--train-only", action="store_true", help="Use only split=train rows from the corpus file")
+    args = parser.parse_args()
+    print(json.dumps(run_nn_retrieval(args.train, args.eval, exact=args.exact, train_only=args.train_only), indent=2))

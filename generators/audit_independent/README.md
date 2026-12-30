@@ -83,3 +83,26 @@ res = run_strong_baseline("kestrel_reconcile", rows)
 - `vespera_support`, `support_escalation` — spec keyword classifier
 - `purchase_orders`, `payroll_stubs`, `insurance_claims`, `medical_billing` — multimodal regex extraction
 - `shipping_manifests` — prompt truncation & container-row grounding check (`truncated_count`, `truncated_ids`, `fails_grounding_gate`)
+
+
+---
+
+## Retrieval Baseline (`generators/audit_independent/retrieval_baseline.py`)
+
+**Roadmap:** `N5 | KR1.3`
+
+```bash
+python3 generators/audit_independent/retrieval_baseline.py <train_eval.jsonl> <challenge.jsonl> [--exact] [--train-only]
+```
+
+The Python function `run_nn_retrieval(train_path, eval_path, n=3, max_eval=2000, exact=False, train_only=False)` predicts the target of the word n-gram nearest neighbor by Jaccard similarity. By default it uses every row of a separate corpus file, including selection/eval rows, and searches at most 50 indexed candidates. `exact=True` searches all corpus rows; `train_only=True` excludes non-training rows. Candidate ties prefer earlier corpus rows, and equal similarities choose the earliest retained corpus row.
+
+## QUEUE-001 Reproduction
+
+**Roadmap:** `N5 | KR1.3`
+
+```bash
+python3 generators/audit_independent/repro_queue001.py
+```
+
+Reproduces the `f1e2ac2` queue failures and, when present, checks the standalone replacement commands. Requires Linux `bwrap` and the existing `/workspace/mt-run` checkout and virtual environment. Runs offline with temporary prediction files.
