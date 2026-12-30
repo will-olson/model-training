@@ -21,9 +21,9 @@ SPEC_PINS: Dict[str, str] = {
     "kestrel_reconcile": "bd1005333f0a91faa6983cc8abc1bc54e85ca38695dba28b3a3880a45c1e8543",
     "vespera_support": "c7470e9c9f522c03dd87c49dafb33559dbd323d807b6bb36f70acfd84d476ea1",
     "api_snippets": "6a3ca4e320a866ba9f3d9ccbe5b6aafedf1c883c93df21270a5a8f77ebcd0138",
-    "insurance_claim_triage": "4b7f7097c1eb7765cb54e8f6e19fc89d5289cdf892fbaea9b6d06a6b168b65db",
-    "kestrel_refund_adjudication": "d806247b2a06bb658690d3159e91eadf58241253c14747205365ee4f7b418474",
-    "vespera_access_approval": "4915a9134ae0a14cd8599bb0891cb39ed56f70913ca7fdf176f2611addef3ff8",
+    "insurance_claim_triage": "01e7b8ef33f0be00fab3bff43b90ddc44853df9a103cad221abf1a27dc4677bf",
+    "kestrel_refund_adjudication": "6a5896c0e0efd7ed190174d7d7ed8e0ddef70c1046719724b69fe47ac0d08812",
+    "vespera_access_approval": "d6998a9ec6b328e1aa80420d5b5bcbb5526810570cb042972c44ad5f56c65862",
     "vespera_support_v2": "c7470e9c9f522c03dd87c49dafb33559dbd323d807b6bb36f70acfd84d476ea1",
     "vespera_support_v3": "3d2cebffd3ac77f6a39edd7569aab27b56c520a5f9c1e1ad1f561c2dc7ce3e2c",
 }

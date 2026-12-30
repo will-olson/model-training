@@ -1,3 +1,79 @@
+## Re-audit de29f9f (`N5 | KR1.3`)
+
+**Target:** `de29f9fe256492799cfd046ff15f09feabf6ef79` (data/code commit `bd675cd0f007288da4cf88e3a0b30d70a3b5ce04`), audited in a clean export, offline and free. Generator label code was not used to derive labels.
+
+**Verdict: P1 WITHDRAWN (PHRASEBANK-P1). Full run: DO NOT SHIP. READY = 0.**
+
+**Notes-only check:** `git diff --name-only bd675cd de29f9f` is only `trial/20261230/MORNING_BRIEF.md` and `trial/20261230/PROGRESS.md`. `de29f9f` is notes only. `bd675cd` is the data/code commit.
+
+Dataset jsonl for P1, v3, insurance, kestrel refund and access is byte-identical to `6df7919`. Manifest file hashes match the copied data (0 mismatches). `vespera_support_v2` output directory is absent.
+
+### 1. Prompt-plus-spec agreement
+
+`generators/audit_local/prompt_agreement.py` reads the rendered prompt and the versioned spec. It does not open `hidden_state.jsonl`. `gold_gate.py` no longer imports `hidden_agreement`, and the hidden-state check is not used to gate. **HIDDEN-AGREEMENT-NOT-INDEPENDENT is fixed for the gate.**
+
+Independence is still partial. Phrase recognition imports generator surface banks `REFUND_CORE`, `ACCESS_CORE`, `INS_CORE`, and loads `BASE_V3` / `MODS` from `support_v3.py` by AST. v3 output tuples are hardcoded in `V3_TARGETS`, not read from a spec `output_mapping`. So the checker is prompt-plus-spec, but not independent of the generator phrase inventory.
+
+Row-by-row comparison against NZChiefy checkers, after the refund checker was updated to spec 1.1 and its surface coverage was extended from the prompt text:
+
+| Family | train_eval | challenge | anchors | Gate prompt agreement | Same derived label where both parsed |
+|---|---|---|---|---|---|
+| vespera_support_v3 | independent 485/2250 parsed, all agree; gate 2250/2250 | 400/400 = 400/400 | 60/60 = 60/60 | 100%/100%/100% | 485/485, 400/400, 60/60 |
+| insurance_claim_triage | 1800/1800 | 300/300 | 60/60 | 100%/100%/100% | all rows |
+| kestrel_refund_adjudication | 1800/1800 | 300/300 | 60/60 | 100%/100%/100% | all rows |
+| vespera_access_approval | 1800/1800 | 300/300 | 60/60 | 100%/100%/100% | all rows |
+
+v3 train_eval: the independent checker still cannot parse 1765/2250 train rows because train surfaces differ from challenge surfaces. Every row it does parse matches the gate prediction and the stored target. That is a coverage gap in the independent train parser, not a label disagreement. Challenge and anchors agree 100%.
+
+**GATE-BYPASS: partially fixed, still OPEN.** The four remaining prompt families are now checked on train_eval, challenge and anchors, and none is reported as `no checker`. The missing-checker branch still sets `indep_note = "no checker"` and leaves `indep_ok = True` (`gold_gate.py` line 168). A family with no checker can still pass. `vespera_support` still PASSes the gate.
+
+`gold_gate --all --bar strict` in the base `.venv`: **12/24 passed**, exit 1, spec lint ok. Passed: `vespera_support`, `vespera_support_v3`, `kestrel_refund_adjudication`, `vespera_access_approval`, `insurance_claim_triage`, `support_escalation`, `reconciliation_messy`, `tool_router`, `lecture_advisor`, `api_snippets`, `sql_challenge`, `mm_shipping_manifests`. The gate does not apply NZChiefy's strict spec-parser bar to the new families, so those PASSes do not clear that bar.
+
+### 2. Refund spec 1.1
+
+`kestrel_refund_policy_v1.yaml` is version `1.1`. It declares `desk_finding_overrides_buyer` (priority 0), `not_received_late` → `manual_review`, and `changed_mind_repeat` → `manual_review`, plus `output_mapping`. SHA-256 `6a5896c0e0efd7ed190174d7d7ed8e0ddef70c1046719724b69fe47ac0d08812` matches the manifest `spec_sha256` and `spec_version: 1.1`, and the quality report. Insurance `01e7b8ef33f0be00fab3bff43b90ddc44853df9a103cad221abf1a27dc4677bf` and access `d6998a9ec6b328e1aa80420d5b5bcbb5526810570cb042972c44ad5f56c65862` are also version 1.1 and match their manifests.
+
+Independent re-derivation from spec 1.1: **1800/1800, 300/300, 60/60 (100%)**. **KESTREL-REFUND-UNDECLARED is closed** on declaration, pins and ≥98% agreement.
+
+Caveat: every kestrel prompt still says `Adjudicate under Kestrel Refund Policy v1.0`, and the dataset card title still says v1.0. The card body says spec version 1.1 and cites the new hash prefix.
+
+The 2 core-clause close paraphrases remain: challenge and anchors each have 2 clauses at combined similarity **0.803** (`'the carrier record has no handoff'` vs `'no carrier handoff scan was recorded'`). Data is unchanged, so PHRASEBANK item 3 is still OPEN for kestrel.
+
+### 3. support_v2 dropped
+
+Outputs, dataset card, manifest, gate registry and queue no longer contain `vespera_support_v2`. Not fully gone:
+
+- `generators/gold_core/support_v2.py` still exists and still imports `SYMPTOMS_BY_SPLIT, TRAIN_HARD_SURFACES` from `migrated_support`.
+- `generators/gold_core/phrase_oracle.py` still imports those v1 banks and `support_v2.solve_composition`.
+- `generators/gold_core/hidden_agreement.py` still imports `support_v2.solve_composition`.
+
+**SUPPORT-V2-COPIED and v2's PHRASEBANK items stay OPEN** because the generator and v1-bank imports remain. The emitted v2 dataset is gone.
+
+### 4. Other open items
+
+- **PHRASEBANK 1–5:** OPEN overall. P1 data is identical to `6df7919`, so P1 remains HARD FAIL (fuzzy+spec 90.25% / 91.67%; n-gram+spec 87.25% / 86.67%). v3, insurance and access still pass items 1–4 and train-only lookups under 55%, and fail item 5. Kestrel fails item 3 (0.803) and item 5.
+- **NEWFAM 1 GATE-FAKER: CLOSED.** Base `.venv` runs `gold_gate --all --bar strict` and `test_hold_enforcement.py` (7 passed) without faker.
+- **NEWFAM 3 UNDECLARED-OUTPUT-FIELDS: CLOSED** for insurance, kestrel and access. Each 1.1 spec has `output_mapping`, and each card says so.
+- **Q1-HOLD-GAP: OPEN.** `vespera_support/manifest.json` still has no `eligibility` or `hold`. `generators.jobs_plan` refuses Q1 (exit 2, queue HOLD). Direct `train jobs plan` exits 0 with 64 train rows. `train jobs run` preview exits 0, `preview_only`, 64 rows. `gold_gate` still passes `vespera_support`.
+- **7 eval-only holds: no regression.** kestrel_reconcile, vespera_doc_to_json, vespera_tools, purchase_orders, payroll_stubs, insurance_claims and medical_billing remain `eligibility: HOLD` / `hold: HOLD` and `family_role: eval-only structured-extraction`, and are refused on wrapper, `train jobs plan` and run preview.
+
+### 5. Strict spec-parser bar
+
+Independent spec parser, challenge / anchors:
+
+| Family | Spec parser | Train-only exact/ngram | Train-only fuzzy | Core-clause leaks | Labels | Verdict |
+|---|---|---|---|---|---|---|
+| vespera_support (P1) | unchanged FAIL | — | fuzzy+spec 90.25% / 91.67% | P1 leaks remain | — | FAIL |
+| vespera_support_v3 | 100% / 100% | 17.8% / 10.0% | 11.8% / 8.3% | 0 / 0 (max comb 0.384) | challenge/anchors 100% | FAIL only on spec-parser bar |
+| insurance_claim_triage | 100% / 100% | 45.3% / 33.3% | 33.3% / 35.0% | 0 / 0 (max 0.339) | 100% all splits | FAIL only on spec-parser bar |
+| vespera_access_approval | 100% / 100% | 54.7% / 30.0% | 43.0% / 25.0% | 0 / 0 (max 0.509) | 100% all splits | FAIL only on spec-parser bar |
+| kestrel_refund_adjudication | 100% / 100% | 43.3% / 36.7% | 34.7% / 23.3% | 2 / 2 at comb 0.803 | 100% all splits after 1.1 | FAIL: spec-parser bar and core-clause leak |
+| vespera_support_v2 | dataset removed; generator remains | — | — | — | — | OPEN remnant |
+
+**Fail only on the spec-parser bar:** `vespera_support_v3`, `insurance_claim_triage`, `vespera_access_approval`. They are clean on leakage, phrase bank items 1–4, labels, coverage and spec completeness. The structural decision is still pending with William. Until then the strict bar applies, so they stay FAIL.
+
+**Queue:** Q1–Q6 all HOLD. READY = 0.
+
 ## Re-audit 6df7919 (`N5 | KR1.3`)
 
 **Target:** `6df7919e887ac863041fa7102208e7a25e631655` (data commit `93d58fe5c58b16bee52aaaf61270bf251c6f3086`), audited in a separate clean export, offline and free, without reading generator label code.

@@ -10,9 +10,9 @@ from decimal import Decimal, ROUND_HALF_UP
 from typing import Any, Dict, Optional, Tuple
 
 POLICY_SPEC_PINS: Dict[str, str] = {
-    "insurance_claim_triage": "4b7f7097c1eb7765cb54e8f6e19fc89d5289cdf892fbaea9b6d06a6b168b65db",
-    "kestrel_refund_adjudication": "d806247b2a06bb658690d3159e91eadf58241253c14747205365ee4f7b418474",
-    "vespera_access_approval": "4915a9134ae0a14cd8599bb0891cb39ed56f70913ca7fdf176f2611addef3ff8",
+    "insurance_claim_triage": "01e7b8ef33f0be00fab3bff43b90ddc44853df9a103cad221abf1a27dc4677bf",
+    "kestrel_refund_adjudication": "6a5896c0e0efd7ed190174d7d7ed8e0ddef70c1046719724b69fe47ac0d08812",
+    "vespera_access_approval": "d6998a9ec6b328e1aa80420d5b5bcbb5526810570cb042972c44ad5f56c65862",
     "vespera_support_v2": "c7470e9c9f522c03dd87c49dafb33559dbd323d807b6bb36f70acfd84d476ea1",
     "vespera_support_v3": "3d2cebffd3ac77f6a39edd7569aab27b56c520a5f9c1e1ad1f561c2dc7ce3e2c",
 }
@@ -147,31 +147,31 @@ def _classify_kestrel_reason(text: str) -> Optional[str]:
         "without permission", "stolen wallet", "someone who took the card",
         "denies making the purchase", "unauthorized", "did not authorize",
         "never authorized", "card was used by someone else", "stranger used",
-        "compromised card", "not placed by the account holder", "spend was not theirs", "stranger completed the checkout", "without the cardholder", "took the card", "stolen card", "not authorized", "someone else completed", "someone else used",
+        "compromised card", "not placed by the account holder", "spend was not theirs", "stranger completed the checkout", "without the cardholder", "took the card", "stolen card", "not authorized", "someone else completed", "someone else used", "thief used the card", "card was taken and then charged", "someone stole the card", "thief completed the purchase", "stranger ran the checkout", "spend was not made by them", "did not make the spend", "checkout was completed by a stranger", "unknown shopper used the saved card", "unknown shopper charged the saved card", "denies making this purchase", "denies authorizing the purchase", "denies the purchase",
     )):
         return "fraud"
     if any(x in t for x in (
         "two separate collections", "second identical debit", "collected twice",
         "billed twice", "two identical captures", "charged twice", "duplicate",
-        "two matching charges", "posted twice", "double charge", "pair of matching debits", "captured twice", "debited twice", "two separate debits", "two identical debits", "charged for the same", "billed two times",
+        "two matching charges", "posted twice", "double charge", "pair of matching debits", "captured twice", "debited twice", "two separate debits", "two identical debits", "charged for the same", "billed two times", "two identical charges posted", "matching debits in a pair", "debited a second identical time",
     )):
         return "duplicate"
     if any(x in t for x in (
         "never arrived", "still has no package", "not received", "did not arrive",
         "parcel never reached", "package never showed", "missing package", "no parcel",
-        "box never reached", "never got the parcel", "never delivered", "empty porch", "shipment is still missing", "expected package is still absent", "nothing from that order has reached", "box did not come", "package has not arrived", "parcel has not arrived", "never received", "still absent", "still missing", "did not reach",
+        "box never reached", "never got the parcel", "never delivered", "empty porch", "shipment is still missing", "expected package is still absent", "nothing from that order has reached", "box did not come", "package has not arrived", "parcel has not arrived", "never received", "still absent", "still missing", "did not reach", "expected package is absent", "expected package remains absent", "nothing from that order reached", "nothing from the order has reached", "tracking never showed a handoff", "still no package",
     )):
         return "not_received"
     if any(x in t for x in (
         "quit as soon as it was opened", "came apart in the box", "arrived broken",
         "arrived cracked", "stopped working", "defective", "dead on arrival",
-        "will not power on", "malfunction", "faulty", "shattered", "damaged", "unit failed immediately", "quit immediately", "failed immediately", "broke on", "broken on", "unusable", "came apart", "cannot be used", "would not turn on", "cracked",
+        "will not power on", "malfunction", "faulty", "shattered", "damaged", "unit failed immediately", "quit immediately", "failed immediately", "broke on", "broken on", "unusable", "came apart", "cannot be used", "would not turn on", "cracked", "broken goods arrived", "quit as soon as the box was opened",
     )):
         return "defective"
     if any(x in t for x in (
         "changed plans", "no longer wants", "no longer need", "decided against keeping",
         "undo a purchase", "changed mind", "changed their mind", "bought by mistake",
-        "simply no longer want", "does not want the unused item", "unwind a purchase after changing plans", "unwind the purchase after changing plans", "changed plans", "unused item", "unused goods",
+        "simply no longer want", "does not want the unused item", "unwind a purchase after changing plans", "unwind the purchase after changing plans", "changed plans", "unused item", "unused goods", "unwind a purchase they no longer plan to keep", "does not want to keep the unused item", "no longer want", "undo the purchase", "undo the unused purchase", "unwind the purchase",
     )):
         return "changed_mind"
     return None
@@ -188,7 +188,7 @@ def derive_kestrel_refund_adjudication(prompt: str) -> Tuple[Optional[Dict[str, 
 
     # already_refunded
     if any(x in p for x in (
-        "no earlier settlement of this capture", "no earlier settlement for this capture", "no earlier payback is recorded",
+        "no earlier settlement of this capture", "no earlier settlement for this capture", "no earlier payback is recorded", "no earlier payback is on the charge", "no earlier payback appears", "no earlier payback", "no earlier settlement of the capture", "not been paid back before", "not paid back before",
         "charge has not been paid back before", "capture has not been paid back before", "not been refunded before", "has not been settled before", "no earlier payback for",
     )):
         already_refunded = False
@@ -196,7 +196,7 @@ def derive_kestrel_refund_adjudication(prompt: str) -> Tuple[Optional[Dict[str, 
         "earlier payback already closed", "earlier settlement already closed",
         "already been paid back", "already refunded", "already settled",
         "prior settlement already closed", "closed by an earlier settlement",
-        "previously refunded", "already returned the funds", "already returned the money", "already paid back last week",
+        "previously refunded", "already returned the funds", "already returned the money", "already paid back last week", "already paid back", "already closed by an earlier payback", "earlier payback already closed", "earlier credit already paid back", "previous settlement already returned", "previous settlement returned the money", "already returned the money", "returned the money for this capture already", "money was already returned", "was already returned", "earlier payback closed this charge already",
     )):
         already_refunded = True
     else:
@@ -218,7 +218,7 @@ def derive_kestrel_refund_adjudication(prompt: str) -> Tuple[Optional[Dict[str, 
         fulfilled = False
     elif any(x in p for x in (
         "handed to the address", "delivery was confirmed", "handed over",
-        "confirmed delivery", "signed for", "shows a handoff", "records a handoff", "carrier handoff", "handed to the",
+        "confirmed delivery", "signed for", "shows a handoff", "records a handoff", "carrier handoff", "handed to the", "handoff completed", "confirmed by the carrier", "carrier confirmed the delivery",
     )):
         fulfilled = True
     else:
@@ -270,17 +270,22 @@ def derive_kestrel_refund_adjudication(prompt: str) -> Tuple[Optional[Dict[str, 
         elif days <= 30:
             dec = "approve"; rids.append("not_received_open")
         else:
-            dec = "deny"; rids.append("not_received_late")
+            # spec 1.1 not_received_late: unfulfilled and days > 30 -> manual_review
+            dec = "manual_review"; rids.append("not_received_late")
     elif reason == "defective":
         if days <= (90 if vip else 60):
             dec = "approve"; rids.append("defective_window")
         else:
             dec = "deny"; rids.append("defective_late")
     elif reason == "changed_mind":
-        if prior == 0 and days <= (30 if vip else 14):
+        limit = 30 if vip else 14
+        if prior == 0 and days <= limit:
             dec = "approve"; rids.append("changed_mind_window")
+        elif prior >= 1 and days <= limit:
+            # spec 1.1 changed_mind_repeat
+            dec = "manual_review"; rids.append("changed_mind_repeat")
         else:
-            dec = "deny"; rids.append("changed_mind_deny")
+            dec = "deny"; rids.append("changed_mind_late")
     else:
         return None, (), f"unhandled reason {reason}"
 
