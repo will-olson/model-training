@@ -23,7 +23,89 @@ Evidence is in `/workspace/mt-log/NZChiefy/phrasebank-p1/REPORT.md`. Challenge /
 
 ---
 
-## Re-audit 5f3b8e8 (`N5 | KR1.3`)
+## OPEN BLOCKERS: new families and gate, found at 6632f0e (`N5 | KR1.3`)
+
+Each item below is OPEN and gets re-verified on the next SHA. All four new families (insurance_claim_triage, kestrel_refund_adjudication, vespera_access_approval, vespera_support_v2) are FAIL until every item is fixed **and** the strict 70% bar passes on both challenge and anchors.
+
+1. **GATE-FAKER.** `generators/gold_gate.py` imports `generators.gold_core.hidden_agreement` at the top level. That import chain pulls in `migrated_private.py`, which needs `faker`, and `faker` is not in the base `.venv` (it is only listed in `generators/requirements.txt`). As a result, `gold_gate.py` and `tests/generators/test_hold_enforcement.py` crash with `ModuleNotFoundError: faker`.
+   - **Fix:** make the import lazy, inside the function that needs it, or add `faker` to the base project dependencies.
+   - **Acceptance:** the hold tests and `gold_gate --all --bar strict` run in the base `.venv` offline.
+2. **KESTREL-REFUND-UNDECLARED.** Three rules are missing from `kestrel_refund_policy_v1.yaml`. Label agreement with the written spec is 91.9% on train_eval, 91.3% on challenge and 86.7% on anchors, a HARD fail.
+   1. `not_received` + unfulfilled + `days > 30` → `manual_review`;
+   2. `changed_mind` within the return window (≤30 days VIP, ≤14 regular) with `prior_refunds >= 1` → `manual_review`;
+   3. "The desk finding is different: …" overrides the buyer's opening message.
+   - **Fix:** declare all three in the versioned spec and dataset card, bump the version and pin, or change the labels.
+   - **Acceptance:** ≥98% agreement on every split, independently re-derived.
+3. **UNDECLARED-OUTPUT-FIELDS.** `insurance_triage_policy_v1.yaml`, `kestrel_refund_policy_v1.yaml` and `vespera_access_policy_v1.yaml` define only `decision`. The output fields `priority`, `queue`, `sla_hours` and `needs_human` have no declared mapping.
+   - **Fix:** declare the decision→fields mapping, or any other rules for those fields, in each spec and card, with version and pin bumps.
+4. **SUPPORT-V2-COPIED.** All 400 vespera_support_v2 challenge rows copy v1 challenge clauses verbatim (4 unique primary clauses, 100 rows each) plus a fixed distractor suffix. They cover only 3 of 11 classes (total variation distance between challenge and anchors is 0.667). The unmodified v1 checker scores 100% on challenge and on anchors. 40 of the 60 anchors are copied from `selection`.
+   - **Fix:** new challenge content not taken from v1, class coverage matching the anchors and spec, and anchors not drawn from train or selection. PHRASEBANK-P1 applies too.
+5. **HIDDEN-AGREEMENT-NOT-INDEPENDENT.** `hidden_state_agreement` compares labels with the generator's own hidden state; it does not re-derive them from the prompt plus the written spec. It must not count toward the agreement gate.
+   - **Fix:** the gate's agreement check derives labels from the prompt plus the spec only, or reports the hidden-state check as informational and not gating.
+
+Note: the structural question (every fact the prompt states maps through fixed templates, so a spec parser reaches 100%) is with William through Grok Bot. Until he rules, the strict bar applies.
+
+---
+
+## OPEN BLOCKER: GATE-BYPASS (`N5 | KR1.3`), introduced at ced2c5b / extended at 93d58fe
+
+**Status: OPEN.** `generators/gold_gate.py` skips `independent_agreement` for `kestrel_refund_adjudication`, `vespera_access_approval`, `insurance_claim_triage`, `vespera_support_v2`, and (at `93d58fe`) `vespera_support_v3`, so `gold_gate --all --bar strict` marks all 5 **PASS** with `independent_note = "no checker"`, and still passes `vespera_support`.
+- **Fix:** no family can pass without an independent agreement checker, a missing checker must be **FAIL**, and there must be tests.
+
+---
+
+## OPEN BLOCKER: Q1-HOLD-GAP (`N5 | KR1.3`), found at 5f3b8e8 / still OPEN at 6df7919
+
+**Status: OPEN (partially fixed).** `queue.json` has Q1 on HOLD, and `93d58fe` updated `test_planner_hold_reason_for_repo_held_families`, **but** `out/high_roi_private/vespera_support/manifest.json` is still NOT marked `HOLD`, so direct `train jobs plan` and the `train jobs run` preview still accept Q1 (exit 0) and `gold_gate` still passes `vespera_support`.
+- **Fix:** mark `HOLD` in `out/high_roi_private/vespera_support/manifest.json` and refuse Q1 on every path (`gold_gate`, `generators.jobs_plan`, `train jobs plan`, `train jobs run`).
+
+---
+
+## Re-audit 6df7919 (`N5 | KR1.3`)
+
+**Target:** `6df7919e887ac863041fa7102208e7a25e631655` (data commit `93d58fe5c58b16bee52aaaf61270bf251c6f3086`), audited in a separate clean export, offline and free, without reading generator label code.
+
+**Verdict: P1 WITHDRAWN (PHRASEBANK-P1). Full run: DO NOT SHIP. READY = 0.**
+
+**Commits since `5f3b8e8` confirmed:** `6df7919` is notes-only (`MORNING_BRIEF.md`, `PROGRESS.md`). Only `93d58fe` changed data/code (`generators/audit_local/phrase_audit.py`, `support_v3.py`, `support_policy_v3.yaml`, `vespera_support_v3`, regenerated 3 policy families, `gold_gate.py`, `spec_lint.py`, `test_hold_enforcement.py`).
+
+### What `generators/audit_local/` is (and weakening found)
+
+- **Not a copy of `generators/audit_independent/`:** `generators/audit_local/phrase_audit.py` (415 lines) is a standalone local re-implementation of NZChiefy's `phrasebank-p1/audit.py` (train-only exact, fuzzy-NN, and 1..7-gram lookups + sentence leak check at `w5 >= 0.70` / `comb >= 0.80`).
+- **Not wired into the gate or queue:** grep confirms zero references in `gold_gate.py`, `queue.json`, or `tests/` — only dev notes in `PROGRESS.md` and `MORNING_BRIEF.md`. PR #2 (`generators/audit_independent/`) remains the sole authoritative independent audit.
+- **Two concrete weakenings vs NZChiefy's audit:**
+  1. **Does not strip filler frames before measuring sentence similarity:** leaving disjoint frame words (`"The story card recounts that ... for the parcel."`) attached dilutes IDF word cosine and char 4-gram cosine. That hid **2 real close-paraphrase leaks** in `kestrel_refund_adjudication` (`'the carrier record has no handoff'` vs `'no carrier handoff scan was recorded'`, `comb = 0.803 >= 0.80` on both challenge and anchors) where `audit_local` reported `0` leaks.
+  2. **Runs no adversarial prompt-only spec parser:** it only tests train-only lookups, missing the 100% prompt-only spec-parser scores under the strict 70% bar.
+
+### Per-family table at `6df7919`
+
+| Family | Label agreement (train_eval / challenge / anchor) | Max train-only lookup (ch / an) | Adversarial spec parser (ch / an) | Core-clause leak (`w5>=0.70` / `comb>=0.80`) | Locked leak | Determinism | Audit verdict |
+|---|---|---|---|---|---|---|---|
+| `vespera_support_v3` | 485/2250 (21.6%, parsed=485/2250) / **400/400 (100%)** / **60/60 (100%)** | **17.8% / 10.0%** (exact/ngram; fuzzy 11.8%/8.3%) | **400/400 (100%) / 60/60 (100%)** | **0 / 0** ch (max `0.200`/`0.384`); **0 / 0** an | 0/0/0 | **PASS** (10/10) | **FAIL under strict bar** (cleanest family: 0-leak, 11/11 classes, complete spec, 0 v1 imports; awaits William ruling on spec-parser bar) |
+| `insurance_claim_triage` | 1800/1800 (100%) / 300/300 (100%) / 60/60 (100%)* | **45.3% / 33.3%** (exact/ngram) | **300/300 (100%) / 60/60 (100%)** | **0 / 0** ch (max `0.167`/`0.339`); **0 / 0** an | 0/0/0 | **PASS** (10/10) | **FAIL** (strict bar + undeclared output mapping) |
+| `kestrel_refund_adjudication` | **90.4% / 90.1% / 87.8%** on parsed rows (strict spec) | **43.3% / 36.7%** (exact/ngram) | **61.0% / 71.7%** strict (**100% / 100%** parsed w/ fallbacks) | **0 / 2** ch (`0.803`); **0 / 2** an (`0.803`) | 0/0/0 | **PASS** (10/10) | **FAIL** (core-clause leak + <98% agreement + 3 undeclared rules + strict bar) |
+| `vespera_access_approval` | 1800/1800 (100%) / 300/300 (100%) / 60/60 (100%)* | **54.7% / 30.0%** (exact/ngram) | **300/300 (100%) / 60/60 (100%)** | **0 / 0** ch (max `0.167`/`0.401`); **0 / 0** an (`0.509`) | 0/0/0 | **PASS** (10/10) | **FAIL** (strict bar + undeclared output mapping) |
+| `vespera_support` (P1) | 100% / 100% / 100% (unchanged) | **90.25% / 91.67%** (fuzzy+spec) | **100% / 100%** | 6/13 ch; 3/10 an | 0/0/0 | unchanged | **FAIL — P1 WITHDRAWN (PHRASEBANK-P1)** |
+| `vespera_support_v2` | 100% / 100% / 100% (unchanged) | **100.0% ch** (ngram+spec) / 56.7% an | **100% / 100%** | 5/17 ch; 5/16 an (85/400 distractors in P1 train) | 0/0/0 | unchanged | **FAIL — PHRASEBANK-P1 + SUPPORT-V2-COPIED** |
+
+\* Requires the undeclared `decision -> (priority, queue, sla_hours, needs_human)` mapping. `vespera_support_v3` covers all 11/11 classes (TVD challenge-vs-anchor = 0.2708), has 0 anchors from train/selection (`0/0/60`), 0 v1/P1 bank imports, and full output fields declared in `support_policy_v3.yaml`.
+
+### Open blocker status at `6df7919`
+
+- **PHRASEBANK-P1 (Items 1–5):** **OPEN** overall (P1 & v2 untouched; `kestrel_refund_adjudication` fails Item 3 with 2 core-clause leaks at `0.803`; all families fail Item 5 strict spec-parser bar). **`vespera_support_v3`, `insurance_claim_triage`, and `vespera_access_approval` independently pass Items 1–4 and all train-only lookups (<55%).**
+- **NEWFAM-6632f0e:**
+  - 1. **GATE-FAKER:** **OPEN** (`test_hold_enforcement.py` still crashes in base `.venv` with `ModuleNotFoundError: No module named 'faker'`).
+  - 2. **KESTREL-REFUND-UNDECLARED:** **OPEN** (spec untouched).
+  - 3. **UNDECLARED-OUTPUT-FIELDS:** **OPEN** for the 3 policy-judgment specs (fixed for `support_policy_v3.yaml` only).
+  - 4. **SUPPORT-V2-COPIED:** **OPEN** for `vespera_support_v2` (untouched); structurally resolved in `vespera_support_v3`.
+  - 5. **HIDDEN-AGREEMENT-NOT-INDEPENDENT:** **OPEN** (extended to `vespera_support_v3`).
+- **GATE-BYPASS:** **OPEN (worsened)** — `gold_gate.py` now skips `independent_agreement` for **5** families (including `vespera_support_v3`), marking all 5 **PASS** with `no checker`, and still passes `vespera_support` (`13/25` passed).
+- **Q1-HOLD-GAP:** **PARTIALLY FIXED / OPEN** — `test_planner_hold_reason_for_repo_held_families` was updated (7/7 pass with `faker` on `PYTHONPATH`), **but** `vespera_support/manifest.json` is still NOT `HOLD`, so `train jobs plan` / `train jobs run` preview still accept Q1 and `gold_gate` still passes it.
+- **7 eval-only families:** **NO REGRESSION** — all 7 remain `HOLD` and refused across every path. **Queue state: READY = 0** (Q1–Q6 all `HOLD`).
+
+---
+
+## Historical: Re-audit 5f3b8e8 (`N5 | KR1.3`)
 
 **Target:** `5f3b8e87ae645283b00b8ea12244d5fff5edde84` (data change `ced2c5b86084442a0c24332aae74955113e0413d`), audited in a separate clean export, offline and free.
 

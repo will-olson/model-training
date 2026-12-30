@@ -25,6 +25,7 @@ SPEC_PINS: Dict[str, str] = {
     "kestrel_refund_adjudication": "d806247b2a06bb658690d3159e91eadf58241253c14747205365ee4f7b418474",
     "vespera_access_approval": "4915a9134ae0a14cd8599bb0891cb39ed56f70913ca7fdf176f2611addef3ff8",
     "vespera_support_v2": "c7470e9c9f522c03dd87c49dafb33559dbd323d807b6bb36f70acfd84d476ea1",
+    "vespera_support_v3": "3d2cebffd3ac77f6a39edd7569aab27b56c520a5f9c1e1ad1f561c2dc7ce3e2c",
 }
 
 
@@ -542,6 +543,11 @@ def check_vespera_access_approval(row: Dict[str, Any]) -> CheckResult:
     return make_checker("vespera_access_approval", derive_vespera_access_approval)(row)
 
 
+def check_vespera_support_v3(row: Dict[str, Any]) -> CheckResult:
+    from generators.audit_independent.policy_checkers import derive_vespera_support_v3, make_checker
+    return make_checker("vespera_support_v3", derive_vespera_support_v3)(row)
+
+
 CHECKER_REGISTRY: Dict[str, Callable[[Dict[str, Any]], CheckResult]] = {
     "vespera_doc_to_json": check_vespera_doc_to_json,
     "kestrel_reconcile": check_kestrel_reconcile,
@@ -557,6 +563,7 @@ CHECKER_REGISTRY: Dict[str, Callable[[Dict[str, Any]], CheckResult]] = {
     "kestrel_refund_adjudication": check_kestrel_refund_adjudication,
     "vespera_access_approval": check_vespera_access_approval,
     "vespera_support_v2": check_vespera_support_v2,
+    "vespera_support_v3": check_vespera_support_v3,
 }
 
 

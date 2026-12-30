@@ -14,6 +14,7 @@ POLICY_SPEC_PINS: Dict[str, str] = {
     "kestrel_refund_adjudication": "d806247b2a06bb658690d3159e91eadf58241253c14747205365ee4f7b418474",
     "vespera_access_approval": "4915a9134ae0a14cd8599bb0891cb39ed56f70913ca7fdf176f2611addef3ff8",
     "vespera_support_v2": "c7470e9c9f522c03dd87c49dafb33559dbd323d807b6bb36f70acfd84d476ea1",
+    "vespera_support_v3": "3d2cebffd3ac77f6a39edd7569aab27b56c520a5f9c1e1ad1f561c2dc7ce3e2c",
 }
 
 # NOTE: This decision -> (priority, queue, sla_hours, needs_human) table is NOT declared
@@ -412,3 +413,99 @@ def make_checker(family: str, derive_fn):
         reason = "ok" if agrees else f"mismatch: derived={derived} target={tgt}"
         return CheckResult(family, derived, agrees, reason, rids, pin)
     return _check
+
+
+# ---------------------------------------------------------------------------
+# 5. vespera_support_v3 (support_policy_v3.yaml v1.0)
+# ---------------------------------------------------------------------------
+_V3_WORD_HOURS = {
+    "four": 4, "twelve": 12, "twenty-four": 24, "seventy-two": 72, "one hundred sixty-eight": 168,
+}
+
+def _v3_out(cat: str, prio: str, queue: str, sla: int, human: bool) -> Dict[str, Any]:
+    return {"category": cat, "priority": prio, "queue": queue, "sla_hours": sla, "needs_human": human}
+
+def derive_vespera_support_v3(prompt: str) -> Tuple[Optional[Dict[str, Any]], Tuple[str, ...], str]:
+    p = prompt.lower()
+    # account_tier: standard | vip | federal
+    if any(x in p for x in ("federal agency charter", "public-sector statutory mandates", "government statutory program", "federal oversight")):
+        tier = "federal"
+    elif any(x in p for x in ("marquee high-touch", "premier strategic roster", "priority enterprise tier", "strategic enterprise tier", "high-priority enterprise", "dedicated strategic")):
+        tier = "vip"
+    elif any(x in p for x in ("baseline commercial plan", "everyday subscription arrangement", "regular commercial tier", "standard commercial tier", "ordinary commercial plan", "standard subscription")):
+        tier = "standard"
+    else:
+        return None, (), "could not parse account_tier"
+
+    # incident_domain: data_boundary | access_control | service_degradation | billing_dispute | commercial_request
+    if any(x in p for x in ("vault fence", "restricted files appeared outside", "private records became accessible", "confidential artifacts became reachable", "sensitive exports appeared outside", "outside their intended compartment")):
+        domain = "data_boundary"
+    elif any(x in p for x in ("identity gates and owner privileges", "login credentials and sign-in keys", "authentication controls and operator roles")):
+        domain = "access_control"
+    elif any(x in p for x in ("accounting objects to the renewal balance", "finance questioned an unexpected line item", "invoice total disputed", "billing statement shows an unexpected", "unexpected charge on the invoice", "questioned an unexpected line item on the bill", "disputed a duplicate charge", "disputed the monthly invoice")):
+        domain = "billing_dispute"
+    elif any(x in p for x in ("leadership wants formal terms to grow headcount", "procurement requested pricing for expanded seat", "buyers asked for a multi-year licensing proposal")):
+        domain = "commercial_request"
+    elif any(x in p for x in ("core automation jobs halt mid-run", "batch sync endpoints return unexpected failures", "background pipeline workers stall", "scheduled jobs fail", "sync workers time out", "api endpoints return")):
+        domain = "service_degradation"
+    else:
+        return None, (), "could not parse incident_domain"
+
+    # impact_scope: single_user | team | tenant_wide | external_public
+    if any(x in p for x in ("strangers outside the firm without credentials", "anonymous external browsers can fetch", "unauthenticated external visitors can read", "public visitors without sign-in")):
+        scope = "external_public"
+    elif any(x in p for x in ("whole organization workspace", "entire tenant", "every seat across the", "every seat", "entire company workspace", "all seats in the organization")):
+        scope = "tenant_wide"
+    elif any(x in p for x in ("entire squad encounters", "one regional department", "single business unit", "shared operations team", "one working group", "whole department")):
+        scope = "team"
+    elif any(x in p for x in ("solitary person experiences", "only one staff workstation", "one individual user", "single operator workstation", "one employee seat", "only a single user")):
+        scope = "single_user"
+    else:
+        return None, (), "could not parse impact_scope"
+
+    # active_mitigation: none | workaround | resolved_prior
+    if any(x in p for x in ("already subsided prior", "issue cleared on its own", "condition had already subsided", "problem already resolved", "resolved before this ticket", "cleared prior to intake", "ended before handoff", "already cleared before", "already resolved prior")):
+        mit = "resolved_prior"
+    elif any(x in p for x in ("stopgap path lets people", "temporary bypass is already running", "interim fallback keeps daily work")):
+        mit = "workaround"
+    elif any(x in p for x in ("nothing currently cushions or halts", "no workaround or prior fix", "no fallback or prior remedy", "no mitigation is in place")):
+        mit = "none"
+    else:
+        return None, (), "could not parse active_mitigation"
+
+    # regulatory_deadline_hours
+    m_h = (
+        re.search(r"statutory clock remaining:\s*(\d+)\s*hours?", p)
+        or re.search(r"compliance window stands at\s*(\d+)\s*hours?", p)
+        or re.search(r"oversight cutoff arrives in ([a-z0-9-]+(?:\s+[a-z0-9-]+)*)\s*hours?", p)
+    )
+    hours = None
+    if m_h:
+        tok = m_h.group(1).strip()
+        hours = int(tok) if tok.isdigit() else _V3_WORD_HOURS.get(tok)
+    if hours is None:
+        return None, (), "could not parse regulatory_deadline_hours"
+
+    if domain == "data_boundary" and scope == "external_public" and mit != "resolved_prior":
+        return _v3_out("security", "P0", "secops-incident", 1, True), ("S01_external_boundary_p0",), "ok"
+    if domain == "access_control" and scope == "tenant_wide" and mit == "none":
+        return _v3_out("security", "P0", "secops-incident", 1, True), ("S02_tenant_access_p0",), "ok"
+    if tier == "federal" and hours <= 24 and mit != "resolved_prior":
+        return _v3_out("compliance", "P1", "fed-compliance", 2, True), ("S03_fed_urgent_p1",), "ok"
+    if tier == "vip" and domain == "service_degradation" and scope in ("team", "tenant_wide") and mit == "none":
+        return _v3_out("bug", "P1", "tier2-vip-eng", 2, True), ("S04_vip_outage_p1",), "ok"
+    if tier == "vip" and domain == "billing_dispute" and mit != "resolved_prior":
+        return _v3_out("billing", "P1", "vip-finance", 4, True), ("S05_vip_billing_p1",), "ok"
+    if domain == "billing_dispute" and mit == "resolved_prior":
+        return _v3_out("billing", "P3", "billing-ops", 24, False), ("S06_billing_resolved_p3",), "ok"
+    if domain == "billing_dispute":
+        return _v3_out("billing", "P2", "billing-ops", 12, False), ("S07_billing_open_p2",), "ok"
+    if domain == "access_control":
+        return _v3_out("access", "P2", "identity-ops", 6, False), ("S08_access_std_p2",), "ok"
+    if domain == "commercial_request" and scope in ("team", "tenant_wide"):
+        return _v3_out("sales", "P2", "enterprise-sales", 8, True), ("S09_sales_ent_p2",), "ok"
+    if domain == "commercial_request":
+        return _v3_out("sales", "P2", "account-exec", 8, True), ("S10_sales_ae_p2",), "ok"
+    if mit != "none":
+        return _v3_out("bug", "P3", "tier2-eng", 24, False), ("S11_bug_mitigated_p3",), "ok"
+    return _v3_out("bug", "P2", "tier2-eng", 8, True), ("S12_bug_open_p2",), "ok"

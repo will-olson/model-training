@@ -34,7 +34,7 @@ def test_every_gold_row_rederives_to_gold_label(gold_file: Path):
         assert res.agrees, f"{family}::{row['id']} failed re-derivation: {res.reason}"
 
 def test_new_policy_judgment_and_support_v2_registered():
-    for fam in ("insurance_claim_triage", "kestrel_refund_adjudication", "vespera_access_approval", "vespera_support_v2"):
+    for fam in ("insurance_claim_triage", "kestrel_refund_adjudication", "vespera_access_approval", "vespera_support_v2", "vespera_support_v3"):
         assert fam in CHECKER_REGISTRY
         assert fam in SPEC_PINS
 
