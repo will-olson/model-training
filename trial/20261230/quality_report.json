@@ -529,8 +529,11 @@
       "family": "support_escalation",
       "recipe": "support-escalation",
       "kind": "text",
-      "passed": true,
-      "reasons": [],
+      "passed": false,
+      "reasons": [
+        "phrasebank_p1(feldy_fuzzy_nn_challenge=0.8850)",
+        "manifest_hold(HOLD)"
+      ],
       "train_rows": 2000,
       "eval_rows": 250,
       "challenge_rows": 400,

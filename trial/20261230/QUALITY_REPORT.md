@@ -15,7 +15,7 @@
 | `kestrel_refund_adjudication` | text | 1600/200/300 | 0 | OK | OK | 0.0% | 34.3% | 0.0% | 43.3% | 100.0%/100.0%/100.0% | 60 | n/a | **FAIL** (prompt_spec_parser_ge_70pct(1.0000)) |
 | `vespera_access_approval` | text | 1600/200/300 | 0 | OK | OK | 0.0% | 25.7% | 0.0% | 54.7% | 100.0%/100.0%/100.0% | 60 | n/a | **FAIL** (prompt_spec_parser_ge_70pct(1.0000)) |
 | `insurance_claim_triage` | text | 1600/200/300 | 0 | OK | OK | 0.0% | 29.7% | 0.0% | 45.3% | 100.0%/100.0%/100.0% | 60 | n/a | **FAIL** (prompt_spec_parser_ge_70pct(1.0000)) |
-| `support_escalation` | text | 2000/250/400 | 0 | OK | OK | 0.0% | 46.5% | 0.0% | 15.5% | 100.0%/100.0% | 60 | spec_keyword: 15.0% <70% | **PASS** |
+| `support_escalation` | text | 2000/250/400 | 0 | OK | OK | 0.0% | 46.5% | 0.0% | 15.5% | 100.0%/100.0% | 60 | spec_keyword: 15.0% <70% | **FAIL** (phrasebank_p1(feldy_fuzzy_nn_challenge=0.8850), manifest_hold(HOLD)) |
 | `reconciliation_messy` | text | 5000/400/500 | 0 | OK | OK | 0.0% | 0.0% | 0.0% | 0.0% | 100.0%/100.0% | 60 | n/a | **PASS** |
 | `tool_router` | text | 5000/400/500 | 0 | OK | OK | 0.0% | 54.4% | 0.0% | 32.8% | 100.0%/100.0% | 60 | n/a | **PASS** |
 | `lecture_advisor` | text | 5000/400/500 | 0 | OK | OK | 0.0% | 0.0% | 0.0% | 0.0% | 100.0%/100.0% | 60 | n/a | **PASS** |

@@ -189,3 +189,11 @@
 - Waiting on William's choice of paraphrase pass, relaxed bar, real benchmarks, or all three.
 
 - Docs commit: `1c98b88`.
+
+## 2026-12-30 — support_escalation hold (READY = 0)
+
+- The current `out/text/support_escalation` training and challenge data are byte-identical to the data on which Feldy reproduced PHRASEBANK-P1. The auditor's training-only fuzzy lookup plus spec scores 354/400 (88.50%) on challenge and 56/60 (93.33%) on anchors.
+- The strict gold gate now fails `support_escalation`, and its manifest is on HOLD, so `generators.jobs_plan`, `train jobs plan`, and the `train jobs run` preview refuse it.
+- Added `tests/generators/test_support_escalation_hold.py`. Offline run with the existing hold and gate tests: 16 passed.
+- Dataset files and pinned P1 files are unchanged. No paid jobs. No merge.
+- READY = 0. Still waiting on William's choice of paraphrase pass, relaxed bar, real benchmarks, or all three.

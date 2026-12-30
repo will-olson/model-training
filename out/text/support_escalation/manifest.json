@@ -150,5 +150,8 @@
   "spec_version": "3.0",
   "synthetic": true,
   "task": "support_escalation",
-  "data_snapshot_commit": "87aba4baa86f10db6dfd968c83ebef699cd76535"
+  "data_snapshot_commit": "87aba4baa86f10db6dfd968c83ebef699cd76535",
+  "eligibility": "HOLD",
+  "hold": "HOLD",
+  "hold_reason": "PHRASEBANK-P1: support_escalation train-only fuzzy lookup + spec (Feldy reproduction of NZChiefy's audit) scores 88.50% challenge / 93.33% anchors"
 }

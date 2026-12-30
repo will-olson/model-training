@@ -203,6 +203,9 @@ def evaluate_family(family: str, spec_lint_res: dict[str, Any], bar: str = "stri
         # NZChiefy PHRASEBANK-P1: train-only fuzzy-NN + spec is 90.25% challenge / 91.67% anchors.
         # Recorded auditor finding, not a local advisory score.
         reasons.append("phrasebank_p1(nzchiefy_fuzzy_nn_challenge=0.9025)")
+    if bar == "strict" and family == "support_escalation":
+        # PHRASEBANK-P1: Feldy's lookup, reused from NZChiefy's audit, scores 88.50% on challenge.
+        reasons.append("phrasebank_p1(feldy_fuzzy_nn_challenge=0.8850)")
     hold_reason = _family_hold_reason(fdir)
     if hold_reason:
         reasons.append(f"manifest_hold({hold_reason})")
