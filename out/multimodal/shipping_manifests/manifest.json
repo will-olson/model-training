@@ -28,8 +28,8 @@
     },
     "gold_anchor_60": {
       "path": "gold_anchor_60.jsonl",
-      "sha256": "7b4719d860e6eba1c6f7ef62a92d48bfc4ef000df4ee3d104dcfbb25f5137a52",
-      "bytes": 245623
+      "sha256": "d24902d8be27a4c68699135eafeabc7371560fb0a92b3a9e857c58716c43d7a9",
+      "bytes": 245863
     },
     "provenance": {
       "path": "provenance.jsonl",

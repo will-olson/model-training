@@ -54,7 +54,18 @@ def _canonical(value: Any) -> Any:
 
 
 def _equal(pred: Any, target: Any) -> bool:
-    return _canonical(pred) == _canonical(target)
+    return _strict_equal(_canonical(pred), _canonical(target))
+
+
+def _strict_equal(left: Any, right: Any) -> bool:
+    """JSON equality: booleans are not equal to numbers."""
+    if isinstance(left, bool) or isinstance(right, bool):
+        return isinstance(left, bool) and isinstance(right, bool) and left is right
+    if isinstance(left, dict) and isinstance(right, dict):
+        return left.keys() == right.keys() and all(_strict_equal(left[k], right[k]) for k in left)
+    if isinstance(left, list) and isinstance(right, list):
+        return len(left) == len(right) and all(_strict_equal(a, b) for a, b in zip(left, right))
+    return left == right
 
 
 def oracle_predictions(rows: list[dict[str, Any]]) -> dict[str, str]:

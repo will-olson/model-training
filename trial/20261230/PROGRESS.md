@@ -57,3 +57,13 @@
 - Auditor spec-parser blockers 002/003/004 and NEW-B remain open at 100%.
 
 - 05:45 PT: tool_router regenerated from generator with typo noise off; manifest matches disk; determinism r1==r2. Inventory PDF/PNG and workflow counts refreshed. Gold gate still 20/20.
+
+
+## 2026-12-30 06:26 PT — N2, N3 | KR1.1, KR1.3, KR4.1
+
+- QUEUE-001: added generators.base_eval for challenge-only JSON scoring. Q1-Q5 dry-runs exit 0. Q3 model id matches nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1. Boolean true is not equal to 1.
+- gold_gate default bar is strict: NZChiefy strong baseline >=70% fails. --bar relaxed is report-only.
+- Challenge surfaces lowered strong baselines: kestrel 0%, doc 0%, tools 66.7%, four new doc types 0%.
+- Support train keyword baseline 53.9%.
+- wave3 --out flag added. workflows sample hash already matched. Anchors checked for content. sql fixtures accepted when stored as JSON strings.
+- Strict gate 20/20 PASS. Queue Q1-Q5 READY, Q6 HOLD. Determinism matched across two regenerations.

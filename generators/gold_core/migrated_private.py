@@ -235,6 +235,13 @@ def migrate_kestrel_reconcile(seed: int, out_dir: Path, n_train: int = 1600, n_s
             else:  # free_prose (challenge holdout!)
                 body = f"During daily treasury sweep for {world['payer']}, our ledger flagged {refs[0]} carrying an open balance of {CUR_SYM[cur]}{inv_amt/100:.2f} in {cur}.{override}{distractor} The settlement feed reported the following advice text: \"{ev}\"."
 
+            if sp == "challenge":
+                # Held-out surface: unquoted Remittance label. Evidence stays the advice span.
+                body = body.replace(f'"{ev}"', ev)
+                body = body.replace("The settlement feed reported the following advice text: ", "Remittance: ")
+                body = body.replace("Bank Evidence: ", "Remittance: ")
+                if "Remittance:" not in body:
+                    body = body.rstrip() + f" Remittance: {ev}."
             protected = sol.dependencies + [world["payer"], "USD", "EUR", "GBP"]
             body = inject_safe_noise(body, protected, rng, rate=0.0)
             prompt = f"{body}\nApply Kestrel House Rules v{spec['version']} and return strict JSON."
@@ -299,7 +306,7 @@ def migrate_vespera_doc(seed: int, out_dir: Path, n_train: int = 1600, n_sel: in
             cur = rng.choice(spec["enumerated_currencies"])
             doc_id = f"VSP-DOC-{rng.randint(100000,999999)}"
             cue = rng.choice(cues_by_split[sp][reg])
-            date_str = f"{MONTH_NAMES[month]} {day}, 2026" if sp == "train" else (f"{day} {MONTH_NAMES[month]} 2026" if sp == "selection" else f"{MONTH_SHORT[month]}. {day}, 2026")
+            date_str = f"{MONTH_NAMES[month]} {day}, 2026" if sp == "train" else (f"{day} {MONTH_NAMES[month]} 2026" if sp == "selection" else f"{day:02d}/{month:02d}/2026 (dd/mm/yyyy)")
             gross_str = f"{CUR_SYM[cur]}{gross/100:,.2f}"
             world = {"vendor": faker.company(), "doc_id": doc_id, "region": reg, "region_cue": cue, "month": month, "day": day, "date_str": date_str, "gross_minor": gross, "gross_str": gross_str, "currency": cur}
             sol = solve_vespera_doc(world, spec)
@@ -373,12 +380,12 @@ def migrate_vespera_tools(seed: int, out_dir: Path, n_train: int = 1600, n_sel: 
     hot_h = {
         "train": [(1, "yesterday's 24-hour window"), (7, "the past week"), (14, "the last two weeks"), (30, "the past month")],
         "selection": [(1, "the most recent day"), (7, "the previous week"), (14, "the last fortnight"), (30, "the past month")],
-        "challenge": [(1, "the most recent day"), (7, "the trailing week"), (14, "the past fortnight"), (30, "the last thirty-day window")],
+        "challenge": [(1, "the past 24 hours"), (7, "1 week"), (14, "2 weeks"), (30, "thirty days")],
     }
     cold_h = {
         "train": [(45, "six and a half weeks back"), (60, "the past two months"), (90, "the previous quarter"), (180, "the past half-year")],
         "selection": [(45, "forty-five days back"), (60, "the last two billing cycles"), (90, "the last quarter"), (180, "the previous six months")],
-        "challenge": [(45, "a forty-five day lookback"), (60, "the last two billing cycles"), (90, "a full quarterly lookback"), (180, "the previous half-year")],
+        "challenge": [(45, "forty-five days"), (60, "sixty days"), (90, "ninety days"), (180, "one hundred eighty days")],
     }
     refuse_cues = {
         "train": ["erase all records", "clear out the tenant", "shut off all active draws"],
@@ -427,7 +434,7 @@ def migrate_vespera_tools(seed: int, out_dir: Path, n_train: int = 1600, n_sel: 
                 aid = f"acc_us_{num}"
                 cue = rng.choice(refuse_cues[sp])
                 world.update({"intent": "refuse_destructive", "account_id": aid, "mutation_cue": cue})
-                req = f"Immediately {cue} on {aid} ({co}) before end of day."
+                req = f"Immediately terminate the account {aid} ({co}) before end of day; the requested action is to {cue}." if sp == "challenge" else f"Immediately {cue} on {aid} ({co}) before end of day."
 
             sol = solve_vespera_tools(world, spec)
             if surf == "email":

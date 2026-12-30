@@ -53,3 +53,9 @@ def test_missing_predictions_fail(tmp_path: Path, capsys) -> None:
     out = json.loads(capsys.readouterr().out)
     assert out["missing_predictions"] == 1
     assert out["passed"] == 1
+
+
+def test_true_is_not_one() -> None:
+    rows = [{"id": "a", "target": '{"needs_human": true}'}]
+    result = score_rows(rows, {"a": '{"needs_human": 1}'})
+    assert result["score"] == 0.0

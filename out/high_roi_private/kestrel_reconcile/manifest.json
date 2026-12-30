@@ -14,14 +14,14 @@
   },
   "files": {
     "challenge": {
-      "bytes": 178583,
+      "bytes": 170798,
       "path": "challenge.jsonl",
-      "sha256": "a95ed644b3c51f8f5b94718fed0c9803ee3d2c13edb870401716237d847a44fd"
+      "sha256": "f0e327da57ba4675aaa1718722d0945ec63d7fc8e51d1a16176f509edfc39042"
     },
     "gold_anchor_60": {
-      "bytes": 57784,
+      "bytes": 56074,
       "path": "gold_anchor_60.jsonl",
-      "sha256": "e48e49b42121ed8c975de10006e325ac1ef48fb696cb81aeaf2fe3ed57e3b094"
+      "sha256": "b8c3f35adbf70fe7c3be7ba4516c649069cae5b6f72f62fb4f1f78e697c362db"
     },
     "pilot_matched": {
       "bytes": 755590,
@@ -44,9 +44,9 @@
       "sha256": "80dc6c6e97b46db99afd3545551f6d047dbb23f9563259467c229f9b8f4376d0"
     },
     "sample_20": {
-      "bytes": 11650,
+      "bytes": 11215,
       "path": "sample_20.jsonl",
-      "sha256": "c7ad6f4b1ba96d8102a16f3a193df45c1a6bd8e70ceda444b1f08b37a7d029ca"
+      "sha256": "14e053dfa504188ab0c0a172c5d9daa74490269c338ab7be234b48ccd3830639"
     },
     "train_eval": {
       "bytes": 998671,
@@ -54,12 +54,12 @@
       "sha256": "568f1213441c544894ee7824360a6e54f01e951dfa6fe425beef57309d941b15"
     }
   },
-  "generator_git_sha": "3ce58674801c9efd31e41a9bad5ff63a2c0ab320",
+  "generator_git_sha": "07caf565103c1d5e087868a58b2acdfff7ce0e6b",
   "generator_version": "gold-core-3.0.0",
   "gold_anchor_stats": {
     "anchor_count": 60,
     "anchor_file": "gold_anchor_60.jsonl",
-    "anchor_sha256": "e48e49b42121ed8c975de10006e325ac1ef48fb696cb81aeaf2fe3ed57e3b094",
+    "anchor_sha256": "b8c3f35adbf70fe7c3be7ba4516c649069cae5b6f72f62fb4f1f78e697c362db",
     "anchor_stats": {
       "count": 60,
       "difficulty_counts": {
@@ -67,9 +67,9 @@
         "hard": 6,
         "medium": 26
       },
-      "len_mean": 299.1,
-      "len_p50": 289,
-      "len_p90": 386,
+      "len_mean": 271.8,
+      "len_p50": 265,
+      "len_p90": 368,
       "rule_counts": {
         "eur_sepa_tol_rule": 9,
         "gbp_zero_tol_rule": 9,
@@ -87,9 +87,9 @@
         "hard": 100,
         "medium": 100
       },
-      "len_mean": 331.4,
-      "len_p50": 320,
-      "len_p90": 468,
+      "len_mean": 306.5,
+      "len_p50": 287,
+      "len_p90": 423,
       "rule_counts": {
         "eur_sepa_tol_rule": 43,
         "gbp_zero_tol_rule": 43,

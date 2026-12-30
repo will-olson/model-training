@@ -18,8 +18,8 @@
     },
     "challenge": {
       "path": "challenge.jsonl",
-      "sha256": "adc880fc0aa13cb98a0632c4c225fa85a0ae9ad6e054bc96cc86b33a6399d507",
-      "bytes": 82177
+      "sha256": "2faa4f0152013d1d24ea7c7678958e661c7947b487156a4c8b76fdad68cf5193",
+      "bytes": 82297
     },
     "sample_20": {
       "path": "sample_20.jsonl",
@@ -28,8 +28,8 @@
     },
     "gold_anchor_60": {
       "path": "gold_anchor_60.jsonl",
-      "sha256": "e665412d6b3c134a3f5c1f14873e02dcc4a9c91dbddcbbf3ea2ccc1bedffce09",
-      "bytes": 89677
+      "sha256": "1007052ec43593dbeca815488c37bdf3ac84e3949c246cc46edeb001f8e8732e",
+      "bytes": 90037
     },
     "provenance": {
       "path": "provenance.jsonl",

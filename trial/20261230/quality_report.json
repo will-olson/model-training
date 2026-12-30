@@ -1,5 +1,5 @@
 {
-  "generated_at_pt": "2026-12-30 06:14 PT",
+  "generated_at_pt": "2026-12-30 06:24 PT",
   "spec_lint": {
     "all_ok": true,
     "specs": {
@@ -30,10 +30,8 @@
       "family": "kestrel_reconcile",
       "recipe": "reconciliation-messy",
       "kind": "text",
-      "passed": false,
-      "reasons": [
-        "auditor_strong_baseline_ge_70pct(1.0)"
-      ],
+      "passed": true,
+      "reasons": [],
       "train_rows": 1600,
       "eval_rows": 200,
       "challenge_rows": 300,
@@ -73,10 +71,10 @@
       "auditor_strong_challenge": {
         "family": "kestrel_reconcile",
         "baseline": "spec_solver",
-        "accuracy": 1.0,
-        "correct": 300,
+        "accuracy": 0.0,
+        "correct": 0,
         "n": 300,
-        "fails_70_bar": true,
+        "fails_70_bar": false,
         "available": true,
         "registry_family": "kestrel_reconcile"
       }
@@ -85,10 +83,8 @@
       "family": "vespera_doc_to_json",
       "recipe": "doc-to-json",
       "kind": "text",
-      "passed": false,
-      "reasons": [
-        "auditor_strong_baseline_ge_70pct(1.0)"
-      ],
+      "passed": true,
+      "reasons": [],
       "train_rows": 1600,
       "eval_rows": 200,
       "challenge_rows": 300,
@@ -128,10 +124,10 @@
       "auditor_strong_challenge": {
         "family": "vespera_doc_to_json",
         "baseline": "spec_regex",
-        "accuracy": 1.0,
-        "correct": 300,
+        "accuracy": 0.0,
+        "correct": 0,
         "n": 300,
-        "fails_70_bar": true,
+        "fails_70_bar": false,
         "available": true,
         "registry_family": "vespera_doc_to_json"
       }
@@ -140,10 +136,8 @@
       "family": "vespera_tools",
       "recipe": "tool-router",
       "kind": "text",
-      "passed": false,
-      "reasons": [
-        "auditor_strong_baseline_ge_70pct(1.0)"
-      ],
+      "passed": true,
+      "reasons": [],
       "train_rows": 1600,
       "eval_rows": 200,
       "challenge_rows": 300,
@@ -183,10 +177,10 @@
       "auditor_strong_challenge": {
         "family": "vespera_tools",
         "baseline": "spec_phrase_table",
-        "accuracy": 1.0,
-        "correct": 300,
+        "accuracy": 0.666667,
+        "correct": 200,
         "n": 300,
-        "fails_70_bar": true,
+        "fails_70_bar": false,
         "available": true,
         "registry_family": "vespera_tools"
       }
@@ -206,12 +200,12 @@
       "shortcut_ok": true,
       "shortcuts": {
         "regex_template_baseline": 0.0,
-        "nn_ngram_3_retrieval": 0.24,
+        "nn_ngram_3_retrieval": 0.5675,
         "baselines_py_rule": 0.0,
         "majority_baseline": 0.155,
         "empty_baseline": 0.0
       },
-      "max_shortcut": 0.24,
+      "max_shortcut": 0.5675,
       "has_provenance": true,
       "has_gold_anchor": true,
       "gold_anchor_rows": 60,
@@ -259,12 +253,12 @@
       "shortcut_ok": true,
       "shortcuts": {
         "regex_template_baseline": 0.0,
-        "nn_ngram_3_retrieval": 0.1975,
+        "nn_ngram_3_retrieval": 0.465,
         "baselines_py_rule": 0.0,
         "majority_baseline": 0.155,
         "empty_baseline": 0.0
       },
-      "max_shortcut": 0.1975,
+      "max_shortcut": 0.465,
       "has_provenance": true,
       "has_gold_anchor": true,
       "gold_anchor_rows": 60,
@@ -781,10 +775,8 @@
       "family": "mm_purchase_orders",
       "recipe": "doc-to-json",
       "kind": "multimodal",
-      "passed": false,
-      "reasons": [
-        "auditor_strong_baseline_ge_70pct(1.0)"
-      ],
+      "passed": true,
+      "reasons": [],
       "train_rows": 480,
       "eval_rows": 60,
       "challenge_rows": 60,
@@ -826,10 +818,10 @@
       "auditor_strong_challenge": {
         "family": "purchase_orders",
         "baseline": "mm_regex_extraction",
-        "accuracy": 1.0,
-        "correct": 60,
+        "accuracy": 0.0,
+        "correct": 0,
         "n": 60,
-        "fails_70_bar": true,
+        "fails_70_bar": false,
         "available": true,
         "registry_family": "purchase_orders"
       }
@@ -838,10 +830,8 @@
       "family": "mm_payroll_stubs",
       "recipe": "doc-to-json",
       "kind": "multimodal",
-      "passed": false,
-      "reasons": [
-        "auditor_strong_baseline_ge_70pct(1.0)"
-      ],
+      "passed": true,
+      "reasons": [],
       "train_rows": 480,
       "eval_rows": 60,
       "challenge_rows": 60,
@@ -883,10 +873,10 @@
       "auditor_strong_challenge": {
         "family": "payroll_stubs",
         "baseline": "mm_regex_extraction",
-        "accuracy": 1.0,
-        "correct": 60,
+        "accuracy": 0.0,
+        "correct": 0,
         "n": 60,
-        "fails_70_bar": true,
+        "fails_70_bar": false,
         "available": true,
         "registry_family": "payroll_stubs"
       }
@@ -895,10 +885,8 @@
       "family": "mm_insurance_claims",
       "recipe": "doc-to-json",
       "kind": "multimodal",
-      "passed": false,
-      "reasons": [
-        "auditor_strong_baseline_ge_70pct(1.0)"
-      ],
+      "passed": true,
+      "reasons": [],
       "train_rows": 480,
       "eval_rows": 60,
       "challenge_rows": 60,
@@ -940,10 +928,10 @@
       "auditor_strong_challenge": {
         "family": "insurance_claims",
         "baseline": "mm_regex_extraction",
-        "accuracy": 1.0,
-        "correct": 60,
+        "accuracy": 0.0,
+        "correct": 0,
         "n": 60,
-        "fails_70_bar": true,
+        "fails_70_bar": false,
         "available": true,
         "registry_family": "insurance_claims"
       }
@@ -1010,10 +998,8 @@
       "family": "mm_medical_billing",
       "recipe": "doc-to-json",
       "kind": "multimodal",
-      "passed": false,
-      "reasons": [
-        "auditor_strong_baseline_ge_70pct(1.0)"
-      ],
+      "passed": true,
+      "reasons": [],
       "train_rows": 480,
       "eval_rows": 60,
       "challenge_rows": 60,
@@ -1055,10 +1041,10 @@
       "auditor_strong_challenge": {
         "family": "medical_billing",
         "baseline": "mm_regex_extraction",
-        "accuracy": 1.0,
-        "correct": 60,
+        "accuracy": 0.0,
+        "correct": 0,
         "n": 60,
-        "fails_70_bar": true,
+        "fails_70_bar": false,
         "available": true,
         "registry_family": "medical_billing"
       }

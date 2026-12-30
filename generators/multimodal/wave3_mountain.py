@@ -229,11 +229,27 @@ def _manifest_files(out_dir: Path) -> dict[str, Any]:
             files[name.replace(".jsonl", "")] = {"path": name, "sha256": sha256_file(fp), "bytes": fp.stat().st_size}
     return files
 
+
+def _challenge_surface(name: str, text: str) -> str:
+    """Held-out challenge wording. Values stay in the prompt; printed field labels change."""
+    repls = {
+        "purchase_orders": [("TOTAL DUE:", "Amount payable:"), ("Vendor:", "Supplier:")],
+        "payroll_stubs": [("NET PAY:", "Take-home:"), ("Gross Pay:", "Earnings before deductions:")],
+        "insurance_claims": [("Total Claimed:", "Sum requested:"), ("Net Payable:", "Amount to pay:")],
+        "medical_billing": [("Billed:", "Charged:"), ("Allowed:", "Approved:"), ("Insurer Owed:", "Plan pays:")],
+    }
+    for a, b in repls.get(name, []):
+        text = text.replace(a, b)
+    return text
+
 def _write_family_outputs(name: str, items: list[dict[str, Any]], out_dir: Path, seed: int, notes: str) -> dict[str, Any]:
     te_rows, ch_rows = [], []
     for i, it in enumerate(items):
         sp = _split_for(i, len(items))
-        row = sanitize_repo_row({"id": it["id"], "split": "eval" if sp == "challenge" else sp, "prompt": f"Extract the structured JSON record from this {name} document. Return valid JSON only.\n\n" + it["text"], "target": json.dumps(it["target"], separators=(",", ":"))})
+        text = it["text"]
+        if sp == "challenge":
+            text = _challenge_surface(name, text)
+        row = sanitize_repo_row({"id": it["id"], "split": "eval" if sp == "challenge" else sp, "prompt": f"Extract the structured JSON record from this {name} document. Return valid JSON only.\n\n" + text, "target": json.dumps(it["target"], separators=(",", ":"))})
         (ch_rows if sp == "challenge" else te_rows).append(row)
     f_te = write_jsonl(out_dir / "train_eval.jsonl", te_rows)
     f_ch = write_jsonl(out_dir / "challenge.jsonl", ch_rows)
@@ -261,8 +277,9 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=20261230)
     ap.add_argument("--per-family", type=int, default=600)
     ap.add_argument("--vlm-scans", type=int, default=600)
+    ap.add_argument("--out", type=Path, default=None, help="Output root for multimodal families. Default: <repo>/out/multimodal")
     args = ap.parse_args()
-    mm_root = ROOT / "out" / "multimodal"
+    mm_root = Path(args.out) if args.out else ROOT / "out" / "multimodal"
     specs = [("purchase_orders", _gen_po_one, "Multi-line synthetic purchase orders with integer-cent totals."), ("payroll_stubs", _gen_payroll_one, "Synthetic payroll earnings statements."), ("insurance_claims", _gen_claim_one, "2-page synthetic insurance claims with deductible/cap math."), ("shipping_manifests", _gen_manifest_one, "Multi-page bills of lading with container tables spanning 2 pages."), ("medical_billing", _gen_medbill_one, "100% synthetic fake EOB billing forms (no real PHI).")]
     summary, scan_pool = [], []
     with concurrent.futures.ProcessPoolExecutor(max_workers=8) as ex:

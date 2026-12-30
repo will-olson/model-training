@@ -23,6 +23,23 @@ from generators.gold_core.pipeline import (
 )
 
 
+
+TRAIN_HARD_SURFACES = {
+    "account_takeover": ["a person who is not on our staff is now operating the owner seat and changed the sign-in trust settings", "control of the owner login moved to an operator we cannot identify"],
+    "data_exposure": ["records meant to stay inside the tenant are opening for visitors who never authenticated", "files restricted to signed-in staff are readable by people outside the company"],
+    "fraud_charge": ["many tiny payment tries arrived together using buyer numbers that are not theirs", "a cluster of small authorization tries came from unrecognized buyers"],
+    "fed_escalation": ["the public-sector desk wants its oversight packet before the review closes", "an agency reviewer escalated a mandatory oversight item"],
+    "vip_api_error": ["the flagship tenant cannot finish its overnight sync and the feed stays stalled", "the strategic account cannot reach its live ledger feed since the open"],
+    "vip_billing": ["the strategic account contests a large annual adjustment on the renewal", "the premier customer's controller says the renewal statement differs from the signed deal"],
+    "refund_status": ["the money for the cancelled seats has still not come back to us", "the promised return of the repeated payment has not landed"],
+    "invoice_question": ["they want an explanation of why the regional percentage changed on the March statement", "their reviewer needs a corrected statement showing the registration number"],
+    "payment_method": ["they want future collections pulled from the bank instead of a manual transfer", "they want to change how the monthly amount is collected before the next renewal"],
+    "upgrade": ["they want the larger plan and room for fifty more colleagues", "the team is growing and wants the next tier with room for more people"],
+    "plan_quote": ["the buying committee needs a written multi-year commercial figure", "they need the commercial numbers for three hundred people across regions"],
+    "mfa_help": ["after a laptop move our engineer cannot finish the second sign-in step", "a staff member no longer has the device that confirms sign-in"],
+    "api_error_or_crash": ["the summary endpoint returns an unexpected server failure instead of the report", "the desktop tool shuts itself down while opening a multi-sheet workbook"],
+}
+
 def solve_vespera_support(world: dict[str, Any], spec: dict[str, Any]) -> SolveResult:
     """Reference solver reading ONLY support_policy_v2.yaml (13 rules)."""
     rules_by_event = {r["event"]: r for r in spec["rules"]}
@@ -109,6 +126,8 @@ def migrate_support_family(family: str, out_dir: Path, seed: int, n_train: int =
             diff = diffs[i % len(diffs)]
             surf = rng.choice(surfaces_by_split[sp])
             symptom = rng.choice(SYMPTOMS_BY_SPLIT[sp][ev])
+            if sp == "train" and i % 2 == 1:
+                symptom = TRAIN_HARD_SURFACES[ev][i % len(TRAIN_HARD_SURFACES[ev])]
             prefix = "FED-" if ev == "fed_escalation" else ("VIP-" if ev in ("vip_api_error", "vip_billing") else "STD-")
             acct_tag = f"{prefix}{rng.randint(10000,99999)}"
             co = faker.company()

@@ -58,6 +58,56 @@ def _run_schema_validate(recipe: str, dataset_path: Path) -> dict[str, Any]:
         return {"valid": False, "errors": [res.stderr[:300] or res.stdout[:300]]}
 
 
+
+def _anchor_content_ok(fdir: Path, anchor_path: Path) -> tuple[bool, str]:
+    if not anchor_path.exists():
+        return False, "missing"
+    anchors = _read_jsonl(anchor_path)
+    if len(anchors) < 50:
+        return False, f"gold_anchor_lt_50({len(anchors)})"
+    sources: dict[str, dict[str, Any]] = {}
+    train_ids: set[str] = set()
+    held_ids: set[str] = set()
+    for name in ("train_eval.jsonl", "challenge.jsonl"):
+        path = fdir / name
+        if not path.exists():
+            continue
+        for row in _read_jsonl(path):
+            sources[str(row.get("id"))] = row
+            if name == "challenge.jsonl" or row.get("split") != "train":
+                held_ids.add(str(row.get("id")))
+            else:
+                train_ids.add(str(row.get("id")))
+    mismatched = 0
+    train_copies = 0
+    missing_fixtures = 0
+    for row in anchors:
+        rid = str(row.get("id"))
+        src = sources.get(rid)
+        if src is None or src.get("prompt") != row.get("prompt") or src.get("target") != row.get("target"):
+            mismatched += 1
+            continue
+        if rid in train_ids and rid not in held_ids:
+            train_copies += 1
+        if "sql" in str(fdir):
+            ctx = row.get("context")
+            if isinstance(ctx, str):
+                try:
+                    ctx = json.loads(ctx)
+                except Exception:
+                    ctx = None
+            if not isinstance(ctx, dict) or "fixtures" not in ctx:
+                missing_fixtures += 1
+    if mismatched:
+        return False, f"anchor_content_mismatch({mismatched})"
+    if missing_fixtures:
+        return False, f"anchor_missing_context_fixtures({missing_fixtures})"
+    held_available = len(held_ids)
+    if train_copies and held_available >= 50:
+        return False, f"anchor_copied_from_train({train_copies})"
+    return True, "ok"
+
+
 def evaluate_family(family: str, spec_lint_res: dict[str, Any], bar: str = "strict") -> dict[str, Any]:
     meta = FAMILY_REGISTRY[family]
     fdir = ROOT / meta["dir"]
@@ -110,8 +160,9 @@ def evaluate_family(family: str, spec_lint_res: dict[str, Any], bar: str = "stri
         reasons.append(f"shortcut_ge_70pct(max={sc['max_score']})")
     if not indep_ok:
         reasons.append(f"independent_agreement_lt_98pct({indep_note})")
-    if anchor_n < 50:
-        reasons.append(f"gold_anchor_lt_50({anchor_n})")
+    anchor_ok, anchor_reason = _anchor_content_ok(fdir, anchor_path)
+    if not anchor_ok:
+        reasons.append(anchor_reason)
     strong_fail = False
     if strong_ch.get("available"):
         if strong_ch.get("baseline") == "shipping_truncation_grounding_check":
