@@ -120,3 +120,5 @@
 - Brief updated with component-recompute numbers and the Pillow note for PR #6.
 
 - NZChiefy `alias_baselines_6a55490.py` resolves the tools account directory and scores vespera_tools 300/300 on challenge and anchors. The local 66.7% conflict-pattern score does not lift the hold.
+
+- NZChiefy re-audit of `6a55490`: test gaps FIXED, spec precedence FIXED with a minor kestrel version caveat. Targets unchanged. All seven remain HOLD. Fresh baselines 100% on challenge and anchors.

@@ -1,8 +1,8 @@
 # Morning Brief — William's review packet
 
-**Updated:** 2026-12-30 07:26 PT  
+**Updated:** 2026-12-30 07:27 PT  
 **Branch / PR:** `bots/data-run-20261230` — PR #1 https://github.com/will-olson/model-training/pull/1  
-**Head:** `6a55490`  
+**Head:** `00f7420`  
 **Paid jobs submitted:** 0. No merges. No force pushes.
 
 ## One-screen summary
@@ -11,7 +11,7 @@
 
 **Full run: DO NOT SHIP.** Q2–Q5 and the seven families below remain HOLD. No hold was lifted. Only NZChiefy's re-audit can lift a hold.
 
-NZChiefy's re-audit of `bd3a9eb` says a shortcut that recomputes from stated components counts against the strict 70% bar, and that targets must change so that computation cannot recover them. The four document targets are still those component totals, so they stay held even though the older conflict-pattern drop scores 0%.
+NZChiefy's re-audit of `6a55490` confirms the test gaps and spec declarations are fixed, and that no targets changed. The earlier re-audit of `bd3a9eb` says a shortcut that recomputes from stated components counts against the strict 70% bar, and that targets must change so that computation cannot recover them. The four document targets are still those component totals, so they stay held even though the older conflict-pattern drop scores 0%.
 
 | Family | Hold | NZChiefy on bd3a9eb | Local conflict-pattern drop | Local component recompute | Why it stays held |
 |---|---|---:|---:|---:|---|
