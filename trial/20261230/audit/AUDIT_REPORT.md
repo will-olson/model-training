@@ -1,4 +1,64 @@
-## Re-audit de29f9f (`N5 | KR1.3`)
+## Re-audit 91f8b3e (`N5 | KR1.3`)
+
+**Target:** `91f8b3e8ac61c732a8689f022281e12173e7d64e` (code commit `46aadaab3e2f29c76b3565e8362c428e8469c40a`), audited in a clean export, offline and free.
+
+**Verdict: P1 WITHDRAWN (PHRASEBANK-P1). Full run: DO NOT SHIP. READY = 0.**
+
+**Commits:** `46aadaa` is the only code/metadata commit since `de29f9f`. `1c98b88` changes only `MORNING_BRIEF.md` and `PROGRESS.md`; `91f8b3e` changes only `PROGRESS.md`. Both are notes only.
+
+**Data unchanged.** All 150 exported jsonl files are byte-identical to `de29f9f`, and no rule spec changed. The only change under `out/` adds HOLD fields to the `vespera_support` manifest. Manifest file hashes match the data. Unchanged family checks were not rerun.
+
+### GATE-BYPASS — CLOSED at 91f8b3e
+
+- `generators/gold_gate.py` now sets `indep_ok = False` when there is no checker and adds the reason `no_independent_checker`, in both strict and relaxed modes (verified with a mocked missing checker on `lecture_advisor`).
+- `gold_gate --all --bar strict` in the base `.venv`: **7/24 PASS, 17/24 FAIL**, exit 1, spec lint ok. No family reports `no checker`, and no passing family lacks a checker.
+- The new strict rule uses the prompt-plus-spec checker's challenge agreement and fails at ≥70%. v3, insurance_claim_triage, vespera_access_approval and kestrel_refund_adjudication each FAIL with `prompt_spec_parser_ge_70pct(1.0000)`. These match my independent 100% challenge and anchor results at `de29f9f`.
+- vespera_support is **not** failed by the prompt-spec parser rule itself. It fails with two separate reasons: `phrasebank_p1(nzchiefy_fuzzy_nn_challenge=0.9025)`, a hardcoded record of my finding, and `manifest_hold(HOLD)`.
+- No wrong failures found. The seven previously passing families outside the new rule still pass. Their gate shortcut maxima are 0%–54.4%, and earlier audits found them eligible independently. With mocked scores on v3, 0.6999 does not add the parser-failure reason; 0.70 and 1.0 do.
+- Limitation: the parser rule reads only challenge, not anchors, and applies only to the four registered prompt families. Current anchors are also 100%, so this does not change today's results.
+- Tests: new `tests/generators/test_gold_gate_bypass.py` has 3 tests (pinned support failure, the four prompt-spec families, missing checker). In the base `.venv`, these plus the 8 hold tests: **11/11 passed**. There is no committed test for a parser score just below 70%, or for anchors.
+
+**PASS (7):** support_escalation, reconciliation_messy, tool_router, lecture_advisor, api_snippets, sql_challenge, mm_shipping_manifests.
+
+**FAIL (17):**
+- kestrel_reconcile: `auditor_strong_baseline_ge_70pct(1.0)`, `manifest_hold(HOLD)`
+- vespera_doc_to_json, vespera_tools, mm_purchase_orders, mm_payroll_stubs, mm_insurance_claims, mm_medical_billing: `manifest_hold(HOLD)`
+- vespera_support: `phrasebank_p1(nzchiefy_fuzzy_nn_challenge=0.9025)`, `manifest_hold(HOLD)`
+- vespera_support_v3, kestrel_refund_adjudication, vespera_access_approval, insurance_claim_triage: `prompt_spec_parser_ge_70pct(1.0000)`
+- mm_invoices, mm_bank_statements, mm_contracts_clauses, mm_quarterly_reports, mm_messy_tables: `missing`
+
+### Q1-HOLD-GAP — CLOSED at 91f8b3e
+
+- `out/high_roi_private/vespera_support/manifest.json` now has `eligibility: HOLD`, `hold: HOLD`, and a PHRASEBANK-P1 hold reason.
+- `generators.jobs_plan`: exit 2, `manifest HOLD for vespera_support`.
+- `train jobs plan`: exit 1, `HOLD: refusing to plan or run held dataset out/high_roi_private/vespera_support/quick_matched.jsonl`.
+- `train jobs run` preview without `--paid`: exit 1, same HOLD refusal.
+- `gold_gate`: FAIL, `phrasebank_p1(...)` and `manifest_hold(HOLD)`.
+- Hold tests: **8/8 passed offline** in the base `.venv`. All 7 eval-only families remain refused on the wrapper, plan and preview paths.
+- **Queue:** Q1–Q6 all HOLD. READY = 0.
+
+### support_v2 — remnants still present
+
+The v2 dataset is still deleted and is absent from the gate and queue. `generators/gold_core/support_v2.py` remains: line 15 imports `SYMPTOMS_BY_SPLIT, TRAIN_HARD_SURFACES` from `migrated_support`, and `migrate_support_v2` can recreate the dataset. `phrase_oracle.py` imports the same v1 banks and `support_v2.solve_composition`; `hidden_agreement.py` also imports `support_v2.solve_composition`. **SUPPORT-V2-COPIED and v2's PHRASEBANK items remain OPEN.**
+
+### Current blocker status at 91f8b3e
+
+| Item | Status |
+|---|---|
+| GATE-BYPASS | **CLOSED** |
+| Q1-HOLD-GAP | **CLOSED** |
+| NEWFAM 1 GATE-FAKER | **CLOSED** (since de29f9f) |
+| NEWFAM 2 KESTREL-REFUND-UNDECLARED | **CLOSED** (since de29f9f; prompts still print v1.0) |
+| NEWFAM 3 UNDECLARED-OUTPUT-FIELDS | **CLOSED** (since de29f9f) |
+| NEWFAM 5 HIDDEN-AGREEMENT-NOT-INDEPENDENT | **CLOSED for gating** (since de29f9f; prompt agreement still uses generator phrase banks) |
+| PHRASEBANK-P1 items 1–4 | **OPEN** for P1; v2 generator retains v1 bank imports; kestrel still has 2 core-clause leaks at 0.803 on challenge and on anchors. v3, insurance and access pass items 1–4. |
+| PHRASEBANK item 5, strict spec-parser bar | **OPEN**. vespera_support_v3, insurance_claim_triage and vespera_access_approval fail **only** on this bar. P1 and kestrel have additional failures. Structural decision pending with William. |
+| NEWFAM 4 SUPPORT-V2-COPIED | **OPEN** because the v2 generator and v1 bank imports remain |
+| REDESIGN-REQUIRED / 7 eval-only families (BLOCKER-002, BLOCKER-003, BLOCKER-004, NEW-B) | **OPEN**. All 7 remain held and refused. Hold enforcement itself is working, and the earlier HOLD-REGRESSION test gaps were fixed at 6a55490. |
+
+---
+
+## Historical: Re-audit de29f9f (`N5 | KR1.3`)
 
 **Target:** `de29f9fe256492799cfd046ff15f09feabf6ef79` (data/code commit `bd675cd0f007288da4cf88e3a0b30d70a3b5ce04`), audited in a clean export, offline and free. Generator label code was not used to derive labels.
 
