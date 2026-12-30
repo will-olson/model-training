@@ -33,6 +33,8 @@ Choose either path. Both default to `qwen-small-intent`. You need [Hugging Face 
 
 **Browser** — Run `uv run train ui`, open [Quick mode](http://127.0.0.1:8420/?mode=quick), connect your token and pick a model and task. Try the bundled data or upload your own JSONL or CSV. Review the quote, confirm the paid run and wait for the scores, private Hub links and downloadable evidence. Switch to **Full studio** for additional methods, logs and run history.
 
+**Full studio** — Choose a base model, then one of its training jobs. For example, [Nemotron Nano with invoice extraction](http://127.0.0.1:8420/?mode=studio&model=nemotron&job=nemotron-invoice) shows an invoice prompt and the expected JSON. Switching to Mistral keeps invoice extraction selected and loads the Mistral preset. Review the hardware, time limit, scoring rule and price before confirming. **Custom pairing** lets you explore a task without a curated preset for that model.
+
 **Terminal** — Pick one command. The hidden prompt keeps the token in this process. Use `--connect` to override an existing credential.
 
 ```bash
@@ -188,7 +190,7 @@ Every screen in the localhost UI calls the exact same `TrainingService` as the C
 |---|---|---|
 | Verify token & model access | Top-right **Connect HF Token** pill | `uv run train auth status --json` |
 | Save token | **Verify & Unlock** modal | `uv run train auth set` |
-| Browse models & presets | **Launch** catalog cards | `uv run train recipes list --trainable-only --json` |
+| Browse models & presets | **Launch** model and job lists | `uv run train recipes list --trainable-only --json` |
 | Validate custom dataset | **Data & Smoke** file validator | `uv run train data validate --recipe llama --dataset my.jsonl --json` |
 | Preview plan & live USD quote | **Launch** live quote panel | `uv run train jobs plan --preset nemotron-lora-crm --json` |
 | Launch paid GPU job | **Confirm & Submit Paid Job** | `uv run train jobs run --preset nemotron-lora-crm --paid --plan-id PLAN_ID --idempotency-key run-1 --json` |

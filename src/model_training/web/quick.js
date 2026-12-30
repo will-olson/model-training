@@ -76,16 +76,21 @@ export async function quick() {
     btn.onclick = action;
     parent.append(btn);
   }
-  function selectModel() {
+  function selectModel(initialJob) {
     model = models.find(m => m.id === $("q-model").value);
     $("q-card-link").href = "https://huggingface.co/" + model.repo;
     $("q-job").replaceChildren(...model.jobs.map(j => new Option(
       j.name + (model.external ? "" : " · ~" + money(j.estimate)), j.id)));
     if (model.id === "qwen-small" && model.jobs.some(j => j.id === "qwen-small-intent")) $("q-job").value = "qwen-small-intent";
+    const matched = model.jobs.find(j => j.id === initialJob) ||
+      model.jobs.find(j => j.recipe && j.recipe === job?.recipe);
+    if (matched) $("q-job").value = matched.id;
     return selectJob();
   }
   function selectJob() {
     job = model.jobs.find(j => j.id === $("q-job").value);
+    const studio = "?" + new URLSearchParams({mode: "studio", model: model.id, job: job.id});
+    $("mode-link").href = document.querySelector(".q-links a:last-child").href = studio;
     $("q-description").textContent = job.summary + " " + (model.gated ? "Requires accepting the model terms." : "");
     $("q-example").hidden = !job.example;
     $("q-pilot").hidden = true;
@@ -327,7 +332,7 @@ export async function quick() {
       if (serial === version) display(report);
     } catch { error.textContent = "Check predictions.json. Fill both groups for every held-out ID."; }
   };
-  $("q-model").onchange = selectModel;
+  $("q-model").onchange = () => selectModel();
   $("q-job").onchange = selectJob;
   $("q-upload").onchange = preview;
   $("q-reset").onclick = () => { $("q-upload").value = ""; preview(); };
@@ -338,7 +343,9 @@ export async function quick() {
     [auth, models] = await Promise.all([api.authStatus(true), api.guided()]);
     account();
     $("q-model").replaceChildren(...models.map(m => new Option(m.repo + (m.external ? " · External" : ""), m.id)));
-    if (models.some(m => m.id === "qwen-small")) $("q-model").value = "qwen-small";
+    const params = new URLSearchParams(location.search);
+    const initialModel = params.get("model") || "qwen-small";
+    if (models.some(m => m.id === initialModel)) $("q-model").value = initialModel;
     fields.disabled = $("q-connect").disabled = false;
     const id = localStorage.getItem("mt-quick-run");
     if (id) {
@@ -346,6 +353,6 @@ export async function quick() {
       job = model.jobs[0];
       if (auth.authenticated) watch(id);
       else { active = id; fields.hidden = true; status("Reconnect to resume tracking " + id); }
-    } else await selectModel();
+    } else await selectModel(params.get("job"));
   } catch (e) { error.textContent = e.message; }
 }

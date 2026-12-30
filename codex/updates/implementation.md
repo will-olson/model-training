@@ -45,3 +45,9 @@ Baseline 9113343, integrated over the 2797ff1 logo update. The README now leads 
 The provider rechecks prices and privacy after upload, records failed staging, and uses provider status after cancellation. Export checks ownership and both repositories, pins the model repository commit and records the report hash in the downloaded folder. `jobs evidence` and MCP `job_evidence` check the local adapter against the report and return private links with row flags. Older exports have no recorded adapter commit.
 
 Verification covered 40 tests, four worker integrations, 21 miniature preset checks, Chromium against a simulated Hub, and an offline demo. No paid jobs were submitted. See the [paid rollout checklist](../paid-rollout.md) for outstanding cloud checks and operational limits.
+
+## Full studio · model and job selection
+
+Baseline cd1d300. The launch page previously rendered every trainable recipe as a model. It now joins the model catalog to recipe presets, groups training variants by task and keeps course runs separate from adapter jobs. Unpaired tasks are available through Custom pairing. Example inputs come from the training split. Both modes preserve shared model and job selections across the toggle. Changing the model or task clears the uploaded data and invalidates paid confirmation.
+
+Verified with `bash codex/scripts/verify.sh` and `PYTHONPATH=. uv run --extra dev --with playwright python codex/scripts/quick_browser.py`. Chromium checked the 21 shared pairings, provider quote updates, CRM DPO, course controls, custom selection, mobile layouts and mode switching with a simulated Hub. No paid job ran.

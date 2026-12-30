@@ -7,7 +7,7 @@ const TABS = [
   { id: "data", label: "Data & Smoke" },
 ];
 
-const FLAVORS = ["l4x1", "a10g-small", "a10g-large", "a100-large", "h200", "h200x2", "t4-small", "t4-medium"];
+const FLAVORS = ["l4x1", "a10g-small", "a10g-large", "a100-large", "h200", "h200x2"];
 
 const state = {
   tab: "launch",
@@ -233,33 +233,65 @@ function currentRecipe() {
   return state.recipes.find((r) => r.key === state.selectedRecipe) || state.recipes[0];
 }
 
-function applyPreset(recipeKey, presetId = null) {
-  state.selectedRecipe = recipeKey;
-  const spec = currentRecipe();
-  state.form.model_id = spec.default_model || recipeKey;
-  const preset =
-    (presetId && spec.presets.find((p) => p.id === presetId)) ||
-    spec.presets[0] ||
-    null;
-  state.selectedPresetId = preset ? preset.id : null;
-  state.launchConfirm = false;
-  if (preset) {
-    state.form.model_id = preset.model_id || state.form.model_id;
-    state.form.method = preset.method;
-    state.form.backend = preset.backend;
-    state.form.flavor = preset.flavor;
-    state.form.epochs = preset.epochs;
-    state.form.minutes = preset.minutes;
-    state.form.budget_usd = preset.budget_usd;
-    state.form.through = preset.through ?? 2;
-  } else {
-    state.form.flavor = spec.default_flavor;
+// A recipe describes an outcome. Its presets bind that outcome to a model and training settings.
+function studioModels(models, recipes) {
+  const labs = {
+    Qwen: ["Alibaba Qwen", "qwen-color.svg"], nvidia: ["NVIDIA", "nvidia-color.svg"],
+    "meta-llama": ["Meta", "meta-color.svg"], LiquidAI: ["Liquid AI", "liquid.svg"],
+    mistralai: ["Mistral AI"],
+  };
+  return models.map(model => {
+    const [owner, checkpoint] = model.repo.split("/");
+    const [lab, logo] = labs[owner] || [owner];
+    const jobs = [];
+    for (const task of recipes.filter(r => r.mode === "trainable")) {
+      const variants = task.presets.filter(p => (p.model_id || task.default_model || task.key) === model.id);
+      for (const kind of ["adapter", "course"]) {
+        const presets = variants.filter(p => p.kind === kind);
+        if (!presets.length) continue;
+        const legacy = !task.default_model;
+        jobs.push({
+          task, presets, kind,
+          title: kind === "course" ? "Training Agents course" : legacy ? task.task : task.name,
+          description: kind === "course" ? "Run the Hugging Face course pipeline." : legacy ? task.goal : task.task,
+        });
+      }
+    }
+    const legacy = recipes.find(r => r.key === model.id && !r.default_model);
+    const name = (legacy?.name || checkpoint).replace(/-/g, " ");
+    return {...model, lab, logo: logo || legacy?.logo, name, jobs};
+  }).sort((a, b) => a.lab.localeCompare(b.lab) || a.name.localeCompare(b.name));
+}
+
+function selectJob(model, job, preset = job.presets[0]) {
+  if (state.selectedRecipe !== job.task.key || job.kind === "course" || state.form.model_id !== model.id) {
+    state.form.custom_filename = state.form.custom_content = null;
   }
+  state.selectedRecipe = job.task.key;
+  state.dataRecipe = job.task.key;
+  state.sampleIdx = 0;
+  state.validationResult = null;
+  state.selectedPresetId = preset?.id ?? null;
+  state.launchConfirm = false;
+  state.plan = state.planError = null;
+  const defaults = preset || model.jobs.find(j => j.kind === "adapter")?.presets[0];
+  Object.assign(state.form, {
+    model_id: model.id, method: defaults?.method || "lora", backend: defaults?.backend || "peft",
+    flavor: defaults?.flavor || job.task.default_flavor, epochs: defaults?.epochs || 2,
+    minutes: defaults?.minutes || 30, budget_usd: defaults?.budget_usd || 5, through: defaults?.through ?? 2,
+  });
+}
+
+function selectModel(model, initial = false) {
+  const job = model.jobs.find(j => initial ? j.presets.some(p => p.id === "qwen-small-intent")
+    : j.task.key === state.selectedRecipe && j.kind === "adapter") || model.jobs[0];
+  selectJob(model, job);
 }
 
 let planVersion = 0;
 async function refreshPlan() {
   const version = ++planVersion;
+  state.plan = state.planError = null;
   state.launchConfirm = false;
   const spec = currentRecipe();
   if (!spec || spec.mode !== "trainable") {
@@ -271,7 +303,7 @@ async function refreshPlan() {
   const payload = {
     recipe: spec.key,
     preset_id: state.selectedPresetId,
-        model_id: preset?.kind === "course" ? null : state.form.model_id,
+    model_id: preset?.kind === "course" ? null : state.form.model_id,
     method: state.form.method,
     backend: state.form.backend,
     flavor: state.form.flavor,
@@ -377,107 +409,117 @@ function renderNav() {
   });
 }
 
+const nameFor = r => r.default_model ? r.name : r.task;
+
+function renderReview(selectedModel) {
+  const {auth, plan, planError, selectedPresetId} = state;
+  const job = selectedModel.jobs.find(j => j.presets.some(p => p.id === selectedPresetId));
+  const title = job?.title || nameFor(currentRecipe());
+  const isCourse = job?.kind === "course";
+  const modelAccess = auth.model_access?.find(m => m.repo === selectedModel.repo);
+  const grades = {python:"Python syntax tree", crm:"CRM action", exact:"Exact match", json:"JSON match"};
+  return `
+        <h2><span>3</span> Review run</h2>
+        <strong>${esc(title)}</strong>
+        <small>${esc(selectedModel.repo)}</small>
+        ${selectedModel.gated && !modelAccess?.accessible ? `<p class="terms">Gated model · <a href="https://huggingface.co/${esc(selectedModel.repo)}" target="_blank" rel="noreferrer">Check access</a></p>` : ""}
+        ${planError ? `<p class="studio-error" role="alert">${esc(planError)}</p>` : plan ? `
+          <div class="studio-price">
+            <strong>${plan.quote.estimated_max_usd != null ? "$" + (Math.ceil(plan.quote.estimated_max_usd * 100) / 100).toFixed(2) : "Unavailable"}</strong>
+            <span>${plan.quote.live ? "Live estimate" : "Offline estimate"}</span>
+          </div>
+          <dl>
+            <dt>Hardware</dt><dd>${esc(plan.flavor)}</dd>
+            <dt>${isCourse ? "Controller timeout" : "Time limit"}</dt><dd>${plan.minutes} min</dd>
+            ${isCourse ? "" : `
+              <dt>Method</dt><dd>${esc(plan.method.toUpperCase())} · ${esc(plan.backend.toUpperCase())}</dd>
+              <dt>Dataset</dt><dd>${esc(state.form.custom_filename || "Bundled examples")}</dd>
+              <dt>Train / test</dt><dd>${plan.train_rows} / ${plan.eval_rows}</dd>
+              <dt>Scoring</dt><dd>${esc(grades[plan.metric] || plan.metric)}</dd>`}
+            <dt>Admission budget</dt><dd>$${Number(plan.budget_usd).toFixed(2)}</dd>
+          </dl>
+          <p>${isCourse ? esc(plan.quote.note) : "Compute at the full time limit. Actual runtime and billing may vary."}</p>
+          ${plan.course_steps.length ? `<details><summary>Step limits</summary>${plan.course_steps.map(step => `<p>${esc(step.name)} · ${esc(step.flavor)} · ${esc(step.timeout)} · $${esc(step.max_usd || "0")}</p>`).join("")}</details>` : ""}
+          ${plan.warnings.map(w => `<p class="terms">${esc(w)}</p>`).join("")}
+                    ${
+                      !auth.authenticated
+                        ? `<button class="primary-btn" style="width:100%" id="panel-unlock-btn">Connect Hugging Face</button>`
+                        : !plan.quote.live ? `<button disabled>Live pricing required</button>` : !plan.quote.within_budget
+                        ? `<button class="primary-btn" style="width:100%" disabled>Increase budget to $${Number(plan.quote.estimated_max_usd).toFixed(2)} or more</button>`
+                        : !state.launchConfirm
+                        ? `<button class="primary-btn" style="width:100%" id="arm-launch-btn">Review paid run</button>`
+                        : `<div style="padding:12px;border-radius:10px;border:1px solid var(--amber);background:var(--amber-dim)">
+                            <strong style="display:block;margin-bottom:4px">Confirm Paid Cloud Submission</strong>
+                            <p style="font-size:12px;margin-bottom:10px">${isCourse ? "Creates a private controller Space and submits sequential child jobs under" : "Creates private Hub dataset and model repos under"} <code>@${esc(auth.username)}</code> and submits a <code>${esc(plan.flavor)}</code> HF Job (${plan.minutes}m timeout).</p>
+                            <div class="row-actions">
+                              <button class="primary-btn" id="confirm-launch-btn" ${state.launching ? "disabled" : ""}>${state.launching ? "Submitting..." : "Confirm & Submit Paid Job"}</button>
+                              <button class="secondary-btn" id="cancel-launch-btn">Cancel</button>
+                            </div>
+                          </div>`
+                    }
+                  `
+                  : `<p>Checking plan…</p>`
+        }
+        ${plan ? `<details class="cli-details"><summary>CLI command</summary>
+            <pre id="cli-mirror-code">${esc(plan.quote.live && plan.quote.within_budget ? plan.paid_cli_command : plan.cli_command)}</pre>
+            <button class="ghost-btn" id="copy-cli-btn">Copy command</button>
+          </details>` : ""}
+  `;
+}
+
 function renderLaunchView() {
-  const trainable = state.recipes.filter((r) => r.mode === "trainable");
+  const models = state.models || [];
+  const selectedModel = models.find(m => m.id === state.form.model_id);
+  if (!selectedModel) return '<p role="alert">No training jobs available. Check the model catalog and reload.</p>';
   const spec = currentRecipe();
-  const preset = spec?.presets.find((p) => p.id === state.selectedPresetId);
+  const preset = spec.presets.find(p => p.id === state.selectedPresetId);
   const isCourse = preset?.kind === "course";
   const auth = state.auth || {};
-  const selectedModel = state.catalog?.models.find(m => m.id === state.form.model_id);
-  const modelAccess = (auth.model_access || []).find((m) => m.repo === selectedModel?.repo);
-  const plan = state.plan;
-
+  const active = selectedModel.jobs.find(j => j.presets.includes(preset));
+  const modified = preset && (isCourse ? state.form.through !== preset.through :
+    preset.method !== state.form.method || preset.backend !== state.form.backend);
+  const other = state.recipes.filter(r => r.mode === "trainable" &&
+    !selectedModel.jobs.some(j => j.task.key === r.key && j.kind === "adapter"));
   return `
-    <div class="section-head">
-      <div>
-        <div class="eyebrow">Pre-Built Open-Source Training Runs</div>
-        <h1>Choose a task and configure training</h1>
-      </div>
-      <div class="row-actions">
-        <button class="secondary-btn" id="quick-smoke-btn">Run Free CPU Smoke</button>
-      </div>
+    <div class="section-head studio-title">
+      <h1>Configure a training run</h1>
+      <span>${auth.authenticated ? "Private Hugging Face Jobs" : "Offline preview · Connect for live pricing"}</span>
     </div>
-
-    ${
-      !auth.authenticated
-        ? `<div class="banner">
-            <div>
-              <strong>Unlock cloud GPU training with your Hugging Face token</strong>
-              <span>Explore presets, inspect datasets, and preview CLI commands offline. Connect a fine-grained HF_TOKEN once to unlock live quotes and 1-click job launches.</span>
-            </div>
-            <button class="primary-btn" id="banner-unlock-btn">Connect HF Token →</button>
-          </div>`
-        : ""
-    }
-
-    <div class="model-grid">
-      ${trainable
-        .map((m) => {
-          const access = (auth.model_access || []).find((x) => x.key === m.key);
-          const badge = m.gated
-            ? access?.accessible
-              ? `<span class="badge ok">gated · ok</span>`
-              : `<span class="badge warn">gated</span>`
-            : `<span class="badge">${esc(m.default_flavor)}</span>`;
-          return `
-            <button class="model-card ${m.key === state.selectedRecipe ? "selected" : ""}" data-recipe="${esc(m.key)}">
-              <div class="model-card-top">
-                <img class="model-logo" src="/assets/${esc(m.logo)}" alt="${esc(m.name)}" />
-                ${badge}
-              </div>
-              <div>
-                <div class="model-card-title">${esc(m.name)}</div>
-                <div class="model-card-sub">${esc(m.domain)} · ${esc(m.task)}</div>
-              </div>
-            </button>
-          `;
-        })
-        .join("")}
-    </div>
-
-    ${
-      spec
-        ? `<div class="two-col">
-            <section class="panel">
-              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
-                <div>
-                  <div class="eyebrow">${esc(spec.domain)} · metric: ${esc(spec.metric)}</div>
-                  <h2>${esc(spec.name)}</h2>
-                </div>
-                <a class="mono" style="font-size:12px" href="https://huggingface.co/${esc(selectedModel?.repo || spec.repo)}" target="_blank" rel="noreferrer">${esc(selectedModel?.repo || spec.repo)} ↗</a>
-              </div>
-              <p>${esc(spec.note)}</p>
-
-              ${
-                modelAccess && !modelAccess.accessible && modelAccess.consent_url
-                  ? `<div class="banner" style="margin:12px 0;padding:12px 14px">
-                      <div>
-                        <strong>Gated model terms required</strong>
-                        <span>Accept access on Hugging Face before launching ${esc(spec.name)}.</span>
-                      </div>
-                      <a class="secondary-btn" href="${esc(modelAccess.consent_url)}" target="_blank" rel="noreferrer">Accept Terms ↗</a>
-                    </div>`
-                  : ""
-              }
-
-              <div class="eyebrow" style="margin-top:14px">Pre-Built Job Presets</div>
-              <div class="preset-list">
-                ${spec.presets
-                  .map(
-                    (p) => `
-                    <button class="preset-card ${p.id === state.selectedPresetId ? "selected" : ""}" data-preset="${esc(p.id)}">
-                      <strong>${esc(p.name)}</strong>
-                      <small>${esc(p.summary)}</small>
-                      <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
-                        <span class="badge">${esc(p.kind === "course" ? `units 0-${p.through}` : p.method)}</span>
-                        <span class="badge">${esc(p.flavor)}</span>
-                        <span class="badge">&le;$${p.budget_usd}</span>
-                      </div>
-                    </button>`
-                  )
-                  .join("")}
-              </div>
-
+    <div class="studio">
+      <section class="panel studio-models" aria-labelledby="model-step">
+        <h2 id="model-step"><span>1</span> Base model</h2>
+        <select id="f-model" aria-labelledby="model-step">
+          ${models.map(m => `<option value="${esc(m.id)}" ${m === selectedModel ? "selected" : ""}>${esc(m.lab)} · ${esc(m.name)}${m.gated ? " (gated)" : ""}</option>`).join("")}
+        </select>
+        <div class="model-list">
+          ${models.map(m => `
+            <button class="model-card" data-model="${esc(m.id)}" aria-pressed="${m === selectedModel}">
+              ${m.logo ? `<img class="model-logo" src="/assets/${esc(m.logo)}" alt="">` : `<span class="model-logo">${esc(m.lab[0])}</span>`}
+              <span><strong>${esc(m.name)}</strong><small>${esc(m.lab)} · ${m.jobs.length} jobs${m.gated ? " · Gated" : ""}</small></span>
+            </button>`).join("")}
+        </div>
+        <a class="studio-link" href="https://huggingface.co/${esc(selectedModel.repo)}" target="_blank" rel="noreferrer">View model card</a>
+      </section>
+      <section class="panel studio-jobs" aria-labelledby="job-step">
+        <h2 id="job-step"><span>2</span> Training job</h2>
+        <div class="job-list">
+          ${selectedModel.jobs.map(j => `
+            <button class="job-card" data-job="${esc(j.presets[0].id)}" aria-pressed="${active === j}">
+              <span><strong>${esc(j.title)}</strong><small>${esc(j.description)}</small></span>
+            </button>`).join("")}
+        </div>
+        ${!isCourse && !state.form.custom_filename ? `<div id="job-example" data-task="${esc(spec.key)}" hidden></div>` : ""}
+        ${other.length ? `<details class="other-jobs" ${active ? "" : "open"}><summary>Custom pairing</summary>
+          <p>These tasks have no preset for this model. Verify compatibility before paying.</p>
+          <select id="other-task" aria-label="Other training task"><option disabled ${active ? "selected" : ""}>Choose another task</option>
+            ${other.map(r => `<option value="${esc(r.key)}" ${r === spec ? "selected" : ""}>${esc(nameFor(r))}</option>`).join("")}
+          </select></details>` : ""}
+        ${active?.presets.length > 1 ? `<div class="field variant">
+          <label for="f-variant">Training preset</label>
+          <select id="f-variant">${modified ? '<option selected disabled>Custom settings</option>' : ""}${active.presets.map(p => `<option value="${esc(p.id)}" ${!modified && p === preset ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>
+          ${modified ? "" : `<small>${esc(preset.summary)}</small>`}</div>` : ""}
+        <details class="studio-settings" ${state.settingsOpen || isCourse ? "open" : ""}>
+          <summary>${isCourse ? "Course settings" : "Dataset and training settings"}</summary>
               ${
                 isCourse
                   ? `<div class="form-grid">
@@ -496,28 +538,22 @@ function renderLaunchView() {
                     </div>`
                   : `<div class="form-grid">
                       <div class="field">
-                        <label for="f-model">Base model</label>
-                        <select id="f-model">
-                          ${state.catalog.models.map(m => `<option value="${esc(m.id)}" ${state.form.model_id === m.id ? "selected" : ""}>${esc(m.repo)}</option>`).join("")}
-                        </select>
-                      </div>
-                      <div class="field">
                         <label for="f-method">Method</label>
                         <select id="f-method">
-                          ${state.catalog.backends[state.form.backend].filter(v => state.catalog.models.find(m => m.id === state.form.model_id)?.methods.includes(v))
+                          ${state.catalog.backends[state.form.backend].filter(v => selectedModel.methods.includes(v))
                             .map((v) => `<option value="${v}" ${state.form.method === v ? "selected" : ""}>${v.toUpperCase()}</option>`)
                             .join("")}
                         </select>
                       </div>
                       <div class="field">
-                        <label for="f-backend">Worker Backend</label>
+                        <label for="f-backend">Backend</label>
                         <select id="f-backend">
-                          <option value="peft" ${state.form.backend === "peft" ? "selected" : ""}>PEFT (Auditable)</option>
-                          <option value="trl" ${state.form.backend === "trl" ? "selected" : ""}>TRL (Batched SFT/DPO)</option>
+                          <option value="peft" ${state.form.backend === "peft" ? "selected" : ""}>PEFT</option>
+                          <option value="trl" ${state.form.backend === "trl" ? "selected" : ""}>TRL</option>
                         </select>
                       </div>
                       <div class="field">
-                        <label for="f-flavor">GPU Flavor</label>
+                        <label for="f-flavor">GPU</label>
                         <select id="f-flavor">
                           ${FLAVORS.map((f) => `<option value="${f}" ${state.form.flavor === f ? "selected" : ""}>${f}</option>`).join("")}
                         </select>
@@ -532,7 +568,7 @@ function renderLaunchView() {
                       </div>
                       <div class="field">
                         <label for="f-budget">Admission budget (USD)</label>
-                        <input id="f-budget" type="number" min="0.5" step="0.5" value="${esc(state.form.budget_usd)}" />
+                        <input id="f-budget" type="number" min="0.01" step="0.01" value="${esc(state.form.budget_usd)}" />
                       </div>
                     </div>
 
@@ -540,7 +576,7 @@ function renderLaunchView() {
                       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
                         <div>
                           <strong style="font-size:13px">Dataset: ${state.form.custom_filename ? esc(state.form.custom_filename) : `Bundled ${esc(spec.key)} starter kit`}</strong>
-                          <div style="font-size:12px;color:var(--muted)">Optional: drop or choose a custom UTF-8 JSONL or CSV (id, split, prompt, target)</div>
+                          <div style="font-size:12px;color:var(--muted)">Choose JSONL or CSV with id, split, prompt and target.${state.form.method === "dpo" ? " Include rejected for training rows." : ""}</div>
                         </div>
                         <div class="row-actions">
                           <input type="file" id="custom-ds-file" accept=".jsonl,.csv" style="width:auto;font-size:12px" />
@@ -549,67 +585,10 @@ function renderLaunchView() {
                       </div>
                     </div>`
               }
-            </section>
-
-            <aside class="panel">
-              <div class="eyebrow">Plan &amp; Cost Admission</div>
-              <h2>${isCourse ? "Multi-Step Course Controller" : "Single HF Job Summary"}</h2>
-
-              ${
-                state.planError
-                  ? `<div class="badge err" style="display:block;padding:10px;border-radius:8px;margin:10px 0">${esc(state.planError)}</div>`
-                  : plan
-                  ? `
-                    <div class="quote-box">
-                      <div>
-                        <div class="metric-val">${plan.quote.estimated_max_usd != null ? `$${Number(plan.quote.estimated_max_usd).toFixed(2)}` : "N/A"}</div>
-                        <div class="metric-lbl">${plan.quote.live ? "Live Max Cost" : "Est. Max Cost"}</div>
-                      </div>
-                      <div>
-                        <div class="metric-val">${plan.flavor}</div>
-                        <div class="metric-lbl">${plan.minutes}m Timeout</div>
-                      </div>
-                      <div>
-                        <div class="metric-val">${plan.train_rows}/${plan.eval_rows}</div>
-                        <div class="metric-lbl">Train / Eval</div>
-                      </div>
-                    </div>
-
-                    <p style="font-size:12px">${esc(plan.model_repo)} · ${esc(plan.quote.note)}</p>
-                    ${plan.course_steps.length ? `<details><summary>Proposed step limits</summary>${plan.course_steps.map(step => `<p>${esc(step.name)} · ${esc(step.flavor)} · ${esc(step.timeout)} · $${esc(step.max_usd || "0")}</p>`).join("")}</details>` : ""}
-                    ${(plan.warnings || []).map((w) => `<div class="badge warn" style="display:block;padding:8px 10px;border-radius:8px;margin-bottom:8px;white-space:normal">${esc(w)}</div>`).join("")}
-
-                    <div class="divider"></div>
-                    <div style="display:flex;justify-content:space-between;align-items:center">
-                      <span class="eyebrow" style="margin:0">Mirrored CLI Command</span>
-                      <button class="ghost-btn" id="copy-cli-btn" style="font-size:12px">Copy</button>
-                    </div>
-                    <pre id="cli-mirror-code">${esc(plan.paid_cli_command)}</pre>
-
-                    <div class="divider"></div>
-                    ${
-                      !auth.authenticated
-                        ? `<button class="primary-btn" style="width:100%" id="panel-unlock-btn">Connect HF Token to Launch →</button>`
-                        : !plan.quote.live ? `<button disabled>Live pricing required</button>` : !plan.quote.within_budget
-                        ? `<button class="primary-btn" style="width:100%" disabled>Raise Budget Above $${Number(plan.quote.estimated_max_usd).toFixed(2)} to Launch</button>`
-                        : !state.launchConfirm
-                        ? `<button class="primary-btn" style="width:100%" id="arm-launch-btn">Review &amp; Launch Paid HF Job →</button>`
-                        : `<div style="padding:12px;border-radius:10px;border:1px solid var(--amber);background:var(--amber-dim)">
-                            <strong style="display:block;margin-bottom:4px">Confirm Paid Cloud Submission</strong>
-                            <p style="font-size:12px;margin-bottom:10px">${isCourse ? "Creates a private controller Space and submits sequential child jobs under" : "Creates private Hub dataset and model repos under"} <code>@${esc(auth.username)}</code> and submits a <code>${esc(plan.flavor)}</code> HF Job (${plan.minutes}m timeout).</p>
-                            <div class="row-actions">
-                              <button class="primary-btn" id="confirm-launch-btn" ${state.launching ? "disabled" : ""}>${state.launching ? "Submitting..." : "Confirm & Submit Paid Job"}</button>
-                              <button class="secondary-btn" id="cancel-launch-btn">Cancel</button>
-                            </div>
-                          </div>`
-                    }
-                  `
-                  : `<p>Computing plan...</p>`
-              }
-            </aside>
-          </div>`
-        : ""
-    }
+        </details>
+      </section>
+      <aside class="panel studio-review" aria-live="polite">${renderReview(selectedModel)}</aside>
+    </div>
   `;
 }
 
@@ -861,9 +840,9 @@ function renderDataView() {
       <section class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
           <div class="field" style="min-width:180px">
-            <label for="data-recipe-sel">Starter Kit</label>
+            <label for="data-recipe-sel">Training or evaluation task</label>
             <select id="data-recipe-sel">
-              ${state.recipes.map((r) => `<option value="${esc(r.key)}" ${state.dataRecipe === r.key ? "selected" : ""}>${esc(r.name)} (${esc(r.key)})</option>`).join("")}
+              ${state.recipes.map((r) => `<option value="${esc(r.key)}" ${state.dataRecipe === r.key ? "selected" : ""}>${esc(nameFor(r))} (${esc(r.key)})</option>`).join("")}
             </select>
           </div>
           <div class="row-actions" style="margin-top:16px">
@@ -960,46 +939,84 @@ function render() {
   }
 }
 
+async function showJobExample(node) {
+  const key = node.dataset.task;
+  try {
+    const rows = state.samples[key] || (await api.getSamples(key, 5)).rows;
+    const sample = rows.find(row => row.split === "train");
+    if (!sample || !node.isConnected) return;
+    node.innerHTML = `<span>Example input</span><p>${esc(sample.prompt)}</p>
+      <span>Expected output</span><code>${esc(sample.target)}</code>`;
+    node.hidden = false;
+  } catch {
+    // Planning errors are reported in the review panel.
+  }
+}
+
 function bindLaunchEvents() {
-  $("#banner-unlock-btn")?.addEventListener("click", openAuthModal);
-  $("#panel-unlock-btn")?.addEventListener("click", openAuthModal);
-  $("#quick-smoke-btn")?.addEventListener("click", () => {
-    state.tab = "data";
-    ensureSamples(state.dataRecipe);
-  });
-
-  document.querySelectorAll(".model-card").forEach((btn) => {
-    btn.onclick = async () => {
-      applyPreset(btn.dataset.recipe);
-      await refreshPlan();
-      render();
+  const example = $("#job-example");
+  if (example) showJobExample(example);
+  const model = state.models?.find(m => m.id === state.form.model_id);
+  if (!model) return;
+  const params = new URLSearchParams({mode: "quick", model: model.id});
+  if (state.selectedPresetId) params.set("job", state.selectedPresetId);
+  $("#mode-link").href = "?" + params;
+  const update = async (focus) => {
+    const pending = refreshPlan();
+    const version = planVersion;
+    render();
+    if (focus) $(focus)?.focus({preventScroll:true});
+    await pending;
+    if (version !== planVersion) return;
+    if (state.tab !== "launch") return;
+    // Keep focus and edits in the controls while a live quote arrives.
+    const selected = state.models.find(m => m.id === state.form.model_id);
+    $(".studio-review").innerHTML = renderReview(selected);
+    bindReviewEvents();
+  };
+  $("#f-model").onchange = e => {
+    selectModel(state.models.find(m => m.id === e.target.value));
+    update("#f-model");
+  };
+  document.querySelectorAll("[data-model]").forEach(btn => {
+    btn.onclick = () => {
+      if (btn.getAttribute("aria-pressed") === "true") return;
+      selectModel(state.models.find(m => m.id === btn.dataset.model));
+      update(`[data-model="${CSS.escape(btn.dataset.model)}"]`);
     };
   });
-
-  document.querySelectorAll(".preset-card").forEach((btn) => {
-    btn.onclick = async () => {
-      applyPreset(state.selectedRecipe, btn.dataset.preset);
-      await refreshPlan();
-      render();
+  document.querySelectorAll("[data-job]").forEach(btn => {
+    btn.onclick = () => {
+      if (btn.getAttribute("aria-pressed") === "true") return;
+      selectJob(model, model.jobs.find(j => j.presets[0].id === btn.dataset.job));
+      update(`[data-job="${CSS.escape(btn.dataset.job)}"]`);
     };
   });
-
+  $("#other-task")?.addEventListener("change", e => {
+    const task = state.recipes.find(r => r.key === e.target.value);
+    selectJob(model, {task, presets:[], kind:"adapter"});
+    update("#other-task");
+  });
+  $("#f-variant")?.addEventListener("change", e => {
+    const job = model.jobs.find(j => j.presets.some(p => p.id === e.target.value));
+    selectJob(model, job, job.presets.find(p => p.id === e.target.value));
+    update("#f-variant");
+  });
+  $(".studio-settings").ontoggle = e => {
+    if (e.target.isConnected) state.settingsOpen = e.target.open;
+  };
   const bindField = (id, key, num = false) => {
     const el = $(id);
     if (!el) return;
     el.onchange = async () => {
       state.form[key] = num ? Number(el.value) : el.value;
-      if (key === "backend" || key === "model_id") {
-        const model = state.catalog.models.find(m => m.id === state.form.model_id);
+      if (key === "backend") {
         const supported = state.catalog.backends[state.form.backend].filter(v => model.methods.includes(v));
         if (!supported.includes(state.form.method)) state.form.method = supported[0];
       }
-      state.launchConfirm = false;
-      await refreshPlan();
-      render();
+      update(id);
     };
   };
-  bindField("#f-model", "model_id");
   bindField("#f-method", "method");
   bindField("#f-backend", "backend");
   bindField("#f-flavor", "flavor");
@@ -1011,19 +1028,32 @@ function bindLaunchEvents() {
   $("#custom-ds-file")?.addEventListener("change", async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    state.form.custom_content = await file.text();
-    state.form.custom_filename = file.name;
-    await refreshPlan();
-    render();
+    const version = ++planVersion;
+    state.launchConfirm = false;
+    state.plan = null;
+    $(".studio-review").textContent = "Reading dataset…";
+    try {
+      const content = await file.text();
+      if (version !== planVersion) return;
+      if (!content.trim()) throw Error("The dataset is empty.");
+      state.form.custom_content = content;
+      state.form.custom_filename = file.name;
+    } catch (err) {
+      if (version !== planVersion) return;
+      toast(err.message);
+    }
+    update();
   });
 
-  $("#clear-custom-ds")?.addEventListener("click", async () => {
-    state.form.custom_content = null;
-    state.form.custom_filename = null;
-    await refreshPlan();
-    render();
+  $("#clear-custom-ds")?.addEventListener("click", () => {
+    state.form.custom_content = state.form.custom_filename = null;
+    update();
   });
+  bindReviewEvents();
+}
 
+function bindReviewEvents() {
+  $("#panel-unlock-btn")?.addEventListener("click", openAuthModal);
   $("#copy-cli-btn")?.addEventListener("click", async () => {
     const text = $("#cli-mirror-code")?.textContent || "";
     try {
@@ -1264,8 +1294,14 @@ async function init() {
     state.auth = auth;
     state.recipes = recipes;
     state.runs = runs;
-    if (recipes.length) {
-      applyPreset(recipes[0].key);
+    state.models = studioModels(catalog.models, recipes).filter(m => m.jobs.length);
+    if (state.models.length) {
+      const params = new URLSearchParams(location.search);
+      const initial = state.models.find(m => m.id === params.get("model")) ||
+        state.models.find(m => m.id === "qwen-small") || state.models[0];
+      const job = initial.jobs.find(j => j.presets.some(p => p.id === params.get("job")));
+      if (job) selectJob(initial, job, job.presets.find(p => p.id === params.get("job")));
+      else selectModel(initial, true);
       await refreshPlan();
     }
   } catch (err) {

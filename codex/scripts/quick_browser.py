@@ -56,9 +56,63 @@ def check(url, hub):
         page.get_by_text("Review another seed").click()
         page.wait_for_function("""document.querySelector('#q-review').innerText.includes('Seed 43')""")
         page.click("#mode-link")
-        page.wait_for_selector("#f-model")
+        page.wait_for_selector(".studio-price")
+        assert page.locator(".model-card").count() == 7
+        assert page.locator('[data-job="qwen-small-intent"]').get_attribute("aria-pressed") == "true"
+        # Verify every Quick pairing is also reachable under the same model in Studio.
+        menu = page.request.get(url + "/api/v1/guided").json()
+        for model in menu:
+            if model["external"]:
+                continue
+            page.click(f'[data-model="{model["id"]}"]')
+            for job in model["jobs"]:
+                page.click(f'[data-job="{job["id"]}"]')
+                page.wait_for_selector(".studio-price")
+                assert job["id"] in page.text_content("#cli-mirror-code")
+                assert model["repo"] in page.inner_text(".studio-review")
+        page.click('[data-model="nemotron"]')
+        page.wait_for_selector(".studio-price")
+        assert page.locator(".job-card").count() == 4
+        assert page.locator("#f-variant option").count() == 3
+        page.select_option("#f-variant", "nemotron-dpo-crm")
+        page.wait_for_selector(".studio-price")
+        assert "DPO" in page.inner_text(".studio-review")
+        page.click("#arm-launch-btn")
+        page.wait_for_selector("#confirm-launch-btn")
+        page.click('[data-job="nemotron-invoice"]')
+        page.wait_for_selector(".studio-price")
+        assert not page.locator("#confirm-launch-btn").count()
+        assert "total_cents" in page.inner_text("#job-example code")
+        assert "nemotron-invoice" in page.text_content("#cli-mirror-code")
+        page.click('[data-model="mistral"]')
+        page.wait_for_selector(".studio-price")
+        assert "mistral-invoice" in page.text_content("#cli-mirror-code")
+        assert "mistralai/" in page.inner_text(".studio-review")
+        page.click(".other-jobs summary")
+        page.select_option("#other-task", "intent")
+        page.wait_for_selector(".studio-price")
+        custom = page.text_content("#cli-mirror-code")
+        assert "--recipe intent" in custom and "--model mistral" in custom and "--preset" not in custom
+        page.click('[data-model="qwen"]')
+        page.click('[data-job="qwen-course-u02"]')
+        page.wait_for_selector("#f-through")
+        assert not page.locator("#custom-ds-file").count()
+        page.click('[data-model="orchestrator"]')
+        page.click('[data-job="orchestrator-tools"]')
+        page.wait_for_selector(".studio-price")
+        assert "orchestrator-tools" in page.text_content("#cli-mirror-code")
+        for width in [320, 375, 768, 1061, 1280]:
+            page.set_viewport_size({"width": width, "height": 900})
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), width
+        page.set_viewport_size({"width": 375, "height": 840})
+        page.select_option("#f-model", "llama")
+        page.wait_for_selector(".studio-price")
+        assert "llama-tools" in page.text_content("#cli-mirror-code")
+        assert page.locator("#f-model").input_value() == "llama"
         page.click("#mode-link")
         page.wait_for_selector("#q-model")
+        page.wait_for_selector(".q-stats")
+        assert page.input_value("#q-job") == "llama-tools"
         assert len(hub.submitted_jobs) == 1 and not errors, errors
         browser.close()
 
