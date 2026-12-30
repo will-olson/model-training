@@ -4,6 +4,8 @@ Start with the [implementation log](updates/implementation.md), [verification re
 
 The [training job portfolio](artifacts/job-portfolio/README.md) records new task contracts, model forecasts, evaluation protocols and sanitized evidence separately from private runtime artifacts.
 
+Track the [Specialize CLI plan](specialize/README.md) and the [first live tool-routing field test](specialize/field-test.md), including private Hub delivery and the next local comparison.
+
 ## Reproduce verification
 
 From the repository root, with uv, Node and Bash available, run

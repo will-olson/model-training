@@ -27,6 +27,14 @@ This recomputes the scores and paired intervals from [recorded CPU runs](recipes
 
 The grader accepted only the requested action code within six generated tokens. Extra explanation failed. The original model scored zero under that prompt and decoding rule. Both adapters learned the on/off format, but one missed every volume-down request. **Do not deploy this pilot as a device controller.** The two seeds reuse the same synthetic templates. Compare against a strong prompted baseline on independently written requests before judging real-world value. [Repeat the actual CPU training](codex/README.md#repeat-the-qwen3-device-command-pilot).
 
+## Field test · private adapter delivered
+
+A local `uv run train test` session launched an **NVIDIA Nemotron Orchestrator 8B** tool-routing job on a Hugging Face A100. The CLI reported completion after **5m 36s** and exported three files. The operator confirmed a **private 15.4 MB model repository** and a **private 5.28 kB dataset repository** in Hugging Face. Use the adapter with the matching base model.
+
+Exact JSON matches rose from **0/32 to 32/32** on this Quick set. The bundled examples repeat four request patterns. No live tools were called. The next step is to reload the exported adapter and compare it with the base on unfamiliar inputs before training again. This pairing is for R&D only.
+
+[Review the field test and try a changed account ID](codex/specialize/field-test.md) · [Follow the Specialize CLI plan](codex/specialize/README.md)
+
 ## Train your own adapter
 
 Choose either path. Both default to `qwen-small-intent`. You need [Hugging Face Jobs access, billing and a fine-grained token](#hugging-face-fine-grained-access-token-setup). No local GPU is needed.
@@ -72,7 +80,7 @@ These are the original 21 Quick preset IDs. The [training job portfolio](#traini
 
 **Thinking Machines** [Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) and [Inkling 2 Small](https://huggingface.co/thinkingmachines/Inkling-2-Small) support external chart and invoice packs. Use a compatible multimodal trainer elsewhere and import predictions for scoring. The text worker cannot launch these models.
 
-**Validation coverage** — All 21 original pairings and nine portfolio pairings passed miniature training checks. Of the original pairings, [18 passed real configuration and tokenizer checks](codex/artifacts/domain-preflight.txt). The gated Meta checkpoint needs authorized verification. The device-command pilot above is the only real-weight result in the original set. Portfolio pairings do not inherit those results and require their own tokenizer and real-weight checks. Hosted workflow tests use a simulated Hub. Treat the other pairings as starting points for experiments. [Paid rollout checklist](codex/paid-rollout.md).
+**Validation coverage** — All 21 original pairings and nine portfolio pairings passed miniature training checks. Of the original pairings, [18 passed real configuration and tokenizer checks](codex/artifacts/domain-preflight.txt). The gated Meta checkpoint needs authorized verification. The device-command pilot above is the only real-weight result in the original set. Portfolio pairings do not inherit those results and require their own tokenizer and real-weight checks. Automated hosted workflow tests use a simulated Hub. The separate [operator field test](codex/specialize/field-test.md) covers one live Orchestrator Quick job. Treat the other pairings as starting points for experiments. [Paid rollout checklist](codex/paid-rollout.md).
 
 ## Where the adapter lives
 
