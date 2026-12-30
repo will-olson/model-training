@@ -77,3 +77,10 @@
 - Strict gold gate 20/20. Independent agreement 100%. Quarantine 0. Two regenerations matched JSONL hashes.
 - base_infer validates task, model, and challenge rows; policy-in-prompt records policy hash and rendered prompts; queue plans use distinct --out paths. No predictions generated, no paid submit.
 - Q1-Q5 marked READY locally, pending NZChiefy re-audit. Q6 HOLD.
+
+## 2026-12-30 07:05 PT — N2, N3 | KR1.1, KR1.3, KR4.1
+
+- NZChiefy 820a144: reconstructed baseline 100% on seven families; Q1 SHIP-OK alone; QUEUE-002 resolved for offline planning.
+- Follow-up challenge changes: reconstructed baseline kestrel 0%, doc 0%, tools 54.3%, four document families 0%. Independent agreement 100%.
+- Seven manifests set hold_pending_reaudit. gold_gate fails manifest holds. Gate result 13/20 because of those holds.
+- Q2-Q5 HOLD. Q1 READY. pinned_p1_snapshot recorded as fa7bfa0.

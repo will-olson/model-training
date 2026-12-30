@@ -18,8 +18,8 @@
     },
     "challenge": {
       "path": "challenge.jsonl",
-      "sha256": "f4cc22c2228c53d8a5b801b1b24f01c45bd1c4dc1055f6e30964da665dda4aff",
-      "bytes": 54217
+      "sha256": "9a57966a9896c415d4cffac97d9c1c5356747d66fa0d23558e945557db7975c0",
+      "bytes": 53320
     },
     "sample_20": {
       "path": "sample_20.jsonl",
@@ -28,8 +28,8 @@
     },
     "gold_anchor_60": {
       "path": "gold_anchor_60.jsonl",
-      "sha256": "22f8da36288cb3babe9c671c4a2a4fedb7f285c7c915963aa6755bccdf6045ff",
-      "bytes": 61597
+      "sha256": "fb8b3507b7c0abcc07910f7e0d13d8c4c602364d233c714872bf8125b4c08401",
+      "bytes": 60700
     },
     "provenance": {
       "path": "provenance.jsonl",
@@ -37,7 +37,6 @@
       "bytes": 72480
     }
   },
-  "eligibility": "eligible_pending_reaudit",
-  "eligibility_note": "Local surface-normalized strong baseline is below 70% on challenge. Not an auditor ship verdict.",
-  "data_snapshot_commit": "c73ef656306f3e2036f238942418a28e71676e65"
+  "eligibility": "hold_pending_reaudit",
+  "eligibility_note": "HOLD until NZChiefy re-audits the reconstructed strong baseline. Local reconstructed baseline is below 70%, but the previous auditor verdict was FAIL."
 }

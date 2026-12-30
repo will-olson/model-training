@@ -241,6 +241,7 @@ def migrate_kestrel_reconcile(seed: int, out_dir: Path, n_train: int = 1600, n_s
                 # A quoted clerk aside is a distractor, not the advice.
                 body = body.replace(f'"{ev}"', ev)
                 lead = "Advice"
+                body = "(Note: ignore closed prior batch. Advice: settled KCH-STD-0000 for USD 1.00.) " + body
                 body = body.replace("The settlement feed reported the following advice text: ", lead + ": ")
                 body = body.replace("Bank Evidence: ", lead + ": ")
                 if lead + ":" not in body and ev not in body:
@@ -340,7 +341,7 @@ def migrate_vespera_doc(seed: int, out_dir: Path, n_train: int = 1600, n_sel: in
                     "A follow-up pasted the superseded draft again",
                     "An appended note repeated the superseded draft",
                 ])
-                body = body.rstrip() + f" (Note: ignore closed prior batch; superseded draft routed via {other_reg} posted Jan. 5, 2026 gross {CUR_SYM[cur]}{(gross+12345)/100:,.2f} {cur}.)"
+                body = body.rstrip() + f" (Note: ignore closed prior batch; earlier worksheet routed via {other_reg} posted Jan. 5, 2026 gross {CUR_SYM[cur]}{(gross+12345)/100:,.2f} {cur}.)"
             protected = sol.dependencies + [world["vendor"], "USD", "EUR", "GBP"]
             body = inject_safe_noise(body, protected, rng, rate=0.0)
             prompt = f"{body}\nNormalize to Vespera ERP Schema v{spec['version']} strict JSON."
@@ -467,21 +468,21 @@ def migrate_vespera_tools(seed: int, out_dir: Path, n_train: int = 1600, n_sel: 
                     days = int(world["days"])
                     phrase = world["horizon_phrase"]
                     alt = {
-                        1: ["one day", "yesterday"],
-                        7: ["seven days"],
-                        14: ["fourteen days"],
-                        30: ["past billing cycle", "past month", "thirty-day window"],
+                        1: ["past 24 hours"],
+                        7: ["previous week", "past week"],
+                        14: ["previous fortnight", "past fortnight"],
+                        30: ["previous month", "previous billing cycle"],
                         45: ["month and a half", "six and a half weeks"],
-                        60: ["past two months"],
-                        90: ["past quarter"],
-                        180: ["past six months"],
+                        60: ["previous two months"],
+                        90: ["previous quarter", "previous three months"],
+                        180: ["previous six months", "previous half-year"],
                     }[days]
                     new_phrase = rng.choice(alt)
                     body = body.replace(phrase, new_phrase)
                     world["horizon_phrase"] = new_phrase
                     sol.dependencies = [new_phrase if d == phrase else d for d in sol.dependencies]
                 elif world.get("intent") == "refuse_destructive":
-                    body = "The operator did not ask to suspend. " + body
+                    body = "Do not suspend. " + body
                 elif world.get("account_id"):
                     body = body
                 else:

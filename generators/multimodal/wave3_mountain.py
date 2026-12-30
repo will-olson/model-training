@@ -96,7 +96,10 @@ def _gen_po_one(args: tuple) -> dict[str, Any]:
     y = 685; c.setFont("Helvetica-Bold", 9); c.drawString(50, y, "Line   SKU         Qty    Unit Price     Extended"); y -= 14; c.setFont("Helvetica", 9)
     for li, (sku, qty, uc, ext) in enumerate(lines, 1):
         c.drawString(50, y, f"{li:2d}     {sku}   {qty:3d}    ${uc/100:9.2f}    ${ext/100:10.2f}"); y -= 14
-    y -= 10; c.drawString(50, y, f"Subtotal: ${subtotal_cents/100:.2f}   Freight: ${freight_cents/100:.2f}   Tax: ${tax_cents/100:.2f}")
+    if omit_total:
+        y -= 10; c.drawString(50, y, f"Merchandise: ${subtotal_cents/100:.2f}   Carriage: ${freight_cents/100:.2f}   Levy: ${tax_cents/100:.2f}")
+    else:
+        y -= 10; c.drawString(50, y, f"Subtotal: ${subtotal_cents/100:.2f}   Freight: ${freight_cents/100:.2f}   Tax: ${tax_cents/100:.2f}")
     if not omit_total:
         y -= 16; c.setFont("Helvetica-Bold", 11); c.drawString(50, y, f"TOTAL DUE: ${total_cents/100:.2f}")
     c.save()
@@ -127,7 +130,7 @@ def _gen_payroll_one(args: tuple) -> dict[str, Any]:
     c.setFont("Helvetica", 10)
     c.drawString(50, 728, f"Employee ID: {emp_id}    Department: {dept}    Pay Date: {pay_date}")
     c.drawString(50, 710, f"Regular Hours: {reg_h}   Overtime Hours: {ot_h}   Hourly Rate: ${rate/100:.2f}")
-    c.drawString(50, 686, f"Gross Pay:      ${gross/100:10.2f}")
+    c.drawString(50, 686, f"{"Wages" if omit_total else "Gross Pay"}:      ${gross/100:10.2f}")
     c.drawString(50, 670, f"Federal Tax:   -${fed/100:10.2f}")
     c.drawString(50, 654, f"State Tax:     -${state/100:10.2f}")
     c.drawString(50, 638, f"FICA (7.65%):  -${fica/100:10.2f}")
@@ -155,7 +158,7 @@ def _gen_claim_one(args: tuple) -> dict[str, Any]:
         amt, cov = rng.randint(45000, 420000), rng.random() > 0.22
         claimed += amt
         if cov: approved += amt
-        tbl.append([f"ITEM-{k+1:02d}", f"{loss_type} line {k+1}", f"${amt/100:,.2f}", "COVERED" if cov else "EXCLUDED"])
+        tbl.append([f"ITEM-{k+1:02d}", f"{loss_type} line {k+1}", f"${amt/100:,.2f}", ("INCLUDED" if omit_total else "COVERED") if cov else ("NOT INCLUDED" if omit_total else "EXCLUDED")])
     payable = min(cap, max(0, approved - ded))
     pdf_path = out_dir / "pdfs" / f"{claim_id}.pdf"
     doc = SimpleDocTemplate(str(pdf_path), pagesize=letter)
@@ -221,7 +224,8 @@ def _gen_medbill_one(args: tuple) -> dict[str, Any]:
     c.setFont("Helvetica", 10); c.drawString(50, 728, f"Synthetic Patient Account: {acct}    Synthetic Provider ID: {prov}    Service Date: {svc_date}")
     y = 696; c.setFont("Helvetica-Bold", 9); c.drawString(50, y, "Synthetic Code     Billed        Allowed       Patient Copay   Insurer Owed"); y -= 15; c.setFont("Helvetica", 9)
     for code, b, a, cp in lines:
-        c.drawString(50, y, f"{code:14s}  ${b/100:9.2f}    ${a/100:9.2f}    ${cp/100:9.2f}      ${(a-cp)/100:9.2f}"); y -= 14
+        label = f"{code} svc" if omit_total else f"{code:14s}"
+        c.drawString(50, y, f"{label}  ${b/100:9.2f}    ${a/100:9.2f}    ${cp/100:9.2f}      ${(a-cp)/100:9.2f}"); y -= 14
     if not omit_total:
         y -= 12; c.setFont("Helvetica-Bold", 10)
         c.drawString(50, y, f"TOTALS — Billed: ${billed_t/100:.2f} | Allowed: ${allowed_t/100:.2f} | Copay: ${copay_t/100:.2f} | Insurer Owed: ${insurer_owed/100:.2f}")

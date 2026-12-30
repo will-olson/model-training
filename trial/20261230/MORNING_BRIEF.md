@@ -1,44 +1,31 @@
 # Morning Brief — William's review packet
 
-**Updated:** 2026-12-30 06:50 PT  
+**Updated:** 2026-12-30 07:05 PT  
 **Branch / PR:** `bots/data-run-20261230` — PR #1 https://github.com/will-olson/model-training/pull/1  
 **Delta baseline:** `e567209`  
 **Paid jobs submitted:** 0. No merges. No force pushes.
 
 ## One-screen summary
 
-Strict gold gate remains the default. `--bar relaxed` reports NZChiefy strong baselines without failing. **20/20 PASS** on the strict bar.
+NZChiefy's re-audit of `820a144` says Q1 alone is SHIP-OK against `/workspace/mt-jobs/pinned-fa7bfa0`, and QUEUE-002 is resolved for offline planning. The full run is DO NOT SHIP because a fresh reconstructed baseline scored 100% on the seven previously blocked families. Q2–Q5 had been marked READY locally; they are HOLD again.
 
-The `1a619c8` re-audit still said DO NOT SHIP because surface normalization restored 100% on the seven blocked families, and because QUEUE-002 planning was incomplete. Local challenge data has since changed:
+After that audit, challenge data was changed again so the reconstructed baseline in `generators/audit_independent/reconstructed_baselines.py` scores:
 
-| Family | Original strong baseline, challenge | Surface-normalized strong baseline, challenge | Independent agreement |
-|---|---:|---:|---:|
-| kestrel_reconcile | 0/300 = 0% | 0/300 = 0% | 100% |
-| vespera_doc_to_json | 0/300 = 0% | 0/300 = 0% | 100% |
-| vespera_tools | 150/300 = 50% | 150/300 = 50% | 100% |
-| purchase_orders | 0/60 = 0% | 0/60 = 0% | multimodal 100% |
-| payroll_stubs | 0/60 = 0% | 0/60 = 0% | multimodal 100% |
-| insurance_claims | 0/60 = 0% | 0/60 = 0% | multimodal 100% |
-| medical_billing | 0/60 = 0% | 0/60 = 0% | multimodal 100% |
-| vespera_support keyword, challenge | 16.0% | — | 100% |
-| support_escalation keyword, challenge | 15.0% | — | 100% |
-| support train keyword | 53.9% / 53.9% | — | — |
+| Family | Reconstructed baseline, challenge | Independent / multimodal agreement | Manifest |
+|---|---:|---:|---|
+| kestrel_reconcile | 0/300 = 0% | 100% | hold_pending_reaudit |
+| vespera_doc_to_json | 0/300 = 0% | 100% | hold_pending_reaudit |
+| vespera_tools | 163/300 = 54.3% | 100% | hold_pending_reaudit |
+| purchase_orders | 0/60 = 0% | 100% | hold_pending_reaudit |
+| payroll_stubs | 0/60 = 0% | 100% | hold_pending_reaudit |
+| insurance_claims | 0/60 = 0% | 100% | hold_pending_reaudit |
+| medical_billing | 0/60 = 0% | 100% | hold_pending_reaudit |
 
-These local numbers are not an auditor ship verdict. NZChiefy has not re-audited this data.
+These are local measurements. NZChiefy has not re-audited this later data.
 
-What changed:
-- Kestrel challenge advice is introduced by `Advice:` and is unquoted. The published solver looks for quotes, `Memo:`, or `Bank Evidence:`. The independent checker accepts `Advice:`.
-- Doc-to-json challenge appends a parenthetical superseded draft. The independent checker strips `ignore closed prior batch` parentheticals; the published regex does not, and takes the later draft.
-- Tools challenge uses horizon phrases the independent checker parses (`seven days`, `past billing cycle`, `past quarter`, and similar) that the published phrase table does not. Refuse rows keep the mutation cue and add a nearby negation that suppresses the published refuse detector. Reads are unchanged, so the published tools baseline is 50%, not 0%.
-- Purchase orders, payroll stubs, insurance claims, and medical billing omit the printed derived total on challenge PDFs and on the prompt text extracted from those PDFs. Components remain, so the total is still computable. Grounding accepts the derived total when the components are present and consistent. A parser that only copies a labeled total scores 0%. A solver that recomputes the arithmetic can still recover the label.
+`gold_gate` now fails a family whose manifest eligibility starts with `hold` or `ineligible`. With the seven holds recorded, the gate is 13/20 PASS and 7 HOLD failures. The training CLI is under `src/`, which this run does not edit, so it still does not reject a held family.
 
-Two regenerations matched JSONL SHA-256s. Quarantine is 0.
-
-QUEUE-001 remains fixed by `generators.base_eval`. Q1–Q5 dry-run scoring commands exit 0.
-
-QUEUE-002: `generators.base_infer` now rejects unknown tasks, unknown models, malformed JSONL, empty files, and train-split rows. Policy-in-prompt plans record the policy path, policy hash, and insertion rule, and write rendered prompts. Queue commands pass distinct `--out` paths. It still does not generate model predictions and does not submit jobs. Paid submission remains disabled.
-
-P1 snapshot conflict remains: queue data is the current tree, while `pinned_p1_snapshot` is `07caf56`. William needs to choose which snapshot P1 uses.
+Support train keyword baseline remains 53.9%. Challenge keyword baseline remains 16.0% / 15.0%.
 
 ## Suggested merge order (PRs #1-#6)
 
@@ -53,10 +40,17 @@ You are the only merge authority. Suggested order:
 
 ## Queue
 
-Q1–Q5 are READY in `queue.json` on the local strict gate and the published surface-normalized baseline. That readiness is pending NZChiefy re-audit. Paid submit still needs your GO.
-
-Q6 stays HOLD: no VLM recipe in v1.3.1.
+| Job | Status |
+|---|---|
+| Q1 Vespera support, Llama 3.2 3B | READY. Data matches pinned-fa7bfa0. Paid submit needs your GO. |
+| Q2 doc-to-json | HOLD pending NZChiefy re-audit |
+| Q3 tools | HOLD pending NZChiefy re-audit |
+| Q4 kestrel | HOLD pending NZChiefy re-audit |
+| Q5 insurance claims | HOLD pending NZChiefy re-audit |
+| Q6 VLM | HOLD, no vision recipe |
 
 ## Decision still open
 
 Strict is the default gate. `--bar relaxed` exists if you choose to treat strong spec parsers as report-only.
+
+P1 pin recorded now is Feldy's `fa7bfa0` re-pin. The earlier `07caf56` pin is kept as `earlier_p1_snapshot`.

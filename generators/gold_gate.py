@@ -174,6 +174,15 @@ def evaluate_family(family: str, spec_lint_res: dict[str, Any], bar: str = "stri
             reasons.append(f"auditor_shipping_truncation({strong_ch.get('truncated_count')})")
         else:
             reasons.append(f"auditor_strong_baseline_ge_70pct({strong_ch.get('accuracy')})")
+    manifest_path = fdir / "manifest.json"
+    if manifest_path.exists():
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except Exception:
+            manifest = {}
+        eligibility = str(manifest.get("eligibility", ""))
+        if eligibility.startswith("hold") or eligibility.startswith("ineligible"):
+            reasons.append(f"manifest_hold({eligibility})")
     passed = len(reasons) == 0
 
     return {

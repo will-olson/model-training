@@ -14,14 +14,14 @@
   },
   "files": {
     "challenge": {
-      "bytes": 169598,
+      "bytes": 192998,
       "path": "challenge.jsonl",
-      "sha256": "75d709464888eba152082661c3a20a4b11e569757d44f0de2286e175b8789c04"
+      "sha256": "0583bb23cadfb9380cb7806a67ce12f2d759a6b766bb7ce881ed727b20b44f05"
     },
     "gold_anchor_60": {
-      "bytes": 55834,
+      "bytes": 60514,
       "path": "gold_anchor_60.jsonl",
-      "sha256": "07a613f0efc1bd181fe8de5e3bdff9119422e85a53b41594a276c44689c654ab"
+      "sha256": "fb877282c389b6e8396d9045236287e999c70438969cc6279d70c035c4a1b300"
     },
     "pilot_matched": {
       "bytes": 755590,
@@ -44,9 +44,9 @@
       "sha256": "80dc6c6e97b46db99afd3545551f6d047dbb23f9563259467c229f9b8f4376d0"
     },
     "sample_20": {
-      "bytes": 11175,
+      "bytes": 11955,
       "path": "sample_20.jsonl",
-      "sha256": "db1d1cb366a78a17031cde0cf80ade7475a8917d949a3b56a5ef70a0ec351f33"
+      "sha256": "c339bc584bca09caa9753dcd13b1c84b5d8896059bce4ae2bd4ceb0a2cd87e62"
     },
     "train_eval": {
       "bytes": 998671,
@@ -54,12 +54,12 @@
       "sha256": "568f1213441c544894ee7824360a6e54f01e951dfa6fe425beef57309d941b15"
     }
   },
-  "generator_git_sha": "1a619c8de7215eee56e7dba71a41f72113f58ea5",
+  "generator_git_sha": "820a1447f4c18b4c6d63230a8195613a5ef4d979",
   "generator_version": "gold-core-3.0.0",
   "gold_anchor_stats": {
     "anchor_count": 60,
     "anchor_file": "gold_anchor_60.jsonl",
-    "anchor_sha256": "07a613f0efc1bd181fe8de5e3bdff9119422e85a53b41594a276c44689c654ab",
+    "anchor_sha256": "fb877282c389b6e8396d9045236287e999c70438969cc6279d70c035c4a1b300",
     "anchor_stats": {
       "count": 60,
       "difficulty_counts": {
@@ -67,9 +67,9 @@
         "hard": 6,
         "medium": 26
       },
-      "len_mean": 267.8,
-      "len_p50": 261,
-      "len_p90": 364,
+      "len_mean": 345.8,
+      "len_p50": 339,
+      "len_p90": 442,
       "rule_counts": {
         "eur_sepa_tol_rule": 9,
         "gbp_zero_tol_rule": 9,
@@ -87,9 +87,9 @@
         "hard": 100,
         "medium": 100
       },
-      "len_mean": 302.5,
-      "len_p50": 283,
-      "len_p90": 419,
+      "len_mean": 380.5,
+      "len_p50": 361,
+      "len_p90": 497,
       "rule_counts": {
         "eur_sepa_tol_rule": 43,
         "gbp_zero_tol_rule": 43,
@@ -133,7 +133,6 @@
   "spec_version": "3.0",
   "synthetic": true,
   "task": "kestrel_reconcile",
-  "eligibility": "eligible_pending_reaudit",
-  "eligibility_note": "Local surface-normalized strong baseline is below 70% on challenge. Not an auditor ship verdict.",
-  "data_snapshot_commit": "c73ef656306f3e2036f238942418a28e71676e65"
+  "eligibility": "hold_pending_reaudit",
+  "eligibility_note": "HOLD until NZChiefy re-audits the reconstructed strong baseline. Local reconstructed baseline is below 70%, but the previous auditor verdict was FAIL."
 }

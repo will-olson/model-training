@@ -16,7 +16,7 @@
     "feldy_alignment": "Feldy P1 (#1 rank)",
     "dataset_quick_sha256": "be4649ca97e13402d895e947e7cd813ccac5a77d895d464ed0c923766b107686",
     "challenge_sha256": "397584bc5f3b0a208e2139f9934f3318c2ff9559f886e9d23e189b74cc697ef1",
-    "gold_gate_status": "READY: family passes strict gold_gate. Paid submit still needs William GO. P1 pin 07caf56 differs from current support data; William chooses the snapshot.",
+    "gold_gate_status": "READY for Q1 data, which matches pinned-fa7bfa0. Paid submit still needs William GO.",
     "offline_plan_verified": true,
     "hardware": "l4x1",
     "offline_estimated_max_usd": 1.05,
@@ -35,9 +35,10 @@
     "hold_reason": null,
     "dataset_pilot_sha256": "493e5694b2cf3305d9e16fe3d0b525d0537ee15064932b68634ec0d2c20ea172",
     "data_snapshot_commit": "c73ef656306f3e2036f238942418a28e71676e65",
-    "pinned_p1_snapshot": "07caf565103c1d5e087868a58b2acdfff7ce0e6b",
-    "snapshot_note": "data_snapshot_commit is the commit that contains the recorded hashes. pinned_p1_snapshot is the earlier P1 pin and is not this data.",
-    "dataset_full_sha256": "705012c2e69dba20cfe49ea938ba30391e5e5325401b56c50b93a675d565951f"
+    "pinned_p1_snapshot": "fa7bfa05154ad6d0cf1f222a155cf958a904784e",
+    "snapshot_note": "pinned_p1_snapshot is Feldy re-pin fa7bfa0. earlier_p1_snapshot 07caf56 is the previous pin. data_snapshot_commit identifies the commit containing the recorded hashes. Q1 files match pinned-fa7bfa0.",
+    "dataset_full_sha256": "705012c2e69dba20cfe49ea938ba30391e5e5325401b56c50b93a675d565951f",
+    "earlier_p1_snapshot": "07caf565103c1d5e087868a58b2acdfff7ce0e6b"
   },
   {
     "rank": 2,
@@ -55,8 +56,8 @@
     "why_finetune": "Feb-1 fiscal calendar, regional cost centers, integer-floor withholding over messy voucher prose; nn_ngram_3=0.00% (BLOCKER-003 fixed; uses real qwen-small-doc-to-json-quick preset).",
     "feldy_alignment": "Feldy top pick: Vespera doc schema on Qwen 0.6B",
     "dataset_quick_sha256": "939286cef90fce70e350a4fec34b78a48f2d8e703c787ef898493daf3b7c3d31",
-    "challenge_sha256": "3dbdd2f197276f61eafcf987c9169a619b33893b3ca8f7ee3b9f27df5a9da16f",
-    "gold_gate_status": "READY on the local strict gate and on the published surface-normalized baseline, both below 70% on challenge. Pending NZChiefy re-audit. Paid submit still needs William GO.",
+    "challenge_sha256": "ef8861dcdc3f9f074fc934006bcb906e10c647cb89a6d9c9cf94b82a34a1d1a7",
+    "gold_gate_status": "HOLD: NZChiefy 820a144 re-audit failed the family on a reconstructed strong baseline. Local reconstructed baseline is now below 70%, pending re-audit.",
     "offline_plan_verified": true,
     "hardware": "l4x1",
     "offline_estimated_max_usd": 1.05,
@@ -71,13 +72,14 @@
       "step0_zero_shot_plan_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_infer --task doc-to-json --dataset out/high_roi_private/vespera_doc_to_json/challenge.jsonl --model Qwen/Qwen3-0.6B --mode zero-shot --dry-run --json --out trial/20261230/base_predictions/Q2-vespera-doc-to-json-qwen06b-zero-shot.json",
       "step0_policy_plan_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_infer --task doc-to-json --dataset out/high_roi_private/vespera_doc_to_json/challenge.jsonl --model Qwen/Qwen3-0.6B --mode policy-in-prompt --dry-run --json --out trial/20261230/base_predictions/Q2-vespera-doc-to-json-qwen06b-policy-in-prompt.json"
     },
-    "queue_status": "READY",
-    "hold_reason": null,
+    "queue_status": "HOLD",
+    "hold_reason": "HOLD: NZChiefy 820a144 re-audit failed the family on a reconstructed strong baseline. Local reconstructed baseline is now below 70%, pending re-audit.",
     "dataset_pilot_sha256": "df68bae6a5cfab9065488121ef32e207cdf225bd054fc5cb8c71d758a039ab11",
     "data_snapshot_commit": "c73ef656306f3e2036f238942418a28e71676e65",
-    "pinned_p1_snapshot": "07caf565103c1d5e087868a58b2acdfff7ce0e6b",
-    "snapshot_note": "data_snapshot_commit is the commit that contains the recorded hashes. pinned_p1_snapshot is the earlier P1 pin and is not this data.",
-    "dataset_full_sha256": "e089aaae39936df8ed953af2ad32789038855d2db2b128b16a326d91b61a85d3"
+    "pinned_p1_snapshot": "fa7bfa05154ad6d0cf1f222a155cf958a904784e",
+    "snapshot_note": "pinned_p1_snapshot is Feldy re-pin fa7bfa0. earlier_p1_snapshot 07caf56 is the previous pin. data_snapshot_commit identifies the commit containing the recorded hashes. Q1 files match pinned-fa7bfa0.",
+    "dataset_full_sha256": "e089aaae39936df8ed953af2ad32789038855d2db2b128b16a326d91b61a85d3",
+    "earlier_p1_snapshot": "07caf565103c1d5e087868a58b2acdfff7ce0e6b"
   },
   {
     "rank": 3,
@@ -95,8 +97,8 @@
     "why_finetune": "Region-residency read routing, natural-language hot/cold audit thresholds, negated reads, disguised mutation refusals; nn_ngram_3=0.40%, account_id spec aligned (BLOCKER-004 fixed).",
     "feldy_alignment": "Feldy top pick: Vespera tools on Nemotron",
     "dataset_quick_sha256": "fb43618ebeec40eeeb2a0044e40f84ca2e59a5d6452e484b35da90946763584f",
-    "challenge_sha256": "7a714dd59be98989c2e3106e4352f50fabf41c19dd1c9497ed93e160e1a91283",
-    "gold_gate_status": "READY on the local strict gate and on the published surface-normalized baseline, both below 70% on challenge. Pending NZChiefy re-audit. Paid submit still needs William GO.",
+    "challenge_sha256": "0da44bbee5efaeb2ab372e89dbf0b3e2f703d74aed98b5fa8f2f98b2011781af",
+    "gold_gate_status": "HOLD: NZChiefy 820a144 re-audit failed the family on a reconstructed strong baseline. Local reconstructed baseline is now below 70%, pending re-audit.",
     "offline_plan_verified": true,
     "hardware": "a100-large",
     "offline_estimated_max_usd": 6.3,
@@ -111,14 +113,15 @@
       "step0_zero_shot_plan_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_infer --task tool-router --dataset out/high_roi_private/vespera_tools/challenge.jsonl --model nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1 --mode zero-shot --dry-run --json --out trial/20261230/base_predictions/Q3-vespera-tools-nemotron4b-zero-shot.json",
       "step0_policy_plan_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_infer --task tool-router --dataset out/high_roi_private/vespera_tools/challenge.jsonl --model nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1 --mode policy-in-prompt --dry-run --json --out trial/20261230/base_predictions/Q3-vespera-tools-nemotron4b-policy-in-prompt.json"
     },
-    "queue_status": "READY",
-    "hold_reason": null,
+    "queue_status": "HOLD",
+    "hold_reason": "HOLD: NZChiefy 820a144 re-audit failed the family on a reconstructed strong baseline. Local reconstructed baseline is now below 70%, pending re-audit.",
     "dataset_pilot_sha256": "6b7ecde251c87ea8fea6bd26f6a9341bf5538335f457b1b4acdbe5a555c484d8",
     "model_id_note": "Matches recipes/nemotron/recipe.yaml repo for preset nemotron-tool-router-quick.",
     "data_snapshot_commit": "c73ef656306f3e2036f238942418a28e71676e65",
-    "pinned_p1_snapshot": "07caf565103c1d5e087868a58b2acdfff7ce0e6b",
-    "snapshot_note": "data_snapshot_commit is the commit that contains the recorded hashes. pinned_p1_snapshot is the earlier P1 pin and is not this data.",
-    "dataset_full_sha256": "bce9275876415d00f89ac57c5706eb2c021c27ee84707cea8383e02d3c2d866d"
+    "pinned_p1_snapshot": "fa7bfa05154ad6d0cf1f222a155cf958a904784e",
+    "snapshot_note": "pinned_p1_snapshot is Feldy re-pin fa7bfa0. earlier_p1_snapshot 07caf56 is the previous pin. data_snapshot_commit identifies the commit containing the recorded hashes. Q1 files match pinned-fa7bfa0.",
+    "dataset_full_sha256": "bce9275876415d00f89ac57c5706eb2c021c27ee84707cea8383e02d3c2d866d",
+    "earlier_p1_snapshot": "07caf565103c1d5e087868a58b2acdfff7ce0e6b"
   },
   {
     "rank": 4,
@@ -136,8 +139,8 @@
     "why_finetune": "Proprietary USD/EUR/GBP/VIP tolerance bands & SWIFT fee review over messy remittance memos; 0 ungrounded amounts, nn_ngram_3=0.00% (BLOCKER-002 fixed; uses real mistral-reconciliation-messy-quick preset).",
     "feldy_alignment": "Feldy top pick: Kestrel reconcile on Mistral",
     "dataset_quick_sha256": "80dc6c6e97b46db99afd3545551f6d047dbb23f9563259467c229f9b8f4376d0",
-    "challenge_sha256": "75d709464888eba152082661c3a20a4b11e569757d44f0de2286e175b8789c04",
-    "gold_gate_status": "READY on the local strict gate and on the published surface-normalized baseline, both below 70% on challenge. Pending NZChiefy re-audit. Paid submit still needs William GO.",
+    "challenge_sha256": "0583bb23cadfb9380cb7806a67ce12f2d759a6b766bb7ce881ed727b20b44f05",
+    "gold_gate_status": "HOLD: NZChiefy 820a144 re-audit failed the family on a reconstructed strong baseline. Local reconstructed baseline is now below 70%, pending re-audit.",
     "offline_plan_verified": true,
     "hardware": "a100-large",
     "offline_estimated_max_usd": 6.3,
@@ -152,13 +155,14 @@
       "step0_zero_shot_plan_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_infer --task reconciliation-messy --dataset out/high_roi_private/kestrel_reconcile/challenge.jsonl --model mistralai/Mistral-7B-Instruct-v0.3 --mode zero-shot --dry-run --json --out trial/20261230/base_predictions/Q4-kestrel-reconcile-mistral7b-zero-shot.json",
       "step0_policy_plan_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_infer --task reconciliation-messy --dataset out/high_roi_private/kestrel_reconcile/challenge.jsonl --model mistralai/Mistral-7B-Instruct-v0.3 --mode policy-in-prompt --dry-run --json --out trial/20261230/base_predictions/Q4-kestrel-reconcile-mistral7b-policy-in-prompt.json"
     },
-    "queue_status": "READY",
-    "hold_reason": null,
+    "queue_status": "HOLD",
+    "hold_reason": "HOLD: NZChiefy 820a144 re-audit failed the family on a reconstructed strong baseline. Local reconstructed baseline is now below 70%, pending re-audit.",
     "dataset_pilot_sha256": "1ccff8e31542c7faab2e366282f5d07b07cf5528fa7d4c13b0dbe73e8a7c0df7",
     "data_snapshot_commit": "c73ef656306f3e2036f238942418a28e71676e65",
-    "pinned_p1_snapshot": "07caf565103c1d5e087868a58b2acdfff7ce0e6b",
-    "snapshot_note": "data_snapshot_commit is the commit that contains the recorded hashes. pinned_p1_snapshot is the earlier P1 pin and is not this data.",
-    "dataset_full_sha256": "568f1213441c544894ee7824360a6e54f01e951dfa6fe425beef57309d941b15"
+    "pinned_p1_snapshot": "fa7bfa05154ad6d0cf1f222a155cf958a904784e",
+    "snapshot_note": "pinned_p1_snapshot is Feldy re-pin fa7bfa0. earlier_p1_snapshot 07caf56 is the previous pin. data_snapshot_commit identifies the commit containing the recorded hashes. Q1 files match pinned-fa7bfa0.",
+    "dataset_full_sha256": "568f1213441c544894ee7824360a6e54f01e951dfa6fe425beef57309d941b15",
+    "earlier_p1_snapshot": "07caf565103c1d5e087868a58b2acdfff7ce0e6b"
   },
   {
     "rank": 5,
@@ -176,8 +180,8 @@
     "why_finetune": "Multi-page PDF extraction with integer-cent deductible & coverage cap math (uses real qwen-small-doc-to-json-quick preset).",
     "feldy_alignment": "Wave 3 Multimodal Document Mountain showcase",
     "dataset_quick_sha256": "00bf825efd0e97c9fd5aeac684d215dc5869e6b201206e808986897f34bc97db",
-    "challenge_sha256": "d4144efa5c3efe0484a7b0e7c572302197e9733b6757e2ecc25420733934dac5",
-    "gold_gate_status": "READY on the local strict gate and on the published surface-normalized baseline, both below 70% on challenge. Pending NZChiefy re-audit. Paid submit still needs William GO.",
+    "challenge_sha256": "c367744dc7b448e98275258c5e89cb34a6b6c1d5403a367f618a3451d5e6e71c",
+    "gold_gate_status": "HOLD: NZChiefy 820a144 re-audit failed the family on a reconstructed strong baseline. Local reconstructed baseline is now below 70%, pending re-audit.",
     "offline_plan_verified": true,
     "hardware": "l4x1",
     "offline_estimated_max_usd": 1.05,
@@ -192,13 +196,14 @@
       "step0_zero_shot_plan_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_infer --task doc-to-json --dataset out/multimodal/insurance_claims/challenge.jsonl --model Qwen/Qwen3-0.6B --mode zero-shot --dry-run --json --out trial/20261230/base_predictions/Q5-multimodal-claims-doc-to-json-qwen06b-zero-shot.json",
       "step0_policy_plan_cmd": "uv run --with-requirements generators/requirements.txt python -m generators.base_infer --task doc-to-json --dataset out/multimodal/insurance_claims/challenge.jsonl --model Qwen/Qwen3-0.6B --mode policy-in-prompt --dry-run --json --out trial/20261230/base_predictions/Q5-multimodal-claims-doc-to-json-qwen06b-policy-in-prompt.json"
     },
-    "queue_status": "READY",
-    "hold_reason": null,
+    "queue_status": "HOLD",
+    "hold_reason": "HOLD: NZChiefy 820a144 re-audit failed the family on a reconstructed strong baseline. Local reconstructed baseline is now below 70%, pending re-audit.",
     "dataset_pilot_sha256": "00bf825efd0e97c9fd5aeac684d215dc5869e6b201206e808986897f34bc97db",
     "data_snapshot_commit": "c73ef656306f3e2036f238942418a28e71676e65",
-    "pinned_p1_snapshot": "07caf565103c1d5e087868a58b2acdfff7ce0e6b",
-    "snapshot_note": "data_snapshot_commit is the commit that contains the recorded hashes. pinned_p1_snapshot is the earlier P1 pin and is not this data.",
-    "dataset_full_sha256": "00bf825efd0e97c9fd5aeac684d215dc5869e6b201206e808986897f34bc97db"
+    "pinned_p1_snapshot": "fa7bfa05154ad6d0cf1f222a155cf958a904784e",
+    "snapshot_note": "pinned_p1_snapshot is Feldy re-pin fa7bfa0. earlier_p1_snapshot 07caf56 is the previous pin. data_snapshot_commit identifies the commit containing the recorded hashes. Q1 files match pinned-fa7bfa0.",
+    "dataset_full_sha256": "00bf825efd0e97c9fd5aeac684d215dc5869e6b201206e808986897f34bc97db",
+    "earlier_p1_snapshot": "07caf565103c1d5e087868a58b2acdfff7ce0e6b"
   },
   {
     "rank": 6,
@@ -214,7 +219,8 @@
     "queue_status": "HOLD",
     "hold_reason": "HOLD — requires VLM vision recipe (v1.3.1 ModelProfile.architecture only supports causal_lm; see /workspace/mt-growth/MODEL_SCOUT.md).",
     "data_snapshot_commit": "c73ef656306f3e2036f238942418a28e71676e65",
-    "pinned_p1_snapshot": "07caf565103c1d5e087868a58b2acdfff7ce0e6b",
-    "snapshot_note": "data_snapshot_commit is the commit that contains the recorded hashes. pinned_p1_snapshot is the earlier P1 pin and is not this data."
+    "pinned_p1_snapshot": "fa7bfa05154ad6d0cf1f222a155cf958a904784e",
+    "snapshot_note": "pinned_p1_snapshot is Feldy re-pin fa7bfa0. earlier_p1_snapshot 07caf56 is the previous pin. data_snapshot_commit identifies the commit containing the recorded hashes. Q1 files match pinned-fa7bfa0.",
+    "earlier_p1_snapshot": "07caf565103c1d5e087868a58b2acdfff7ce0e6b"
   }
 ]
