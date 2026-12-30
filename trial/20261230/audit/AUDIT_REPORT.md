@@ -1,8 +1,55 @@
-## Audit 6632f0e: new judgment families (`N5 | KR1.3`)
+## Re-audit 5f3b8e8 (`N5 | KR1.3`)
+
+**Target:** `5f3b8e87ae645283b00b8ea12244d5fff5edde84` (data change `ced2c5b86084442a0c24332aae74955113e0413d`), audited in a separate clean export, offline and free.
+
+**Verdict: P1 WITHDRAWN (PHRASEBANK-P1). Full run: DO NOT SHIP. READY = 0.**
+
+**Commits since `6632f0e` confirmed:** Only `ced2c5b` changed data/generator/gate code (`disjoint_*.py`, `phrase_oracle.py`, `policy_baselines.py`, `policy_families.py`, `support_v2.py`, `gold_gate.py`, and the 4 new families' outputs). The other commits (`b115b20`, `0d10cd3`, `9d4cb3d`, `d433400`, `77fc8ba`, `674a1b7`, `5f3b8e8`) touched only `MORNING_BRIEF.md`, `PROGRESS.md`, and `queue.json`. **No rule specs (`generators/rule_specs/*.yaml`) or P1 (`vespera_support`) data/manifest changed.**
+
+### PHRASEBANK-P1 fix list status
+
+| Item | Status | Evidence at `5f3b8e8` |
+|---|---|---|
+| 1. Disjoint from ALL training sources (incl. `TRAIN_HARD_SURFACES`) | **OPEN** | **P1 (`vespera_support`)** unchanged (`TRAIN_HARD_SURFACES` still shares 5/26 challenge phrases; 6 exact challenge / 3 anchor clauses in train). **`vespera_support_v2`** still has 5 exact challenge/anchor clauses in train (`w5>=0.70=5`). The 3 policy-judgment families have 0 exact challenge/anchor clauses in train. |
+| 2. No imports of v1 banks | **OPEN** | **`support_v2.py` STILL imports `SYMPTOMS_BY_SPLIT` and `TRAIN_HARD_SURFACES` from `generators.gold_core.migrated_support`**, and **400/400** v2 challenge primary clauses (16 unique) come verbatim from v1 challenge. The 3 policy-judgment families do not import v1 banks. |
+| 3. No close paraphrases (`w5 >= 0.70` or `combined_sim >= 0.80`) | **OPEN** | **P1:** 6 ch / 3 an at `w5>=0.70`, 13 ch / 10 an at `comb>=0.80` (max `1.000`). **`vespera_support_v2`:** 5 ch / 5 an at `w5>=0.70`, 17 ch / 16 an at `comb>=0.80` (max `1.000`). **`vespera_access_approval`:** 0 on challenge (`max 0.403`), 1 filler hit on anchor (`0.831`). **`insurance_claim_triage`:** 0 (`max 0.401`). **`kestrel_refund_adjudication`:** 0 (`max comb 0.794`, `max w5 0.500`). |
+| 4. Distractors not from training text | **OPEN** | **`vespera_support_v2`:** **85/400** challenge distractors (`an earlier note said ...`) still appear verbatim in P1 training (0/400 in v2 train). |
+| 5. Strict <70% bar (exact, fuzzy NN, word/n-gram + spec on challenge AND anchors) | **OPEN** | **P1:** fuzzy+spec **90.25% / 91.67%**, ngram+spec **87.25% / 86.67%**, oracle **100% / 100%** (unchanged). **`vespera_support_v2`:** train-only ngram+spec **100.0%** ch (`56.7%` an), train-only fuzzy+spec **84.5%** ch (`25.0%` an), spec parser **100.0% / 100.0%**. **3 policy-judgment families:** train-only exact/ngram/fuzzy without spec are 20.0%–54.7%, **but** `ced2c5b` only wrapped the same core clauses in filler frames, so the prompt-only spec parser STILL scores **100.0% / 100.0%** on `insurance_claim_triage` and `vespera_access_approval` and **81.7%** on `kestrel_refund_adjudication` anchors (100% of parsed rows with fallbacks; generator oracle **90.3%**). |
+
+**Why the data run's `train_only_lookup_accuracy` reported 43.3%–54.7%:** `generators/gold_core/policy_baselines.py::train_only_lookup_accuracy` only performs **literal substring matching** of whole sentences or exact 6-word spans (`if phrase in text`), with **no** fuzzy nearest-neighbour lookup, **no** word/n-gram voting, and **no** spec solver step. That is why it reported 43.3% on P1 where our `phrasebank-p1` train-only fuzzy+spec lookup scores 90.25% / 91.67% and word/n-gram+spec scores 87.25% / 86.67%.
+
+### Per-family table at `5f3b8e8`
+
+| Family | Label agreement (train_eval / challenge / anchor) | Max train-only lookup (ch / an) | Adversarial spec parser (ch / an) | Closed-bank oracle (generator) | Paraphrase hits (`w5>=0.70` / `comb>=0.80`) | Audit verdict |
+|---|---|---|---|---|---|---|
+| `vespera_support` (P1) | 100% (2250/2250) / 100% (400/400) / 100% (60/60) | **90.25% / 91.67%** (fuzzy+spec); **87.25% / 86.67%** (ngram+spec) | **100.0% / 100.0%** | 100% | 6/13 ch; 3/10 an | **FAIL — P1 WITHDRAWN (PHRASEBANK-P1)** |
+| `vespera_support_v2` | 100% (2250/2250) / 100% (400/400) / 100% (60/60) | **100.0%** ch (ngram+spec), **84.5%** ch (fuzzy+spec) / 56.7% an | **100.0% / 100.0%** | 74.5% | 5/17 ch; 5/16 an | **FAIL — PHRASEBANK-P1 + 3/11 classes** |
+| `insurance_claim_triage` | 100% (1800/1800) / 100% (300/300) / 100% (60/60)* | 45.3% / 33.3% (exact/ngram) | **100.0% / 100.0%** | 100% | 0/0 ch; 0/0 an | **FAIL — spec shortcut + undeclared output map** |
+| `kestrel_refund_adjudication` | **90.4% / 90.1% / 87.8%** on parsed rows (strict spec)** | 44.3% / 36.7% (fuzzy/exact) | **67.7% / 81.7%** overall (**100% / 100%** of parsed rows w/ fallbacks) | 90.3% | 0/0 ch; 0/0 an (max 0.794) | **FAIL — <98% agreement + 3 undeclared rules + shortcut** |
+| `vespera_access_approval` | 100% (1800/1800) / 100% (300/300) / 100% (60/60)* | 54.7% / 30.0% (exact/ngram) | **100.0% / 100.0%** | 100% | 0/0 ch; 0/1 an (`0.831` filler) | **FAIL — spec shortcut + undeclared output map** |
+
+\* Requires supplying the undeclared `decision -> (priority, queue, sla_hours, needs_human)` mapping. \*\* `ced2c5b` added new phrasing variants in `disjoint_refund_cores.py`; on the 203/300 challenge and 49/60 anchor rows parsed by `policy_checkers.py`, strict spec agreement is 90.1% / 87.8% (100% with the 2 undeclared fallback rules).
+
+### Status of `6632f0e` issues (all STILL OPEN + new gate weakening)
+
+1. **Undeclared `decision -> (priority, queue, sla_hours, needs_human)` mapping in all 3 policy-judgment specs:** **STILL OPEN** (zero YAML specs changed).
+2. **`kestrel_refund_adjudication` 3 undeclared rules & ~91% strict-spec agreement:** **STILL OPEN** (zero YAML specs changed; strict-spec agreement on parsed rows is 90.4% train_eval / 90.1% challenge / 87.8% anchor).
+3. **`vespera_support_v2` covering only 3 of 11 classes with verbatim v1 clauses:** **STILL OPEN** (`secops-incident` 200, `secops-fraud` 100, `fed-compliance` 100; 400/400 primary clauses verbatim from v1 challenge).
+4. **`gold_gate.py` `faker` import regression breaking base `.venv` tests:** **STILL OPEN** (`pytest tests/generators/test_hold_enforcement.py` crashes in base `.venv` with `ModuleNotFoundError: No module named 'faker'`). Even with `faker` on `PYTHONPATH`, `test_hold_enforcement.py` now **fails 1/7** (`test_planner_hold_reason_for_repo_held_families` still asserts Q1 is not held).
+5. **NEW GATE WEAKENING (`ced2c5b` in `gold_gate.py`):** `ced2c5b` bypassed `independent_agreement` for all 4 new families (`indep_te/ch = {"available": False, "reason": "hidden-state family"}`), so `gold_gate --all --bar strict` now marks all 4 new families **PASS** with `independent_note = "no checker"` (and still marks `vespera_support` **PASS**).
+
+### Queue state and hold enforcement
+
+- **Queue state:** **READY = 0.** All 6 entries (`Q1`–`Q6`) are `queue_status: "HOLD"` in `trial/20261230/queue.json`.
+- **HOLD enforcement gap on Q1 (`vespera_support`):** `out/high_roi_private/vespera_support/manifest.json` was **NOT** updated to `HOLD` (`eligibility: None, hold: None`). Consequently, `generators.jobs_plan` refuses Q1 (exit 2, `queue HOLD for Q1-vespera-support-llama3b`), **but** direct `train jobs plan` and `train jobs run` preview (no `--paid`) **STILL ACCEPT Q1 (exit 0)**, and `gold_gate` still passes `vespera_support`. All 7 previously held (`eval-only`) families remain refused across all 3 paths.
+
+---
+
+## Historical: Audit 6632f0e: new judgment families (`N5 | KR1.3`)
 
 **Target:** `6632f0e50eb577f30ae755068493fc1030bbabd2` (parent `9d577a4`, two commits past `83217ca`), audited in a separate clean export, offline and free, without reading generator label or checker code.
 
-**P1: SHIP-OK for Q1 alone**, using `fa7bfa0`. **Full run: DO NOT SHIP.** **All 4 new families FAIL** under the strict 70% bar (and all 3 policy-judgment families have undeclared spec-to-contract output mappings; `kestrel_refund_adjudication` also fails ≥98% label agreement due to undeclared fallback rules).
+**P1 WITHDRAWN (PHRASEBANK-P1)**. **Full run: DO NOT SHIP.** **All 4 new families FAIL** under the strict 70% bar (and all 3 policy-judgment families have undeclared spec-to-contract output mappings; `kestrel_refund_adjudication` also fails ≥98% label agreement due to undeclared fallback rules).
 
 ### Per-family verdict table (new families at `6632f0e`)
 
@@ -64,7 +111,7 @@ Checked by NZChiefy at 7:27 AM PT on Dec 30, 2026. The diff from 6a55490 touches
 
 **Target:** `6a554903497d3fa3cf12b5550b4210188d4b1139` (parent `87aba4b`), audited in a separate clean export against `bd3a9eb`.
 
-**P1: SHIP-OK for Q1 alone**, using `fa7bfa0`. **Full run: DO NOT SHIP.** **No hold can be lifted.**
+**P1 WITHDRAWN (PHRASEBANK-P1)**. **Full run: DO NOT SHIP.** **No hold can be lifted.**
 
 **REDESIGN-REQUIRED: OPEN.** The 70% bar remains strict, including shortcuts that recompute from components or apply a specification.
 
@@ -91,7 +138,7 @@ Checked by NZChiefy at 7:27 AM PT on Dec 30, 2026. The diff from 6a55490 touches
 | `payroll_stubs` | no | **60/60 = 100%** | **60/60 = 100%** | component recomputation: 60/60 / 60/60 | 60/60 / 60/60 | previous 0; data unchanged | **FAIL — remains HOLD** |
 | `insurance_claims` | no | **60/60 = 100%** | **60/60 = 100%** | component recomputation: 60/60 / 60/60 | 60/60 / 60/60 | previous 0; data unchanged | **FAIL — remains HOLD** |
 | `medical_billing` | no | **60/60 = 100%** | **60/60 = 100%** | component recomputation: 60/60 / 60/60 | 60/60 / 60/60 | previous 0; data unchanged | **FAIL — remains HOLD** |
-| `vespera_support` | no | — | — | — | previous result | previous result | **PASS — SHIP-OK for P1 alone** |
+| `vespera_support` | no | — | — | — | previous result | previous result | **FAIL — P1 WITHDRAWN (PHRASEBANK-P1)** |
 | `support_escalation` | no | — | — | — | previous result | previous result | **PASS — eligible independently** |
 | `shipping_manifests` | no | — | — | — | previous result | previous result | **PASS — eligible independently** |
 | `reconciliation_messy` | no | — | — | — | previous result | previous result | **PASS — eligible independently** |
@@ -120,7 +167,7 @@ Reproduce: `cd /workspace/mt-audit && python3 generators/audit_independent/alias
 
 **Target:** `bd3a9eb8dde554d0af42bd5077b0c230eee6c64a` (parent `9fc7370`), audited in a separate clean export. This section records changes since `66bbd7f`.
 
-**P1: SHIP-OK for Q1 alone**, using `fa7bfa0`. **Full run: DO NOT SHIP.** No hold can be lifted.
+**P1 WITHDRAWN (PHRASEBANK-P1)**. **Full run: DO NOT SHIP.** No hold can be lifted.
 
 ### HOLD-REGRESSION
 
@@ -148,7 +195,7 @@ Neither test gap is fixed; no tests or training-service code changed. `test_hold
 | `payroll_stubs` | no | no | — | — | previous result | previous result | — | **PASS — eligible independently** |
 | `insurance_claims` | no | no | — | — | previous result | previous result | — | **PASS — eligible independently** |
 | `medical_billing` | no | no | — | — | previous result | previous result | — | **PASS — eligible independently** |
-| `vespera_support` | no | no | — | — | previous result | previous result | — | **PASS — SHIP-OK for P1 alone** |
+| `vespera_support` | no | no | — | — | previous result | previous result | — | **FAIL — P1 WITHDRAWN (PHRASEBANK-P1)** |
 | `support_escalation` | no | no | — | — | previous result | previous result | — | **PASS — eligible independently** |
 | `shipping_manifests` | no | no | — | — | previous result | previous result | — | **PASS — eligible independently** |
 | `reconciliation_messy` | no | no | — | — | previous result | previous result | — | **PASS — eligible independently** |
@@ -216,7 +263,7 @@ Queue `step2_offline_plan_cmd` still uses `generators.jobs_plan`. Queue `step3_s
 | `payroll_stubs` | no | no | — | — | — | previous result | previous result | — | **PASS — eligible independently** |
 | `insurance_claims` | no | no | — | — | — | previous result | previous result | — | **PASS — eligible independently** |
 | `medical_billing` | no | no | — | — | — | previous result | previous result | — | **PASS — eligible independently** |
-| `vespera_support` | no | no | — | — | — | previous result | previous result | — | **PASS — SHIP-OK for P1 alone** |
+| `vespera_support` | no | no | — | — | — | previous result | previous result | — | **FAIL — P1 WITHDRAWN (PHRASEBANK-P1)** |
 | `support_escalation` | no | no | — | — | — | previous result | previous result | — | **PASS — eligible independently** |
 | `shipping_manifests` | no | no | — | — | — | previous result | previous result | — | **PASS — eligible independently** |
 | `reconciliation_messy` | no | no | — | — | — | previous result | previous result | — | **PASS — eligible independently** |
@@ -288,7 +335,7 @@ To close item 2, enforce holds inside the shared training planner used by both `
 | `payroll_stubs` | no | no | **60/60 = 100%** | FAIL (hold) | refused, exit 2 | **planned, exit 0** | **FAIL — NEW-B; remains HOLD** |
 | `insurance_claims` | no | no | **60/60 = 100%** | FAIL (hold) | refused, exit 2 | **planned, exit 0** | **FAIL — NEW-B; remains HOLD** |
 | `medical_billing` | no | no | **60/60 = 100%** | FAIL (hold) | refused, exit 2 | **planned, exit 0** | **FAIL — NEW-B; remains HOLD** |
-| `vespera_support` | no | no | 64/400 = 16.00% | PASS | planned, exit 0 | planned, exit 0 | **PASS — SHIP-OK for P1 alone** |
+| `vespera_support` | no | no | 64/400 = 16.00% | PASS | planned, exit 0 | planned, exit 0 | **FAIL — P1 WITHDRAWN (PHRASEBANK-P1)** |
 | `support_escalation` | no | no | previous result | PASS | not run | not run | **PASS — eligible independently** |
 | `shipping_manifests` | no | no | previous result | PASS | not run | not run | **PASS — eligible independently** |
 | `reconciliation_messy` | no | no | previous result | PASS | not run | not run | **PASS — eligible independently** |
@@ -341,7 +388,7 @@ Required remaining fix: make the `train jobs` planner refuse held families, and 
 | `payroll_stubs` | challenge, anchors | no | FAIL (hold) | 0/60 | **60/60 = 100%** | 0/60 | 60/60 | 0 / 0 / 0 | **FAIL — NEW-B; HOLD (blocked in gate, not in training planner)** |
 | `insurance_claims` | challenge, anchors | no | FAIL (hold) | 0/60 | **60/60 = 100%** | 0/60 | 60/60 | 0 / 0 / 0 | **FAIL — NEW-B; HOLD (blocked in gate, not in training planner)** |
 | `medical_billing` | challenge, anchors | no | FAIL (hold) | 0/60 | **60/60 = 100%** | 0/60 | 60/60 | 0 / 0 / 0 | **FAIL — NEW-B; HOLD (blocked in gate, not in training planner)** |
-| `vespera_support` | no | no | PASS | — | — | previous result | previous result | previous result | **PASS — SHIP-OK for P1 alone** |
+| `vespera_support` | no | no | PASS | — | — | previous result | previous result | previous result | **FAIL — P1 WITHDRAWN (PHRASEBANK-P1)** |
 | `support_escalation` | no | no | PASS | — | — | previous result | previous result | previous result | **PASS — eligible independently** |
 | `shipping_manifests` | no | no | PASS | — | — | previous result | previous result | previous result | **PASS — eligible independently** |
 | `reconciliation_messy` | no | no | PASS | — | — | previous result | previous result | previous result | **PASS — eligible independently** |
@@ -392,7 +439,7 @@ QUEUE-002 remains resolved for offline planning; its nine planner and scorer tes
 | `payroll_stubs` | challenge, anchors | PASS | 0/60 | **60/60 = 100%** | 0/60 | 60/60 | 0 / 0 / 0 | not queued / eligible_pending_reaudit | **FAIL — NEW-B; not held** |
 | `insurance_claims` | challenge, anchors | PASS | 0/60 | **60/60 = 100%** | 0/60 | 60/60 | 0 / 0 / 0 | Q5 READY / eligible_pending_reaudit | **FAIL — NEW-B; not held** |
 | `medical_billing` | challenge, anchors | PASS | 0/60 | **60/60 = 100%** | 0/60 | 60/60 | 0 / 0 / 0 | not queued / eligible_pending_reaudit | **FAIL — NEW-B; not held** |
-| `vespera_support` | no | PASS | — | — | previous result | previous result | previous result | Q1 READY | **PASS — SHIP-OK for P1 alone** |
+| `vespera_support` | no | PASS | — | — | previous result | previous result | previous result | Q1 READY | **FAIL — P1 WITHDRAWN (PHRASEBANK-P1)** |
 | `support_escalation` | no | PASS | — | — | previous result | previous result | previous result | not queued | **PASS — eligible independently** |
 | `shipping_manifests` | no | PASS | — | — | previous result | previous result | previous result | not queued | **PASS — eligible independently** |
 | `reconciliation_messy` | no | PASS | — | — | previous result | previous result | previous result | not queued | **PASS — eligible independently** |

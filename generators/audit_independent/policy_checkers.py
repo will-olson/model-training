@@ -146,31 +146,31 @@ def _classify_kestrel_reason(text: str) -> Optional[str]:
         "without permission", "stolen wallet", "someone who took the card",
         "denies making the purchase", "unauthorized", "did not authorize",
         "never authorized", "card was used by someone else", "stranger used",
-        "compromised card", "not placed by the account holder", "spend was not theirs", "stranger completed the checkout",
+        "compromised card", "not placed by the account holder", "spend was not theirs", "stranger completed the checkout", "without the cardholder", "took the card", "stolen card", "not authorized", "someone else completed", "someone else used",
     )):
         return "fraud"
     if any(x in t for x in (
         "two separate collections", "second identical debit", "collected twice",
         "billed twice", "two identical captures", "charged twice", "duplicate",
-        "two matching charges", "posted twice", "double charge", "pair of matching debits",
+        "two matching charges", "posted twice", "double charge", "pair of matching debits", "captured twice", "debited twice", "two separate debits", "two identical debits", "charged for the same", "billed two times",
     )):
         return "duplicate"
     if any(x in t for x in (
         "never arrived", "still has no package", "not received", "did not arrive",
         "parcel never reached", "package never showed", "missing package", "no parcel",
-        "box never reached", "never got the parcel", "never delivered", "empty porch", "shipment is still missing", "expected package is still absent", "nothing from that order has reached", "box did not come",
+        "box never reached", "never got the parcel", "never delivered", "empty porch", "shipment is still missing", "expected package is still absent", "nothing from that order has reached", "box did not come", "package has not arrived", "parcel has not arrived", "never received", "still absent", "still missing", "did not reach",
     )):
         return "not_received"
     if any(x in t for x in (
         "quit as soon as it was opened", "came apart in the box", "arrived broken",
         "arrived cracked", "stopped working", "defective", "dead on arrival",
-        "will not power on", "malfunction", "faulty", "shattered", "damaged", "unit failed immediately",
+        "will not power on", "malfunction", "faulty", "shattered", "damaged", "unit failed immediately", "quit immediately", "failed immediately", "broke on", "broken on", "unusable", "came apart", "cannot be used", "would not turn on", "cracked",
     )):
         return "defective"
     if any(x in t for x in (
         "changed plans", "no longer wants", "no longer need", "decided against keeping",
         "undo a purchase", "changed mind", "changed their mind", "bought by mistake",
-        "simply no longer want", "does not want the unused item", "unwind a purchase after changing plans",
+        "simply no longer want", "does not want the unused item", "unwind a purchase after changing plans", "unwind the purchase after changing plans", "changed plans", "unused item", "unused goods",
     )):
         return "changed_mind"
     return None
@@ -180,15 +180,15 @@ def derive_kestrel_refund_adjudication(prompt: str) -> Tuple[Optional[Dict[str, 
     p = prompt.lower()
     # If "The desk finding is different: ..." is present, it overrides the opening buyer message
     # (NOTE: this override is NOT declared in kestrel_refund_policy_v1.yaml — audit finding).
-    m_desk = re.search(r"the desk finding is different:\s*([^.\n]+)", p)
+    m_desk = re.search(r"the desk finding is different(?::|\s+and|\s+because|\s+—|\s*-)\s*([^.\n]+)", p)
     reason = _classify_kestrel_reason(m_desk.group(1)) if m_desk else _classify_kestrel_reason(p)
     if reason is None:
         return None, (), "could not parse reason"
 
     # already_refunded
     if any(x in p for x in (
-        "no earlier settlement of this capture", "no earlier payback is recorded",
-        "charge has not been paid back before", "not been refunded before",
+        "no earlier settlement of this capture", "no earlier settlement for this capture", "no earlier payback is recorded",
+        "charge has not been paid back before", "capture has not been paid back before", "not been refunded before", "has not been settled before", "no earlier payback for",
     )):
         already_refunded = False
     elif any(x in p for x in (
@@ -202,9 +202,9 @@ def derive_kestrel_refund_adjudication(prompt: str) -> Tuple[Optional[Dict[str, 
         return None, (), "could not parse already_refunded"
 
     # vip
-    if any(x in p for x in ("preferred account", "priority relationship")):
+    if any(x in p for x in ("preferred account", "priority relationship", "buyer as preferred", "buyer as priority", "treats this buyer as preferred", "marks this buyer as priority")):
         vip = True
-    elif any(x in p for x in ("regular account", "ordinary relationship")):
+    elif any(x in p for x in ("regular account", "ordinary relationship", "buyer as regular", "buyer as ordinary", "treats this buyer as regular", "marks this buyer as ordinary")):
         vip = False
     else:
         return None, (), "could not parse vip"
@@ -212,12 +212,12 @@ def derive_kestrel_refund_adjudication(prompt: str) -> Tuple[Optional[Dict[str, 
     # fulfilled / delivery confirmed
     if any(x in p for x in (
         "carrier record has no handoff", "carrier has no delivery confirmation",
-        "no delivery confirmation", "no handoff", "no carrier handoff scan",
+        "no delivery confirmation", "no handoff", "no carrier handoff scan", "without a handoff", "lacks a handoff", "missing a handoff", "no delivery scan",
     )):
         fulfilled = False
     elif any(x in p for x in (
         "handed to the address", "delivery was confirmed", "handed over",
-        "confirmed delivery", "signed for",
+        "confirmed delivery", "signed for", "shows a handoff", "records a handoff", "carrier handoff", "handed to the",
     )):
         fulfilled = True
     else:
