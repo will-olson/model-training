@@ -1,4 +1,60 @@
-## Re-audit bd3a9eb (`N5 | KR1.3`)
+## Re-audit 6a55490 (`N5 | KR1.3`)
+
+**Target:** `6a554903497d3fa3cf12b5550b4210188d4b1139` (parent `87aba4b`), audited in a separate clean export against `bd3a9eb`.
+
+**P1: SHIP-OK for Q1 alone**, using `fa7bfa0`. **Full run: DO NOT SHIP.** **No hold can be lifted.**
+
+**REDESIGN-REQUIRED: OPEN.** The 70% bar remains strict, including shortcuts that recompute from components or apply a specification.
+
+### REDESIGN-REQUIRED fix list
+
+| Item | Status | Evidence |
+|---|---|---|
+| 1. Redesign targets | **OPEN** | Only `vespera_tools` data changed: prompts in 100/300 challenge rows, 20/60 anchors, and 4/20 samples. **No targets changed.** Every shortcut still reaches 100% on challenges and anchors. |
+| 2. Precedence in specs and dataset cards | **FIXED, with a minor version caveat** | New `generators/rule_specs/multimodal_document_totals_v1.yaml` v1.0 says component evidence overrides a conflicting printed summary and gives rules for all four document families. `reconcile_house_rules_v2.yaml` now declares that quoted controlling advice overrides a later `Advice:` line. All five dataset cards state these rules. |
+| 3. Test gaps | **FIXED** | Full `tests/generators/test_hold_enforcement.py`: **7/7 passed offline**. The plan test now runs the CLI in-process with `CliRunner`. The new `test_train_jobs_run_preview_refuses_hold` checks the no-`--paid` run preview and also checks that Q1 is allowed. |
+
+**Spec version and pins:** The Kestrel spec content changed, but its version remains **3.0** and challenges still say `v3.0`. Its hash pins were updated consistently: the Kestrel card and manifest both record `85df618fe1f68bed...`. The four document cards and manifests point to the new v1.0 spec with hash `aa695b914f777ced...`. All five match the files, and spec lint passes. Bumping Kestrel to 3.1 would make the two spec contents distinguishable by version. The independent auditor's `SPEC_PINS` still records the previous Kestrel hash `bd100533...`; it is used as provenance metadata and did not cause label disagreement.
+
+**Alias join:** This does not require information outside the prompt. Some US account IDs were replaced by aliases, but each affected prompt appends an `Account directory:` containing the exact alias-to-ID mapping plus a distractor. Every alias is also simply the last four digits of the ID: `ALIAS-3894` = `acc_us_3894`, true for all 100 changed challenge rows. The previous normalized baseline drops to 200/300 challenges and 40/60 anchors only because it does not read that directory.
+
+### Per-family results
+
+| Family | Targets changed | Fresh baseline, challenge | Fresh baseline, anchors | Additional shortcut, challenge / anchors | Label agreement, challenge / anchors | Leakage | Audit verdict |
+|---|---|---:|---:|---:|---:|---|---|
+| `kestrel_reconcile` | no | **300/300 = 100%** | **60/60 = 100%** | previous conflict shortcut: 300/300 / 60/60 | 300/300 / 60/60 | previous 0; data unchanged | **FAIL — remains HOLD** |
+| `vespera_doc_to_json` | no | **300/300 = 100%** | **60/60 = 100%** | previous conflict shortcut: 300/300 / 60/60 | 300/300 / 60/60 | previous 0; data unchanged | **FAIL — remains HOLD** |
+| `vespera_tools` | no | **300/300 = 100%** | **60/60 = 100%** | alias suffix: 300/300 / 60/60 | 300/300 / 60/60 | 0 / 0 / 0 | **FAIL — remains HOLD** |
+| `purchase_orders` | no | **60/60 = 100%** | **60/60 = 100%** | component recomputation: 60/60 / 60/60 | 60/60 / 60/60 | previous 0; data unchanged | **FAIL — remains HOLD** |
+| `payroll_stubs` | no | **60/60 = 100%** | **60/60 = 100%** | component recomputation: 60/60 / 60/60 | 60/60 / 60/60 | previous 0; data unchanged | **FAIL — remains HOLD** |
+| `insurance_claims` | no | **60/60 = 100%** | **60/60 = 100%** | component recomputation: 60/60 / 60/60 | 60/60 / 60/60 | previous 0; data unchanged | **FAIL — remains HOLD** |
+| `medical_billing` | no | **60/60 = 100%** | **60/60 = 100%** | component recomputation: 60/60 / 60/60 | 60/60 / 60/60 | previous 0; data unchanged | **FAIL — remains HOLD** |
+| `vespera_support` | no | — | — | — | previous result | previous result | **PASS — SHIP-OK for P1 alone** |
+| `support_escalation` | no | — | — | — | previous result | previous result | **PASS — eligible independently** |
+| `shipping_manifests` | no | — | — | — | previous result | previous result | **PASS — eligible independently** |
+| `reconciliation_messy` | no | — | — | — | previous result | previous result | **PASS — eligible independently** |
+| `tool_router` | no | — | — | — | previous result | previous result | **PASS — eligible independently** |
+| `lecture_advisor` | no | — | — | — | previous result | previous result | **PASS — eligible independently** |
+| `api_snippets` | no | — | — | — | previous result | previous result | **PASS — eligible independently** |
+| `sql_challenge` | no | — | — | — | previous result | previous result | **PASS — eligible independently** |
+| `mm_invoices` | no | — | — | — | previous result | previous result | **PASS — eligible independently** |
+| `mm_bank_statements` | no | — | — | — | previous result | previous result | **PASS — eligible independently** |
+| `mm_contracts_clauses` | no | — | — | — | previous result | previous result | **PASS — eligible independently** |
+| `mm_quarterly_reports` | no | — | — | — | previous result | previous result | **PASS — eligible independently** |
+| `mm_messy_tables` | no | — | — | — | previous result | previous result | **PASS — eligible independently** |
+
+Reproduce: `cd /workspace/mt-audit && python3 generators/audit_independent/alias_baselines_6a55490.py <out-directory>`.
+
+### Regression checks
+
+- **Holds:** Q2–Q5 and all seven manifests remain HOLD. `generators.jobs_plan`, `train jobs plan`, and the no-`--paid` preview of `train jobs run` refused all seven held families. Q1 still planned. The gate and both committed and regenerated quality reports fail the seven held families and pass the other 13.
+- **Labels:** Tools labels agree on 1,800/1,800 train_eval, 300/300 challenges, and 60/60 anchors. Seeded review (`20261230`) of 10 changed tools rows found 10/10 correct. Kestrel and all four document families follow the newly written precedence rules on every challenge and anchor row.
+- **Leakage:** Tools have zero exact prompts, exact pairs, and near duplicates across train_eval, challenges, anchors, and the 20-row sample. Exact retrieval remains 103/300.
+- **Q1 and snapshots:** Q1 is byte-identical to `fa7bfa0` and `/workspace/mt-jobs/pinned-fa7bfa0`. Every queue entry still pins P1 to `fa7bfa0`. All queue entries record data snapshot `87aba4b`, and all 20 queue hashes match the actual files and that snapshot.
+
+---
+
+## Historical: Re-audit bd3a9eb (`N5 | KR1.3`)
 
 **Target:** `bd3a9eb8dde554d0af42bd5077b0c230eee6c64a` (parent `9fc7370`), audited in a separate clean export. This section records changes since `66bbd7f`.
 
