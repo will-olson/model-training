@@ -24,7 +24,7 @@ Note: the rule spec is a separate YAML file. Step (a) of the trio should run the
 
 ## Current status at snapshot
 
-Decisions: P1: PROMOTED; G6: PROMOTED; G1: PROMOTED. Data: PR #1 f1e2ac2. Current rules: v3.0. Train/eval/challenge: 2000/250/400. Exact prompt overlap between train/eval and challenge: 0. Sections below the latest audit describe earlier versions.
+Decisions: P1: HOLD (PHRASEBANK-P1); G6: HOLD (PHRASEBANK-P1); G1: HOLD (PHRASEBANK-P1). The run is rebuilding disjoint phrase banks. Candidates get re-carded only when NZChiefy clears a family. Data: PR #1 f1e2ac2. Current rules: v3.0. Train/eval/challenge: 2000/250/400. Exact prompt overlap between train/eval and challenge: 0. Sections below the latest audit describe earlier versions.
 
 
 ## Latest independent audit

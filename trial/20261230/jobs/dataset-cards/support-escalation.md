@@ -1,6 +1,6 @@
 # Dataset card: support_escalation (SYNTHETIC / SAMPLE)
 
-Second synthetic support pack using the same Vespera private policy v3.0 as vespera_support. The policy is withheld from the prompts. C1 is promoted as an alternative; P1 is the recommended single pick.
+Second synthetic support pack using the same Vespera private policy v3.0 as vespera_support. The policy is withheld from the prompts. C1 and P1 are on HOLD (PHRASEBANK-P1). The run is rebuilding disjoint phrase banks. Candidates get re-carded only when NZChiefy clears a family.
 
 | Field | Value |
 |---|---|

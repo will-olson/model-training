@@ -43,8 +43,8 @@
         "50000": 0.2
       },
       "break_even_30_days_calls_per_day": 335,
-      "audit_flag": "Passes PR #1 f1e2ac2 quality report and NZChiefy's 452cb30 re-audit; NEW-A resolved on challenge. Feldy rerun: spec-keyword 64/400 (16%).",
-      "gold_gate": "PROMOTED"
+      "audit_flag": "PHRASEBANK-P1: NZChiefy withdrew P1's SHIP-OK. Feldy reproduced train-only fuzzy phrase lookup plus spec at fa7bfa0: vespera_support 361/400 (90.25%), above the 70% limit.",
+      "gold_gate": "HOLD"
     },
     {
       "candidate_id": "G6-vespera-support-qwen3-4b",
@@ -86,8 +86,8 @@
         "50000": 0.21
       },
       "break_even_30_days_calls_per_day": 346,
-      "audit_flag": "Passes PR #1 f1e2ac2 quality report and NZChiefy's 452cb30 re-audit; NEW-A resolved on challenge. Feldy rerun: spec-keyword 64/400 (16%). Alternative model; requires PR #4.",
-      "gold_gate": "PROMOTED"
+      "audit_flag": "PHRASEBANK-P1: G6 uses vespera_support, where fa7bfa0 train-only fuzzy phrase lookup plus spec scores 361/400 (90.25%). Its recorded older 07caf56 data scores 276/400 (69.00%); held pending NZChiefy clearance.",
+      "gold_gate": "HOLD"
     },
     {
       "candidate_id": "G1-vespera-support-qwen3-8b",
@@ -129,8 +129,8 @@
         "50000": 0.21
       },
       "break_even_30_days_calls_per_day": 346,
-      "audit_flag": "Passes PR #1 f1e2ac2 quality report and NZChiefy's 452cb30 re-audit; NEW-A resolved on challenge. Feldy rerun: spec-keyword 64/400 (16%). Alternative model; requires PR #4.",
-      "gold_gate": "PROMOTED"
+      "audit_flag": "PHRASEBANK-P1: G1 uses vespera_support, where fa7bfa0 train-only fuzzy phrase lookup plus spec scores 361/400 (90.25%). Its recorded older 07caf56 data scores 276/400 (69.00%); held pending NZChiefy clearance.",
+      "gold_gate": "HOLD"
     },
     {
       "candidate_id": "C3-lecture-advisor-llama3b-quick-newdata",
@@ -344,8 +344,8 @@
         "50000": 0.2
       },
       "break_even_30_days_calls_per_day": 335,
-      "audit_flag": "Passes PR #1 f1e2ac2 quality report and NZChiefy's 452cb30 re-audit; NEW-A resolved on challenge. Feldy rerun: spec-keyword 60/400 (15%). Second support pack on the same policy; prefer P1.",
-      "gold_gate": "PROMOTED"
+      "audit_flag": "PHRASEBANK-P1: support_escalation train-only fuzzy phrase lookup plus spec scores 354/400 (88.50%) at fa7bfa0 and 282/400 (70.50%) on C1's recorded older 07caf56 data, both at or above 70%.",
+      "gold_gate": "HOLD"
     },
     {
       "candidate_id": "G3-sdk-code-qwen25-coder-7b",

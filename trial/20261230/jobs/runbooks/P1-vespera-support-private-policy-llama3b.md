@@ -2,7 +2,7 @@
 
 Authoritative review card: [../review-cards/P1.md](../review-cards/P1.md). Primary pin: fa7bfa0. Fallback: 07caf56 at /workspace/mt-jobs/pinned-07caf56. William can override the pin. **LAUNCH BLOCKED:** blocked until QUEUE-002 (the base-inference command) is fixed AND William approves the paid run. Use strict scoring for all decisions.
 
-**PROMOTED for review; recommended single pick.** Passes PR #1 fa7bfa0 strict quality report and NZChiefy's re-audit of 1a619c8 (PR #2 eacbf80); identical support data. Feldy rerun: spec-keyword 64/400 (16%), full-corpus exact retrieval 244/400 (61%). Launch remains blocked by QUEUE-002 and requires William's approval. Each paid step still needs William's approval.
+**HOLD (PHRASEBANK-P1). Do not run any paid step; retained for reuse.** PHRASEBANK-P1: NZChiefy withdrew P1's SHIP-OK. Feldy reproduced train-only fuzzy phrase lookup plus spec at fa7bfa0: vespera_support 361/400 (90.25%), above the 70% limit. The run is rebuilding disjoint phrase banks. Candidates get re-carded only when NZChiefy clears a family.
 
 Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 

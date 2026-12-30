@@ -1,6 +1,6 @@
 # Runbook: C1-support-llama3b-quick-newdata
 
-**PROMOTED for review as an alternative.** Passes PR #1 f1e2ac2 quality report and NZChiefy's 452cb30 re-audit; NEW-A resolved on challenge. Feldy rerun: spec-keyword 60/400 (15%). Second support pack on the same policy; prefer P1. Recommended single pick: P1; fund at most one trio. Each paid step needs William's approval.
+**HOLD (PHRASEBANK-P1). Do not run any paid step; retained for reuse.** PHRASEBANK-P1: support_escalation train-only fuzzy phrase lookup plus spec scores 354/400 (88.50%) at fa7bfa0 and 282/400 (70.50%) on C1's recorded older 07caf56 data, both at or above 70%. The run is rebuilding disjoint phrase banks. Candidates get re-carded only when NZChiefy clears a family.
 
 ## Data
 

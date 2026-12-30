@@ -4,7 +4,18 @@
 
 **N6 | KR2.1, KR2.2** | Dec 30, 2026 | Primary pin: PR #1 **fa7bfa0** (`fa7bfa05154ad6d0cf1f222a155cf958a904784e`). Fallback: **07caf56** (`07caf565103c1d5e087868a58b2acdfff7ce0e6b`).
 
-**Status: ready for William's review. Recommended single pick. LAUNCH BLOCKED: blocked until QUEUE-002 (the base-inference command) is fixed AND William approves the paid run.** fa7bfa0 is primary because Q1 uses it, its support data passes NZChiefy's re-audit of 1a619c8 (PR #2 eacbf80), and Feldy verified its hashes, counts, baselines, and leakage checks. That audit clears the data, not the launch. QUEUE-001 is resolved for offline scoring.
+**Status: HOLD (PHRASEBANK-P1). Not approved to spend.** NZChiefy withdrew P1's SHIP-OK after finding that a train-only fuzzy phrase lookup plus the spec solves the challenge set. Feldy reproduced the method offline using NZChiefy's lookup code.
+
+**READY: 0. PROMOTED: 0.** P1, G6, G1, C1, and both of C1's Qwen alternatives are on **HOLD**. No candidate is recommended. This card is retained for reuse. **Do not run any paid step for P1, including its base evaluation.**
+
+The run is rebuilding disjoint phrase banks. Candidates get re-carded only when NZChiefy clears a family.
+
+| Data | Candidates | fa7bfa0: fuzzy lookup + spec | 07caf56: fuzzy lookup + spec |
+|---|---|---:|---:|
+| vespera_support | P1; G6 and G1 (same family, recorded on 07caf56) | 361/400 (90.25%) | 276/400 (69.00%) |
+| support_escalation | C1 and its two Qwen alternatives | 354/400 (88.50%) | 282/400 (70.50%) |
+
+Launch remains blocked until PHRASEBANK-P1 and QUEUE-002 (the base-inference command) are resolved AND William approves the paid run. Source: /workspace/mt-log/NZChiefy/phrasebank-p1/REPORT.md. That report gives no separate blocker ID, so this card uses PHRASEBANK-P1.
 
 **William can override the pin.** Only William's explicit choice switches P1 to the fallback or another snapshot. If he does, update this card, the runbook, and candidates.json together, recheck hashes, and create fresh plans before requesting approval.
 
@@ -42,7 +53,7 @@ Support files below are under `out/high_roi_private/vespera_support/` in each sn
 
 Compared with the fallback, fa7bfa0 changes the prompts of 1,000 training rows, including 32 rows in the quick set. Labels, selection rows, the challenge set, and the policy are unchanged. PR #1 1a619c8 has the same data files; its manifest differs only in metadata.
 
-**William can override the pin**, as stated above. An override does not lift the launch gate. Do not mix files or results from different pins. If switching after a job was submitted, check existing jobs and obtain new approval and a new idempotency key for any different training data; the fallback's previously observed training plan was `fa76c8d3dd8aafb97c1c816b2ce044031225697bda15e45278ee4004ef5042fd`.
+**William can override the pin**, as stated above. An override does not lift the launch gate or the PHRASEBANK-P1 hold. Do not mix files or results from different pins. If switching after a job was submitted, check existing jobs and obtain new approval and a new idempotency key for any different training data; the fallback's previously observed training plan was `fa76c8d3dd8aafb97c1c816b2ce044031225697bda15e45278ee4004ef5042fd`.
 
 ### (a) Base evaluation: exact commands and cost
 
@@ -131,7 +142,7 @@ These are offline timeout estimates, not live quotes. The CLI's $5 admission bud
 
 ### Verification and risks
 
-- All eight manifest files match fa7bfa0. Spec-keyword baseline: **64/400 = 16%** on challenge. Full-corpus exact retrieval: **244/400 = 61.00%**; train-only default retrieval: **226/400 = 56.50%**; train-only exact retrieval: **229/400 = 57.25%**. Fallback full-corpus exact retrieval was **105/400 = 26.25%**.
+- The checks below verified file integrity and exact overlap; the later phrase-bank audit supersedes the earlier shortcut assessment. All eight manifest files match fa7bfa0. Spec-keyword baseline: **64/400 = 16%** on challenge. Full-corpus exact retrieval: **244/400 = 61.00%**; train-only default retrieval: **226/400 = 56.50%**; train-only exact retrieval: **229/400 = 57.25%**. Fallback full-corpus exact retrieval was **105/400 = 26.25%**.
 - No challenge prompt or ID overlap with training data, old ablation data, or the sibling support family's training data. Locked-data leakage checks found 0 leaks. No training row matched a challenge row at word 5-gram Jaccard >= 0.70 (maximum 0.512). The 60 gold-anchor rows are copies of challenge rows and must never be used for training or counted as independent evidence.
 - **Training shortcut and retrieval:** at fa7bfa0, spec-keyword scores **1,300/2,250 = 57.8%** on combined train/eval data, **1,079/2,000 = 53.95%** on training rows, and **35/64 = 54.69%** on the quick training split. The fallback scored 98.5% on combined train/eval data. Retrieval is now much stronger (**61%**, up from 26.25%), and remains below the 70% hard-fail bar. It is 36 rows (9 percentage points) below that bar, so compare any trained P1 model against this retrieval baseline as well. Judge generalization on the challenge set.
 - **Scorer quirk:** `generators/base_eval.py` at fallback 07caf56 treats JSON `true` as equal to `1` and `false` as equal to `0`. P1 outputs include boolean `needs_human` and integer `sla_hours`. Replacing every `needs_human` value with 1 or 0 previously scored 400/400 in that tool but 0/400 with strict scoring; that tool also accepted `true` for `sla_hours: 1`. One wrong type can therefore cross the 360/400 line or hide a critical miss. At fa7bfa0, both scorers rejected that integer-substituted file (0/400). **Workaround:** use `score_challenge.py --task support-private` and `decide_trio.py` for every funding decision on either pin. Require exactly five fields; `needs_human` must be a JSON boolean and `sla_hours` a JSON integer. Do not convert or repair predictions before scoring. If the two scorers disagree, the strict result controls.
@@ -142,6 +153,7 @@ These are offline timeout estimates, not live quotes. The CLI's $5 admission bud
 
 ### Stop conditions
 
+- Do not run any paid P1 step while PHRASEBANK-P1 is open.
 - Blocked until QUEUE-002 (the base-inference command) is fixed AND William approves the paid run.
 
 - Stop before any paid step if William has not approved that step, or if the live quote exceeds the per-step ceiling or the $3.15 total.
@@ -149,9 +161,11 @@ These are offline timeout estimates, not live quotes. The CLI's $5 admission bud
 - Stop before training if either base pass meets the pass line, or if base predictions are missing, duplicated, or otherwise invalid. Hold until valid results exist.
 - Cancel a job that exceeds its timeout or approved cost, or that shows a duplicate submission. Do not retry under a new idempotency key.
 - Do not deploy if (b) misses accuracy, misses any critical case, exceeds 5% false escalations, or fails to beat (c) by 10 points.
-- Fund at most one of the promoted trios (P1, G6, G1, C1).
+- P1, G6, G1 and C1 are all on HOLD. After clearance, fund at most one trio.
 
 ### Approval order for William
+
+Retained for reuse. Nothing below can be requested until NZChiefy clears the rebuilt family and P1 is re-carded.
 
 1. **Review this card.** P1 uses primary pin fa7bfa0; William can override this and choose fallback 07caf56. The pending decision on the 70% spec-parser bar is not required for P1 because P1 is below that bar; the bar remains in force for held candidates.
 2. **Approve only (a), up to $1.05.** Blocked until QUEUE-002 (the base-inference command) is fixed AND William approves the paid run. The offline planner added at 1a619c8 does not generate predictions or define the policy-in-prompt inputs. Before launch, present the fixed inference command, pinned model revision, both prompt settings, and live quote. William confirms access to the gated Llama model and gives explicit approval.
@@ -162,34 +176,40 @@ Standalone copy: [review-cards/P1.md](review-cards/P1.md).
 
 ---
 
+**READY: 0. PROMOTED: 0.** The run is rebuilding disjoint phrase banks. Candidates get re-carded only when NZChiefy clears a family.
+
 P1's primary pin is PR #1 fa7bfa0; 07caf56 remains the fallback, and William can override the pin. The review card above is authoritative for P1. The remaining candidates retain the f1e2ac2 review. fa7bfa0 changed the support training data in /workspace/mt-run; stop and refresh before using those changed files for any other candidate.
 
 ## Final review list for William
 
-Updated 6:05 AM PT, Dec 30 2026. Roadmap: **N6 | KR2.1, KR2.2**. Nothing paid has been run. Every base evaluation and every training step needs William's approval.
+Updated Dec 30 2026; all candidates moved to HOLD after the 7:37 AM PT phrase-bank audit. Roadmap: **N6 | KR2.1, KR2.2**. Nothing paid has been run. Every base evaluation and every training step needs William's approval.
 
 **Gold-gate sources:** PR #1 at f1e2ac2, trial/20261230/QUALITY_REPORT.md and quality_report.json; NZChiefy's /workspace/mt-audit/AUDIT_REPORT.md, matching PR #2 17cce3b. NZChiefy audited 452cb30. From 452cb30 to f1e2ac2, only the workflows manifest's sample metadata and the morning brief changed. All recorded manifest hashes and row counts now reflect f1e2ac2. NZChiefy's overall verdict remains DO NOT SHIP because other families are still blocked.
 
 ### PROMOTED
 
-**Recommended single pick: P1 (Llama 3.2 3B).** Ask William to approve only P1's base evaluation first, $1.05 ceiling. If the base misses, train P1 and its ablation only after another approval, $3.15 total ceiling. G6 is the preferred alternative if William wants an ungated model and PR #4 is available. Fund at most one trio. All promoted candidates use the same private support policy.
+None. **READY: 0. PROMOTED: 0.**
+
+### Support candidates: HOLD (PHRASEBANK-P1)
+
+Do not fund any of the support candidates below, including their base evaluations. No single pick is recommended. The run is rebuilding disjoint phrase banks. Candidates get re-carded only when NZChiefy clears a family. Historical cost estimates are retained for reuse.
 
 | # | Candidate | Model | Base eval (a), requires William's approval | Train + ablation (b)+(c) | ESTIMATE: serving per 1k, fine-tuned vs Muse prompted | ESTIMATE: payback including (a) |
 |---|---|---|---|---|---|---|
-| 1 | P1-vespera-support-private-policy-llama3b **(recommended)** | meta-llama/Llama-3.2-3B-Instruct (license accepted by William) | $1.05 | $1.05 + $1.05 | $0.0101 vs $0.3238 | 1.00 days |
-| 2 | G6-vespera-support-qwen3-4b | Qwen/Qwen3-4B (requires PR #4) | $1.05 | $1.05 + $1.05 | $0.0202 vs $0.3238 | 1.04 days |
-| 3 | G1-vespera-support-qwen3-8b | Qwen/Qwen3-8B (requires PR #4) | $1.05 | $1.05 + $1.05 | $0.0202 vs $0.3238 | 1.04 days |
-| 4 | C1-support-llama3b-quick-newdata | meta-llama/Llama-3.2-3B-Instruct | $1.05 | $1.05 + $1.05 | $0.0101 vs $0.3238 | 1.00 days |
-| — | C1 alternative (support_escalation) | Qwen/Qwen3-4B (requires PR #4) | $1.05 | $1.05 + $1.05 | $0.0202 vs $0.3238 | 1.04 days |
-| — | C1 alternative (support_escalation) | Qwen/Qwen3-8B (requires PR #4) | $1.05 | $1.05 + $1.05 | $0.0202 vs $0.3238 | 1.04 days |
+| 1 | P1-vespera-support-private-policy-llama3b **(HOLD: PHRASEBANK-P1)** | meta-llama/Llama-3.2-3B-Instruct (license accepted by William) | $1.05 | $1.05 + $1.05 | $0.0101 vs $0.3238 | 1.00 days |
+| 2 | G6-vespera-support-qwen3-4b **(HOLD: PHRASEBANK-P1)** | Qwen/Qwen3-4B (requires PR #4) | $1.05 | $1.05 + $1.05 | $0.0202 vs $0.3238 | 1.04 days |
+| 3 | G1-vespera-support-qwen3-8b **(HOLD: PHRASEBANK-P1)** | Qwen/Qwen3-8B (requires PR #4) | $1.05 | $1.05 + $1.05 | $0.0202 vs $0.3238 | 1.04 days |
+| 4 | C1-support-llama3b-quick-newdata **(HOLD: PHRASEBANK-P1)** | meta-llama/Llama-3.2-3B-Instruct | $1.05 | $1.05 + $1.05 | $0.0101 vs $0.3238 | 1.00 days |
+| — | C1 alternative (support_escalation) **(HOLD: PHRASEBANK-P1)** | Qwen/Qwen3-4B (requires PR #4) | $1.05 | $1.05 + $1.05 | $0.0202 vs $0.3238 | 1.04 days |
+| — | C1 alternative (support_escalation) **(HOLD: PHRASEBANK-P1)** | Qwen/Qwen3-8B (requires PR #4) | $1.05 | $1.05 + $1.05 | $0.0202 vs $0.3238 | 1.04 days |
 
-- **(a), every promoted trio:** paid HF Jobs base evaluation, offline cost estimate $1.05 (L4, 30 min, two passes). William must approve it. The offline planning command only estimates cost. At 07caf56, generators/base_eval.py scores saved predictions; no command yet generates base predictions, so the paid inference job still needs to be prepared.
+- **(a), every held support trio, for reuse only:** paid HF Jobs base evaluation, offline cost estimate $1.05 (L4, 30 min, two passes). William must approve it. The offline planning command only estimates cost. At 07caf56, generators/base_eval.py scores saved predictions; no command yet generates base predictions, so the paid inference job still needs to be prepared.
 - **(b) and (c):** $1.05 each for new-data fine-tuning and old-data ablation; $3.15 total per trio. Run only if (a) misses.
 - **Pass lines:** if the base model with the policy in its prompt reaches >= 0.90 on the 400-row challenge with 0 missed critical cases, do not train. After training: (b) >= (a best) and >= (c) + 10 pts on the 400-row challenge; 0 missed critical; false security escalations <= 5%.
 - **Economics (ESTIMATE):** 10,000 calls/day (assumed). Prices: https://docs.fireworks.ai/serverless/pricing, https://fireworks.ai/pricing, https://www.together.ai/pricing. These estimates assume equal accuracy.
-- **Training caveat, every promoted trio:** Keyword baselines solve about 98% of the combined train/eval data (2216/2250 = 98.5%) and 99.8% of training rows alone. Expect fast training convergence; it does not show generalization to the paraphrased challenge set. For C1 and its Qwen alternatives, the combined train/eval score is 2209/2250 = 98.2%.
+- **Training caveat, every held support trio, for reuse only:** Keyword baselines solve about 98% of the combined train/eval data (2216/2250 = 98.5%) and 99.8% of training rows alone. Expect fast training convergence; it does not show generalization to the paraphrased challenge set. For C1 and its Qwen alternatives, the combined train/eval score is 2209/2250 = 98.2%.
 - **C1 data correction:** C1 previously pointed to train_quick_matched.jsonl, which still contains the legacy output schema. It now uses the current quick_matched.jsonl (64 train / 32 eval).
-- Promoted means ready for William's review, not approved spending.
+- No candidate is awaiting William's funding approval.
 
 ### HOLD
 
@@ -222,8 +242,8 @@ Other blocked families without a separate ranked candidate: purchase_orders, pay
 ### PR #4 model profiles
 
 MadiPeni PR #4 was read at 3e0d2d0 and not modified. Its newer model map relies on the data-run report alone when the audit differs; this list requires both.
-- Qwen3-4B: G6 (Vespera support) and an alternative for C1 (support escalation), promoted; G2 (Vespera doc-to-JSON), held; also a held alternative for C3 and C5.
-- Qwen3-8B: G1 (Vespera support) and an alternative for C1 (support escalation), promoted; G4 (Vespera tools/workflows), held; also a held alternative for C3 and C5.
+- Qwen3-4B: G6 (Vespera support) and an alternative for C1 (support escalation), HOLD (PHRASEBANK-P1); G2 (Vespera doc-to-JSON), held; also a held alternative for C3 and C5.
+- Qwen3-8B: G1 (Vespera support) and an alternative for C1 (support escalation), HOLD (PHRASEBANK-P1); G4 (Vespera tools/workflows), held; also a held alternative for C3 and C5.
 - Qwen3-14B: G4 alternative on Vespera tools, A100, $8.40 per training arm; held with G4.
 - Qwen2.5-Coder-7B: G3 on api_snippets, which passes both data gates but remains held because functional grading needs Docker.
 - Muse Glimmer: evaluation-only.
@@ -240,7 +260,7 @@ Held PR #4 alternatives for families that pass both data checks. All 12 offline 
 ### Roadmap status (PR #5, bbc33db)
 
 - **KR2.1:** ≥5 base-eval-first job trios (base eval → new-data fine-tune → old-data ablation) with commands validated offline against the real CLI. Partially met. 16 trios have both training arms validated by offline planning (11 on the current main CLI; the rest need PR #4), plus two additional PR #4 Qwen alternatives for C1. At 07caf56, all five queue base-eval scoring commands work offline (QUEUE-001 resolved). No repo command yet generates base-model predictions, so the paid inference job still needs to be prepared.
-- **KR2.2:** every promoted job has pass line, offline cost estimate, and sourced serving economics + payback. Met for the four promoted candidates (P1, G6, G1, C1) and the two promoted C1 Qwen alternatives: each has pass lines, offline estimates for all three steps, sourced serving prices and payback.
+- **KR2.2:** every promoted job has pass line, offline cost estimate, and sourced serving economics + payback. Documentation remains complete for P1, G6, G1, C1 and the two C1 Qwen alternatives: each has pass lines, offline estimates for all three steps, sourced serving prices and payback. All are now on HOLD under PHRASEBANK-P1; there are 0 READY and 0 PROMOTED candidates.
 
 ---
 Prepared by Feldy, Wed Dec 30 2026; updated about 6:05 AM PT. Roadmap: N6 | KR2.1, KR2.2.
@@ -253,7 +273,7 @@ Nothing paid was run. No HF Jobs submission and no finetune quote. Changes are o
 ## Bottom line
 
 - Data verified against PR #1 at f1e2ac2. The four private packs are vespera_support (2000/250/400 train/eval/challenge), vespera_doc_to_json, vespera_tools and kestrel_reconcile (each 1600/200/300). Their rules are withheld from the prompt and stored in generators/rule_specs/.
-- Four support candidates are promoted for review: P1, G6, G1 and C1. P1 is the recommended single pick.
+- All candidates are on HOLD. P1, G6, G1 and C1, plus C1's two Qwen alternatives, are held under PHRASEBANK-P1. No candidate is recommended.
 - Every training candidate is a trio: (a) base eval, (b) new-data fine-tune only if (a) misses, (c) old-data ablation. C8 is a baseline-only exception; M1, M2 and G5 are evaluation-only or watch-list entries.
 - Base evaluations are proposed as small paid HF Jobs. William must approve each one.
 - Llama 3.2 3B is unblocked (William accepted its license).
@@ -286,7 +306,7 @@ Costs are offline train jobs plan ceilings, not bills.
 | 20 | M2-muse-glimmer-page-image-base-eval | page-image / chart extraction | low-medium: image reading; schemas printed | $4.20 | n/a | n/a; n/a |
 | 21 | G5-vlm-charts-gemma4-e4b | page-image / chart extraction (Gemma 4 E4B) | low-medium: image reading; schemas printed | $0.525 | n/a | n/a; n/a |
 
-Why this order: promoted support candidates first, with recommended single pick P1; then lower-ROI families, insurance claims, families solvable by deterministic parsers, and evaluation-only entries.
+Why this order: historical order retained, with the now-held support candidates first; then lower-ROI families, insurance claims, families solvable by deterministic parsers, and evaluation-only entries.
 
 ## Step (a): base-model eval route
 
@@ -369,11 +389,11 @@ Caveats: serverless per-token prices only. Dedicated hosting, caching, retries a
 - (c) Old-data ablation: `uv run train jobs run --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-jobs/repo/recipes/support-escalation/data.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID_C --idempotency-key datarun-vespera-support-quick-old-20261230-01` ($1.05). Pass line: (b) >= (a best) and >= (c) + 10 pts on the 400-row challenge; 0 missed critical; false security escalations <= 5%
 - Idempotency: {"base_eval_proposed": "datarun-vespera-support-quick-base-20261230-01", "new_arm": "datarun-vespera-support-quick-new-20261230-01", "old_arm": "datarun-vespera-support-quick-old-20261230-01"}
 - Risk: Old pack puts its policy in the prompt, so (c) measures transfer from a different policy. Quick cannot verify a gain; label exploratory.
-- Audit: Passes PR #1 fa7bfa0 strict quality report and NZChiefy's re-audit of 1a619c8 (PR #2 eacbf80); identical support data. Feldy rerun: spec-keyword 64/400 (16%), full-corpus exact retrieval 244/400 (61%). Launch remains blocked by QUEUE-002 and requires William's approval.
-- Gold gate: PROMOTED — Passes PR #1 fa7bfa0 strict quality report and NZChiefy's re-audit of 1a619c8 (PR #2 eacbf80); identical support data. Feldy rerun: spec-keyword 64/400 (16%), full-corpus exact retrieval 244/400 (61%). Launch remains blocked by QUEUE-002 and requires William's approval.
+- Audit: PHRASEBANK-P1: NZChiefy withdrew P1's SHIP-OK. Feldy reproduced train-only fuzzy phrase lookup plus spec at fa7bfa0: vespera_support 361/400 (90.25%), above the 70% limit.
+- Gold gate: HOLD (PHRASEBANK-P1) — PHRASEBANK-P1: NZChiefy withdrew P1's SHIP-OK. Feldy reproduced train-only fuzzy phrase lookup plus spec at fa7bfa0: vespera_support 361/400 (90.25%), above the 70% limit.
 - Training caveat: At fa7bfa0, spec-keyword scores 1300/2250 = 57.8% on combined train/eval data and 1079/2000 = 53.95% on training rows. Full-corpus exact retrieval rose to 244/400 = 61%, still below 70%. Judge generalization on the challenge set.
 - Economics (ESTIMATE): $0.0101 vs $0.3238 per 1,000 calls; payback 1.00 days including base evaluation. Sources: https://docs.fireworks.ai/serverless/pricing, https://fireworks.ai/pricing, https://www.together.ai/pricing.
-- Recommendation: P1 is the single recommended pick; fund at most one trio.
+- Recommendation: HOLD (PHRASEBANK-P1); do not fund.
 
 
 ### 2. G6-vespera-support-qwen3-4b
@@ -387,11 +407,11 @@ Caveats: serverless per-token prices only. Dedicated hosting, caching, retries a
 - (c) Old-data ablation: `uv run train jobs run --recipe support-escalation --dataset recipes/support-escalation/data.jsonl --model qwen3-4b --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --budget 5.0 --seed 42 --paid --plan-id PLAN_ID --idempotency-key growth-g6-quick-old-20261230-01` ($1.05). Pass line: (b) >= (a best) and >= (c) + 10 pts on the 400-row challenge; 0 missed critical; false security escalations <= 5%
 - Idempotency: {"new_arm": "growth-g6-quick-new-20261230-01", "old_arm": "growth-g6-quick-old-20261230-01"}
 - Risk: Duplicates P1 and G1. Choose at most one model for the paid pair after comparing base evaluations. Requires PR #4 model profile.
-- Audit: Passes PR #1 f1e2ac2 quality report and NZChiefy's 452cb30 re-audit; NEW-A resolved on challenge. Feldy rerun: spec-keyword 64/400 (16%). Alternative model; requires PR #4.
-- Gold gate: PROMOTED — Passes PR #1 f1e2ac2 quality report and NZChiefy's 452cb30 re-audit; NEW-A resolved on challenge. Feldy rerun: spec-keyword 64/400 (16%). Alternative model; requires PR #4.
+- Audit: PHRASEBANK-P1: G6 uses vespera_support, where fa7bfa0 train-only fuzzy phrase lookup plus spec scores 361/400 (90.25%). Its recorded older 07caf56 data scores 276/400 (69.00%); held pending NZChiefy clearance.
+- Gold gate: HOLD (PHRASEBANK-P1) — PHRASEBANK-P1: G6 uses vespera_support, where fa7bfa0 train-only fuzzy phrase lookup plus spec scores 361/400 (90.25%). Its recorded older 07caf56 data scores 276/400 (69.00%); held pending NZChiefy clearance.
 - Training caveat: Keyword baselines solve about 98% of the combined train/eval data (2216/2250 = 98.5%) and 99.8% of training rows alone. Expect fast training convergence; it does not show generalization to the paraphrased challenge set.
 - Economics (ESTIMATE): $0.0202 vs $0.3238 per 1,000 calls; payback 1.04 days including base evaluation. Sources: https://docs.fireworks.ai/serverless/pricing, https://fireworks.ai/pricing, https://www.together.ai/pricing.
-- Recommendation: P1 is the single recommended pick; fund at most one trio.
+- Recommendation: HOLD (PHRASEBANK-P1); do not fund.
 
 ### 3. G1-vespera-support-qwen3-8b
 
@@ -404,11 +424,11 @@ Caveats: serverless per-token prices only. Dedicated hosting, caching, retries a
 - (c) Old-data ablation: `uv run train jobs run --recipe support-escalation --dataset recipes/support-escalation/data.jsonl --model qwen3-8b --method qlora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --budget 5.0 --seed 42 --paid --plan-id PLAN_ID --idempotency-key growth-g1-quick-old-20261230-01` ($1.05). Pass line: (b) >= (a best) and >= (c) + 10 pts on the 400-row challenge; 0 missed critical; false security escalations <= 5%
 - Idempotency: {"new_arm": "growth-g1-quick-new-20261230-01", "old_arm": "growth-g1-quick-old-20261230-01"}
 - Risk: Duplicates P1's task with a larger model at twice P1's serving price. Run only as a fallback after P1. Requires catalog model profiles from MadiPeni PR #4 (bots/models-growth-20261230 @ cfb44a4), which are not on main 6afcb4b.
-- Audit: Passes PR #1 f1e2ac2 quality report and NZChiefy's 452cb30 re-audit; NEW-A resolved on challenge. Feldy rerun: spec-keyword 64/400 (16%). Alternative model; requires PR #4.
-- Gold gate: PROMOTED — Passes PR #1 f1e2ac2 quality report and NZChiefy's 452cb30 re-audit; NEW-A resolved on challenge. Feldy rerun: spec-keyword 64/400 (16%). Alternative model; requires PR #4.
+- Audit: PHRASEBANK-P1: G1 uses vespera_support, where fa7bfa0 train-only fuzzy phrase lookup plus spec scores 361/400 (90.25%). Its recorded older 07caf56 data scores 276/400 (69.00%); held pending NZChiefy clearance.
+- Gold gate: HOLD (PHRASEBANK-P1) — PHRASEBANK-P1: G1 uses vespera_support, where fa7bfa0 train-only fuzzy phrase lookup plus spec scores 361/400 (90.25%). Its recorded older 07caf56 data scores 276/400 (69.00%); held pending NZChiefy clearance.
 - Training caveat: Keyword baselines solve about 98% of the combined train/eval data (2216/2250 = 98.5%) and 99.8% of training rows alone. Expect fast training convergence; it does not show generalization to the paraphrased challenge set.
 - Economics (ESTIMATE): $0.0202 vs $0.3238 per 1,000 calls; payback 1.04 days including base evaluation. Sources: https://docs.fireworks.ai/serverless/pricing, https://fireworks.ai/pricing, https://www.together.ai/pricing.
-- Recommendation: P1 is the single recommended pick; fund at most one trio.
+- Recommendation: HOLD (PHRASEBANK-P1); do not fund.
 
 ### 4. C1-support-llama3b-quick-newdata
 
@@ -420,12 +440,12 @@ Caveats: serverless per-token prices only. Dedicated hosting, caching, retries a
 - (b) New-data fine-tune (only if (a) misses): `uv run train jobs run --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-run/out/text/support_escalation/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID --idempotency-key datarun-support-quick-new-20261230-01` ($1.05)
 - (c) Old-data ablation: `uv run finetune run support --model llama --tier quick` ($1.05). Pass line: (b) >= (a best) and >= (c) + 10 pts on the 400-row challenge; 0 missed critical; false security escalations <= 5%
 - Idempotency: {"new_arm": "datarun-support-quick-new-20261230-01", "old_arm": "datarun-support-quick-old-20261230-01"}
-- Risk: Current pack largely duplicates P1 on the same policy; prefer P1.
-- Audit: Passes PR #1 f1e2ac2 quality report and NZChiefy's 452cb30 re-audit; NEW-A resolved on challenge. Feldy rerun: spec-keyword 60/400 (15%). Second support pack on the same policy; prefer P1.
-- Gold gate: PROMOTED — Passes PR #1 f1e2ac2 quality report and NZChiefy's 452cb30 re-audit; NEW-A resolved on challenge. Feldy rerun: spec-keyword 60/400 (15%). Second support pack on the same policy; prefer P1.
+- Risk: Current pack largely duplicates P1 on the same policy; both are on HOLD.
+- Audit: PHRASEBANK-P1: support_escalation train-only fuzzy phrase lookup plus spec scores 354/400 (88.50%) at fa7bfa0 and 282/400 (70.50%) on C1's recorded older 07caf56 data, both at or above 70%.
+- Gold gate: HOLD (PHRASEBANK-P1) — PHRASEBANK-P1: support_escalation train-only fuzzy phrase lookup plus spec scores 354/400 (88.50%) at fa7bfa0 and 282/400 (70.50%) on C1's recorded older 07caf56 data, both at or above 70%.
 - Training caveat: Keyword baselines solve about 98% of the combined train/eval data (2209/2250 = 98.2%) and 99.4% of training rows alone. Expect fast training convergence; it does not show generalization to the paraphrased challenge set.
 - Economics (ESTIMATE): $0.0101 vs $0.3238 per 1,000 calls; payback 1.00 days including base evaluation. Sources: https://docs.fireworks.ai/serverless/pricing, https://fireworks.ai/pricing, https://www.together.ai/pricing.
-- Recommendation: P1 is the single recommended pick; fund at most one trio.
+- Recommendation: HOLD (PHRASEBANK-P1); do not fund.
 
 ### 5. C3-lecture-advisor-llama3b-quick-newdata
 
@@ -758,11 +778,11 @@ Current support_escalation card: support-escalation.md. Wave 3 (04:58-04:59 PT) 
 
 ## Data-run queue cross-check (trial/20261230/queue.json)
 
-Checked against PR #1 at f1e2ac2. Q1 is READY; Q2-Q6 are on HOLD. Queue hashes for all five training entries match their f1e2ac2 datasets.
+Checked against PR #1 at f1e2ac2 (historical queue check; current Feldy status for Q1 is HOLD under PHRASEBANK-P1). At that time Q1 was marked READY upstream; Q2-Q6 are on HOLD. Queue hashes for all five training entries match their f1e2ac2 datasets.
 
 | Queue | Status | Training estimate | Queue base-score command at f1e2ac2 |
 |---|---|---|---|
-| Q1 | READY | $1.05 | fails: Dataset must contain both 'train' and 'eval' splits |
+| Q1 | HOLD (PHRASEBANK-P1); historical upstream READY | $1.05 | fails: Dataset must contain both 'train' and 'eval' splits |
 | Q2 | HOLD | $1.05 | fails: Dataset must contain both 'train' and 'eval' splits |
 | Q3 | HOLD | $6.30 | fails: Invalid reference target for metric 'crm' at row 1 |
 | Q4 | HOLD | $6.30 | fails: Dataset must contain both 'train' and 'eval' splits |
@@ -808,13 +828,13 @@ Source: /workspace/mt-growth/proposals/FELDY_CANDIDATES.md. MadiPeni describes G
 
 MadiPeni's break-even math uses an unsourced frontier rate of about $3/$15 per 1M tokens and a ~2,000-token policy. This list recalculates G1-G4 with the same sourced Fireworks and Muse prices, measured prompt lengths and assumed 10,000 calls/day as every other candidate. Step (a) uses the same 0.90 pass line as the other candidates.
 
-G1 and BLOCKER-001: the original support pack had 96.67% retrieval. Current exact retrieval is 24.00%; G1 is promoted as an alternative to P1.
+G1 and BLOCKER-001: the original support pack had 96.67% retrieval. Current exact retrieval is 24.00%; G1 is on HOLD (PHRASEBANK-P1), as is P1.
 
 G4 alternative: Qwen3-14B on A100 is $8.40 per arm; a matched pair would be $16.80. It is not part of the ranked G4 cost.
 
 ## Stretch deliverables
 
-- Runbooks: runbooks/P1..P4, plus G6, G1 and C1 for the other promoted candidates.
+- Runbooks: runbooks/P1..P4, plus G6, G1 and C1. All support runbooks are retained for reuse while the candidates are on HOLD.
 - Offline scorer: scoring/score_challenge.py, with synthetic predictions in scoring/synthetic/.
 - Trio decision script: scoring/decide_trio.py checks recorded data hashes, scores all arms, reports Wilson intervals and paired McNemar tests, and writes a draft memo. Self-contained tests: scoring/test_decide_trio.py.
 - Go/no-go memo template: stretch/GO_NO_GO_MEMO_TEMPLATE.md.
@@ -824,3 +844,5 @@ G4 alternative: Qwen3-14B on A100 is $8.40 per arm; a matched pair would be $16.
 6:29 AM PT | N6 | KR2.1, KR2.2 | Finalized P1 review card at PR #1 07caf56.
 
 6:40 AM PT | N6 | KR2.1, KR2.2 | Re-pinned P1 to verified fa7bfa0; kept 07caf56 as fallback.
+
+7:39 AM PT | N6 | KR2.1, KR2.2 | Moved all support candidates to HOLD (PHRASEBANK-P1); READY 0.

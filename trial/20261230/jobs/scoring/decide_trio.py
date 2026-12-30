@@ -154,6 +154,8 @@ def decide(a):
     if not matches:
         raise SystemExit(f'unknown candidate: {a.candidate}')
     c = matches[0]
+    if not a.check_only and 'PHRASEBANK-P1' in c.get('gold_gate', {}).get('blocker_ids', []) and not a.audit_hold:
+        a.audit_hold = c.get('nzchiefy_flag') or 'PHRASEBANK-P1'
     if not a.check_only and str(c.get('funding_status', '')).startswith('(b) on hold'):
         if not a.audit_hold:
             a.audit_hold = c.get('nzchiefy_flag') or c['funding_status']

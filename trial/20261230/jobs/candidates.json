@@ -73,9 +73,9 @@
     "risk": "Old pack puts its policy in the prompt, so (c) measures transfer from a different policy. Quick cannot verify a gain; label exploratory.",
     "quote": "William runs quote",
     "needs_v131": false,
-    "funding_status": "PROMOTED for review; no paid step approved",
-    "nzchiefy_flag": "Passes PR #1 fa7bfa0 strict quality report and NZChiefy's re-audit of 1a619c8 (PR #2 eacbf80); identical support data. Feldy rerun: spec-keyword 64/400 (16%), full-corpus exact retrieval 244/400 (61%). Launch remains blocked by QUEUE-002 and requires William's approval.",
-    "tier_recommendation": "recommended single pick",
+    "funding_status": "HOLD: PHRASEBANK-P1; no paid step approved",
+    "nzchiefy_flag": "PHRASEBANK-P1: NZChiefy withdrew P1's SHIP-OK. Feldy reproduced train-only fuzzy phrase lookup plus spec at fa7bfa0: vespera_support 361/400 (90.25%), above the 70% limit.",
+    "tier_recommendation": "HOLD; no recommendation",
     "retrieval_baseline_current": {
       "n": 400,
       "full_corpus_exact": 244,
@@ -85,15 +85,17 @@
       "source": "Feldy rerun at fa7bfa0"
     },
     "gold_gate": {
-      "decision": "PROMOTED",
+      "decision": "HOLD",
       "family": "vespera_support",
-      "both_pass": true,
+      "both_pass": false,
       "quality_report": "PASS",
       "quality_report_source": "PR #1 fa7bfa0, trial/20261230/quality_report.json",
-      "nzchiefy_verdict": "PASS (NEW-A resolved on challenge)",
-      "blocker_ids": [],
-      "reason": "Passes PR #1 fa7bfa0 strict quality report and NZChiefy's re-audit of 1a619c8 (PR #2 eacbf80); identical support data. Feldy rerun: spec-keyword 64/400 (16%), full-corpus exact retrieval 244/400 (61%). Launch remains blocked by QUEUE-002 and requires William's approval.",
-      "audit_source": "NZChiefy PR #2 eacbf80, AUDIT_REPORT.md; re-audit of PR #1 1a619c8, data identical to fa7bfa0"
+      "nzchiefy_verdict": "HOLD (PHRASEBANK-P1)",
+      "blocker_ids": [
+        "PHRASEBANK-P1"
+      ],
+      "reason": "PHRASEBANK-P1: NZChiefy withdrew P1's SHIP-OK. Feldy reproduced train-only fuzzy phrase lookup plus spec at fa7bfa0: vespera_support 361/400 (90.25%), above the 70% limit.",
+      "audit_source": "/workspace/mt-log/NZChiefy/phrasebank-p1/REPORT.md; Feldy offline reproduction 2026-12-30"
     },
     "offline_validation": {
       "b": {
@@ -137,7 +139,7 @@
       "payback_days_including_base_eval": 1.0
     },
     "caveat": "At fa7bfa0, spec-keyword scores 1300/2250 = 57.8% on combined train/eval data and 1079/2000 = 53.95% on training rows. Full-corpus exact retrieval rose to 244/400 = 61%, still below 70%. Judge generalization on the challenge set.",
-    "recommended_single_pick": true,
+    "recommended_single_pick": false,
     "pass_lines": {
       "a_base_eval": "If either base pass reaches >=360/400 with complete predictions, 0 missed critical and <=5% false escalations, do not fund (b); otherwise (b) and (c) are eligible for separate approval.",
       "b_vs_c": "(b) >= (a best) and >= (c) + 10 pts on the 400-row challenge; 0 missed critical; false security escalations <= 5%"
@@ -306,10 +308,25 @@
     "launch_gate": {
       "status": "BLOCKED",
       "blocker_ids": [
+        "PHRASEBANK-P1",
         "QUEUE-002"
       ],
       "requires_william_approval": true,
-      "rule": "Blocked until QUEUE-002 (the base-inference command) is fixed AND William approves the paid run."
+      "rule": "Blocked until PHRASEBANK-P1 and QUEUE-002 (the base-inference command) are resolved AND William approves the paid run."
+    },
+    "ready": false,
+    "hold_note": "The run is rebuilding disjoint phrase banks. Candidates get re-carded only when NZChiefy clears a family.",
+    "phrasebank_check": {
+      "fa7bfa0": {
+        "fuzzy_correct": 361,
+        "ngram_1to7_correct": 349,
+        "n": 400
+      },
+      "07caf56": {
+        "fuzzy_correct": 276,
+        "ngram_1to7_correct": 227,
+        "n": 400
+      }
     }
   },
   {
@@ -386,7 +403,7 @@
     "risk": "Duplicates P1 and G1. Choose at most one model for the paid pair after comparing base evaluations. Requires PR #4 model profile.",
     "quote": "William runs quote",
     "needs_v131": false,
-    "funding_status": "PROMOTED for review; no paid step approved",
+    "funding_status": "HOLD: PHRASEBANK-P1; no paid step approved",
     "retrieval_baseline_current": {
       "n": 400,
       "accuracy": 0.24,
@@ -394,18 +411,20 @@
     },
     "source": "PR #4, MadiPeni bots/models-growth-20261230 @ cfb44a4",
     "requires_model_profiles": "Requires catalog model profiles from MadiPeni PR #4 (bots/models-growth-20261230 @ cfb44a4), which are not on main 6afcb4b.",
-    "nzchiefy_flag": "Passes PR #1 f1e2ac2 quality report and NZChiefy's 452cb30 re-audit; NEW-A resolved on challenge. Feldy rerun: spec-keyword 64/400 (16%). Alternative model; requires PR #4.",
-    "tier_recommendation": "promoted alternative; fund at most one trio",
+    "nzchiefy_flag": "PHRASEBANK-P1: G6 uses vespera_support, where fa7bfa0 train-only fuzzy phrase lookup plus spec scores 361/400 (90.25%). Its recorded older 07caf56 data scores 276/400 (69.00%); held pending NZChiefy clearance.",
+    "tier_recommendation": "HOLD; no recommendation",
     "gold_gate": {
-      "decision": "PROMOTED",
+      "decision": "HOLD",
       "family": "vespera_support",
-      "both_pass": true,
+      "both_pass": false,
       "quality_report": "PASS",
       "quality_report_source": "PR #1 f1e2ac2, trial/20261230/quality_report.json",
-      "nzchiefy_verdict": "PASS (NEW-A resolved on challenge)",
-      "blocker_ids": [],
-      "reason": "Passes PR #1 f1e2ac2 quality report and NZChiefy's 452cb30 re-audit; NEW-A resolved on challenge. Feldy rerun: spec-keyword 64/400 (16%). Alternative model; requires PR #4.",
-      "audit_source": "NZChiefy PR #2 17cce3b, AUDIT_REPORT.md 05:51 PT at PR #1 452cb30"
+      "nzchiefy_verdict": "HOLD (PHRASEBANK-P1)",
+      "blocker_ids": [
+        "PHRASEBANK-P1"
+      ],
+      "reason": "PHRASEBANK-P1: G6 uses vespera_support, where fa7bfa0 train-only fuzzy phrase lookup plus spec scores 361/400 (90.25%). Its recorded older 07caf56 data scores 276/400 (69.00%); held pending NZChiefy clearance.",
+      "audit_source": "/workspace/mt-log/NZChiefy/phrasebank-p1/REPORT.md; Feldy offline reproduction 2026-12-30"
     },
     "offline_validation": {
       "b": {
@@ -453,6 +472,28 @@
     "pass_lines": {
       "a_base_eval": "base with spec in prompt reaches exact JSON >= 0.90 with 0 missed critical -> do not fund (b)",
       "b_vs_c": "(b) >= (a best) and >= (c) + 10 pts on the 400-row challenge; 0 missed critical; false security escalations <= 5%"
+    },
+    "ready": false,
+    "hold_note": "The run is rebuilding disjoint phrase banks. Candidates get re-carded only when NZChiefy clears a family.",
+    "phrasebank_check": {
+      "fa7bfa0": {
+        "fuzzy_correct": 361,
+        "ngram_1to7_correct": 349,
+        "n": 400
+      },
+      "07caf56": {
+        "fuzzy_correct": 276,
+        "ngram_1to7_correct": 227,
+        "n": 400
+      }
+    },
+    "launch_gate": {
+      "status": "BLOCKED",
+      "blocker_ids": [
+        "PHRASEBANK-P1"
+      ],
+      "requires_william_approval": true,
+      "rule": "Blocked until PHRASEBANK-P1 is resolved and NZChiefy clears the family AND William approves the paid run."
     }
   },
   {
@@ -529,7 +570,7 @@
     "risk": "Duplicates P1's task with a larger model at twice P1's serving price. Run only as a fallback after P1. Requires catalog model profiles from MadiPeni PR #4 (bots/models-growth-20261230 @ cfb44a4), which are not on main 6afcb4b.",
     "quote": "William runs quote",
     "needs_v131": false,
-    "funding_status": "PROMOTED for review; no paid step approved",
+    "funding_status": "HOLD: PHRASEBANK-P1; no paid step approved",
     "retrieval_baseline_current": {
       "n": 400,
       "accuracy": 0.24,
@@ -537,18 +578,20 @@
     },
     "source": "/workspace/mt-growth/proposals/FELDY_CANDIDATES.md (MadiPeni)",
     "requires_model_profiles": "Requires catalog model profiles from MadiPeni PR #4 (bots/models-growth-20261230 @ cfb44a4), which are not on main 6afcb4b.",
-    "nzchiefy_flag": "Passes PR #1 f1e2ac2 quality report and NZChiefy's 452cb30 re-audit; NEW-A resolved on challenge. Feldy rerun: spec-keyword 64/400 (16%). Alternative model; requires PR #4.",
-    "tier_recommendation": "promoted alternative; fund at most one trio",
+    "nzchiefy_flag": "PHRASEBANK-P1: G1 uses vespera_support, where fa7bfa0 train-only fuzzy phrase lookup plus spec scores 361/400 (90.25%). Its recorded older 07caf56 data scores 276/400 (69.00%); held pending NZChiefy clearance.",
+    "tier_recommendation": "HOLD; no recommendation",
     "gold_gate": {
-      "decision": "PROMOTED",
+      "decision": "HOLD",
       "family": "vespera_support",
-      "both_pass": true,
+      "both_pass": false,
       "quality_report": "PASS",
       "quality_report_source": "PR #1 f1e2ac2, trial/20261230/quality_report.json",
-      "nzchiefy_verdict": "PASS (NEW-A resolved on challenge)",
-      "blocker_ids": [],
-      "reason": "Passes PR #1 f1e2ac2 quality report and NZChiefy's 452cb30 re-audit; NEW-A resolved on challenge. Feldy rerun: spec-keyword 64/400 (16%). Alternative model; requires PR #4.",
-      "audit_source": "NZChiefy PR #2 17cce3b, AUDIT_REPORT.md 05:51 PT at PR #1 452cb30"
+      "nzchiefy_verdict": "HOLD (PHRASEBANK-P1)",
+      "blocker_ids": [
+        "PHRASEBANK-P1"
+      ],
+      "reason": "PHRASEBANK-P1: G1 uses vespera_support, where fa7bfa0 train-only fuzzy phrase lookup plus spec scores 361/400 (90.25%). Its recorded older 07caf56 data scores 276/400 (69.00%); held pending NZChiefy clearance.",
+      "audit_source": "/workspace/mt-log/NZChiefy/phrasebank-p1/REPORT.md; Feldy offline reproduction 2026-12-30"
     },
     "offline_validation": {
       "b": {
@@ -596,6 +639,28 @@
     "pass_lines": {
       "a_base_eval": "base with spec in prompt reaches exact JSON >= 0.90 with 0 missed critical -> do not fund (b)",
       "b_vs_c": "(b) >= (a best) and >= (c) + 10 pts on the 400-row challenge; 0 missed critical; false security escalations <= 5%"
+    },
+    "ready": false,
+    "hold_note": "The run is rebuilding disjoint phrase banks. Candidates get re-carded only when NZChiefy clears a family.",
+    "phrasebank_check": {
+      "fa7bfa0": {
+        "fuzzy_correct": 361,
+        "ngram_1to7_correct": 349,
+        "n": 400
+      },
+      "07caf56": {
+        "fuzzy_correct": 276,
+        "ngram_1to7_correct": 227,
+        "n": 400
+      }
+    },
+    "launch_gate": {
+      "status": "BLOCKED",
+      "blocker_ids": [
+        "PHRASEBANK-P1"
+      ],
+      "requires_william_approval": true,
+      "rule": "Blocked until PHRASEBANK-P1 is resolved and NZChiefy clears the family AND William approves the paid run."
     }
   },
   {
@@ -656,21 +721,23 @@
       "new_arm": "datarun-support-quick-new-20261230-01",
       "old_arm": "datarun-support-quick-old-20261230-01"
     },
-    "risk": "Current pack largely duplicates P1 on the same policy; prefer P1.",
+    "risk": "Current pack largely duplicates P1 on the same policy; both are on HOLD.",
     "quote": "William runs quote",
     "needs_v131": false,
-    "funding_status": "PROMOTED for review; no paid step approved",
-    "nzchiefy_flag": "Passes PR #1 f1e2ac2 quality report and NZChiefy's 452cb30 re-audit; NEW-A resolved on challenge. Feldy rerun: spec-keyword 60/400 (15%). Second support pack on the same policy; prefer P1.",
+    "funding_status": "HOLD: PHRASEBANK-P1; no paid step approved",
+    "nzchiefy_flag": "PHRASEBANK-P1: support_escalation train-only fuzzy phrase lookup plus spec scores 354/400 (88.50%) at fa7bfa0 and 282/400 (70.50%) on C1's recorded older 07caf56 data, both at or above 70%.",
     "gold_gate": {
-      "decision": "PROMOTED",
+      "decision": "HOLD",
       "family": "support_escalation",
-      "both_pass": true,
+      "both_pass": false,
       "quality_report": "PASS",
       "quality_report_source": "PR #1 f1e2ac2, trial/20261230/quality_report.json",
-      "nzchiefy_verdict": "PASS (NEW-A resolved on challenge)",
-      "blocker_ids": [],
-      "reason": "Passes PR #1 f1e2ac2 quality report and NZChiefy's 452cb30 re-audit; NEW-A resolved on challenge. Feldy rerun: spec-keyword 60/400 (15%). Second support pack on the same policy; prefer P1.",
-      "audit_source": "NZChiefy PR #2 17cce3b, AUDIT_REPORT.md 05:51 PT at PR #1 452cb30"
+      "nzchiefy_verdict": "HOLD (PHRASEBANK-P1)",
+      "blocker_ids": [
+        "PHRASEBANK-P1"
+      ],
+      "reason": "PHRASEBANK-P1: support_escalation train-only fuzzy phrase lookup plus spec scores 354/400 (88.50%) at fa7bfa0 and 282/400 (70.50%) on C1's recorded older 07caf56 data, both at or above 70%.",
+      "audit_source": "/workspace/mt-log/NZChiefy/phrasebank-p1/REPORT.md; Feldy offline reproduction 2026-12-30"
     },
     "observed_plan_id": "57a64c5efb7b008840471c9d1485b851448e9441abd3f73aa2e1a5d819c0a42b (Feldy offline plan at PR #1 f1e2ac2; re-plan before launch)",
     "offline_validation": {
@@ -693,7 +760,7 @@
         "checkout": "PR #3 / main"
       }
     },
-    "tier_recommendation": "promoted alternative; fund at most one trio",
+    "tier_recommendation": "HOLD; no recommendation",
     "roadmap": "N6 | KR2.1, KR2.2",
     "retrieval_baseline_current": {
       "n": 400,
@@ -728,10 +795,12 @@
     },
     "pr4_alternatives": [
       {
-        "decision": "PROMOTED",
+        "decision": "HOLD",
         "model": "Qwen/Qwen3-4B",
         "requires": "PR #4",
-        "blocker_ids": [],
+        "blocker_ids": [
+          "PHRASEBANK-P1"
+        ],
         "base_eval_cost_usd": 1.05,
         "requires_approval": true,
         "new_data_cost_usd": 1.05,
@@ -757,13 +826,16 @@
             "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
             "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
           ]
-        }
+        },
+        "reason": "PHRASEBANK-P1: support_escalation train-only fuzzy phrase lookup plus spec scores 354/400 (88.50%) at fa7bfa0 and 282/400 (70.50%) on C1's recorded older 07caf56 data, both at or above 70%."
       },
       {
-        "decision": "PROMOTED",
+        "decision": "HOLD",
         "model": "Qwen/Qwen3-8B",
         "requires": "PR #4",
-        "blocker_ids": [],
+        "blocker_ids": [
+          "PHRASEBANK-P1"
+        ],
         "base_eval_cost_usd": 1.05,
         "requires_approval": true,
         "new_data_cost_usd": 1.05,
@@ -789,9 +861,32 @@
             "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
             "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
           ]
-        }
+        },
+        "reason": "PHRASEBANK-P1: support_escalation train-only fuzzy phrase lookup plus spec scores 354/400 (88.50%) at fa7bfa0 and 282/400 (70.50%) on C1's recorded older 07caf56 data, both at or above 70%."
       }
-    ]
+    ],
+    "ready": false,
+    "hold_note": "The run is rebuilding disjoint phrase banks. Candidates get re-carded only when NZChiefy clears a family.",
+    "phrasebank_check": {
+      "fa7bfa0": {
+        "fuzzy_correct": 354,
+        "ngram_1to7_correct": 341,
+        "n": 400
+      },
+      "07caf56": {
+        "fuzzy_correct": 282,
+        "ngram_1to7_correct": 235,
+        "n": 400
+      }
+    },
+    "launch_gate": {
+      "status": "BLOCKED",
+      "blocker_ids": [
+        "PHRASEBANK-P1"
+      ],
+      "requires_william_approval": true,
+      "rule": "Blocked until PHRASEBANK-P1 is resolved and NZChiefy clears the family AND William approves the paid run."
+    }
   },
   {
     "id": "C3-lecture-advisor-llama3b-quick-newdata",
