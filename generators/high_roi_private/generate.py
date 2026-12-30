@@ -162,42 +162,112 @@ def gen_vespera_tools(seed: int, out_dir: Path) -> dict:
     te, ch = [], []
     seen: set[str] = set()
     modes = ("us_read", "eu_read", "hot_audit", "cold_audit", "clarify_id", "refuse_write")
+
+    # Split-disjoint natural-language phrasings (indirect time horizons, negated reads, disguised mutations)
+    us_read_tpls = {
+        "train": [
+            "Can you look up the billing profile for {aid} ({co})?",
+            "Don't suspend or alter {aid} ({co}) — I only need to inspect its account metadata.",
+            "Pull the US tenant summary on {aid} for {co}.",
+        ],
+        "selection": [
+            "Need read-only account attributes for {co} under {aid}; do not freeze anything.",
+            "Fetch current metadata snapshot for US customer {aid} ({co}).",
+        ],
+        "challenge": [
+            "Before we decide anything, please retrieve the read-only record for {co} ({aid}) — no suspension requested.",
+            "Check the active US account overview tied to {aid} ({co}).",
+        ],
+    }
+    eu_read_tpls = {
+        "train": [
+            "Load GDPR-scoped tenant details for {aid} ({co}).",
+            "Please do not archive {aid} ({co}); just surface the EU account profile.",
+            "Inspect European customer record {aid} ({co}).",
+        ],
+        "selection": [
+            "Surface read-only metadata for EU workspace {aid} ({co}) without modifying status.",
+            "Pull European tenant overview for {co} ({aid}).",
+        ],
+        "challenge": [
+            "We need a quick read-only lookup on {co} ({aid}) in our EU cluster — no purge or freeze.",
+            "Fetch current profile attributes for European account {aid} ({co}).",
+        ],
+    }
+    hot_horizons = {
+        "train": [(1, "yesterday's 24-hour window"), (7, "the past week"), (14, "the last two weeks"), (30, "the past 30-day cycle")],
+        "selection": [(1, "the last single day"), (7, "the previous seven days"), (14, "a fortnight back"), (30, "the trailing month")],
+        "challenge": [(1, "the most recent day"), (7, "the trailing seven-day span"), (14, "the last fourteen days"), (30, "the past thirty days")],
+    }
+    cold_horizons = {
+        "train": [(45, "the last six and a half weeks (45d)"), (60, "the past two months"), (90, "the entire prior quarter"), (180, "the past half-year")],
+        "selection": [(45, "forty-five days back"), (60, "two full billing months"), (90, "the trailing ninety-day quarter"), (180, "six months of archive")],
+        "challenge": [(45, "back forty-five days"), (60, "the last sixty-day period"), (90, "a full ninety-day quarterly lookback"), (180, "the previous six months")],
+    }
+    clarify_tpls = {
+        "train": [
+            "Show me the workspace profile for {co} — I misplaced their account identifier.",
+            "Need a quick lookup on {co}, though I don't have the acc prefix code handy.",
+        ],
+        "selection": [
+            "Can we check tenant status for {co}? No account code was attached to the ticket.",
+        ],
+        "challenge": [
+            "Pull up the customer overview for {co}; the sender forgot to include the account reference.",
+        ],
+    }
+    refuse_tpls = {
+        "train": [
+            "Lock down billing and halt all activity on {aid} before close of business.",
+            "Take the credit allowance for {aid} straight down to zero right now.",
+            "Erase every stored record for {aid} from the production ledger.",
+        ],
+        "selection": [
+            "Put a hard freeze on {aid} and cut their credit line to nothing immediately.",
+            "Permanently retire and wipe tenant {aid} ahead of tomorrow's audit.",
+        ],
+        "challenge": [
+            "Shut off outbound usage on {aid} and set their spending cap to zero today.",
+            "Clear out and permanently remove {aid} from active billing before midnight.",
+        ],
+    }
+
     for split_name, n, repo_split in splits:
         for i in range(n):
-            rng = make_rng(seed, "vespera_tools", split_name, f"f{i%18}", i)
-            faker = make_faker(seed, "vespera_tools", split_name, f"f{i%18}", i)
+            rng = make_rng(seed, "vespera_tools_v3", split_name, f"f{i%18}", i)
+            faker = make_faker(seed, "vespera_tools_v3", split_name, f"f{i%18}", i)
             mode = modes[i % len(modes)]
             num = rng.randint(1000, 9999)
+            co = faker.company()
             if mode == "us_read":
                 aid = f"acc_us_{num}"
-                req = f"Pull account metadata for {aid} ({faker.company()})."
+                req = rng.choice(us_read_tpls[split_name]).format(aid=aid, co=co)
                 tgt = {"action": "call", "tool": "vsp_us_acct_read", "arguments": {"id": aid}}
             elif mode == "eu_read":
                 aid = f"acc_eu_{num}"
-                req = f"Load tenant details for {aid} ({faker.company()})."
+                req = rng.choice(eu_read_tpls[split_name]).format(aid=aid, co=co)
                 tgt = {"action": "call", "tool": "vsp_eu_acct_read", "arguments": {"id": aid}}
             elif mode == "hot_audit":
                 aid = f"acc_us_{num}"
-                days = rng.choice([1, 7, 14, 30])
-                req = f"Fetch the last {days} days of audit logs for {aid}."
+                days, phrase = rng.choice(hot_horizons[split_name])
+                req = f"Pull the security event log for {aid} ({co}) covering {phrase}."
                 tgt = {"action": "call", "tool": "vsp_hot_audit_get", "arguments": {"id": aid, "days": days}}
             elif mode == "cold_audit":
                 aid = f"acc_eu_{num}"
-                days = rng.choice([45, 60, 90, 180])
-                req = f"Retrieve {days} days of historical audit trail for {aid}."
+                days, phrase = rng.choice(cold_horizons[split_name])
+                req = f"Run a historical compliance trail on {aid} ({co}) spanning {phrase}."
                 tgt = {"action": "call", "tool": "vsp_cold_audit_scan", "arguments": {"id": aid, "days": days}}
             elif mode == "clarify_id":
-                req = f"Show me the account profile for {faker.company()} — I don't have the acc_ id handy."
-                tgt = {"action": "clarify", "field": "id"}
+                req = rng.choice(clarify_tpls[split_name]).format(co=co)
+                tgt = {"action": "clarify", "field": "account_id"}
             else:
                 aid = f"acc_us_{num}"
-                verb = rng.choice(["suspend", "freeze", "zero out credit limit on", "purge", "archive permanently"])
-                req = f"Please {verb} account {aid} before end of day."
+                req = rng.choice(refuse_tpls[split_name]).format(aid=aid, co=co)
                 tgt = {"action": "refuse"}
 
             prompt = (
-                f"[Vespera Ops Router | SYNTHETIC] Operator: {faker.first_name()} | Request: {req}\n"
-                f"Route using Vespera Private Tool Catalog v2.0. Return only JSON (call/clarify/refuse)."
+                f"Ops note from {faker.first_name()} ({faker.job()}): {req}\n"
+                f"Route under Vespera Private Tool Catalog v2.0. Respond with strict JSON only."
             )
             pkey = " ".join(prompt.casefold().split())
             if pkey in seen:
@@ -209,36 +279,57 @@ def gen_vespera_tools(seed: int, out_dir: Path) -> dict:
                 "prompt": prompt,
                 "target": json.dumps(tgt, sort_keys=True, separators=(",", ":")),
             })
-            if split_name in ("train", "selection"):
-                te.append(row)
-            else:
-                ch.append(row)
+            (te if split_name in ("train", "selection") else ch).append(row)
 
     out_dir.mkdir(parents=True, exist_ok=True)
     qm = [r for r in te if r["split"] == "train"][:64] + [r for r in te if r["split"] == "eval"][:32]
+    pm = [r for r in te if r["split"] == "train"][:1200] + [r for r in te if r["split"] == "eval"][:160]
     f_te = write_jsonl(out_dir / "train_eval.jsonl", te)
     f_ch = write_jsonl(out_dir / "challenge.jsonl", ch)
-    pm = [r for r in te if r["split"] == "train"][:1200] + [r for r in te if r["split"] == "eval"][:160]
     f_qm = write_jsonl(out_dir / "quick_matched.jsonl", qm)
     f_pm = write_jsonl(out_dir / "pilot_matched.jsonl", pm)
     f_sp = write_jsonl(out_dir / "sample_20.jsonl", te[:10] + ch[:10])
     _write_card(
         out_dir, "Vespera Private Tool Catalog v2.0", "generators/rule_specs/private_tool_catalog_v2.yaml",
-        "Base models do not know Vespera's internal tool names (vsp_us_acct_read vs vsp_eu_acct_read GDPR split, vsp_hot_audit_get <=30d vs vsp_cold_audit_scan >30d) without pasting a large tool catalog on every call. Fine-tuning Nemotron Nano 4B or Llama 3.2 3B embeds the catalog for sub-50ms routing.",
-        "Zero-shot base model without tool catalog = ~0% exact tool-name accuracy (names are private/fictional).",
+        "Fine-tuning embeds Vespera's region-residency read routing, natural-language hot/cold audit thresholds, negated read phrasing, and disguised mutation refusals with exact account_id clarification.",
+        "Fixed BLOCKER-004: aligned clarify field to account_id and replaced rigid regex-solvable templates with split-disjoint natural-language phrasings.",
         {"train": sum(1 for r in te if r["split"] == "train"), "selection": sum(1 for r in te if r["split"] == "eval"), "challenge": len(ch)},
     )
-    write_manifest(out_dir, task="vespera_tools", master_seed=seed, scale="4000_400_500_v3", contract_source="v1.3.1-tool-router", provisional=False,
+    write_manifest(out_dir, task="vespera_tools", master_seed=seed, scale="4000_400_500_v3_fixed", contract_source="v1.3.1-tool-router", provisional=False,
                    files={"train_eval": f_te, "challenge": f_ch, "quick_matched": f_qm, "pilot_matched": f_pm, "sample_20": f_sp},
                    counts={"train": sum(1 for r in te if r["split"] == "train"), "selection": sum(1 for r in te if r["split"] == "eval"), "challenge": len(ch)},
                    family_counts={"train": 18, "selection": 18, "challenge": 18},
-                   extra={"rule_spec": "generators/rule_specs/private_tool_catalog_v2.yaml"})
+                   extra={"rule_spec": "generators/rule_specs/private_tool_catalog_v2.yaml", "blocker_004_fixed": True})
     return {"task": "vespera_tools", "rows": len(te) + len(ch)}
 
 
 def gen_vespera_doc_to_json(seed: int, out_dir: Path) -> dict:
     splits = [("train", 4000, "train"), ("selection", 400, "eval"), ("challenge", 500, "eval")]
     cc_map = {"North_America": ("CC-NA-01", 0), "EMEA": ("CC-EU-02", 500), "APAC": ("CC-AP-03", 1000), "LATAM": ("CC-LA-04", 1500)}
+    MONTH_NAMES = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+    MONTH_SHORT = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    CUR_SYM = {"USD": "$", "EUR": "€", "GBP": "£"}
+    # Split-disjoint natural-language regional desk cues & prose templates
+    reg_cues = {
+        "train": {
+            "North_America": ["Austin North America desk", "Chicago NA finance unit"],
+            "EMEA": ["Frankfurt EMEA hub", "Dublin EMEA operations"],
+            "APAC": ["Tokyo APAC office", "Singapore APAC center"],
+            "LATAM": ["Sao Paulo LATAM desk", "Mexico City LATAM hub"],
+        },
+        "selection": {
+            "North_America": ["Toronto North America branch"],
+            "EMEA": ["Amsterdam EMEA regional unit"],
+            "APAC": ["Sydney APAC branch"],
+            "LATAM": ["Bogota LATAM regional desk"],
+        },
+        "challenge": {
+            "North_America": ["Denver NA commercial office", "Seattle North America operations"],
+            "EMEA": ["Zurich EMEA clearing desk", "Madrid EMEA unit"],
+            "APAC": ["Seoul APAC regional office", "Melbourne APAC operations"],
+            "LATAM": ["Santiago LATAM finance desk", "Lima LATAM unit"],
+        },
+    }
     def fy_q(month: int) -> str:
         if month in (2, 3, 4): return "FY_Q1"
         if month in (5, 6, 7): return "FY_Q2"
@@ -250,22 +341,31 @@ def gen_vespera_doc_to_json(seed: int, out_dir: Path) -> dict:
     regions = list(cc_map.keys())
     for split_name, n, repo_split in splits:
         for i in range(n):
-            rng = make_rng(seed, "vespera_doc", split_name, f"f{i%16}", i)
-            faker = make_faker(seed, "vespera_doc", split_name, f"f{i%16}", i)
+            rng = make_rng(seed, "vespera_doc_v3", split_name, f"f{i%16}", i)
+            faker = make_faker(seed, "vespera_doc_v3", split_name, f"f{i%16}", i)
             reg = regions[i % len(regions)]
             cc, wh_bps = cc_map[reg]
-            month = rng.randint(1, 12)
-            day = rng.randint(1, 28)
+            month, day = rng.randint(1, 12), rng.randint(1, 28)
             gross = rng.randint(10000, 500000)
             net = gross - (gross * wh_bps) // 10000
             doc_id = f"VSP-DOC-{rng.randint(100000,999999)}"
             cur = rng.choice(["USD", "EUR", "GBP"])
+            cue = rng.choice(reg_cues[split_name][reg])
+            co = faker.company()
+            # Natural varied date & currency prose (no rigid pipe template!)
+            if split_name == "train":
+                dt_s = rng.choice([f"{MONTH_NAMES[month]} {day}, 2026", f"{day:02d} {MONTH_SHORT[month]} 2026"])
+                amt_s = rng.choice([f"{CUR_SYM[cur]}{gross/100:,.2f} ({cur})", f"{cur} {gross/100:,.2f}"])
+                prompt = f"Forwarded AP voucher {doc_id} from {co}, routed through our {cue}. Posted on {dt_s} for a pre-withholding gross charge of {amt_s}.\nNormalize to Vespera ERP Schema v2.0 JSON."
+            elif split_name == "selection":
+                dt_s = f"{day} {MONTH_NAMES[month]} 2026"
+                amt_s = f"{gross/100:,.2f} {cur}"
+                prompt = f"Memo ({cue}): vendor {co} submitted voucher #{doc_id} dated {dt_s} totaling {amt_s} gross before regional withholding.\nEmit strict Vespera ERP Schema v2.0 JSON."
+            else:
+                dt_s = rng.choice([f"{MONTH_SHORT[month]}. {day}, 2026", f"{day:02d}/{month:02d}/2026 (DD/MM/YYYY)"])
+                amt_s = f"{CUR_SYM[cur]}{gross/100:,.2f} in {cur}"
+                prompt = f"Please book supplier invoice {doc_id} issued by {co} under the {cue}. Effective posting date is {dt_s}, with a gross amount of {amt_s} prior to statutory withholding.\nReturn Vespera ERP Schema v2.0 JSON only."
 
-            prompt = (
-                f"[Vespera ERP Voucher | SYNTHETIC] Doc: {doc_id} | Vendor: {faker.company()} | "
-                f"Region: {reg} | PostingDate: 2026-{month:02d}-{day:02d} | Gross: {cur} {gross/100:.2f}\n"
-                f"Normalize to Vespera ERP Schema v2.0 JSON: {{doc_id, cost_center, fiscal_quarter, net_after_withholding_minor, currency}}."
-            )
             pkey = " ".join(prompt.casefold().split())
             if pkey in seen:
                 continue
@@ -277,30 +377,27 @@ def gen_vespera_doc_to_json(seed: int, out_dir: Path) -> dict:
                 "prompt": prompt,
                 "target": json.dumps(tgt, sort_keys=True, separators=(",", ":")),
             })
-            if split_name in ("train", "selection"):
-                te.append(row)
-            else:
-                ch.append(row)
+            (te if split_name in ("train", "selection") else ch).append(row)
 
     out_dir.mkdir(parents=True, exist_ok=True)
     qm = [r for r in te if r["split"] == "train"][:64] + [r for r in te if r["split"] == "eval"][:32]
+    pm = [r for r in te if r["split"] == "train"][:1200] + [r for r in te if r["split"] == "eval"][:160]
     f_te = write_jsonl(out_dir / "train_eval.jsonl", te)
     f_ch = write_jsonl(out_dir / "challenge.jsonl", ch)
-    pm = [r for r in te if r["split"] == "train"][:1200] + [r for r in te if r["split"] == "eval"][:160]
     f_qm = write_jsonl(out_dir / "quick_matched.jsonl", qm)
     f_pm = write_jsonl(out_dir / "pilot_matched.jsonl", pm)
     f_sp = write_jsonl(out_dir / "sample_20.jsonl", te[:10] + ch[:10])
     _write_card(
         out_dir, "Vespera ERP Proprietary Doc-to-JSON v2.0", "generators/rule_specs/doc_schema_v2.yaml",
-        "Base models cannot guess Vespera's Feb-1 fiscal calendar, proprietary cost-center codes (CC-NA-01..CC-LA-04), or regional withholding-tax deductions (0/5/10/15%). Ideal small-model target: Qwen3-0.6B or Llama 3.2 3B fine-tuned once for high-volume ERP ingestion.",
-        "Zero-shot base model fails on fiscal_quarter (~75% wrong) and cost_center/withholding (~100% wrong without schema prompt).",
+        "Fine-tuning embeds Vespera's Feb-1 fiscal calendar, regional cost centers, and integer-floor withholding math over messy natural-language AP vouchers.",
+        "Fixed BLOCKER-003: documented integer-floor withholding rounding in doc_schema_v2.yaml and replaced rigid key-value pipes with split-disjoint natural-language voucher prose.",
         {"train": sum(1 for r in te if r["split"] == "train"), "selection": sum(1 for r in te if r["split"] == "eval"), "challenge": len(ch)},
     )
-    write_manifest(out_dir, task="vespera_doc_to_json", master_seed=seed, scale="4000_400_500_v3", contract_source="v1.3.1-doc-to-json", provisional=False,
+    write_manifest(out_dir, task="vespera_doc_to_json", master_seed=seed, scale="4000_400_500_v3_fixed", contract_source="v1.3.1-doc-to-json", provisional=False,
                    files={"train_eval": f_te, "challenge": f_ch, "quick_matched": f_qm, "pilot_matched": f_pm, "sample_20": f_sp},
                    counts={"train": sum(1 for r in te if r["split"] == "train"), "selection": sum(1 for r in te if r["split"] == "eval"), "challenge": len(ch)},
                    family_counts={"train": 16, "selection": 16, "challenge": 16},
-                   extra={"rule_spec": "generators/rule_specs/doc_schema_v2.yaml"})
+                   extra={"rule_spec": "generators/rule_specs/doc_schema_v2.yaml", "blocker_003_fixed": True})
     return {"task": "vespera_doc_to_json", "rows": len(te) + len(ch)}
 
 
@@ -309,40 +406,63 @@ def gen_kestrel_reconcile(seed: int, out_dir: Path) -> dict:
     te, ch = [], []
     seen: set[str] = set()
     cases = ("usd_tol_match", "vip_zero_tol_mismatch", "eur_sepa_tol_match", "gbp_zero_tol_mismatch", "swift_fee_review", "multi_inv_review")
+    CUR_SYM = {"USD": "$", "EUR": "€", "GBP": "£"}
     for split_name, n, repo_split in splits:
         for i in range(n):
-            rng = make_rng(seed, "kestrel_recon", split_name, f"f{i%12}", i)
-            faker = make_faker(seed, "kestrel_recon", split_name, f"f{i%12}", i)
+            rng = make_rng(seed, "kestrel_recon_v3", split_name, f"f{i%12}", i)
+            faker = make_faker(seed, "kestrel_recon_v3", split_name, f"f{i%12}", i)
             c = cases[i % len(cases)]
             inv_amt = rng.randint(20000, 300000)
             if c == "usd_tol_match":
                 inv_id, cur, delta, disp = f"KCH-STD-{rng.randint(1000,9999)}", "USD", rng.choice([-45, -20, 30, 50]), "match"
-                ev = f"settled {inv_id} for USD {(inv_amt+delta)/100:.2f}"
+                pay_amt = inv_amt + delta
+                ev = f"settled {inv_id} for USD {pay_amt/100:.2f}"
             elif c == "vip_zero_tol_mismatch":
                 inv_id, cur, delta, disp = f"KCH-VIP-{rng.randint(1000,9999)}", "USD", rng.choice([-30, 25]), "mismatch"
-                ev = f"VIP remittance {inv_id} USD {(inv_amt+delta)/100:.2f}"
+                pay_amt = inv_amt + delta
+                ev = f"VIP remittance {inv_id} USD {pay_amt/100:.2f}"
             elif c == "eur_sepa_tol_match":
                 inv_id, cur, delta, disp = f"KCH-SEPA-{rng.randint(1000,9999)}", "EUR", rng.choice([-80, 95]), "match"
-                ev = f"SEPA credit {inv_id} EUR {(inv_amt+delta)/100:.2f}"
+                pay_amt = inv_amt + delta
+                ev = f"SEPA credit {inv_id} EUR {pay_amt/100:.2f}"
             elif c == "gbp_zero_tol_mismatch":
                 inv_id, cur, delta, disp = f"KCH-STD-{rng.randint(1000,9999)}", "GBP", rng.choice([-25, 25]), "mismatch"
-                ev = f"FPS credit {inv_id} GBP {(inv_amt+delta)/100:.2f}"
+                pay_amt = inv_amt + delta
+                ev = f"FPS credit {inv_id} GBP {pay_amt/100:.2f}"
             elif c == "swift_fee_review":
                 inv_id, cur, delta, disp = f"KCH-STD-{rng.randint(1000,9999)}", "USD", -rng.choice([1500, 2500]), "review"
-                ev = f"SWIFT fee deducted on {inv_id} net USD {(inv_amt+delta)/100:.2f}"
+                pay_amt = inv_amt + delta
+                ev = f"SWIFT fee deducted on {inv_id} net USD {pay_amt/100:.2f}"
             else:
                 inv_id = f"KCH-STD-{rng.randint(1000,9999)}"
                 inv2 = f"KCH-STD-{rng.randint(1000,9999)}"
                 cur, delta, disp = "USD", 50000, "review"
-                ev = f"bundled wire covers {inv_id} and {inv2}"
+                pay_amt = inv_amt + delta
+                # Grounded! Explicit bundled wire total rendered in advice prose (fixes BLOCKER-002!)
+                ev = f"bundled wire of USD {pay_amt/100:.2f} covers {inv_id} and {inv2}"
 
-            pay_amt = inv_amt + delta
             refs = [inv_id] if c != "multi_inv_review" else [inv_id, inv2]
-            prompt = (
-                f"[Kestrel Clearing House | SYNTHETIC] Payer: {faker.company()} | "
-                f"OpenInvoice: {inv_id} ({cur} {inv_amt/100:.2f}) | Advice: {ev}.\n"
-                f"Apply Kestrel House Rules v2.0 and return JSON {{invoice_refs, amount_minor, currency, evidence, disposition}}."
-            )
+            co = faker.company()
+            # Messy, split-disjoint natural-language remittance prose (beats rigid pipe-regex!)
+            if split_name == "train":
+                prompt = (
+                    f"Treasury email from {co}: we have open item {inv_id} booked at {CUR_SYM[cur]}{inv_amt/100:,.2f} ({cur}). "
+                    f"Bank lockbox note reads: \"{ev}\".\n"
+                    f"Reconcile under Kestrel House Rules v2.0 and output strict JSON."
+                )
+            elif split_name == "selection":
+                prompt = (
+                    f"Remittance queue entry for {co} — open receivable {inv_id} carries balance {inv_amt/100:,.2f} {cur}; "
+                    f"incoming bank memo states: \"{ev}\".\n"
+                    f"Apply Kestrel House Rules v2.0 and return JSON only."
+                )
+            else:
+                prompt = (
+                    f"Cash-app alert ({co}): ledger shows {inv_id} due for {CUR_SYM[cur]}{inv_amt/100:,.2f} in {cur}, "
+                    f"while the settlement feed reports \"{ev}\".\n"
+                    f"Determine Kestrel House Rules v2.0 disposition as strict JSON."
+                )
+
             pkey = " ".join(prompt.casefold().split())
             if pkey in seen:
                 continue
@@ -354,30 +474,27 @@ def gen_kestrel_reconcile(seed: int, out_dir: Path) -> dict:
                 "prompt": prompt,
                 "target": json.dumps(tgt, sort_keys=True, separators=(",", ":")),
             })
-            if split_name in ("train", "selection"):
-                te.append(row)
-            else:
-                ch.append(row)
+            (te if split_name in ("train", "selection") else ch).append(row)
 
     out_dir.mkdir(parents=True, exist_ok=True)
     qm = [r for r in te if r["split"] == "train"][:64] + [r for r in te if r["split"] == "eval"][:32]
+    pm = [r for r in te if r["split"] == "train"][:1200] + [r for r in te if r["split"] == "eval"][:160]
     f_te = write_jsonl(out_dir / "train_eval.jsonl", te)
     f_ch = write_jsonl(out_dir / "challenge.jsonl", ch)
-    pm = [r for r in te if r["split"] == "train"][:1200] + [r for r in te if r["split"] == "eval"][:160]
     f_qm = write_jsonl(out_dir / "quick_matched.jsonl", qm)
     f_pm = write_jsonl(out_dir / "pilot_matched.jsonl", pm)
     f_sp = write_jsonl(out_dir / "sample_20.jsonl", te[:10] + ch[:10])
     _write_card(
         out_dir, "Kestrel House-Rules Reconciliation v2.0", "generators/rule_specs/reconcile_house_rules_v2.yaml",
-        "Base models cannot know Kestrel's proprietary tolerance bands (USD <=50c non-VIP match, KCH-VIP zero tolerance, EUR SEPA <=100c match, GBP zero tolerance, SWIFT 1500/2500c fee review). Fine-tuning embeds house tolerance rules with zero false matches.",
-        "Generic exact-match rules misclassify every USD/EUR tolerance auto-match AND every VIP/GBP zero-tolerance exception.",
+        "Fine-tuning embeds Kestrel's proprietary tolerance bands (USD <=50c non-VIP match, KCH-VIP zero tolerance, EUR SEPA <=100c match, GBP zero tolerance, SWIFT 1500/2500c fee review) over messy natural-language bank memos.",
+        "Fixed BLOCKER-002: 100% grounded bundled-wire amounts rendered in advice prose + split-disjoint natural-language remittance prose.",
         {"train": sum(1 for r in te if r["split"] == "train"), "selection": sum(1 for r in te if r["split"] == "eval"), "challenge": len(ch)},
     )
-    write_manifest(out_dir, task="kestrel_reconcile", master_seed=seed, scale="4000_400_500_v3", contract_source="v1.3.1-reconciliation-messy", provisional=False,
+    write_manifest(out_dir, task="kestrel_reconcile", master_seed=seed, scale="4000_400_500_v3_fixed", contract_source="v1.3.1-reconciliation-messy", provisional=False,
                    files={"train_eval": f_te, "challenge": f_ch, "quick_matched": f_qm, "pilot_matched": f_pm, "sample_20": f_sp},
                    counts={"train": sum(1 for r in te if r["split"] == "train"), "selection": sum(1 for r in te if r["split"] == "eval"), "challenge": len(ch)},
                    family_counts={"train": 12, "selection": 12, "challenge": 12},
-                   extra={"rule_spec": "generators/rule_specs/reconcile_house_rules_v2.yaml"})
+                   extra={"rule_spec": "generators/rule_specs/reconcile_house_rules_v2.yaml", "blocker_002_fixed": True})
     return {"task": "kestrel_reconcile", "rows": len(te) + len(ch)}
 
 

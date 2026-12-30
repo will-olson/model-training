@@ -25,7 +25,12 @@ FAMILY_REGISTRY: dict[str, dict[str, str]] = {
     "tool_router": {"dir": "out/text/tool_router", "recipe": "tool-router", "spec": ""},
     "lecture_advisor": {"dir": "out/text/lecture_advisor", "recipe": "lecture-advisor", "spec": ""},
     "api_snippets": {"dir": "out/text/api_snippets", "recipe": "api-snippets", "spec": ""},
-    "sql_challenge": {"dir": "out/text/sql_challenge", "recipe": "sql-challenge", "spec": ""},
+    "sql_challenge": {"dir": "out/text/sql_challenge", "recipe": "sql-query", "spec": ""},
+    "mm_purchase_orders": {"dir": "out/multimodal/purchase_orders", "recipe": "doc-to-json", "spec": ""},
+    "mm_payroll_stubs": {"dir": "out/multimodal/payroll_stubs", "recipe": "doc-to-json", "spec": ""},
+    "mm_insurance_claims": {"dir": "out/multimodal/insurance_claims", "recipe": "doc-to-json", "spec": ""},
+    "mm_shipping_manifests": {"dir": "out/multimodal/shipping_manifests", "recipe": "doc-to-json", "spec": ""},
+    "mm_medical_billing": {"dir": "out/multimodal/medical_billing", "recipe": "doc-to-json", "spec": ""},
 }
 
 

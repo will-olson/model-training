@@ -1,5 +1,5 @@
 {
-  "generated_at_pt": "2026-12-30 05:15 PT",
+  "generated_at_pt": "2026-12-30 05:17 PT",
   "spec_lint": {
     "all_ok": true,
     "specs": {
@@ -100,46 +100,46 @@
       "recipe": "support-escalation",
       "passed": true,
       "reasons": [],
-      "train_rows": 4000,
-      "eval_rows": 400,
-      "challenge_rows": 500,
+      "train_rows": 2000,
+      "eval_rows": 250,
+      "challenge_rows": 400,
       "quarantined_rows": 0,
       "spec_ok": true,
       "schema_ok": true,
       "shortcut_ok": true,
       "shortcuts": {
         "regex_template_baseline": 0.0,
-        "nn_ngram_3_retrieval": 0.062,
-        "baselines_py_rule": 0.186,
-        "majority_baseline": 0.14,
+        "nn_ngram_3_retrieval": 0.25,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.155,
         "empty_baseline": 0.0
       },
-      "max_shortcut": 0.186,
-      "has_provenance": false,
-      "has_gold_anchor": false
+      "max_shortcut": 0.25,
+      "has_provenance": true,
+      "has_gold_anchor": true
     },
     {
       "family": "support_escalation",
       "recipe": "support-escalation",
       "passed": true,
       "reasons": [],
-      "train_rows": 5000,
-      "eval_rows": 400,
-      "challenge_rows": 500,
+      "train_rows": 2000,
+      "eval_rows": 250,
+      "challenge_rows": 400,
       "quarantined_rows": 0,
       "spec_ok": true,
       "schema_ok": true,
       "shortcut_ok": true,
       "shortcuts": {
         "regex_template_baseline": 0.0,
-        "nn_ngram_3_retrieval": 0.062,
-        "baselines_py_rule": 0.256,
-        "majority_baseline": 0.064,
+        "nn_ngram_3_retrieval": 0.2225,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.155,
         "empty_baseline": 0.0
       },
-      "max_shortcut": 0.256,
-      "has_provenance": false,
-      "has_gold_anchor": false
+      "max_shortcut": 0.2225,
+      "has_provenance": true,
+      "has_gold_anchor": true
     },
     {
       "family": "reconciliation_messy",
@@ -161,8 +161,8 @@
         "empty_baseline": 0.0
       },
       "max_shortcut": 0.0,
-      "has_provenance": false,
-      "has_gold_anchor": false
+      "has_provenance": true,
+      "has_gold_anchor": true
     },
     {
       "family": "tool_router",
@@ -184,8 +184,8 @@
         "empty_baseline": 0.0
       },
       "max_shortcut": 0.544,
-      "has_provenance": false,
-      "has_gold_anchor": false
+      "has_provenance": true,
+      "has_gold_anchor": true
     },
     {
       "family": "lecture_advisor",
@@ -207,8 +207,8 @@
         "empty_baseline": 0.0
       },
       "max_shortcut": 0.0,
-      "has_provenance": false,
-      "has_gold_anchor": false
+      "has_provenance": true,
+      "has_gold_anchor": true
     },
     {
       "family": "api_snippets",
@@ -230,22 +230,20 @@
         "empty_baseline": 0.0
       },
       "max_shortcut": 0.0,
-      "has_provenance": false,
-      "has_gold_anchor": false
+      "has_provenance": true,
+      "has_gold_anchor": true
     },
     {
       "family": "sql_challenge",
-      "recipe": "sql-challenge",
-      "passed": false,
-      "reasons": [
-        "schema_validate_failed"
-      ],
+      "recipe": "sql-query",
+      "passed": true,
+      "reasons": [],
       "train_rows": 120,
       "eval_rows": 40,
       "challenge_rows": 400,
       "quarantined_rows": 0,
       "spec_ok": true,
-      "schema_ok": false,
+      "schema_ok": true,
       "shortcut_ok": true,
       "shortcuts": {
         "regex_template_baseline": 0.0,
@@ -255,8 +253,123 @@
         "empty_baseline": 0.0
       },
       "max_shortcut": 0.0,
-      "has_provenance": false,
-      "has_gold_anchor": false
+      "has_provenance": true,
+      "has_gold_anchor": true
+    },
+    {
+      "family": "mm_purchase_orders",
+      "recipe": "doc-to-json",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 480,
+      "eval_rows": 60,
+      "challenge_rows": 60,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": true,
+      "has_gold_anchor": true
+    },
+    {
+      "family": "mm_payroll_stubs",
+      "recipe": "doc-to-json",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 480,
+      "eval_rows": 60,
+      "challenge_rows": 60,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": true,
+      "has_gold_anchor": true
+    },
+    {
+      "family": "mm_insurance_claims",
+      "recipe": "doc-to-json",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 480,
+      "eval_rows": 60,
+      "challenge_rows": 60,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": true,
+      "has_gold_anchor": true
+    },
+    {
+      "family": "mm_shipping_manifests",
+      "recipe": "doc-to-json",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 480,
+      "eval_rows": 60,
+      "challenge_rows": 60,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": true,
+      "has_gold_anchor": true
+    },
+    {
+      "family": "mm_medical_billing",
+      "recipe": "doc-to-json",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 480,
+      "eval_rows": 60,
+      "challenge_rows": 60,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": true,
+      "has_gold_anchor": true
     }
   ]
 }

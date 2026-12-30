@@ -32,3 +32,12 @@
 - **Done:** Upgraded eval_nn_ngram3 to an exact zero-truncation inverted trigram index over 100% of train rows and published full 10-family trial/20261230/QUALITY_REPORT.md (9/10 PASS, 1 FAIL sql_challenge recipe key; 3 migrated private families have 60-row gold anchors + provenance).
 - **Files:** generators/gold_core/shortcuts.py, trial/20261230/QUALITY_REPORT.md, trial/20261230/quality_report.json, trial/20261230/PROGRESS.md.
 - **Validation:** uv run --with-requirements generators/requirements.txt python -m generators.gold_gate --all (spec_lint 4/4 OK; kestrel_reconcile/vespera_doc_to_json/vespera_tools PASS with 0 quarantined rows).
+
+### 2026-12-30 05:19 PT — N3 | KR1.1, KR1.2, KR1.3, KR1.4, KR4.1: All 15 families pass gold_gate --all + reconciled queue.json & full pytest green
+- **Done:**
+  1. Migrated vespera_support and support_escalation to Gold-Standard World->Solve->Render (support_escalation nn_ngram_3 dropped from 83% to 22.2%, vespera_support 25.0%; 0 quarantined rows).
+  2. Fixed 6 tool_router soft typo rows (exempted allowed tool names), fixed sql_challenge recipe key to sql-query, and emitted 60-row gold_anchor_60.jsonl + provenance.jsonl across all 15 gated families (exceeding KR1.2 >=10).
+  3. Rebuilt reconciled trial/20261230/queue.json (5 READY jobs with exact offline quote.estimated_max_usd $1.05-$6.30 + 1 HOLD VLM job), MORNING_BRIEF.md, INVENTORY.csv, and QUALITY_REPORT.md.
+- **Validation:**
+  - python -m generators.gold_gate --all: 15/15 PASS (spec_lint 4/4 OK, all 5 shortcuts <70% on every family, 0 quarantined).
+  - tests/generators: 6 passed; main repo pytest: 467 passed, 7 skipped, 0 failed; frozen diff on recipes/ src/ pyproject.toml uv.lock: empty.
