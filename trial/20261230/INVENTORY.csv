@@ -1,7 +1,7 @@
 family,directory,contract_source,provisional,files,bytes,mb,supervised_rows,formats,manifest,provenance
 kestrel_reconcile,out/high_roi_private/kestrel_reconcile,v1.3.1-reconciliation-messy,False,6,1019169,0.972,1850,"json:1,jsonl:4,md:1",out/high_roi_private/kestrel_reconcile/manifest.json,SYNTHETIC
 vespera_doc_to_json,out/high_roi_private/vespera_doc_to_json,v1.3.1-doc-to-json,False,6,977903,0.933,1850,"json:1,jsonl:4,md:1",out/high_roi_private/vespera_doc_to_json/manifest.json,SYNTHETIC
-vespera_support,out/high_roi_private/vespera_support,v1.3.1-support-escalation,False,6,1217787,1.161,2500,"json:1,jsonl:4,md:1",out/high_roi_private/vespera_support/manifest.json,SYNTHETIC
+vespera_support,out/high_roi_private/vespera_support,v1.3.1-support-escalation,False,6,1086541,1.036,2500,"json:1,jsonl:4,md:1",out/high_roi_private/vespera_support/manifest.json,SYNTHETIC
 vespera_tools,out/high_roi_private/vespera_tools,v1.3.1-tool-router,False,6,961723,0.917,2497,"json:1,jsonl:4,md:1",out/high_roi_private/vespera_tools/manifest.json,SYNTHETIC
 mm_bank_statements,out/multimodal/bank_statements,v1.3.1-doc-to-json,False,557,6620240,6.314,250,"json:1,jsonl:5,md:1,pdf:250,png:50,txt:250",out/multimodal/bank_statements/manifest.json,SYNTHETIC
 mm_business_docs,out/multimodal/business_docs,exploratory-multimodal,False,771,3800173,3.624,0,"json:1,jsonl:1,md:241,pdf:240,png:48,txt:240",out/multimodal/business_docs/manifest.json,SYNTHETIC
