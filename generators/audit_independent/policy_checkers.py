@@ -1,0 +1,414 @@
+"""Independent spec-based checkers for the 4 new families at 6632f0e (NZChiefy).
+
+Derived strictly from the versioned YAML specs and prompt text — never from generator code.
+"""
+from __future__ import annotations
+
+import json
+import re
+from decimal import Decimal, ROUND_HALF_UP
+from typing import Any, Dict, Optional, Tuple
+
+POLICY_SPEC_PINS: Dict[str, str] = {
+    "insurance_claim_triage": "4b7f7097c1eb7765cb54e8f6e19fc89d5289cdf892fbaea9b6d06a6b168b65db",
+    "kestrel_refund_adjudication": "d806247b2a06bb658690d3159e91eadf58241253c14747205365ee4f7b418474",
+    "vespera_access_approval": "4915a9134ae0a14cd8599bb0891cb39ed56f70913ca7fdf176f2611addef3ff8",
+    "vespera_support_v2": "c7470e9c9f522c03dd87c49dafb33559dbd323d807b6bb36f70acfd84d476ea1",
+}
+
+# NOTE: This decision -> (priority, queue, sla_hours, needs_human) table is NOT declared
+# in the v1.0 YAML specs (audit finding: undeclared spec-to-contract mapping).
+_DECISION_ENVELOPE: Dict[str, Dict[str, Any]] = {
+    "investigate": {"category": "investigate", "priority": "P0", "queue": "policy-investigate", "sla_hours": 2, "needs_human": True},
+    "human_review": {"category": "human_review", "priority": "P1", "queue": "policy-review", "sla_hours": 4, "needs_human": True},
+    "manual_review": {"category": "manual_review", "priority": "P1", "queue": "policy-review", "sla_hours": 4, "needs_human": True},
+    "request_info": {"category": "request_info", "priority": "P2", "queue": "policy-info", "sla_hours": 8, "needs_human": False},
+    "approve": {"category": "approve", "priority": "P2", "queue": "policy-approve", "sla_hours": 12, "needs_human": False},
+    "fast_track": {"category": "fast_track", "priority": "P3", "queue": "policy-fast", "sla_hours": 24, "needs_human": False},
+    "deny": {"category": "deny", "priority": "P3", "queue": "policy-deny", "sla_hours": 24, "needs_human": False},
+}
+
+_WORD_NUMS: Dict[str, int] = {
+    "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+    "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
+    "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17,
+    "eighteen": 18, "nineteen": 19, "twenty": 20, "twenty-eight": 28, "twenty-nine": 29,
+    "thirty": 30, "thirty-five": 35, "forty": 40, "forty-five": 45, "fifty": 50,
+    "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90, "one hundred": 100,
+}
+
+
+def _parse_int_word(s: str) -> Optional[int]:
+    t = s.strip().lower()
+    if t.isdigit():
+        return int(t)
+    if t in _WORD_NUMS:
+        return _WORD_NUMS[t]
+    if "-" in t:
+        parts = t.split("-", 1)
+        if parts[0] in _WORD_NUMS and parts[1] in _WORD_NUMS:
+            return _WORD_NUMS[parts[0]] + _WORD_NUMS[parts[1]]
+    return None
+
+
+def _parse_json(val: Any) -> Any:
+    if isinstance(val, (dict, list)):
+        return val
+    if not isinstance(val, str):
+        return None
+    try:
+        return json.loads(val)
+    except Exception:
+        return None
+
+
+# ---------------------------------------------------------------------------
+# 1. insurance_claim_triage (insurance_triage_policy_v1.yaml v1.0)
+# ---------------------------------------------------------------------------
+def derive_insurance_claim_triage(prompt: str) -> Tuple[Optional[Dict[str, Any]], Tuple[str, ...], str]:
+    p = prompt.lower()
+    # policy_active
+    if any(x in p for x in ("policy is not active", "coverage has ended", "premiums had stopped")):
+        active = False
+    elif any(x in p for x in ("policy is active", "coverage is in force", "premiums were current")):
+        active = True
+    else:
+        return None, (), "could not parse policy_active"
+
+    # fraud_signal
+    if any(x in p for x in ("flagged no fraud concern", "has no fraud signal", "story lines up with the photos")):
+        fraud = False
+    elif any(x in p for x in ("flagged a fraud concern", "has a fraud signal", "parts of the story conflict with the photos")):
+        fraud = True
+    else:
+        return None, (), "could not parse fraud_signal"
+
+    # prior_claims
+    m_pr = (
+        re.search(r"(?:prior claims on file|earlier claims recorded):\s*(\d+)", p)
+        or re.search(r"the file lists ([a-z0-9-]+) earlier loss(?:es)?", p)
+    )
+    prior = _parse_int_word(m_pr.group(1)) if m_pr else None
+    if prior is None:
+        return None, (), "could not parse prior_claims"
+
+    # injury: none | minor | severe
+    if any(x in p for x in ("severe injury", "injury was severe", "kept overnight")):
+        injury = "severe"
+    elif any(x in p for x in ("minor injury", "injury was minor", "walked away with a scrape")):
+        injury = "minor"
+    elif any(x in p for x in ("no one was hurt", "there were no injuries", "nobody involved needed medical attention")):
+        injury = "none"
+    else:
+        return None, (), "could not parse injury"
+
+    # report_present
+    if any(x in p for x in ("no police report", "no incident report", "left no written account")):
+        report = False
+    elif any(x in p for x in ("police report is on the file", "incident report is attached", "left a written account")):
+        report = True
+    else:
+        return None, (), "could not parse report_present"
+
+    # notice_days
+    m_nd = (
+        re.search(r"notice arrived (\d+) days after", p)
+        or re.search(r"loss was reported (\d+) days later", p)
+        or re.search(r"heard about the loss ([a-z0-9-]+(?:\s+[a-z0-9-]+)?) days afterward", p)
+    )
+    days = _parse_int_word(m_nd.group(1)) if m_nd else None
+    if days is None:
+        return None, (), "could not parse notice_days"
+
+    # Apply precedence from insurance_triage_policy_v1.yaml
+    if not active:
+        dec, rid = "deny", "inactive_policy"
+    elif fraud and prior >= 2:
+        dec, rid = "investigate", "fraud_repeat"
+    elif injury == "severe" and not report:
+        dec, rid = "human_review", "severe_no_report"
+    elif days > 30 and injury != "severe":
+        dec, rid = "deny", "late_notice"
+    elif injury in ("minor", "none") and report and active and days <= 30 and not fraud:
+        dec, rid = "fast_track", "fast_track"
+    else:
+        dec, rid = "human_review", "default_review"
+
+    return dict(_DECISION_ENVELOPE[dec]), (rid,), "ok"
+
+
+# ---------------------------------------------------------------------------
+# 2. kestrel_refund_adjudication (kestrel_refund_policy_v1.yaml v1.0)
+# ---------------------------------------------------------------------------
+def _classify_kestrel_reason(text: str) -> Optional[str]:
+    t = text.lower()
+    if any(x in t for x in (
+        "without permission", "stolen wallet", "someone who took the card",
+        "denies making the purchase", "unauthorized", "did not authorize",
+        "never authorized", "card was used by someone else", "stranger used",
+        "compromised card", "not placed by the account holder", "spend was not theirs", "stranger completed the checkout",
+    )):
+        return "fraud"
+    if any(x in t for x in (
+        "two separate collections", "second identical debit", "collected twice",
+        "billed twice", "two identical captures", "charged twice", "duplicate",
+        "two matching charges", "posted twice", "double charge", "pair of matching debits",
+    )):
+        return "duplicate"
+    if any(x in t for x in (
+        "never arrived", "still has no package", "not received", "did not arrive",
+        "parcel never reached", "package never showed", "missing package", "no parcel",
+        "box never reached", "never got the parcel", "never delivered", "empty porch", "shipment is still missing", "expected package is still absent", "nothing from that order has reached", "box did not come",
+    )):
+        return "not_received"
+    if any(x in t for x in (
+        "quit as soon as it was opened", "came apart in the box", "arrived broken",
+        "arrived cracked", "stopped working", "defective", "dead on arrival",
+        "will not power on", "malfunction", "faulty", "shattered", "damaged", "unit failed immediately",
+    )):
+        return "defective"
+    if any(x in t for x in (
+        "changed plans", "no longer wants", "no longer need", "decided against keeping",
+        "undo a purchase", "changed mind", "changed their mind", "bought by mistake",
+        "simply no longer want", "does not want the unused item", "unwind a purchase after changing plans",
+    )):
+        return "changed_mind"
+    return None
+
+
+def derive_kestrel_refund_adjudication(prompt: str) -> Tuple[Optional[Dict[str, Any]], Tuple[str, ...], str]:
+    p = prompt.lower()
+    # If "The desk finding is different: ..." is present, it overrides the opening buyer message
+    # (NOTE: this override is NOT declared in kestrel_refund_policy_v1.yaml — audit finding).
+    m_desk = re.search(r"the desk finding is different:\s*([^.\n]+)", p)
+    reason = _classify_kestrel_reason(m_desk.group(1)) if m_desk else _classify_kestrel_reason(p)
+    if reason is None:
+        return None, (), "could not parse reason"
+
+    # already_refunded
+    if any(x in p for x in (
+        "no earlier settlement of this capture", "no earlier payback is recorded",
+        "charge has not been paid back before", "not been refunded before",
+    )):
+        already_refunded = False
+    elif any(x in p for x in (
+        "earlier payback already closed", "earlier settlement already closed",
+        "already been paid back", "already refunded", "already settled",
+        "prior settlement already closed", "closed by an earlier settlement",
+        "previously refunded", "already returned the funds", "already returned the money", "already paid back last week",
+    )):
+        already_refunded = True
+    else:
+        return None, (), "could not parse already_refunded"
+
+    # vip
+    if any(x in p for x in ("preferred account", "priority relationship")):
+        vip = True
+    elif any(x in p for x in ("regular account", "ordinary relationship")):
+        vip = False
+    else:
+        return None, (), "could not parse vip"
+
+    # fulfilled / delivery confirmed
+    if any(x in p for x in (
+        "carrier record has no handoff", "carrier has no delivery confirmation",
+        "no delivery confirmation", "no handoff", "no carrier handoff scan",
+    )):
+        fulfilled = False
+    elif any(x in p for x in (
+        "handed to the address", "delivery was confirmed", "handed over",
+        "confirmed delivery", "signed for",
+    )):
+        fulfilled = True
+    else:
+        return None, (), "could not parse fulfilled"
+
+    # days
+    m_days = (
+        re.search(r"it has been (\d+) days since", p)
+        or re.search(r"landed ([a-z0-9-]+(?:\s+[a-z0-9-]+)?) days after", p)
+        or re.search(r"(\d+) days after the charge", p)
+        or re.search(r"(\d+) days since the charge", p)
+    )
+    days = _parse_int_word(m_days.group(1)) if m_days else None
+    if days is None:
+        return None, (), "could not parse days"
+
+    # prior_refunds
+    m_pr = (
+        re.search(r"(?:earlier paybacks on this buyer|previous paybacks recorded):\s*(\d+)", p)
+        or re.search(r"the buyer has ([a-z0-9-]+) earlier settlement", p)
+        or re.search(r"prior refunds?:\s*(\d+)", p)
+    )
+    prior = _parse_int_word(m_pr.group(1)) if m_pr else None
+    if prior is None:
+        return None, (), "could not parse prior_refunds"
+
+    # amount_minor
+    m_amt = re.search(r"(?:capture totals|capture amount|capture is)\s*\$?([\d,]+\.\d{2})", p)
+    if not m_amt:
+        return None, (), "could not parse amount"
+    amount_minor = int((Decimal(m_amt.group(1).replace(",", "")) * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+
+    # Apply precedence from kestrel_refund_policy_v1.yaml
+    rids = []
+    if already_refunded:
+        dec = "deny"; rids.append("already_refunded")
+    elif reason == "fraud":
+        dec = "investigate"; rids.append("fraud_investigate")
+    elif reason == "duplicate":
+        if prior >= 2:
+            dec = "manual_review"; rids.append("duplicate_repeat")
+        elif days <= (60 if vip else 45):
+            dec = "approve"; rids.append("duplicate_window")
+        else:
+            dec = "deny"; rids.append("duplicate_late")
+    elif reason == "not_received":
+        if fulfilled:
+            dec = "deny"; rids.append("delivery_confirmed")
+        elif days <= 30:
+            dec = "approve"; rids.append("not_received_open")
+        else:
+            dec = "deny"; rids.append("not_received_late")
+    elif reason == "defective":
+        if days <= (90 if vip else 60):
+            dec = "approve"; rids.append("defective_window")
+        else:
+            dec = "deny"; rids.append("defective_late")
+    elif reason == "changed_mind":
+        if prior == 0 and days <= (30 if vip else 14):
+            dec = "approve"; rids.append("changed_mind_window")
+        else:
+            dec = "deny"; rids.append("changed_mind_deny")
+    else:
+        return None, (), f"unhandled reason {reason}"
+
+    if dec == "approve" and amount_minor >= 250000:
+        dec = "manual_review"
+        rids.append("high_value_review")
+
+    return dict(_DECISION_ENVELOPE[dec]), tuple(rids), "ok"
+
+
+# ---------------------------------------------------------------------------
+# 3. vespera_access_approval (vespera_access_policy_v1.yaml v1.0)
+# ---------------------------------------------------------------------------
+def derive_vespera_access_approval(prompt: str) -> Tuple[Optional[Dict[str, Any]], Tuple[str, ...], str]:
+    p = prompt.lower()
+    # terminated
+    if any(x in p for x in ("has been terminated", "already been walked out", "is terminated", "left the company", "no longer with the company")):
+        terminated = True
+    elif any(x in p for x in ("is still active", "is still engaged", "is still with the company")):
+        terminated = False
+    else:
+        return None, (), "could not parse terminated"
+
+    # employment: employee | contractor | vendor
+    if any(x in p for x in ("current employee", "someone on the payroll", "is on staff")):
+        emp = "employee"
+    elif any(x in p for x in ("is a contractor", "engaged as a contractor", "fixed project")):
+        emp = "contractor"
+    elif any(x in p for x in ("outside vendor", "supplier representative", "vendor")):
+        emp = "vendor"
+    else:
+        return None, (), "could not parse employment"
+
+    # resource: public | internal | confidential | restricted
+    if any(x in p for x in ("resource is restricted", "target system is restricted", "only cleared operators may enter")):
+        res = "restricted"
+    elif any(x in p for x in ("resource is confidential", "target system is confidential", "holds customer files that stay inside")):
+        res = "confidential"
+    elif any(x in p for x in ("resource is internal", "target system is internal", "area is for staff generally")):
+        res = "internal"
+    elif any(x in p for x in ("resource is public", "target system is public", "area is open to anyone")):
+        res = "public"
+    else:
+        return None, (), "could not parse resource"
+
+    # mfa
+    if any(x in p for x in ("multi-factor enrollment is missing", "extra sign-in step is not in place", "second sign-in factor is not enrolled")):
+        mfa = False
+    elif any(x in p for x in ("multi-factor enrollment is complete", "extra sign-in step is already in place", "second sign-in factor is enrolled")):
+        mfa = True
+    else:
+        return None, (), "could not parse mfa"
+
+    # manager_approval
+    if any(x in p for x in ("manager approval is not recorded", "manager has not given the go-ahead", "manager has not approved")):
+        mgr = False
+    elif any(x in p for x in ("manager approval is recorded", "manager gave the go-ahead", "manager has approved")):
+        mgr = True
+    else:
+        return None, (), "could not parse manager_approval"
+
+    # training
+    if any(x in p for x in ("training is incomplete", "course was left unfinished", "course is unfinished")):
+        train_ok = False
+    elif any(x in p for x in ("training is complete", "course was completed", "course is finished")):
+        train_ok = True
+    else:
+        return None, (), "could not parse training"
+
+    # sponsor
+    if any(x in p for x in ("no sponsor is named", "no staff member is standing behind", "no internal sponsor is listed")):
+        sponsor = False
+    elif any(x in p for x in ("a sponsor is named", "a staff member is standing behind", "an internal sponsor is listed")):
+        sponsor = True
+    else:
+        return None, (), "could not parse sponsor"
+
+    # emergency
+    if any(x in p for x in ("not marked emergency", "is an ordinary request", "not flagged as an emergency")):
+        emerg = False
+    elif any(x in p for x in ("is marked emergency", "service is down right now", "is flagged as an emergency")):
+        emerg = True
+    else:
+        return None, (), "could not parse emergency"
+
+    # Apply precedence from vespera_access_policy_v1.yaml
+    if terminated:
+        dec, rid = "deny", "terminated_deny"
+    elif res == "restricted" and emp != "employee":
+        dec, rid = "deny", "restricted_non_employee"
+    elif res == "restricted" and not mfa:
+        dec, rid = "request_info", "restricted_no_mfa"
+    elif res in ("confidential", "restricted") and not mgr:
+        dec, rid = "request_info", "missing_manager"
+    elif res in ("confidential", "restricted") and not train_ok:
+        dec, rid = "request_info", "missing_training"
+    elif emp == "contractor" and res == "confidential" and not sponsor:
+        dec, rid = "deny", "contractor_no_sponsor"
+    elif emerg and emp == "employee" and mfa:
+        dec, rid = "approve", "emergency_employee"
+    else:
+        dec, rid = "approve", "default_approve"
+
+    return dict(_DECISION_ENVELOPE[dec]), (rid,), "ok"
+
+
+# ---------------------------------------------------------------------------
+# 4. vespera_support_v2 (support_policy_v2.yaml v3.0)
+# ---------------------------------------------------------------------------
+def strip_earlier_note(prompt: str) -> str:
+    # For compositional rows, evaluate the primary clause before "An earlier note on the same ticket said:"
+    idx = prompt.find("An earlier note on the same ticket said:")
+    if idx != -1:
+        tail_idx = prompt.find("\nClassify and route")
+        tail = prompt[tail_idx:] if tail_idx != -1 else ""
+        return prompt[:idx].strip() + tail
+    return prompt
+
+
+def make_checker(family: str, derive_fn):
+    from generators.audit_independent.api import CheckResult
+    pin = POLICY_SPEC_PINS[family]
+    def _check(row: Dict[str, Any]) -> CheckResult:
+        prompt = row.get("prompt", "")
+        tgt = _parse_json(row.get("target"))
+        derived, rids, msg = derive_fn(prompt)
+        if derived is None:
+            return CheckResult(family, None, False, msg, rids, pin)
+        agrees = derived == tgt
+        reason = "ok" if agrees else f"mismatch: derived={derived} target={tgt}"
+        return CheckResult(family, derived, agrees, reason, rids, pin)
+    return _check

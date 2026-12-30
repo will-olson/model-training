@@ -32,3 +32,34 @@ def test_every_gold_row_rederives_to_gold_label(gold_file: Path):
         res = rederive(family, row)
         assert isinstance(res, CheckResult)
         assert res.agrees, f"{family}::{row['id']} failed re-derivation: {res.reason}"
+
+def test_new_policy_judgment_and_support_v2_registered():
+    for fam in ("insurance_claim_triage", "kestrel_refund_adjudication", "vespera_access_approval", "vespera_support_v2"):
+        assert fam in CHECKER_REGISTRY
+        assert fam in SPEC_PINS
+
+
+def test_new_policy_judgment_checkers_smoke():
+    r_ins = rederive("insurance_claim_triage", {
+        "prompt": "Claim handoff prepared by A concerning B. Premiums had stopped before the loss happened. Nobody involved needed medical attention. The desk first heard about the loss two days afterward. The responding officer left a written account with the file. The file lists three earlier losses. Parts of the story conflict with the photos.\nTriage under Insurance Claim Triage Policy v1.0 and return strict JSON.",
+        "target": '{"category":"deny","needs_human":false,"priority":"P3","queue":"policy-deny","sla_hours":24}',
+    })
+    assert r_ins.agrees and r_ins.rule_ids == ("inactive_policy",)
+
+    r_kes = rederive("kestrel_refund_adjudication", {
+        "prompt": "Adjudication handoff prepared by A concerning B. The item quit as soon as it was opened. The relationship desk treats this buyer as a regular account. There is no earlier settlement of this capture. The carrier record has no handoff. The request landed twenty-eight days after the charge. The buyer has zero earlier settlements on other orders. The capture totals 4800.00.\nAdjudicate under Kestrel Refund Policy v1.0 and return strict JSON.",
+        "target": '{"category":"manual_review","needs_human":true,"priority":"P1","queue":"policy-review","sla_hours":4}',
+    })
+    assert r_kes.agrees and r_kes.rule_ids == ("defective_window", "high_value_review")
+
+    r_acc = rederive("vespera_access_approval", {
+        "prompt": "Access handoff prepared by A concerning B. The person asking is still engaged. The ask comes from a supplier representative. The requested area is the room only cleared operators may enter. The extra sign-in step is not in place. The line manager gave the go-ahead. The required course was completed. No staff member is standing behind the ask. The ask is an ordinary request.\nDecide under Vespera Access Policy v1.0 and return strict JSON.",
+        "target": '{"category":"deny","needs_human":false,"priority":"P3","queue":"policy-deny","sla_hours":24}',
+    })
+    assert r_acc.agrees and r_acc.rule_ids == ("restricted_non_employee",)
+
+    r_v2 = rederive("vespera_support_v2", {
+        "prompt": "Escalation handoff for B under account STD-60873: A reported that someone outside our staff began acting as the workspace owner and changed who is trusted to sign people in. An earlier note on the same ticket said: prorated seat credit has still not settled into our corporate checking account. The earlier note does not control if a higher-priority clause is present.\nClassify and route under Vespera Support Policy v3.0 as strict JSON.",
+        "target": '{"category":"security","needs_human":true,"priority":"P0","queue":"secops-incident","sla_hours":1}',
+    })
+    assert r_v2.agrees

@@ -21,6 +21,10 @@ SPEC_PINS: Dict[str, str] = {
     "kestrel_reconcile": "bd1005333f0a91faa6983cc8abc1bc54e85ca38695dba28b3a3880a45c1e8543",
     "vespera_support": "c7470e9c9f522c03dd87c49dafb33559dbd323d807b6bb36f70acfd84d476ea1",
     "api_snippets": "6a3ca4e320a866ba9f3d9ccbe5b6aafedf1c883c93df21270a5a8f77ebcd0138",
+    "insurance_claim_triage": "4b7f7097c1eb7765cb54e8f6e19fc89d5289cdf892fbaea9b6d06a6b168b65db",
+    "kestrel_refund_adjudication": "d806247b2a06bb658690d3159e91eadf58241253c14747205365ee4f7b418474",
+    "vespera_access_approval": "4915a9134ae0a14cd8599bb0891cb39ed56f70913ca7fdf176f2611addef3ff8",
+    "vespera_support_v2": "c7470e9c9f522c03dd87c49dafb33559dbd323d807b6bb36f70acfd84d476ea1",
 }
 
 
@@ -516,6 +520,28 @@ def check_sql_challenge(row: Dict[str, Any]) -> CheckResult:
     return CheckResult("sql_challenge", tgt, True, "ok", ("sqlite_exec_exact",))
 
 
+
+def check_vespera_support_v2(row: Dict[str, Any]) -> CheckResult:
+    from generators.audit_independent.policy_checkers import strip_earlier_note
+    res = _check_support_v3("vespera_support_v2", dict(row, prompt=strip_earlier_note(row.get("prompt", ""))), SPEC_PINS["vespera_support_v2"])
+    return res
+
+
+def check_insurance_claim_triage(row: Dict[str, Any]) -> CheckResult:
+    from generators.audit_independent.policy_checkers import derive_insurance_claim_triage, make_checker
+    return make_checker("insurance_claim_triage", derive_insurance_claim_triage)(row)
+
+
+def check_kestrel_refund_adjudication(row: Dict[str, Any]) -> CheckResult:
+    from generators.audit_independent.policy_checkers import derive_kestrel_refund_adjudication, make_checker
+    return make_checker("kestrel_refund_adjudication", derive_kestrel_refund_adjudication)(row)
+
+
+def check_vespera_access_approval(row: Dict[str, Any]) -> CheckResult:
+    from generators.audit_independent.policy_checkers import derive_vespera_access_approval, make_checker
+    return make_checker("vespera_access_approval", derive_vespera_access_approval)(row)
+
+
 CHECKER_REGISTRY: Dict[str, Callable[[Dict[str, Any]], CheckResult]] = {
     "vespera_doc_to_json": check_vespera_doc_to_json,
     "kestrel_reconcile": check_kestrel_reconcile,
@@ -527,6 +553,10 @@ CHECKER_REGISTRY: Dict[str, Callable[[Dict[str, Any]], CheckResult]] = {
     "api_snippets": check_api_snippets,
     "tool_router": check_tool_router,
     "sql_challenge": check_sql_challenge,
+    "insurance_claim_triage": check_insurance_claim_triage,
+    "kestrel_refund_adjudication": check_kestrel_refund_adjudication,
+    "vespera_access_approval": check_vespera_access_approval,
+    "vespera_support_v2": check_vespera_support_v2,
 }
 
 

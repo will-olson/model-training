@@ -1,4 +1,55 @@
-## Re-audit 6a55490 (`N5 | KR1.3`)
+## Audit 6632f0e: new judgment families (`N5 | KR1.3`)
+
+**Target:** `6632f0e50eb577f30ae755068493fc1030bbabd2` (parent `9d577a4`, two commits past `83217ca`), audited in a separate clean export, offline and free, without reading generator label or checker code.
+
+**P1: SHIP-OK for Q1 alone**, using `fa7bfa0`. **Full run: DO NOT SHIP.** **All 4 new families FAIL** under the strict 70% bar (and all 3 policy-judgment families have undeclared spec-to-contract output mappings; `kestrel_refund_adjudication` also fails ≥98% label agreement due to undeclared fallback rules).
+
+### Per-family verdict table (new families at `6632f0e`)
+
+| Family | Label agreement (train_eval / challenge / anchor) | Max shortcut — challenge | Max shortcut — anchor | Leakage (locked / within / cross) | Determinism | Audit verdict |
+|---|---|---|---|---|---|---|
+| `insurance_claim_triage` | 1800/1800 (100%) / 300/300 (100%) / 60/60 (100%)* | **300/300 = 100.0%** (spec parser); **249/300 = 83.0%** (keyword/regex) | **60/60 = 100.0%** (spec parser); **50/60 = 83.3%** (keyword/regex) | 0 / 0 / 0 (16 Faker company overlaps) | **PASS** (10/10 files identical; no `--out` flag) | **FAIL — DO NOT TRAIN** (≥70% shortcut + undeclared output mapping) |
+| `kestrel_refund_adjudication` | **1654/1800 (91.9%) / 274/300 (91.3%) / 52/60 (86.7%)** (strict spec) | **300/300 = 100.0%** (spec+fallbacks); **274/300 = 91.3%** (strict spec) | **60/60 = 100.0%** (spec+fallbacks); **52/60 = 86.7%** (strict spec) | 0 / 0 / 0 (21 Faker company overlaps) | **PASS** (10/10 files identical; no `--out` flag) | **FAIL — DO NOT TRAIN** (<98% spec agreement + undeclared rules + ≥70% shortcut) |
+| `vespera_access_approval` | 1800/1800 (100%) / 300/300 (100%) / 60/60 (100%)* | **300/300 = 100.0%** (spec parser) | **60/60 = 100.0%** (spec parser) | 0 / 0 / 0 (5 Faker company overlaps) | **PASS** (10/10 files identical; no `--out` flag) | **FAIL — DO NOT TRAIN** (≥70% shortcut + undeclared output mapping) |
+| `vespera_support_v2` | 2250/2250 (100%) / 400/400 (100%) / 60/60 (100%) | **400/400 = 100.0%** (spec parser); **385/400 = 96.2%** (keyword/regex) | **60/60 = 100.0%** (spec parser); **45/60 = 75.0%** (nn3 full-corpus) | 0 / 0 / 0 (43 Faker overlaps; **400/400 challenge clauses verbatim from v1**) | **PASS** (10/10 files identical; no `--out` flag) | **FAIL — DO NOT TRAIN** (≥70% shortcut + 4-clause v1 reuse + 0.6667 TVD) |
+
+\* Agreement on `insurance_claim_triage` and `vespera_access_approval` holds only after supplying the **undeclared** `decision -> (priority, queue, sla_hours, needs_human)` mapping not written in the YAML specs.
+
+### Full shortcut matrix (challenge / gold_anchor_60)
+
+| Family | Majority | Keyword / regex | nn3 `--exact` (train-only) | nn3 `--exact` (full corpus) | BoW logistic | Generator reported max | Adversarial spec parser |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `insurance_claim_triage` | 45.3% / 33.3% | **83.0%** / **83.3%** | 17.7% / 21.7% | 23.3% / 35.0% | 45.3% / 33.3% | 45.3% (majority) | **100.0% / 100.0%** |
+| `kestrel_refund_adjudication` | 43.3% / 36.7% | 62.3% / 60.0% | 33.7% / 46.7% | 34.7% / 55.0% | 48.3% / 41.7% | 43.3% (majority) | **91.3% / 86.7%** strict (**100% / 100%** w/ fallbacks) |
+| `vespera_access_approval` | 54.7% / 30.0% | 42.3% / 55.0% | 53.0% / 33.3% | 51.7% / 41.7% | 53.3% / 26.7% | 54.7% (majority) | **100.0% / 100.0%** |
+| `vespera_support_v2` | 50.0% / 16.7% | **96.2%** / 53.3% | 25.0% / 18.3% | 25.0% / **75.0%** | 50.0% / 51.7% | 50.0% (majority) | **100.0% / 100.0%** |
+
+### Hidden-state and undeclared-rule findings
+
+- **No undisclosed hidden state — every attribute is rendered verbatim in the prompt.** Despite the dataset cards describing "hidden world state", all 6–8 state variables per row are stated explicitly in fixed sentence templates (21 unique challenge sentences in `insurance_claim_triage`, 39 in `kestrel_refund_adjudication`, fixed paraphrase sets in `vespera_access_approval`). That is why a pure prompt-only spec parser reaches 100%.
+- **Undeclared spec-to-contract output mapping (all 3 policy-judgment families — HARD FAIL).** `insurance_triage_policy_v1.yaml`, `kestrel_refund_policy_v1.yaml`, and `vespera_access_policy_v1.yaml` declare `contract: support-escalation (category, priority, queue, sla_hours, needs_human)` but their `precedence_rules` only specify `decision` (`deny`, `investigate`, `human_review`, `fast_track`, `approve`, `manual_review`, `request_info`). None of the YAML specs or dataset cards declare the mapping to `priority`, `queue`, `sla_hours`, or `needs_human`.
+- **Three additional undeclared rules in `kestrel_refund_adjudication` (HARD FAIL — breaks ≥98% label agreement):**
+  1. `not_received` + not fulfilled + `days > 30` is omitted from `kestrel_refund_policy_v1.yaml`, yet labeled `manual_review`.
+  2. `changed_mind` + within days window (`<=30` VIP / `<=14` regular) + `prior_refunds >= 1` is omitted from `kestrel_refund_policy_v1.yaml`, yet labeled `manual_review`.
+  3. `"The desk finding is different: ..."` overrides the buyer's opening message, but no precedence rule in `kestrel_refund_policy_v1.yaml` declares this override.
+  Because of (1) and (2), strict spec derivation agrees on only **91.9%** of `train_eval`, **91.3%** of `challenge`, and **86.7%** of `gold_anchor_60` (and 19/20 in the seeded hand review).
+
+### Diversity, quality, and `vespera_support_v2` vs P1
+
+- **P1 intact:** `vespera_support_v2` sits beside P1 (`out/high_roi_private/vespera_support_v2/`) and does not replace `vespera_support`. All 4 Q1 files (`quick_matched`, `pilot_matched`, `train_eval`, `challenge`) remain byte-identical to `fa7bfa0`, and every queue entry still sets `pinned_p1_snapshot` to `fa7bfa0`.
+- **`vespera_support_v2` retrieval & compositionality:** Challenge `nn3 --exact` dropped from 61% to **25.0%** (100/400) on both train-only and full-corpus, **but** full-corpus `nn3 --exact` hits **75.0%** (45/60) on `gold_anchor_60` because 40/60 anchor rows are copied from the `selection` split of `train_eval.jsonl`. Worse, `challenge.jsonl` (400 rows) only covers **3 of 11 classes** (`secops-incident` 200, `secops-fraud` 100, `fed-compliance` 100; TVD challenge-vs-anchor = **0.6667**) using only **4 unique primary clauses** (100 rows each), and **400/400 of those primary clauses appear verbatim in `vespera_support` v1 challenge**, with a fixed distractor suffix (`"An earlier note on the same ticket said: ... The earlier note does not control if a higher-priority clause is present."`). Even the unmodified v1 checker (`check_vespera_support`) scores **400/400 (100%)** on v2 challenge and **60/60 (100%)** on anchors.
+- **Seeded hand review (seed `20261230`, 20 rows/family: 7 train, 7 challenge, 6 anchor):** 20/20 agree for `insurance_claim_triage`, `vespera_access_approval`, and `vespera_support_v2`; 19/20 agree for `kestrel_refund_adjudication` (1 `not_received_late` row labeled `manual_review`). Prompt lengths are tight and template diversity is low (21 unique challenge sentences in insurance, 39 in kestrel, 4 primary clauses in support_v2).
+- **Independent checker API:** Added `generators/audit_independent/policy_checkers.py`, registered all 4 families in `generators/audit_independent/api.py` (`CHECKER_REGISTRY` + `SPEC_PINS`), and added tests in `test_api_and_gold.py` (14/14 passed).
+
+### Gate changes (`gold_gate.py`, `spec_lint.py`) and hold enforcement
+
+- **Hold enforcement intact (no weakening):** All 7 held families remain `eligibility: HOLD`, `hold: HOLD` (and `eval_only` role metadata from `83217ca`), and are refused by `gold_gate`, `generators.jobs_plan`, `train jobs plan`, and `train jobs run` preview (no `--paid`). Q1 still plans cleanly.
+- **Import regression in base `.venv`:** `gold_gate.py` now imports `generators.gold_core.hidden_agreement` at module top level, which imports `migrated_private.py` -> `faker` (only in `generators/requirements.txt`, not the base `.venv`). As a result, `pytest tests/generators/test_hold_enforcement.py` and `python -m generators.gold_gate` crash with `ModuleNotFoundError: No module named 'faker'` in the base `.venv`. With `faker` on `PYTHONPATH`, `test_hold_enforcement.py` passes **7/7** offline, and `gold_gate --all --bar strict` fails all 7 held families plus all 4 new families (`13/24` passed, `spec_lint_ok=True`).
+- **Non-independent fallback:** `hidden_state_agreement` in `gold_gate.py` checks targets against generator-side hidden state rather than deriving labels from prompt + spec; it is not an independent verification gate and would mask undisclosed-state or undeclared-rule defects.
+
+---
+
+## Historical: Re-audit 6a55490 (`N5 | KR1.3`)
 
 **Target:** `6a554903497d3fa3cf12b5550b4210188d4b1139` (parent `87aba4b`), audited in a separate clean export against `bd3a9eb`.
 
