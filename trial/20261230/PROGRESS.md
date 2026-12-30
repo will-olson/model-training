@@ -148,3 +148,9 @@
 - Oracle (generator access): refund 90.3%, access 100%, insurance 100%, support v2 74.5%, P1 support 100%.
 - Pinned P1 files unchanged. P1 challenge shares five symptom strings with the train hard-surface bank.
 - Candidates remain not READY. P1 remains the only READY job.
+
+## 2026-12-30 07:42 PT — PHRASEBANK-P1: P1/Q1 set to HOLD (READY = 0)
+
+- NZChiefy withdrew P1 SHIP-OK at 07:37 PT (`PHRASEBANK-P1`): train-only fuzzy lookup + spec = 90.25% challenge / 91.67% anchors; n-gram lookup = 87.25% / 86.67%.
+- Set Q1 to `HOLD` in `trial/20261230/queue.json` and updated `trial/20261230/MORNING_BRIEF.md` to `READY = 0`. Pinned P1 files untouched.
+- Next: mirror NZChiefy's three lookups + leak metric in `generators/audit_local/`, rebuild `vespera_support_v3` and the 3 policy families from multi-factor hidden state with zero leak and all three lookups < 70%.

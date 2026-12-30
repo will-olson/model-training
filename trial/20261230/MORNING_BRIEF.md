@@ -1,13 +1,13 @@
 # Morning Brief — William's review packet
 
-**Updated:** 2026-12-30 07:45 PT  
+**Updated:** 2026-12-30 07:42 PT  
 **Branch / PR:** `bots/data-run-20261230` — PR #1 https://github.com/will-olson/model-training/pull/1  
 **Head:** `77fc8ba`  
 **Paid jobs submitted:** 0. No merges. No force pushes.
 
 ## One-screen summary
 
-**P1 is the only launchable job.** Q1, Vespera support on Llama 3.2 3B, is READY on Feldy's `fa7bfa0` pin (`/workspace/mt-jobs/pinned-fa7bfa0`). It is waiting on your paid GO for the base eval, about $1.05. No paid command has been run.
+**READY = 0. NO LAUNCHABLE JOBS.** P1/Q1 (`vespera_support` on Llama 3.2 3B, `fa7bfa0` pin) is now **HOLD**. NZChiefy withdrew P1's SHIP-OK at 07:37 PT (`PHRASEBANK-P1`): its train-only fuzzy lookup + spec scores **90.25%** on challenge and **91.67%** on anchors, and its word/n-gram lookup scores **87.25%** / **86.67%**. Pinned P1 files are left untouched. No paid command has been run.
 
 **Full run: DO NOT SHIP.** The seven held families are eval-only structured-extraction families. They stay HOLD. Their targets have to be re-derivable from the prompt, and under the strict bar a fixed computation from the prompt must not produce them.
 
@@ -69,7 +69,7 @@ Three new families use the support pattern: labels come from interacting policy 
 
 Caveat: a lookup built from the generator's challenge phrase bank, then the spec solver, scores 300/300 on each of the three new families. That is disclosed for NZChiefy. It is the same kind of closed paraphrase set that support uses. These families are not queued as READY.
 
-**P1 is still the only READY job.**
+**READY = 0. P1/Q1 is HOLD (`PHRASEBANK-P1`). No job is READY until NZChiefy clears a rebuilt family.**
 
 Milestone SHAs: policy-judgment families `9d577a4`; support v2 `6632f0e`.
 
@@ -91,6 +91,6 @@ Pinned P1 `vespera_support` was not edited. Its challenge split is not fully dis
 
 NZChiefy prompt checkers, run from the audit package, agree 100% on access, insurance, and support v2 challenge rows, and 47% on refund challenge rows. Gold agreement for these candidates uses hidden world state and is 100%. Local gold gate passes. They remain pending NZChiefy and not READY.
 
-**P1 is still the only READY job.**
+**READY = 0. P1/Q1 is HOLD (`PHRASEBANK-P1`). No job is READY until NZChiefy clears a rebuilt family.**
 
 Data milestone: `ced2c5b`.
