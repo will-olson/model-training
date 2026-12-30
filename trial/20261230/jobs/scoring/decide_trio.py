@@ -154,6 +154,9 @@ def decide(a):
     if not matches:
         raise SystemExit(f'unknown candidate: {a.candidate}')
     c = matches[0]
+    if not a.check_only and str(c.get('funding_status', '')).startswith('(b) on hold'):
+        if not a.audit_hold:
+            a.audit_hold = c.get('nzchiefy_flag') or c['funding_status']
     res = {'candidate': c['id'], 'task': a.task, 'decision': None, 'reasons': [],
            'note': 'Exploratory draft. Every paid step still needs William approval and a live quote.'}
     checks = check_data(c)

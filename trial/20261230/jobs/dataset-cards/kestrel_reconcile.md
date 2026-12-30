@@ -22,3 +22,6 @@ Note: the rule spec is a separate YAML file. Step (a) of the trio should run the
 
 ## Retrieval baseline (expanded pack, 04:54 PT)
 - NZChiefy retrieval_baseline.py, rerun by Feldy: 0/500 = 0.0000; not blocking.
+
+## Open audit blocker
+- BLOCKER-002 (NZChiefy, open): 83/500 Kestrel challenge rows and 732/4,400 train/selection rows have an amount_minor that cannot be derived from the prompt. A regex parser solves the other 417/417 challenge rows per NZChiefy. Do not fund (b) until labels and templates are fixed.

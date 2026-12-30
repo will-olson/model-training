@@ -22,3 +22,6 @@ Note: the rule spec is a separate YAML file. Step (a) of the trio should run the
 
 ## Retrieval baseline (expanded pack, 04:54 PT)
 - NZChiefy retrieval_baseline.py, rerun by Feldy: 169/498 = 0.3394; not blocking.
+
+## Open audit blocker
+- BLOCKER-004 (NZChiefy, open): vespera_tools is solved by regex with the catalog (NZChiefy reports 100%, 498/498). The spec says missing fields return clarify field account_id, while 83/498 challenge rows use id. Do not fund (b) until the data and spec are fixed.

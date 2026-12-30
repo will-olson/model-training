@@ -1,5 +1,6 @@
 # Runbook: P2-vespera-doc-private-schema-qwen06b
 
+**ON HOLD.** BLOCKER-003 (NZChiefy, open): vespera_doc_to_json uses a rigid pipe-delimited template; a regex parser with the rule spec solves it without a model (NZChiefy reports 100%, 500/500). The spec also omits the rounding rule. Do not fund (b) until the prompts are varied across splits and the spec is fixed. If you run the decision script, add --audit-hold with this blocker id.
 Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 
 ## Data

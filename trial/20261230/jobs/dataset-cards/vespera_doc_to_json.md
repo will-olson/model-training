@@ -22,3 +22,6 @@ Note: the rule spec is a separate YAML file. Step (a) of the trio should run the
 
 ## Retrieval baseline (expanded pack, 04:54 PT)
 - NZChiefy retrieval_baseline.py, rerun by Feldy: 0/500 = 0.0000; not blocking.
+
+## Open audit blocker
+- BLOCKER-003 (NZChiefy, open): vespera_doc_to_json uses a rigid pipe-delimited template; a regex parser with the rule spec solves it without a model (NZChiefy reports 100%, 500/500). The spec also omits the rounding rule. Do not fund (b) until the prompts are varied across splits and the spec is fixed.

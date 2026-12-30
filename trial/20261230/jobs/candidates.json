@@ -1,7 +1,894 @@
 [
   {
-    "id": "P2-vespera-doc-private-schema-qwen06b",
+    "id": "P1-vespera-support-private-policy-llama3b",
     "rank": 1,
+    "task": "support (Vespera private policy v2)",
+    "base_model": "meta-llama/Llama-3.2-3B-Instruct (license accepted by William)",
+    "preset": "llama-support-escalation-quick",
+    "private_knowledge": "high: fictional company policy withheld from prompt",
+    "dataset": {
+      "new_arm": "/workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl",
+      "sha256": "5d2ff63bc621a4c271850b8f60397d06c0a61283e6b0ddecfe387cc11c092c48",
+      "validator_sha256": "d37576a0f8f6067e88e4b17f022b83c5d38e425c4fbca33e72db660582d0402c",
+      "rows": "64 train / 32 eval (size-matched)",
+      "full_train_eval_sha256": "b60ad52cb162254ba01d8a0256489983c360775b5677d96842067e26c29cae4b",
+      "challenge": "/workspace/mt-run/out/high_roi_private/vespera_support/challenge.jsonl (500 rows)",
+      "challenge_sha256": "ddf724264846bfafd53396e8b7937515721c6712a0e1d4ef00f36ba16f7d905c",
+      "seed": 20261230,
+      "manifest_sha256": "8c7b63da3f84c40331d09b2ce4da2afbaaf25edbe805f8833b5ad75e8f097642",
+      "rule_spec": "/workspace/mt-run/generators/rule_specs/support_policy_v2.yaml",
+      "old_arm": "recipes/support-escalation/data.jsonl (64/32)",
+      "status": "expanded 04:54 PT to about 4000 train / 400 selection / 500 challenge; quick_matched 64/32 unchanged in this expansion",
+      "full_counts": {
+        "train": 4000,
+        "selection": 400,
+        "challenge": 500
+      },
+      "pilot_matched": {
+        "path": "/workspace/mt-run/out/high_roi_private/vespera_support/pilot_matched.jsonl",
+        "sha256": "48d764c475a6c84bc4be8e28603c2322af8bbe220d390335041764a88c8908b9",
+        "rows": "1200 train / 160 eval",
+        "proposed_for_funding": false
+      }
+    },
+    "hypothesis": "A 3B LoRA can internalize Vespera's private precedence rules (event codes, FED-/VIP- prefixes, compliance overlays) that a base model cannot know without the policy in the prompt.",
+    "baseline_to_beat": "baselines.py support_priority_rule 93/500 = 0.186 on the expanded challenge (rerun by Feldy; matches manifest). Majority target 70/500 = 0.140. NZChiefy 3-gram retrieval, rerun by Feldy: 39/500 = 0.078 (original pack 0.9667). Base model: unknown.",
+    "trio": {
+      "a_base_eval": {
+        "challenge_set": "/workspace/mt-run/out/high_roi_private/vespera_support/challenge.jsonl",
+        "prompt_setup": "two passes: zero-shot, and with support_policy_v2.yaml pasted in the prompt",
+        "command": "none: no eval-only CLI path",
+        "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
+        "offline_cost": "$0 hosted (local inference); time unknown",
+        "role": "go/no-go: fund (b) only if (a) misses the pass line",
+        "pass_line": "base with spec in prompt reaches joint accuracy >= 0.90 with 0 missed critical -> do not fund (b); otherwise (b) is eligible"
+      },
+      "b_new_data_finetune": {
+        "command": "uv run train jobs run --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID --idempotency-key datarun-vespera-support-quick-new-20261230-01",
+        "offline_cost_usd": 1.05,
+        "time": "<= 30 min timeout",
+        "condition": "only if (a) misses"
+      },
+      "c_old_data_ablation": {
+        "command": "uv run finetune run support --model llama --tier quick   (interactive approval; trains recipes/support-escalation/data.jsonl)",
+        "offline_cost_usd": 1.05,
+        "purpose": "same base/seed/preset on the old pack; separates new-data gain from fine-tuning itself",
+        "pass_line": "(b) >= (a best) and >= (c) + 10 pts on the 500-row challenge; 0 missed critical; false security escalations <= 5%"
+      }
+    },
+    "idempotency_key": {
+      "new_arm": "datarun-vespera-support-quick-new-20261230-01",
+      "old_arm": "datarun-vespera-support-quick-old-20261230-01"
+    },
+    "observed_plan_id": "b58287d41d8b998ba31c51373d4749dd4c152cfcae692002a5fdbf1b4a3bce9b (Feldy offline plan on regenerated data; re-plan before launch)",
+    "economics": {
+      "label": "ESTIMATE",
+      "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
+      "tokens_basis": "mean challenge prompt 280 chars ~70 tokens, target 70 chars ~18 tokens (chars/4 approximation); rule spec 2750 chars ~688 tokens added to the prompted large model",
+      "small_finetuned_model": "Llama 3.2 3B, Fireworks size tier <4B, $0.10/M tokens",
+      "small_finetuned_usd_per_1k_calls": 0.0088,
+      "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
+      "large_prompted_usd_per_1k_calls": 0.2916,
+      "daily_serving_savings_usd": 2.828,
+      "training_cost_usd_for_payback": 2.1,
+      "payback_days": 0.74,
+      "price_sources": [
+        "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
+        "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
+      ],
+      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
+    },
+    "risk": "Old pack puts its policy in the prompt, so (c) measures transfer from a different policy. Quick cannot verify a gain; label exploratory.",
+    "quote": "William runs quote",
+    "needs_v131": false,
+    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
+    "nzchiefy_flag": "BLOCKER-001 resolved by NZChiefy at 04:56 PT on the regenerated pack ee960d8: 3-gram retrieval 23/300 = 7.67% (was 96.67%); NZChiefy's spec-regex baseline 29.6%. Feldy's rerun on the expanded pack: 39/500 = 7.8%.",
+    "tier_recommendation": "top candidate: only private-knowledge pack cleared by NZChiefy",
+    "retrieval_baseline_current": {
+      "correct": 39,
+      "n": 500,
+      "accuracy": 0.078,
+      "source": "NZChiefy retrieval_baseline.py rerun by Feldy on expanded pack"
+    }
+  },
+  {
+    "id": "G1-vespera-support-qwen3-8b",
+    "rank": 2,
+    "task": "support (Vespera private policy v2, larger base)",
+    "base_model": "Qwen/Qwen3-8B",
+    "preset": "none (explicit --recipe arguments)",
+    "private_knowledge": "high: fictional company policy withheld from prompt",
+    "dataset": {
+      "new_arm": "/workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl",
+      "sha256": "5d2ff63bc621a4c271850b8f60397d06c0a61283e6b0ddecfe387cc11c092c48",
+      "validator_sha256": "d37576a0f8f6067e88e4b17f022b83c5d38e425c4fbca33e72db660582d0402c",
+      "rows": "64 train / 32 eval (size-matched)",
+      "full_train_eval_sha256": "b60ad52cb162254ba01d8a0256489983c360775b5677d96842067e26c29cae4b",
+      "challenge": "/workspace/mt-run/out/high_roi_private/vespera_support/challenge.jsonl (500 rows)",
+      "challenge_sha256": "ddf724264846bfafd53396e8b7937515721c6712a0e1d4ef00f36ba16f7d905c",
+      "seed": 20261230,
+      "manifest_sha256": "8c7b63da3f84c40331d09b2ce4da2afbaaf25edbe805f8833b5ad75e8f097642",
+      "rule_spec": "/workspace/mt-run/generators/rule_specs/support_policy_v2.yaml",
+      "old_arm": "recipes/support-escalation/data.jsonl (64/32)",
+      "status": "expanded 04:54 PT to about 4000 train / 400 selection / 500 challenge; quick_matched 64/32 unchanged in this expansion",
+      "full_counts": {
+        "train": 4000,
+        "selection": 400,
+        "challenge": 500
+      },
+      "pilot_matched": {
+        "path": "/workspace/mt-run/out/high_roi_private/vespera_support/pilot_matched.jsonl",
+        "sha256": "48d764c475a6c84bc4be8e28603c2322af8bbe220d390335041764a88c8908b9",
+        "rows": "1200 train / 160 eval",
+        "proposed_for_funding": false
+      }
+    },
+    "hypothesis": "Qwen3-8B QLoRA internalizes Vespera's private support policy if the smaller Llama 3.2 3B fine-tune (P1) misses the pass line.",
+    "baseline_to_beat": "baselines.py support_priority_rule 93/500 = 0.186 on the expanded challenge (rerun by Feldy; matches manifest). Majority target 70/500 = 0.140. NZChiefy 3-gram retrieval, rerun by Feldy: 39/500 = 0.078 (original pack 0.9667). Base model: unknown.",
+    "trio": {
+      "a_base_eval": {
+        "challenge_set": "/workspace/mt-run/out/high_roi_private/vespera_support/challenge.jsonl",
+        "prompt_setup": "two passes: zero-shot, and with support_policy_v2.yaml pasted in the prompt",
+        "command": "none: no eval-only CLI path",
+        "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
+        "offline_cost": "$0 hosted (local inference); time unknown",
+        "role": "go/no-go: fund (b) only if (a) misses the pass line",
+        "pass_line": "base with spec in prompt reaches exact JSON >= 0.90 with 0 missed critical -> do not fund (b)"
+      },
+      "b_new_data_finetune": {
+        "command": "uv run train jobs run --recipe support-escalation --dataset /workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl --model qwen3-8b --method qlora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --budget 5.0 --seed 42 --paid --plan-id PLAN_ID --idempotency-key growth-g1-quick-new-20261230-01",
+        "offline_cost_usd": 1.05,
+        "time": "<= 30 min timeout",
+        "condition": "only if (a) misses",
+        "plan_command": "uv run train jobs plan --recipe support-escalation --dataset /workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl --model qwen3-8b --method qlora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --budget 5.0 --seed 42 --json"
+      },
+      "c_old_data_ablation": {
+        "command": "uv run train jobs run --recipe support-escalation --dataset recipes/support-escalation/data.jsonl --model qwen3-8b --method qlora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --budget 5.0 --seed 42 --paid --plan-id PLAN_ID --idempotency-key growth-g1-quick-old-20261230-01",
+        "offline_cost_usd": 1.05,
+        "time": "<= 30 min timeout",
+        "purpose": "same base, method and seed on the old pack; separates new-data gain from fine-tuning itself",
+        "pass_line": "(b) >= 0.90 exact JSON, >= (a best), and >= (c) + 10 pts on the 500-row challenge; 0 missed critical; false security escalations <= 5%",
+        "plan_command": "uv run train jobs plan --recipe support-escalation --dataset recipes/support-escalation/data.jsonl --model qwen3-8b --method qlora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --budget 5.0 --seed 42 --json",
+        "observed_plan_id": "6978a196b35ba9083fe2be3fa81e1d402b66f5ba3c66eb1a9595e4259ff5d43c"
+      }
+    },
+    "idempotency_key": {
+      "new_arm": "growth-g1-quick-new-20261230-01",
+      "old_arm": "growth-g1-quick-old-20261230-01"
+    },
+    "observed_plan_id": "ed67b113c824adb2cbfde990ad502e9fb0bfe3fcab2f3f29a98057a30c718928 (Feldy offline plan on MadiPeni branch 118cd16; re-plan before launch)",
+    "economics": {
+      "label": "ESTIMATE",
+      "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
+      "tokens_basis": "mean challenge prompt 280 chars ~70 tokens, target 70 chars ~18 tokens (chars/4 approximation); rule spec 2750 chars added to the prompted large model",
+      "small_finetuned_model": "Qwen3-8B, Fireworks size tier 4B-16B, $0.20/M tokens",
+      "small_finetuned_usd_per_1k_calls": 0.0175,
+      "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
+      "large_prompted_usd_per_1k_calls": 0.2916,
+      "daily_serving_savings_usd": 2.74,
+      "training_cost_usd_for_payback": 2.1,
+      "payback_days": 0.77,
+      "price_sources": [
+        "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
+        "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
+      ],
+      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
+    },
+    "risk": "Duplicates P1's task with a larger model at twice P1's serving price. Run only as a fallback after P1. Requires catalog model profiles from MadiPeni branch bots/models-growth-20261230 @ 118cd16, which are not on main 6afcb4b.",
+    "quote": "William runs quote",
+    "needs_v131": false,
+    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
+    "retrieval_baseline_current": {
+      "correct": 39,
+      "n": 500,
+      "accuracy": 0.078,
+      "source": "NZChiefy retrieval_baseline.py rerun by Feldy on expanded pack"
+    },
+    "source": "/workspace/mt-growth/proposals/FELDY_CANDIDATES.md (MadiPeni)",
+    "requires_model_profiles": "Requires catalog model profiles from MadiPeni branch bots/models-growth-20261230 @ 118cd16, which are not on main 6afcb4b.",
+    "nzchiefy_flag": "BLOCKER-001 resolved by NZChiefy at 04:56 PT on the regenerated pack ee960d8: 3-gram retrieval 23/300 = 7.67% (was 96.67%); NZChiefy's spec-regex baseline 29.6%. Feldy's rerun on the expanded pack: 39/500 = 7.8%.",
+    "tier_recommendation": "fallback for P1; same support task with a larger base"
+  },
+  {
+    "id": "C5-reconcile-messy-mistral-quick-newdata",
+    "rank": 3,
+    "task": "reconcile messy (public-rules generated pack)",
+    "base_model": "mistralai/Mistral-7B-Instruct-v0.3",
+    "preset": "mistral-reconciliation-messy-quick",
+    "private_knowledge": "medium: house conventions implicit in labels, but generic",
+    "dataset": {
+      "new_arm": "/workspace/mt-run/out/text/reconciliation_messy/train_quick_matched.jsonl",
+      "sha256": "c14881e8fbe1d2b2e1cedac5c0e4659e1c73d6e9f800c9162bfaa1ff3e9c6746",
+      "rows": "64 train / 32 eval",
+      "full_train_eval_sha256": "9025ba28b231c95c1079dd9afe4b9d4b18ba55f13d80e0759f07ba8d1da84176",
+      "challenge": "/workspace/mt-run/out/text/reconciliation_messy/challenge.jsonl (500 rows)",
+      "challenge_sha256": "64596f635d656d2edf929c05ca8355440d55e0abf6f4163d3a4cd33b4ae8eb73",
+      "seed": 20261230,
+      "manifest_sha256": "856dd6bf0e783a97a5a5985c3805effa5f4fa070cbc2571610f42814e7785294",
+      "old_arm": "recipes/reconciliation-messy/data.jsonl",
+      "status": "landed 04:27 PT"
+    },
+    "hypothesis": "Messy PDF-extract evidence improves extraction and disposition over the small old pack.",
+    "baseline_to_beat": "baselines.py reconcile_rules 0/500 (invalid for messy schema). Always-'review' disposition 332/500 = 0.664, but exact-target majority is 0.002.",
+    "trio": {
+      "a_base_eval": {
+        "challenge_set": "/workspace/mt-run/out/text/reconciliation_messy/challenge.jsonl",
+        "prompt_setup": "zero-shot; output contract is in the prompt",
+        "command": "none: no eval-only CLI path",
+        "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
+        "offline_cost": "$0 hosted (local inference); time unknown",
+        "role": "go/no-go: fund (b) only if (a) misses the pass line",
+        "pass_line": "base reaches exact JSON >= 0.90 with 0 false matches -> do not fund (b)"
+      },
+      "b_new_data_finetune": {
+        "command": "uv run train jobs run --recipe reconciliation-messy --budget 12.0 --preset mistral-reconciliation-messy-quick --dataset /workspace/mt-run/out/text/reconciliation_messy/train_quick_matched.jsonl --model mistral --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 45 --flavor a100-large --paid --plan-id PLAN_ID --idempotency-key datarun-reconcile-quick-new-20261230-01",
+        "offline_cost_usd": 6.3,
+        "time": "<= 45 min timeout",
+        "condition": "only if (a) misses"
+      },
+      "c_old_data_ablation": {
+        "command": "uv run train jobs run --recipe reconciliation-messy --budget 12.0 --preset mistral-reconciliation-messy-quick --dataset recipes/reconciliation-messy/data.jsonl --model mistral --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 45 --flavor a100-large --paid --plan-id PLAN_ID --idempotency-key datarun-reconcile-quick-old-20261230-01",
+        "offline_cost_usd": 6.3,
+        "purpose": "same base/seed/preset on the old pack; separates new-data gain from fine-tuning itself",
+        "pass_line": "(b) >= (c) + 10 pts; 0 false matches"
+      }
+    },
+    "idempotency_key": {
+      "new_arm": "datarun-reconcile-quick-new-20261230-01",
+      "old_arm": "datarun-reconcile-quick-old-20261230-01"
+    },
+    "economics": {
+      "label": "ESTIMATE",
+      "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
+      "tokens_basis": "mean challenge prompt 484 chars ~121 tokens, target 142 chars ~36 tokens (chars/4 approximation); spec already in prompt or not applicable",
+      "small_finetuned_model": "Mistral 7B, $0.20/M tokens",
+      "small_finetuned_usd_per_1k_calls": 0.0313,
+      "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
+      "large_prompted_usd_per_1k_calls": 0.0956,
+      "daily_serving_savings_usd": 0.643,
+      "training_cost_usd_for_payback": 12.6,
+      "payback_days": 19.6,
+      "price_sources": [
+        "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
+        "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
+      ],
+      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
+    },
+    "risk": "Superseded in priority by Kestrel house-rules pack.",
+    "quote": "William runs quote",
+    "needs_v131": false,
+    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
+    "nzchiefy_flag": null
+  },
+  {
+    "id": "C3-lecture-advisor-llama3b-quick-newdata",
+    "rank": 4,
+    "task": "lecture-advisor",
+    "base_model": "meta-llama/Llama-3.2-3B-Instruct (license accepted by William)",
+    "preset": "llama-lecture-advisor-quick",
+    "private_knowledge": "low: lecture text is in the prompt; grounded citation contract",
+    "dataset": {
+      "new_arm": "/workspace/mt-run/out/text/lecture_advisor/train_quick_matched.jsonl",
+      "sha256": "96a52273c76da685ea9bf28a4e60ae04f6133c30748a08025b6a3c5fb2ebf105",
+      "rows": "64 train / 32 eval (size-matched by the data run at 04:35 PT)",
+      "full_train_eval_sha256": "3fb2c9457ae8e9babfdc8ba8ac62cb02958582eb140752fb790caeb97b5159ce",
+      "challenge": "/workspace/mt-run/out/text/lecture_advisor/challenge.jsonl (500 rows)",
+      "challenge_sha256": "130450f404203db1a12e6182802ec310f8ba33b67e76696d7b731d21066241cb",
+      "seed": 20261230,
+      "manifest_sha256": "5d122efba268eb24e3f18e1ae3ff99360931e43a6b45078934621f31938fe2e2",
+      "old_arm": "recipes/lecture-advisor/data.jsonl",
+      "status": "landed 04:21 PT; matched subset 04:35 PT"
+    },
+    "hypothesis": "Varied intents and realistic not_covered questions reduce template reliance.",
+    "baseline_to_beat": "unknown model result; empty-quote shortcut on old pack 10/32 eval.",
+    "trio": {
+      "a_base_eval": {
+        "challenge_set": "/workspace/mt-run/out/text/lecture_advisor/challenge.jsonl",
+        "prompt_setup": "zero-shot; lecture excerpt is in the prompt",
+        "command": "none: no eval-only CLI path",
+        "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
+        "offline_cost": "$0 hosted (local inference); time unknown",
+        "role": "go/no-go: fund (b) only if (a) misses the pass line",
+        "pass_line": "base grounded pass >= 0.90 with verbatim quotes -> do not fund (b)"
+      },
+      "b_new_data_finetune": {
+        "command": "uv run train jobs run --recipe lecture-advisor --budget 5.0 --preset llama-lecture-advisor-quick --dataset /workspace/mt-run/out/text/lecture_advisor/train_quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric grounded --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID --idempotency-key datarun-lecture-quick-llama-new-20261230-01",
+        "offline_cost_usd": 1.05,
+        "time": "<= 30 min timeout",
+        "condition": "only if (a) misses"
+      },
+      "c_old_data_ablation": {
+        "command": "uv run finetune run lecture-advisor --model llama --tier quick   (interactive; needs William's local data/stanford corpus)",
+        "offline_cost_usd": 1.05,
+        "purpose": "same base/seed/preset on the old pack; separates new-data gain from fine-tuning itself",
+        "pass_line": "(b) >= (c) + 10 pts grounded pass; no not_covered drop"
+      }
+    },
+    "idempotency_key": {
+      "new_arm": "datarun-lecture-quick-llama-new-20261230-01",
+      "old_arm": "datarun-lecture-quick-llama-old-20261230-01"
+    },
+    "economics": {
+      "label": "ESTIMATE",
+      "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
+      "tokens_basis": "mean challenge prompt 642 chars ~160 tokens, target 329 chars ~82 tokens (chars/4 approximation); spec already in prompt or not applicable",
+      "small_finetuned_model": "Llama 3.2 3B, $0.10/M tokens",
+      "small_finetuned_usd_per_1k_calls": 0.0243,
+      "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
+      "large_prompted_usd_per_1k_calls": 0.1795,
+      "daily_serving_savings_usd": 1.553,
+      "training_cost_usd_for_payback": 2.1,
+      "payback_days": 1.35,
+      "price_sources": [
+        "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
+        "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
+      ],
+      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
+    },
+    "risk": "Corpus gate for finetune lecture-advisor needs data/stanford (absent on box). CC BY-NC-SA 4.0.",
+    "quote": "William runs quote",
+    "needs_v131": false,
+    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
+    "nzchiefy_flag": null
+  },
+  {
+    "id": "C6-docs-invoices-doc-to-json-qwen06b-quick",
+    "rank": 5,
+    "task": "doc-to-json (invoice PDF text)",
+    "base_model": "Qwen/Qwen3-0.6B",
+    "preset": "qwen-small-doc-to-json-quick",
+    "private_knowledge": "low: schema keys in prompt, fields printed on page",
+    "dataset": {
+      "new_arm": "/workspace/mt-run/out/multimodal/invoices/quick_matched.jsonl",
+      "sha256": "1bc2b5fcf03ff85a9dcea6ab672cc67ff9b70cb9403bc705952e74beb069bd0a",
+      "rows": "64 train / 32 eval",
+      "full_train_eval": "260 rows (220/40), sha256 ec9a9b9d6def01385bc73ef849786bcf3ec80fcefdbf951ee5ad38a3d6644837",
+      "challenge": "/workspace/mt-run/out/multimodal/invoices/challenge.jsonl (40 rows)",
+      "challenge_sha256": "8a145e7d0dba87b711cf055976cb95d5840d4713de62b23fe078526212fbf554",
+      "seed": 20261230,
+      "manifest_sha256": "8b22e7a9c04282debf1651122ef72a89f7310cc750bb7ae5a278ea7d88d10b3c",
+      "old_arm": "recipes/doc-to-json/data.jsonl",
+      "status": "landed 04:34 PT",
+      "alternates": "bank_statements quick_matched sha256 d44897e2ab7c0510b7889f6be64889e38ce49c7add8b31ccb5600f38014527ae; messy_tables quick_matched sha256 cd9ba7b9d5cd67f228aecbc36ab0fcd020c5b0d2a65b179af5f1def74c13f4fc"
+    },
+    "hypothesis": "Layout noise from pdftotext improves extraction robustness.",
+    "baseline_to_beat": "unknown; no rule baseline.",
+    "trio": {
+      "a_base_eval": {
+        "challenge_set": "/workspace/mt-run/out/multimodal/invoices/challenge.jsonl",
+        "prompt_setup": "zero-shot; keys listed in prompt",
+        "command": "none: no eval-only CLI path",
+        "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
+        "offline_cost": "$0 hosted (local inference); time unknown",
+        "role": "go/no-go: fund (b) only if (a) misses the pass line",
+        "pass_line": "base exact JSON >= 0.90 -> do not fund (b)"
+      },
+      "b_new_data_finetune": {
+        "command": "uv run train jobs run --recipe doc-to-json --budget 5.0 --preset qwen-small-doc-to-json-quick --dataset /workspace/mt-run/out/multimodal/invoices/quick_matched.jsonl --model qwen-small --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID --idempotency-key datarun-docs-invoices-quick-new-20261230-01",
+        "offline_cost_usd": 1.05,
+        "time": "<= 30 min timeout",
+        "condition": "only if (a) misses"
+      },
+      "c_old_data_ablation": {
+        "command": "uv run train jobs run --recipe doc-to-json --budget 5.0 --preset qwen-small-doc-to-json-quick --dataset recipes/doc-to-json/data.jsonl --model qwen-small --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID --idempotency-key datarun-docs-invoices-quick-old-20261230-01",
+        "offline_cost_usd": 1.05,
+        "purpose": "same base/seed/preset on the old pack; separates new-data gain from fine-tuning itself",
+        "pass_line": "(b) >= (c) + 10 pts on the 40-row challenge"
+      }
+    },
+    "idempotency_key": {
+      "new_arm": "datarun-docs-invoices-quick-new-20261230-01",
+      "old_arm": "datarun-docs-invoices-quick-old-20261230-01"
+    },
+    "economics": {
+      "label": "ESTIMATE",
+      "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
+      "tokens_basis": "mean challenge prompt 1250 chars ~312 tokens, target 161 chars ~40 tokens (chars/4 approximation); spec already in prompt or not applicable",
+      "small_finetuned_model": "Qwen3-0.6B, $0.10/M tokens",
+      "small_finetuned_usd_per_1k_calls": 0.0353,
+      "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
+      "large_prompted_usd_per_1k_calls": 0.1698,
+      "daily_serving_savings_usd": 1.345,
+      "training_cost_usd_for_payback": 2.1,
+      "payback_days": 1.56,
+      "price_sources": [
+        "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
+        "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
+      ],
+      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
+    },
+    "risk": "40-row challenge is small. Likely solvable by prompting; demoted.",
+    "quote": "William runs quote",
+    "needs_v131": false,
+    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
+    "nzchiefy_flag": null
+  },
+  {
+    "id": "C9-clauses-contracts-mistral-quick",
+    "rank": 6,
+    "task": "clauses (synthetic contract text)",
+    "base_model": "mistralai/Mistral-7B-Instruct-v0.3",
+    "preset": "mistral-clause-extract-quick",
+    "private_knowledge": "low: clause question and excerpt in prompt",
+    "dataset": {
+      "new_arm": "/workspace/mt-run/out/multimodal/contracts_clauses/quick_matched.jsonl",
+      "sha256": "696cf49394e5771010d53afb68ab82fb44edc67aae6411107c84735fe666836d",
+      "rows": "64 train / 32 eval",
+      "challenge": "/workspace/mt-run/out/multimodal/contracts_clauses/challenge.jsonl (35 rows)",
+      "challenge_sha256": "403305ccc6bb73f6cef09bc21b4a0ec00d20c8b5f49e4c9e707b82920a09c7e2",
+      "seed": 20261230,
+      "manifest_sha256": "430e6d5a2e5b7b4139b2efcc2c02c6f9e62941eb51de8a48ad9804cafca7e7b1",
+      "old_arm": "recipes/clause-extract/data.jsonl",
+      "status": "landed 04:34 PT"
+    },
+    "hypothesis": "Synthetic MSA wording variety helps clause quoting.",
+    "baseline_to_beat": "empty-quote shortcut 0.257 on the 35-row challenge (audit_summary.json); only 11 distinct targets.",
+    "trio": {
+      "a_base_eval": {
+        "challenge_set": "/workspace/mt-run/out/multimodal/contracts_clauses/challenge.jsonl",
+        "prompt_setup": "zero-shot",
+        "command": "none: no eval-only CLI path",
+        "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
+        "offline_cost": "$0 hosted (local inference); time unknown",
+        "role": "go/no-go: fund (b) only if (a) misses the pass line",
+        "pass_line": "base beats empty-quote shortcut and reaches >= 0.90 -> do not fund (b)"
+      },
+      "b_new_data_finetune": {
+        "command": "uv run train jobs run --recipe clause-extract --budget 12.0 --preset mistral-clause-extract-quick --dataset /workspace/mt-run/out/multimodal/contracts_clauses/quick_matched.jsonl --model mistral --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 45 --flavor a100-large --paid --plan-id PLAN_ID --idempotency-key datarun-clauses-contracts-quick-new-20261230-01",
+        "offline_cost_usd": 6.3,
+        "time": "<= 45 min timeout",
+        "condition": "only if (a) misses"
+      },
+      "c_old_data_ablation": {
+        "command": "uv run finetune run clauses --tier quick",
+        "offline_cost_usd": 6.3,
+        "purpose": "same base/seed/preset on the old pack; separates new-data gain from fine-tuning itself",
+        "pass_line": "(b) >= (c) + 10 pts; beats empty-quote shortcut"
+      }
+    },
+    "idempotency_key": {
+      "new_arm": "datarun-clauses-contracts-quick-new-20261230-01",
+      "old_arm": "datarun-clauses-contracts-quick-old-20261230-01"
+    },
+    "economics": {
+      "label": "ESTIMATE",
+      "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
+      "tokens_basis": "mean challenge prompt 804 chars ~201 tokens, target 113 chars ~28 tokens (chars/4 approximation); spec already in prompt or not applicable",
+      "small_finetuned_model": "Mistral 7B, $0.20/M tokens",
+      "small_finetuned_usd_per_1k_calls": 0.0459,
+      "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
+      "large_prompted_usd_per_1k_calls": 0.1127,
+      "daily_serving_savings_usd": 0.669,
+      "training_cost_usd_for_payback": 12.6,
+      "payback_days": 18.84,
+      "price_sources": [
+        "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
+        "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
+      ],
+      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
+    },
+    "risk": "Coarse targets; A100 cost.",
+    "quote": "William runs quote",
+    "needs_v131": false,
+    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
+    "nzchiefy_flag": null
+  },
+  {
+    "id": "C1-support-llama3b-quick-newdata",
+    "rank": 7,
+    "task": "support (public policy in prompt)",
+    "base_model": "meta-llama/Llama-3.2-3B-Instruct",
+    "preset": "llama-support-escalation-quick",
+    "private_knowledge": "none: the routing policy is printed in every prompt (checked all 6 prompt variants)",
+    "dataset": {
+      "new_arm": "/workspace/mt-run/out/text/support_escalation/train_quick_matched.jsonl",
+      "sha256": "04879537fc4e27de7cf83cf63d85e1bf916acd4e2708c19ccd5a1e6de67c33cc",
+      "rows": "64 train / 32 eval",
+      "challenge": "/workspace/mt-run/out/text/support_escalation/challenge.jsonl (500 rows)",
+      "challenge_sha256": "0e4f0dcbddac7bc55ccd2fd4a86cbdc39a24d7e2ff6b62acd6719cd6ba7136f0",
+      "seed": 20261230,
+      "manifest_sha256": "99e32d03663598eac30ce2f88414300d3270620ec6e09c96217b455e6497ad77",
+      "old_arm": "recipes/support-escalation/data.jsonl",
+      "status": "landed 04:27 PT"
+    },
+    "hypothesis": "More phrasing variety improves routing.",
+    "baseline_to_beat": "baselines.py priority rules 128/500 = 0.256 on challenge (manifest agrees).",
+    "trio": {
+      "a_base_eval": {
+        "challenge_set": "/workspace/mt-run/out/text/support_escalation/challenge.jsonl",
+        "prompt_setup": "zero-shot; policy already in prompt",
+        "command": "none: no eval-only CLI path",
+        "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
+        "offline_cost": "$0 hosted (local inference); time unknown",
+        "role": "go/no-go: fund (b) only if (a) misses the pass line",
+        "pass_line": "base joint accuracy >= 0.90 -> do not fund (b)"
+      },
+      "b_new_data_finetune": {
+        "command": "uv run train jobs run --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-run/out/text/support_escalation/train_quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID --idempotency-key datarun-support-quick-new-20261230-01",
+        "offline_cost_usd": 1.05,
+        "time": "<= 30 min timeout",
+        "condition": "only if (a) misses"
+      },
+      "c_old_data_ablation": {
+        "command": "uv run finetune run support --model llama --tier quick",
+        "offline_cost_usd": 1.05,
+        "purpose": "same base/seed/preset on the old pack; separates new-data gain from fine-tuning itself",
+        "pass_line": "(b) >= (c) + 10 pts"
+      }
+    },
+    "idempotency_key": {
+      "new_arm": "datarun-support-quick-new-20261230-01",
+      "old_arm": "datarun-support-quick-old-20261230-01"
+    },
+    "economics": {
+      "label": "ESTIMATE",
+      "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
+      "tokens_basis": "mean challenge prompt 549 chars ~137 tokens, target 69 chars ~17 tokens (chars/4 approximation); spec already in prompt or not applicable",
+      "small_finetuned_model": "Llama 3.2 3B, $0.10/M tokens",
+      "small_finetuned_usd_per_1k_calls": 0.0155,
+      "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
+      "large_prompted_usd_per_1k_calls": 0.0739,
+      "daily_serving_savings_usd": 0.585,
+      "training_cost_usd_for_payback": 2.1,
+      "payback_days": 3.59,
+      "price_sources": [
+        "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
+        "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
+      ],
+      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
+    },
+    "risk": "Demoted: prompt-solvable; replaced by P1 for private policy.",
+    "quote": "William runs quote",
+    "needs_v131": false,
+    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
+    "nzchiefy_flag": null
+  },
+  {
+    "id": "C2-tools-nemotron-nano4b-quick-newdata",
+    "rank": 8,
+    "task": "tools (public tool list in prompt)",
+    "base_model": "nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1",
+    "preset": "nemotron-tool-router-quick",
+    "private_knowledge": "none: allowed tools listed in each prompt",
+    "dataset": {
+      "new_arm": "/workspace/mt-run/out/text/tool_router/train_quick_matched.jsonl",
+      "sha256": "39f2270d7cef73db1818f8cd747dd987f8280a20da77caf08a1454c9bd026ac6",
+      "rows": "64 train / 32 eval",
+      "challenge": "/workspace/mt-run/out/text/tool_router/challenge.jsonl (500 rows)",
+      "challenge_sha256": "6197dab01203e60860789d22ca68c67da57c829450882bcb27795e467597aaa7",
+      "seed": 20261230,
+      "manifest_sha256": "e6103b9369e0e34c71cd16e8d7b06559038d2e055c1ee814e91bbc81bf74a9ca",
+      "old_arm": "recipes/tool-router/data.jsonl",
+      "status": "landed 04:27 PT"
+    },
+    "hypothesis": "Phrasing variety improves routing.",
+    "baseline_to_beat": "always-refuse shortcut 0.328 on challenge (audit_summary.json).",
+    "trio": {
+      "a_base_eval": {
+        "challenge_set": "/workspace/mt-run/out/text/tool_router/challenge.jsonl",
+        "prompt_setup": "zero-shot; tool list in prompt",
+        "command": "none: no eval-only CLI path",
+        "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
+        "offline_cost": "$0 hosted (local inference); time unknown",
+        "role": "go/no-go: fund (b) only if (a) misses the pass line",
+        "pass_line": "base exact JSON >= 0.90 -> do not fund (b)"
+      },
+      "b_new_data_finetune": {
+        "command": "uv run train jobs run --recipe tool-router --budget 12.0 --preset nemotron-tool-router-quick --dataset /workspace/mt-run/out/text/tool_router/train_quick_matched.jsonl --model nemotron --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 45 --flavor a100-large --paid --plan-id PLAN_ID --idempotency-key datarun-tools-quick-new-20261230-01",
+        "offline_cost_usd": 6.3,
+        "time": "<= 45 min timeout",
+        "condition": "only if (a) misses"
+      },
+      "c_old_data_ablation": {
+        "command": "uv run finetune run tools --tier quick",
+        "offline_cost_usd": 6.3,
+        "purpose": "same base/seed/preset on the old pack; separates new-data gain from fine-tuning itself",
+        "pass_line": "(b) >= (c) + 10 pts"
+      }
+    },
+    "idempotency_key": {
+      "new_arm": "datarun-tools-quick-new-20261230-01",
+      "old_arm": "datarun-tools-quick-old-20261230-01"
+    },
+    "economics": {
+      "label": "ESTIMATE",
+      "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
+      "tokens_basis": "mean challenge prompt 569 chars ~142 tokens, target 49 chars ~12 tokens (chars/4 approximation); spec already in prompt or not applicable",
+      "small_finetuned_model": "Nemotron Nano 4B, $0.20/M tokens",
+      "small_finetuned_usd_per_1k_calls": 0.0309,
+      "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
+      "large_prompted_usd_per_1k_calls": 0.0682,
+      "daily_serving_savings_usd": 0.373,
+      "training_cost_usd_for_payback": 12.6,
+      "payback_days": 33.81,
+      "price_sources": [
+        "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
+        "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
+      ],
+      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
+    },
+    "risk": "Demoted: single-step routing with tools in prompt.",
+    "quote": "William runs quote",
+    "needs_v131": false,
+    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
+    "nzchiefy_flag": "SOFT (NZChiefy): typo noise changed a few tool names in public tool_router prompts (for example direvtory_orgs); label agreement 99.8-99.91%. Not blocking."
+  },
+  {
+    "id": "G3-sdk-code-qwen25-coder-7b",
+    "rank": 9,
+    "task": "sdk (api-snippets, code model)",
+    "base_model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+    "preset": "none (explicit --recipe arguments)",
+    "private_knowledge": "none yet: SDK spec is written in each prompt; internal_sdk_v2.yaml exists but no private SDK dataset has landed",
+    "dataset": {
+      "new_arm": "/workspace/mt-run/out/text/api_snippets/train_quick_matched.jsonl",
+      "sha256": "fd24d3ce6221e7daa56ea83598bcac197e7d7ec254e7b0f2b165a4e502a0af11",
+      "rows": "64 train / 32 eval",
+      "challenge": "/workspace/mt-run/out/text/api_snippets/challenge.jsonl (500 rows)",
+      "challenge_sha256": "6e7d6aee3cb13e5fbcc976e342e9bbd3b14e15d55053c98f4503cc70c2444ff7",
+      "seed": 20261230,
+      "manifest_sha256": "1b248b6bc8e485b5292817ac7df41b54daaef0d5fe0851ba3b6897ab19aff529",
+      "old_arm": "recipes/api-snippets/data.jsonl",
+      "status": "landed 04:27 PT"
+    },
+    "hypothesis": "A code-specialized 7B model writes correct SDK requests more often than Mistral 7B (C10), at a lower training cost.",
+    "baseline_to_beat": "unknown; functional grading inconclusive without Docker (manifest).",
+    "trio": {
+      "a_base_eval": {
+        "challenge_set": "/workspace/mt-run/out/text/api_snippets/challenge.jsonl",
+        "prompt_setup": "zero-shot; spec in prompt",
+        "command": "none: no eval-only CLI path",
+        "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
+        "offline_cost": "$0 hosted (local inference); time unknown",
+        "role": "go/no-go: fund (b) only if (a) misses the pass line",
+        "pass_line": "base sandbox pass rate >= 0.90 -> do not fund (b)"
+      },
+      "b_new_data_finetune": {
+        "command": "uv run train jobs run --recipe api-snippets --dataset /workspace/mt-run/out/text/api_snippets/train_quick_matched.jsonl --model qwen25-coder-7b --method qlora --backend peft --metric python --epochs 2 --minutes 30 --flavor l4x1 --budget 5.0 --seed 42 --paid --plan-id PLAN_ID --idempotency-key growth-g3-quick-new-20261230-01",
+        "offline_cost_usd": 1.05,
+        "time": "<= 30 min timeout",
+        "condition": "only if (a) misses",
+        "plan_command": "uv run train jobs plan --recipe api-snippets --dataset /workspace/mt-run/out/text/api_snippets/train_quick_matched.jsonl --model qwen25-coder-7b --method qlora --backend peft --metric python --epochs 2 --minutes 30 --flavor l4x1 --budget 5.0 --seed 42 --json"
+      },
+      "c_old_data_ablation": {
+        "command": "uv run train jobs run --recipe api-snippets --dataset recipes/api-snippets/data.jsonl --model qwen25-coder-7b --method qlora --backend peft --metric python --epochs 2 --minutes 30 --flavor l4x1 --budget 5.0 --seed 42 --paid --plan-id PLAN_ID --idempotency-key growth-g3-quick-old-20261230-01",
+        "offline_cost_usd": 1.05,
+        "time": "<= 30 min timeout",
+        "purpose": "same base, method and seed on the old pack; separates new-data gain from fine-tuning itself",
+        "pass_line": "cannot be decided without sandbox; proposed: (b) >= 0.90 and >= (c) + 10 pts, 0 syntax/import errors",
+        "plan_command": "uv run train jobs plan --recipe api-snippets --dataset recipes/api-snippets/data.jsonl --model qwen25-coder-7b --method qlora --backend peft --metric python --epochs 2 --minutes 30 --flavor l4x1 --budget 5.0 --seed 42 --json",
+        "observed_plan_id": "c07ead00ef7bcc15470d533228747bb07a1a9af4b357fc84cddb1c4164827b8d"
+      }
+    },
+    "idempotency_key": {
+      "new_arm": "growth-g3-quick-new-20261230-01",
+      "old_arm": "growth-g3-quick-old-20261230-01"
+    },
+    "economics": {
+      "label": "ESTIMATE",
+      "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
+      "tokens_basis": "mean challenge prompt 375 chars ~94 tokens, target 284 chars ~71 tokens (chars/4 approximation); spec already in prompt or not applicable",
+      "small_finetuned_model": "Qwen2.5-Coder-7B, Fireworks size tier 4B-16B, $0.20/M tokens",
+      "small_finetuned_usd_per_1k_calls": 0.033,
+      "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
+      "large_prompted_usd_per_1k_calls": 0.1395,
+      "daily_serving_savings_usd": 1.065,
+      "training_cost_usd_for_payback": 2.1,
+      "payback_days": 1.97,
+      "price_sources": [
+        "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
+        "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
+      ],
+      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
+    },
+    "risk": "The current SDK data prints the spec in each prompt; no private SDK pack has landed. Functional grading is inconclusive without Docker. Requires catalog model profiles from MadiPeni branch bots/models-growth-20261230 @ 118cd16, which are not on main 6afcb4b.",
+    "quote": "William runs quote",
+    "needs_v131": false,
+    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
+    "source": "/workspace/mt-growth/proposals/FELDY_CANDIDATES.md (MadiPeni)",
+    "observed_plan_id": "090fc46e4dc98ed56e9d401c0717e6ad20ef9addb3fc8bb96cb9161d2e43fcd4 (Feldy offline plan on MadiPeni branch 118cd16; re-plan before launch)",
+    "requires_model_profiles": "Requires catalog model profiles from MadiPeni branch bots/models-growth-20261230 @ 118cd16, which are not on main 6afcb4b."
+  },
+  {
+    "id": "C10-sdk-mistral-newdata",
+    "rank": 10,
+    "task": "sdk (api-snippets)",
+    "base_model": "mistralai/Mistral-7B-Instruct-v0.3",
+    "preset": "mistral-api-snippets-quick",
+    "private_knowledge": "none yet: SDK spec is written in each prompt; internal_sdk_v2.yaml exists but no private SDK dataset has landed",
+    "dataset": {
+      "new_arm": "/workspace/mt-run/out/text/api_snippets/train_quick_matched.jsonl",
+      "sha256": "fd24d3ce6221e7daa56ea83598bcac197e7d7ec254e7b0f2b165a4e502a0af11",
+      "rows": "64 train / 32 eval",
+      "challenge": "/workspace/mt-run/out/text/api_snippets/challenge.jsonl (500 rows)",
+      "challenge_sha256": "6e7d6aee3cb13e5fbcc976e342e9bbd3b14e15d55053c98f4503cc70c2444ff7",
+      "seed": 20261230,
+      "manifest_sha256": "1b248b6bc8e485b5292817ac7df41b54daaef0d5fe0851ba3b6897ab19aff529",
+      "old_arm": "recipes/api-snippets/data.jsonl",
+      "status": "landed 04:27 PT"
+    },
+    "hypothesis": "More SDK variants improve request builders.",
+    "baseline_to_beat": "unknown; functional grading inconclusive without Docker (manifest).",
+    "trio": {
+      "a_base_eval": {
+        "challenge_set": "/workspace/mt-run/out/text/api_snippets/challenge.jsonl",
+        "prompt_setup": "zero-shot; spec in prompt",
+        "command": "none: no eval-only CLI path",
+        "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
+        "offline_cost": "$0 hosted (local inference); time unknown",
+        "role": "go/no-go: fund (b) only if (a) misses the pass line",
+        "pass_line": "base passes diagnostic grader >= 0.90 -> do not fund (b)"
+      },
+      "b_new_data_finetune": {
+        "command": "uv run train jobs run --recipe api-snippets --budget 12.0 --preset mistral-api-snippets-quick --dataset /workspace/mt-run/out/text/api_snippets/train_quick_matched.jsonl --model mistral --seed 42 --method lora --backend peft --metric python --epochs 2 --minutes 45 --flavor a100-large --paid --plan-id PLAN_ID --idempotency-key datarun-sdk-quick-new-20261230-01",
+        "offline_cost_usd": 6.3,
+        "time": "<= 45 min timeout",
+        "condition": "only if (a) misses"
+      },
+      "c_old_data_ablation": {
+        "command": "uv run finetune run sdk --tier quick",
+        "offline_cost_usd": 6.3,
+        "purpose": "same base/seed/preset on the old pack; separates new-data gain from fine-tuning itself",
+        "pass_line": "cannot be decided without sandbox"
+      }
+    },
+    "idempotency_key": {
+      "new_arm": "datarun-sdk-quick-new-20261230-01",
+      "old_arm": "datarun-sdk-quick-old-20261230-01"
+    },
+    "economics": {
+      "label": "ESTIMATE",
+      "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
+      "tokens_basis": "mean challenge prompt 375 chars ~94 tokens, target 284 chars ~71 tokens (chars/4 approximation); spec already in prompt or not applicable",
+      "small_finetuned_model": "Mistral 7B, $0.20/M tokens",
+      "small_finetuned_usd_per_1k_calls": 0.033,
+      "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
+      "large_prompted_usd_per_1k_calls": 0.1393,
+      "daily_serving_savings_usd": 1.064,
+      "training_cost_usd_for_payback": 12.6,
+      "payback_days": 11.85,
+      "price_sources": [
+        "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
+        "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
+      ],
+      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
+    },
+    "risk": "Do not fund until functional grading works or a private SDK pack lands.",
+    "quote": "William runs quote",
+    "needs_v131": false,
+    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
+    "nzchiefy_flag": null
+  },
+  {
+    "id": "C8-sql-llama3b-quick-baseline",
+    "rank": 11,
+    "task": "sql",
+    "base_model": "meta-llama/Llama-3.2-3B-Instruct",
+    "preset": "llama-sql-query-quick",
+    "private_knowledge": "low: schema in prompt",
+    "dataset": {
+      "challenge": "/workspace/mt-run/out/text/sql_challenge/challenge.jsonl (400 rows)",
+      "challenge_sha256": "d32633bbf7e50ffd603c4a8afb7c52dd7fda171e6eec351586ac335b3141253e",
+      "train_eval_sha256": "aa5fbb4812434f4059024a32cc49b3856584f88cee7854fdfe1727da54e0083e",
+      "seed": 20261230,
+      "manifest_sha256": "b95c25284f8ab92c2f7fc4a4775e34f81a7eed74fdc76fc24d2afe5575f249d5",
+      "status": "landed 04:27 PT; manifest says exploratory_only"
+    },
+    "hypothesis": "Baseline only.",
+    "baseline_to_beat": "unknown",
+    "trio": {
+      "a_base_eval": {
+        "challenge_set": "/workspace/mt-run/out/text/sql_challenge/challenge.jsonl",
+        "prompt_setup": "zero-shot",
+        "command": "none: no eval-only CLI path",
+        "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
+        "offline_cost": "$0 hosted (local inference); time unknown",
+        "role": "go/no-go: fund (b) only if (a) misses the pass line",
+        "pass_line": "record base execution match"
+      },
+      "b_new_data_finetune": {
+        "command": "n/a: sql challenge is exploratory; no new-data training arm proposed",
+        "offline_cost_usd": null,
+        "time": null,
+        "condition": "only if (a) misses"
+      },
+      "c_old_data_ablation": {
+        "command": "uv run finetune run sql --tier quick",
+        "offline_cost_usd": 1.05,
+        "purpose": "same base/seed/preset on the old pack; separates new-data gain from fine-tuning itself",
+        "pass_line": "n/a"
+      }
+    },
+    "idempotency_key": {
+      "old_arm": "datarun-sql-quick-baseline-20261230-01"
+    },
+    "economics": {
+      "label": "ESTIMATE",
+      "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
+      "tokens_basis": "mean challenge prompt 387 chars ~97 tokens, target 129 chars ~32 tokens (chars/4 approximation); spec already in prompt or not applicable",
+      "small_finetuned_model": "Llama 3.2 3B, $0.10/M tokens",
+      "small_finetuned_usd_per_1k_calls": 0.0129,
+      "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
+      "large_prompted_usd_per_1k_calls": 0.0822,
+      "daily_serving_savings_usd": 0.693,
+      "training_cost_usd_for_payback": 1.05,
+      "payback_days": 1.51,
+      "price_sources": [
+        "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
+        "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
+      ],
+      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
+    },
+    "risk": "Exploratory only.",
+    "quote": "William runs quote",
+    "needs_v131": false,
+    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
+    "nzchiefy_flag": null
+  },
+  {
+    "id": "C4-lecture-advisor-mistral-warmstart-clauses",
+    "rank": 12,
+    "task": "lecture-advisor warm start",
+    "base_model": "mistralai/Mistral-7B-Instruct-v0.3 + clause adapter",
+    "preset": "mistral-lecture-advisor-quick",
+    "private_knowledge": "low",
+    "dataset": {
+      "status": "existing pack; needs William's local Stanford corpus"
+    },
+    "hypothesis": "Clause adapter warm start helps grounded quoting.",
+    "baseline_to_beat": "unknown",
+    "trio": {
+      "a_base_eval": {
+        "challenge_set": "lecture challenge",
+        "prompt_setup": "zero-shot",
+        "command": "none: no eval-only CLI path",
+        "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
+        "offline_cost": "$0 hosted (local inference); time unknown",
+        "role": "go/no-go: fund (b) only if (a) misses the pass line",
+        "pass_line": "base grounded pass >= 0.90 -> do not fund"
+      },
+      "b_new_data_finetune": {
+        "command": "uv run finetune run lecture-advisor --model mistral --init-adapter will-olson/mt-clause-extract-461826afde --tier quick",
+        "offline_cost_usd": 6.3,
+        "time": "<= 45 min",
+        "condition": "only if (a) misses"
+      },
+      "c_old_data_ablation": {
+        "command": "uv run finetune run lecture-advisor --model mistral --tier quick (cold)",
+        "offline_cost_usd": 6.3,
+        "purpose": "same base/seed/preset on the old pack; separates new-data gain from fine-tuning itself",
+        "pass_line": "warm >= cold + 10 pts"
+      }
+    },
+    "idempotency_key": {
+      "note": "finetune binds its own key"
+    },
+    "economics": {
+      "label": "ESTIMATE",
+      "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
+      "tokens_basis": "mean challenge prompt 642 chars ~160 tokens, target 329 chars ~82 tokens (chars/4 approximation); spec already in prompt or not applicable",
+      "small_finetuned_model": "Mistral 7B, $0.20/M tokens",
+      "small_finetuned_usd_per_1k_calls": 0.0486,
+      "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
+      "large_prompted_usd_per_1k_calls": 0.1795,
+      "daily_serving_savings_usd": 1.31,
+      "training_cost_usd_for_payback": 12.6,
+      "payback_days": 9.62,
+      "price_sources": [
+        "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
+        "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
+      ],
+      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
+    },
+    "risk": "Needs local corpus; tests lineage, not data.",
+    "quote": "William runs quote",
+    "needs_v131": false,
+    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
+    "nzchiefy_flag": null
+  },
+  {
+    "id": "P2-vespera-doc-private-schema-qwen06b",
+    "rank": 13,
     "task": "doc-to-json (Vespera ERP private schema v2)",
     "base_model": "Qwen/Qwen3-0.6B",
     "preset": "qwen-small-doc-to-json-quick",
@@ -80,34 +967,35 @@
     "risk": "doc-to-json is outside the seven finetune tasks, so (c) also uses train jobs run and scoring is exploratory. Card's zero-shot failure claims are unverified.",
     "quote": "William runs quote",
     "needs_v131": false,
-    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
-    "nzchiefy_flag": null,
+    "funding_status": "(b) on hold: open NZChiefy audit blocker",
+    "nzchiefy_flag": "BLOCKER-003 (NZChiefy, open): vespera_doc_to_json uses a rigid pipe-delimited template; a regex parser with the rule spec solves it without a model (NZChiefy reports 100%, 500/500). The spec also omits the rounding rule. Do not fund (b) until the prompts are varied across splits and the spec is fixed.",
     "retrieval_baseline_current": {
       "correct": 0,
       "n": 500,
       "accuracy": 0.0,
       "source": "NZChiefy retrieval_baseline.py rerun by Feldy on expanded pack"
-    }
+    },
+    "tier_recommendation": "on hold: open NZChiefy audit blocker; do not fund (b) on the current pack"
   },
   {
-    "id": "P1-vespera-support-private-policy-llama3b",
-    "rank": 2,
-    "task": "support (Vespera private policy v2)",
-    "base_model": "meta-llama/Llama-3.2-3B-Instruct (license accepted by William)",
-    "preset": "llama-support-escalation-quick",
-    "private_knowledge": "high: fictional company policy withheld from prompt",
+    "id": "G2-doc-to-json-qwen3-4b",
+    "rank": 14,
+    "task": "doc-to-json (Vespera ERP private schema v2, larger base)",
+    "base_model": "Qwen/Qwen3-4B",
+    "preset": "none (explicit --recipe arguments)",
+    "private_knowledge": "high: fiscal calendar, cost-center codes and withholding withheld from prompt",
     "dataset": {
-      "new_arm": "/workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl",
-      "sha256": "5d2ff63bc621a4c271850b8f60397d06c0a61283e6b0ddecfe387cc11c092c48",
-      "validator_sha256": "d37576a0f8f6067e88e4b17f022b83c5d38e425c4fbca33e72db660582d0402c",
-      "rows": "64 train / 32 eval (size-matched)",
-      "full_train_eval_sha256": "b60ad52cb162254ba01d8a0256489983c360775b5677d96842067e26c29cae4b",
-      "challenge": "/workspace/mt-run/out/high_roi_private/vespera_support/challenge.jsonl (500 rows)",
-      "challenge_sha256": "ddf724264846bfafd53396e8b7937515721c6712a0e1d4ef00f36ba16f7d905c",
+      "new_arm": "/workspace/mt-run/out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl",
+      "sha256": "209113fda7dade2e3b923816943c46c38bfaf6499f38edb527994cfc68af9b18",
+      "validator_sha256": "b29be43ae008412d8327cafd3c00ef91b5821a2140c4f253945e48ef2b56e377",
+      "rows": "64 train / 32 eval",
+      "full_train_eval_sha256": "03e2431846763ec4fa0c1095eb0b3204f4fe39edc816ee8126d46f1f217c3b08",
+      "challenge": "/workspace/mt-run/out/high_roi_private/vespera_doc_to_json/challenge.jsonl (500 rows)",
+      "challenge_sha256": "91771645913df7a53b5bc35d30e3a013142b772b97c6bc76bdc991362ec18f5a",
       "seed": 20261230,
-      "manifest_sha256": "8c7b63da3f84c40331d09b2ce4da2afbaaf25edbe805f8833b5ad75e8f097642",
-      "rule_spec": "/workspace/mt-run/generators/rule_specs/support_policy_v2.yaml",
-      "old_arm": "recipes/support-escalation/data.jsonl (64/32)",
+      "manifest_sha256": "0188d99eacd1d23571a437435d709c001ea71c88beba46f07515d9e482c942a4",
+      "rule_spec": "/workspace/mt-run/generators/rule_specs/doc_schema_v2.yaml",
+      "old_arm": "recipes/doc-to-json/data.jsonl (64/32)",
       "status": "expanded 04:54 PT to about 4000 train / 400 selection / 500 challenge; quick_matched 64/32 unchanged in this expansion",
       "full_counts": {
         "train": 4000,
@@ -115,75 +1003,86 @@
         "challenge": 500
       },
       "pilot_matched": {
-        "path": "/workspace/mt-run/out/high_roi_private/vespera_support/pilot_matched.jsonl",
-        "sha256": "48d764c475a6c84bc4be8e28603c2322af8bbe220d390335041764a88c8908b9",
+        "path": "/workspace/mt-run/out/high_roi_private/vespera_doc_to_json/pilot_matched.jsonl",
+        "sha256": "b962f013dd1dfc90d5d18c04cb9769399d60813c64017ea62279e49130bdf453",
         "rows": "1200 train / 160 eval",
         "proposed_for_funding": false
+      },
+      "secondary_eval": {
+        "path": "/workspace/mt-run/out/multimodal/invoices/challenge.jsonl",
+        "sha256": "8a145e7d0dba87b711cf055976cb95d5840d4713de62b23fe078526212fbf554",
+        "rows": 40
       }
     },
-    "hypothesis": "A 3B LoRA can internalize Vespera's private precedence rules (event codes, FED-/VIP- prefixes, compliance overlays) that a base model cannot know without the policy in the prompt.",
-    "baseline_to_beat": "baselines.py support_priority_rule 93/500 = 0.186 on the expanded challenge (rerun by Feldy; matches manifest). Majority target 70/500 = 0.140. NZChiefy 3-gram retrieval, rerun by Feldy: 39/500 = 0.078 (original pack 0.9667). Base model: unknown.",
+    "hypothesis": "Qwen3-4B LoRA learns Vespera's private fiscal calendar, cost centers and withholding if the Qwen3-0.6B fine-tune (P2) misses the pass line.",
+    "baseline_to_beat": "No baselines.py rule for doc-to-json. Expanded challenge: majority exact target 1/500 = 0.002; 3-gram retrieval 0/500. Generator card claims zero-shot fails fiscal_quarter ~75% and cost_center ~100%; unverified, no run.",
     "trio": {
       "a_base_eval": {
-        "challenge_set": "/workspace/mt-run/out/high_roi_private/vespera_support/challenge.jsonl",
-        "prompt_setup": "two passes: zero-shot, and with support_policy_v2.yaml pasted in the prompt",
+        "challenge_set": "/workspace/mt-run/out/high_roi_private/vespera_doc_to_json/challenge.jsonl",
+        "prompt_setup": "two passes: zero-shot, and with doc_schema_v2.yaml pasted in the prompt",
         "command": "none: no eval-only CLI path",
         "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
         "offline_cost": "$0 hosted (local inference); time unknown",
         "role": "go/no-go: fund (b) only if (a) misses the pass line",
-        "pass_line": "base with spec in prompt reaches joint accuracy >= 0.90 with 0 missed critical -> do not fund (b); otherwise (b) is eligible"
+        "pass_line": "base with schema in prompt reaches exact JSON >= 0.90 on the Vespera challenge -> do not fund (b); also report the 40-row invoice challenge separately"
       },
       "b_new_data_finetune": {
-        "command": "uv run train jobs run --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID --idempotency-key datarun-vespera-support-quick-new-20261230-01",
+        "command": "uv run train jobs run --recipe doc-to-json --dataset /workspace/mt-run/out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl --model qwen3-4b --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --budget 5.0 --seed 42 --paid --plan-id PLAN_ID --idempotency-key growth-g2-quick-new-20261230-01",
         "offline_cost_usd": 1.05,
         "time": "<= 30 min timeout",
-        "condition": "only if (a) misses"
+        "condition": "only if (a) misses",
+        "plan_command": "uv run train jobs plan --recipe doc-to-json --dataset /workspace/mt-run/out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl --model qwen3-4b --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --budget 5.0 --seed 42 --json"
       },
       "c_old_data_ablation": {
-        "command": "uv run finetune run support --model llama --tier quick   (interactive approval; trains recipes/support-escalation/data.jsonl)",
+        "command": "uv run train jobs run --recipe doc-to-json --dataset recipes/doc-to-json/data.jsonl --model qwen3-4b --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --budget 5.0 --seed 42 --paid --plan-id PLAN_ID --idempotency-key growth-g2-quick-old-20261230-01",
         "offline_cost_usd": 1.05,
-        "purpose": "same base/seed/preset on the old pack; separates new-data gain from fine-tuning itself",
-        "pass_line": "(b) >= (a best) and >= (c) + 10 pts on the 500-row challenge; 0 missed critical; false security escalations <= 5%"
+        "time": "<= 30 min timeout",
+        "purpose": "same base, method and seed on the old pack; separates new-data gain from fine-tuning itself",
+        "pass_line": "(b) >= 0.90 exact JSON, >= (a best), and >= (c) + 10 pts on the 500-row Vespera challenge",
+        "plan_command": "uv run train jobs plan --recipe doc-to-json --dataset recipes/doc-to-json/data.jsonl --model qwen3-4b --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --budget 5.0 --seed 42 --json",
+        "observed_plan_id": "d343a7d7c48304c42bbd331a3330ffb577e0b15709cfe8fc6fa5d4c52eeb3aad"
       }
     },
     "idempotency_key": {
-      "new_arm": "datarun-vespera-support-quick-new-20261230-01",
-      "old_arm": "datarun-vespera-support-quick-old-20261230-01"
+      "new_arm": "growth-g2-quick-new-20261230-01",
+      "old_arm": "growth-g2-quick-old-20261230-01"
     },
-    "observed_plan_id": "b58287d41d8b998ba31c51373d4749dd4c152cfcae692002a5fdbf1b4a3bce9b (Feldy offline plan on regenerated data; re-plan before launch)",
     "economics": {
       "label": "ESTIMATE",
       "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
-      "tokens_basis": "mean challenge prompt 280 chars ~70 tokens, target 70 chars ~18 tokens (chars/4 approximation); rule spec 2750 chars ~688 tokens added to the prompted large model",
-      "small_finetuned_model": "Llama 3.2 3B, Fireworks size tier <4B, $0.10/M tokens",
-      "small_finetuned_usd_per_1k_calls": 0.0088,
+      "tokens_basis": "mean challenge prompt 265 chars ~66 tokens, target 131 chars ~33 tokens (chars/4 approximation); rule spec 698 chars added to the prompted large model",
+      "small_finetuned_model": "Qwen3-4B, Fireworks size tier 4B-16B, $0.20/M tokens",
+      "small_finetuned_usd_per_1k_calls": 0.0198,
       "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
-      "large_prompted_usd_per_1k_calls": 0.2916,
-      "daily_serving_savings_usd": 2.828,
+      "large_prompted_usd_per_1k_calls": 0.1333,
+      "daily_serving_savings_usd": 1.135,
       "training_cost_usd_for_payback": 2.1,
-      "payback_days": 0.74,
+      "payback_days": 1.85,
       "price_sources": [
         "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
         "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
       ],
       "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
     },
-    "risk": "Regenerated pack awaits independent NZChiefy re-audit. Old pack puts its policy in the prompt, so (c) measures transfer from a different policy. Quick cannot verify a gain; label exploratory.",
+    "risk": "Duplicates P2's task; same training ceiling but twice the serving price. Run only as a fallback after P2. Uses the unmixed private pack so the ablation stays size-matched; invoices are eval-only here. Requires catalog model profiles from MadiPeni branch bots/models-growth-20261230 @ 118cd16, which are not on main 6afcb4b.",
     "quote": "William runs quote",
     "needs_v131": false,
-    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
-    "nzchiefy_flag": "BLOCKER-001 raised 04:48 PT on the previous pack (retrieval 96.67%). Data run regenerated the pack at 04:52 PT and expanded it at 04:54 PT; Feldy's rerun gives 39/500 = 7.8%. NZChiefy has not yet re-audited.",
-    "tier_recommendation": "restored provisionally to rank 2; run base eval (a); wait for NZChiefy re-audit before funding (b)",
+    "funding_status": "(b) on hold: open NZChiefy audit blocker",
     "retrieval_baseline_current": {
-      "correct": 39,
+      "correct": 0,
       "n": 500,
-      "accuracy": 0.078,
+      "accuracy": 0.0,
       "source": "NZChiefy retrieval_baseline.py rerun by Feldy on expanded pack"
-    }
+    },
+    "source": "/workspace/mt-growth/proposals/FELDY_CANDIDATES.md (MadiPeni)",
+    "observed_plan_id": "0a17763b1792ce5b7ff86630df6bb771a703f0d2b494d8171d2f3dd0b600428c (Feldy offline plan on MadiPeni branch 118cd16; re-plan before launch)",
+    "requires_model_profiles": "Requires catalog model profiles from MadiPeni branch bots/models-growth-20261230 @ 118cd16, which are not on main 6afcb4b.",
+    "tier_recommendation": "on hold: open NZChiefy audit blocker; do not fund (b) on the current pack",
+    "nzchiefy_flag": "BLOCKER-003 (NZChiefy, open): vespera_doc_to_json uses a rigid pipe-delimited template; a regex parser with the rule spec solves it without a model (NZChiefy reports 100%, 500/500). The spec also omits the rounding rule. Do not fund (b) until the prompts are varied across splits and the spec is fixed."
   },
   {
     "id": "P3-kestrel-reconcile-house-rules-mistral",
-    "rank": 3,
+    "rank": 15,
     "task": "reconcile messy (Kestrel house rules v2)",
     "base_model": "mistralai/Mistral-7B-Instruct-v0.3",
     "preset": "mistral-reconciliation-messy-quick",
@@ -263,18 +1162,19 @@
     "risk": "A100 cost is 6x the L4 candidates. Messy verification path is doubtful (reconcile_gate checks 'decision').",
     "quote": "William runs quote",
     "needs_v131": false,
-    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
-    "nzchiefy_flag": null,
+    "funding_status": "(b) on hold: open NZChiefy audit blocker",
+    "nzchiefy_flag": "BLOCKER-002 (NZChiefy, open): 83/500 Kestrel challenge rows and 732/4,400 train/selection rows have an amount_minor that cannot be derived from the prompt. A regex parser solves the other 417/417 challenge rows per NZChiefy. Do not fund (b) until labels and templates are fixed.",
     "retrieval_baseline_current": {
       "correct": 0,
       "n": 500,
       "accuracy": 0.0,
       "source": "NZChiefy retrieval_baseline.py rerun by Feldy on expanded pack"
-    }
+    },
+    "tier_recommendation": "on hold: open NZChiefy audit blocker; do not fund (b) on the current pack"
   },
   {
     "id": "P4-vespera-tools-private-catalog-nemotron4b",
-    "rank": 4,
+    "rank": 16,
     "task": "tools (Vespera private tool catalog v2)",
     "base_model": "nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1",
     "preset": "nemotron-tool-router-quick",
@@ -354,639 +1254,138 @@
     "risk": "Single-step routing; a catalog in the prompt is short (824 chars), so prompting is a strong cheap alternative. A100 cost.",
     "quote": "William runs quote",
     "needs_v131": false,
-    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
-    "nzchiefy_flag": null,
+    "funding_status": "(b) on hold: open NZChiefy audit blocker",
+    "nzchiefy_flag": "BLOCKER-004 (NZChiefy, open): vespera_tools is solved by regex with the catalog (NZChiefy reports 100%, 498/498). The spec says missing fields return clarify field account_id, while 83/498 challenge rows use id. Do not fund (b) until the data and spec are fixed.",
     "retrieval_baseline_current": {
       "correct": 169,
       "n": 498,
       "accuracy": 0.3394,
       "source": "NZChiefy retrieval_baseline.py rerun by Feldy on expanded pack"
-    }
+    },
+    "tier_recommendation": "on hold: open NZChiefy audit blocker; do not fund (b) on the current pack"
   },
   {
-    "id": "C5-reconcile-messy-mistral-quick-newdata",
-    "rank": 5,
-    "task": "reconcile messy (public-rules generated pack)",
-    "base_model": "mistralai/Mistral-7B-Instruct-v0.3",
-    "preset": "mistral-reconciliation-messy-quick",
-    "private_knowledge": "medium: house conventions implicit in labels, but generic",
+    "id": "G4-workflow-qwen3-8b-14b",
+    "rank": 17,
+    "task": "multi-step workflows (proxy training on Vespera private tools)",
+    "base_model": "Qwen/Qwen3-8B",
+    "preset": "none (explicit --recipe arguments)",
+    "private_knowledge": "medium: private tool catalog withheld in the Vespera tools proxy; workflow suites are generic",
     "dataset": {
-      "new_arm": "/workspace/mt-run/out/text/reconciliation_messy/train_quick_matched.jsonl",
-      "sha256": "c14881e8fbe1d2b2e1cedac5c0e4659e1c73d6e9f800c9162bfaa1ff3e9c6746",
+      "new_arm": "/workspace/mt-run/out/high_roi_private/vespera_tools/quick_matched.jsonl",
+      "sha256": "c44a54007307203a26157c2ed73a6c70927a41702c1a9a50df18ed6ce53fee60",
+      "validator_sha256": "fd0c0729ec88a9b42d10a6f85661b7d9cd70900362d00f2f3096e812a0a78a11",
       "rows": "64 train / 32 eval",
-      "full_train_eval_sha256": "9025ba28b231c95c1079dd9afe4b9d4b18ba55f13d80e0759f07ba8d1da84176",
-      "challenge": "/workspace/mt-run/out/text/reconciliation_messy/challenge.jsonl (500 rows)",
-      "challenge_sha256": "64596f635d656d2edf929c05ca8355440d55e0abf6f4163d3a4cd33b4ae8eb73",
+      "full_train_eval_sha256": "1720f46b2604f21d6a1c13061633ce8e0b1d600c43a2a76b10089daa92d6cb79",
+      "challenge": "/workspace/mt-run/out/high_roi_private/vespera_tools/challenge.jsonl (498 rows)",
+      "challenge_sha256": "7bf224e33b9942014884e6d942ca9a200e248b7695241de2a05f24dd7fb9ca78",
       "seed": 20261230,
-      "manifest_sha256": "856dd6bf0e783a97a5a5985c3805effa5f4fa070cbc2571610f42814e7785294",
-      "old_arm": "recipes/reconciliation-messy/data.jsonl",
-      "status": "landed 04:27 PT"
+      "manifest_sha256": "b1d7e10dbec3f0c0ee04de1209ffc35a9d9c7a1bc7eee32db276ffe361ebcad3",
+      "rule_spec": "/workspace/mt-run/generators/rule_specs/private_tool_catalog_v2.yaml",
+      "old_arm": "recipes/tool-router/data.jsonl (64/32)",
+      "status": "expanded 04:54 PT to about 4000 train / 400 selection / 500 challenge; quick_matched 64/32 unchanged in this expansion",
+      "full_counts": {
+        "train": 3994,
+        "selection": 400,
+        "challenge": 498
+      },
+      "pilot_matched": {
+        "path": "/workspace/mt-run/out/high_roi_private/vespera_tools/pilot_matched.jsonl",
+        "sha256": "f13585cd0c2ddad928970cf571834857023eafdd9e8e78ad29fb3876e9d531e9",
+        "rows": "1200 train / 160 eval",
+        "proposed_for_funding": false
+      },
+      "workflow_eval_suites": [
+        {
+          "path": "/workspace/mt-run/out/workflows/workflow_ticket_to_tool.jsonl",
+          "sha256": "2025e854309f2b7245b56892b38e9e468ea52fcc16668d06d72fdd03ab55028d",
+          "rows": 100
+        },
+        {
+          "path": "/workspace/mt-run/out/workflows/workflow_pdf_reconcile.jsonl",
+          "sha256": "230ead2557d446d84889a26bec84f34660d0de7dbe9247f6a1fc72bb659779dc",
+          "rows": 100
+        }
+      ]
     },
-    "hypothesis": "Messy PDF-extract evidence improves extraction and disposition over the small old pack.",
-    "baseline_to_beat": "baselines.py reconcile_rules 0/500 (invalid for messy schema). Always-'review' disposition 332/500 = 0.664, but exact-target majority is 0.002.",
+    "hypothesis": "Training on Vespera's private single-step tool routing transfers partly to multi-step workflows.",
+    "baseline_to_beat": "No baselines.py rule for tools. Expanded challenge: 332 call / 83 clarify / 83 refuse; majority exact target 83/498 = 0.167. 3-gram retrieval 169/498 = 0.3394. Base model unknown.",
     "trio": {
       "a_base_eval": {
-        "challenge_set": "/workspace/mt-run/out/text/reconciliation_messy/challenge.jsonl",
-        "prompt_setup": "zero-shot; output contract is in the prompt",
+        "challenge_set": "both workflow suites plus /workspace/mt-run/out/high_roi_private/vespera_tools/challenge.jsonl",
+        "prompt_setup": "zero-shot on workflow suites; on Vespera tools, zero-shot and with private_tool_catalog_v2.yaml in the prompt. Score suites with generators/workflows/score.py.",
         "command": "none: no eval-only CLI path",
         "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
         "offline_cost": "$0 hosted (local inference); time unknown",
         "role": "go/no-go: fund (b) only if (a) misses the pass line",
-        "pass_line": "base reaches exact JSON >= 0.90 with 0 false matches -> do not fund (b)"
+        "pass_line": "Qwen3-8B reaches end-to-end >= 0.90 with 0 safety violations on both workflow suites -> do not fund (b)"
       },
       "b_new_data_finetune": {
-        "command": "uv run train jobs run --recipe reconciliation-messy --budget 12.0 --preset mistral-reconciliation-messy-quick --dataset /workspace/mt-run/out/text/reconciliation_messy/train_quick_matched.jsonl --model mistral --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 45 --flavor a100-large --paid --plan-id PLAN_ID --idempotency-key datarun-reconcile-quick-new-20261230-01",
-        "offline_cost_usd": 6.3,
-        "time": "<= 45 min timeout",
-        "condition": "only if (a) misses"
-      },
-      "c_old_data_ablation": {
-        "command": "uv run train jobs run --recipe reconciliation-messy --budget 12.0 --preset mistral-reconciliation-messy-quick --dataset recipes/reconciliation-messy/data.jsonl --model mistral --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 45 --flavor a100-large --paid --plan-id PLAN_ID --idempotency-key datarun-reconcile-quick-old-20261230-01",
-        "offline_cost_usd": 6.3,
-        "purpose": "same base/seed/preset on the old pack; separates new-data gain from fine-tuning itself",
-        "pass_line": "(b) >= (c) + 10 pts; 0 false matches"
-      }
-    },
-    "idempotency_key": {
-      "new_arm": "datarun-reconcile-quick-new-20261230-01",
-      "old_arm": "datarun-reconcile-quick-old-20261230-01"
-    },
-    "economics": {
-      "label": "ESTIMATE",
-      "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
-      "tokens_basis": "mean challenge prompt 484 chars ~121 tokens, target 142 chars ~36 tokens (chars/4 approximation); spec already in prompt or not applicable",
-      "small_finetuned_model": "Mistral 7B, $0.20/M tokens",
-      "small_finetuned_usd_per_1k_calls": 0.0313,
-      "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
-      "large_prompted_usd_per_1k_calls": 0.0956,
-      "daily_serving_savings_usd": 0.643,
-      "training_cost_usd_for_payback": 12.6,
-      "payback_days": 19.6,
-      "price_sources": [
-        "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
-        "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
-      ],
-      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
-    },
-    "risk": "Superseded in priority by Kestrel house-rules pack.",
-    "quote": "William runs quote",
-    "needs_v131": false,
-    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
-    "nzchiefy_flag": null
-  },
-  {
-    "id": "C3-lecture-advisor-llama3b-quick-newdata",
-    "rank": 6,
-    "task": "lecture-advisor",
-    "base_model": "meta-llama/Llama-3.2-3B-Instruct (license accepted by William)",
-    "preset": "llama-lecture-advisor-quick",
-    "private_knowledge": "low: lecture text is in the prompt; grounded citation contract",
-    "dataset": {
-      "new_arm": "/workspace/mt-run/out/text/lecture_advisor/train_quick_matched.jsonl",
-      "sha256": "96a52273c76da685ea9bf28a4e60ae04f6133c30748a08025b6a3c5fb2ebf105",
-      "rows": "64 train / 32 eval (size-matched by the data run at 04:35 PT)",
-      "full_train_eval_sha256": "3fb2c9457ae8e9babfdc8ba8ac62cb02958582eb140752fb790caeb97b5159ce",
-      "challenge": "/workspace/mt-run/out/text/lecture_advisor/challenge.jsonl (500 rows)",
-      "challenge_sha256": "130450f404203db1a12e6182802ec310f8ba33b67e76696d7b731d21066241cb",
-      "seed": 20261230,
-      "manifest_sha256": "5d122efba268eb24e3f18e1ae3ff99360931e43a6b45078934621f31938fe2e2",
-      "old_arm": "recipes/lecture-advisor/data.jsonl",
-      "status": "landed 04:21 PT; matched subset 04:35 PT"
-    },
-    "hypothesis": "Varied intents and realistic not_covered questions reduce template reliance.",
-    "baseline_to_beat": "unknown model result; empty-quote shortcut on old pack 10/32 eval.",
-    "trio": {
-      "a_base_eval": {
-        "challenge_set": "/workspace/mt-run/out/text/lecture_advisor/challenge.jsonl",
-        "prompt_setup": "zero-shot; lecture excerpt is in the prompt",
-        "command": "none: no eval-only CLI path",
-        "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
-        "offline_cost": "$0 hosted (local inference); time unknown",
-        "role": "go/no-go: fund (b) only if (a) misses the pass line",
-        "pass_line": "base grounded pass >= 0.90 with verbatim quotes -> do not fund (b)"
-      },
-      "b_new_data_finetune": {
-        "command": "uv run train jobs run --recipe lecture-advisor --budget 5.0 --preset llama-lecture-advisor-quick --dataset /workspace/mt-run/out/text/lecture_advisor/train_quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric grounded --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID --idempotency-key datarun-lecture-quick-llama-new-20261230-01",
+        "command": "uv run train jobs run --recipe tool-router --dataset /workspace/mt-run/out/high_roi_private/vespera_tools/quick_matched.jsonl --model qwen3-8b --method qlora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --budget 5.0 --seed 42 --paid --plan-id PLAN_ID --idempotency-key growth-g4-quick-new-20261230-01",
         "offline_cost_usd": 1.05,
         "time": "<= 30 min timeout",
-        "condition": "only if (a) misses"
+        "condition": "only if (a) misses",
+        "plan_command": "uv run train jobs plan --recipe tool-router --dataset /workspace/mt-run/out/high_roi_private/vespera_tools/quick_matched.jsonl --model qwen3-8b --method qlora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --budget 5.0 --seed 42 --json"
       },
       "c_old_data_ablation": {
-        "command": "uv run finetune run lecture-advisor --model llama --tier quick   (interactive; needs William's local data/stanford corpus)",
-        "offline_cost_usd": 1.05,
-        "purpose": "same base/seed/preset on the old pack; separates new-data gain from fine-tuning itself",
-        "pass_line": "(b) >= (c) + 10 pts grounded pass; no not_covered drop"
-      }
-    },
-    "idempotency_key": {
-      "new_arm": "datarun-lecture-quick-llama-new-20261230-01",
-      "old_arm": "datarun-lecture-quick-llama-old-20261230-01"
-    },
-    "economics": {
-      "label": "ESTIMATE",
-      "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
-      "tokens_basis": "mean challenge prompt 642 chars ~160 tokens, target 329 chars ~82 tokens (chars/4 approximation); spec already in prompt or not applicable",
-      "small_finetuned_model": "Llama 3.2 3B, $0.10/M tokens",
-      "small_finetuned_usd_per_1k_calls": 0.0243,
-      "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
-      "large_prompted_usd_per_1k_calls": 0.1795,
-      "daily_serving_savings_usd": 1.553,
-      "training_cost_usd_for_payback": 2.1,
-      "payback_days": 1.35,
-      "price_sources": [
-        "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
-        "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
-      ],
-      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
-    },
-    "risk": "Corpus gate for finetune lecture-advisor needs data/stanford (absent on box). CC BY-NC-SA 4.0.",
-    "quote": "William runs quote",
-    "needs_v131": false,
-    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
-    "nzchiefy_flag": null
-  },
-  {
-    "id": "C6-docs-invoices-doc-to-json-qwen06b-quick",
-    "rank": 7,
-    "task": "doc-to-json (invoice PDF text)",
-    "base_model": "Qwen/Qwen3-0.6B",
-    "preset": "qwen-small-doc-to-json-quick",
-    "private_knowledge": "low: schema keys in prompt, fields printed on page",
-    "dataset": {
-      "new_arm": "/workspace/mt-run/out/multimodal/invoices/quick_matched.jsonl",
-      "sha256": "1bc2b5fcf03ff85a9dcea6ab672cc67ff9b70cb9403bc705952e74beb069bd0a",
-      "rows": "64 train / 32 eval",
-      "full_train_eval": "260 rows (220/40), sha256 ec9a9b9d6def01385bc73ef849786bcf3ec80fcefdbf951ee5ad38a3d6644837",
-      "challenge": "/workspace/mt-run/out/multimodal/invoices/challenge.jsonl (40 rows)",
-      "challenge_sha256": "8a145e7d0dba87b711cf055976cb95d5840d4713de62b23fe078526212fbf554",
-      "seed": 20261230,
-      "manifest_sha256": "8b22e7a9c04282debf1651122ef72a89f7310cc750bb7ae5a278ea7d88d10b3c",
-      "old_arm": "recipes/doc-to-json/data.jsonl",
-      "status": "landed 04:34 PT",
-      "alternates": "bank_statements quick_matched sha256 d44897e2ab7c0510b7889f6be64889e38ce49c7add8b31ccb5600f38014527ae; messy_tables quick_matched sha256 cd9ba7b9d5cd67f228aecbc36ab0fcd020c5b0d2a65b179af5f1def74c13f4fc"
-    },
-    "hypothesis": "Layout noise from pdftotext improves extraction robustness.",
-    "baseline_to_beat": "unknown; no rule baseline.",
-    "trio": {
-      "a_base_eval": {
-        "challenge_set": "/workspace/mt-run/out/multimodal/invoices/challenge.jsonl",
-        "prompt_setup": "zero-shot; keys listed in prompt",
-        "command": "none: no eval-only CLI path",
-        "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
-        "offline_cost": "$0 hosted (local inference); time unknown",
-        "role": "go/no-go: fund (b) only if (a) misses the pass line",
-        "pass_line": "base exact JSON >= 0.90 -> do not fund (b)"
-      },
-      "b_new_data_finetune": {
-        "command": "uv run train jobs run --recipe doc-to-json --budget 5.0 --preset qwen-small-doc-to-json-quick --dataset /workspace/mt-run/out/multimodal/invoices/quick_matched.jsonl --model qwen-small --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID --idempotency-key datarun-docs-invoices-quick-new-20261230-01",
+        "command": "uv run train jobs run --recipe tool-router --dataset recipes/tool-router/data.jsonl --model qwen3-8b --method qlora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --budget 5.0 --seed 42 --paid --plan-id PLAN_ID --idempotency-key growth-g4-quick-old-20261230-01",
         "offline_cost_usd": 1.05,
         "time": "<= 30 min timeout",
-        "condition": "only if (a) misses"
-      },
-      "c_old_data_ablation": {
-        "command": "uv run train jobs run --recipe doc-to-json --budget 5.0 --preset qwen-small-doc-to-json-quick --dataset recipes/doc-to-json/data.jsonl --model qwen-small --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID --idempotency-key datarun-docs-invoices-quick-old-20261230-01",
-        "offline_cost_usd": 1.05,
-        "purpose": "same base/seed/preset on the old pack; separates new-data gain from fine-tuning itself",
-        "pass_line": "(b) >= (c) + 10 pts on the 40-row challenge"
+        "purpose": "same base, method and seed on the old pack; separates new-data gain from fine-tuning itself",
+        "pass_line": "(b) end-to-end >= 0.90 and >= (c) + 10 pts on the workflow suites, 0 safety violations; report Vespera tools challenge separately",
+        "plan_command": "uv run train jobs plan --recipe tool-router --dataset recipes/tool-router/data.jsonl --model qwen3-8b --method qlora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --budget 5.0 --seed 42 --json",
+        "observed_plan_id": "bfafca199d36a01d91cfe440c3f8b1f42a9d9de1ab40202f88f766171f10f5a5"
       }
     },
     "idempotency_key": {
-      "new_arm": "datarun-docs-invoices-quick-new-20261230-01",
-      "old_arm": "datarun-docs-invoices-quick-old-20261230-01"
+      "new_arm": "growth-g4-quick-new-20261230-01",
+      "old_arm": "growth-g4-quick-old-20261230-01"
     },
+    "observed_plan_id": "a392c31a5844ad2847f398cc1b9c574744da561ca8798db1e6b8051a810c97cb (Feldy offline plan on MadiPeni branch 118cd16; re-plan before launch)",
     "economics": {
       "label": "ESTIMATE",
       "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
-      "tokens_basis": "mean challenge prompt 1250 chars ~312 tokens, target 161 chars ~40 tokens (chars/4 approximation); spec already in prompt or not applicable",
-      "small_finetuned_model": "Qwen3-0.6B, $0.10/M tokens",
-      "small_finetuned_usd_per_1k_calls": 0.0353,
+      "tokens_basis": "mean challenge prompt 209 chars ~52 tokens, target 63 chars ~16 tokens (chars/4 approximation); rule spec 824 chars added to the prompted large model",
+      "small_finetuned_model": "Qwen3-8B, Fireworks size tier 4B-16B, $0.20/M tokens",
+      "small_finetuned_usd_per_1k_calls": 0.0136,
       "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
-      "large_prompted_usd_per_1k_calls": 0.1698,
-      "daily_serving_savings_usd": 1.345,
+      "large_prompted_usd_per_1k_calls": 0.1141,
+      "daily_serving_savings_usd": 1.005,
       "training_cost_usd_for_payback": 2.1,
-      "payback_days": 1.56,
+      "payback_days": 2.09,
       "price_sources": [
         "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
         "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
       ],
-      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
+      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show. Estimated on single-step Vespera tools rows; a multi-step workflow makes several calls."
     },
-    "risk": "40-row challenge is small. Likely solvable by prompting; demoted.",
+    "risk": "The 200 workflow scenarios have no train/eval split and fail dataset validation (no prompt/target columns). (b) therefore trains on vespera_tools as a proxy and may not improve multi-step workflows. Requires catalog model profiles from MadiPeni branch bots/models-growth-20261230 @ 118cd16, which are not on main 6afcb4b.",
     "quote": "William runs quote",
     "needs_v131": false,
-    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
-    "nzchiefy_flag": null
-  },
-  {
-    "id": "C9-clauses-contracts-mistral-quick",
-    "rank": 8,
-    "task": "clauses (synthetic contract text)",
-    "base_model": "mistralai/Mistral-7B-Instruct-v0.3",
-    "preset": "mistral-clause-extract-quick",
-    "private_knowledge": "low: clause question and excerpt in prompt",
-    "dataset": {
-      "new_arm": "/workspace/mt-run/out/multimodal/contracts_clauses/quick_matched.jsonl",
-      "sha256": "696cf49394e5771010d53afb68ab82fb44edc67aae6411107c84735fe666836d",
-      "rows": "64 train / 32 eval",
-      "challenge": "/workspace/mt-run/out/multimodal/contracts_clauses/challenge.jsonl (35 rows)",
-      "challenge_sha256": "403305ccc6bb73f6cef09bc21b4a0ec00d20c8b5f49e4c9e707b82920a09c7e2",
-      "seed": 20261230,
-      "manifest_sha256": "430e6d5a2e5b7b4139b2efcc2c02c6f9e62941eb51de8a48ad9804cafca7e7b1",
-      "old_arm": "recipes/clause-extract/data.jsonl",
-      "status": "landed 04:34 PT"
+    "funding_status": "(b) on hold: open NZChiefy audit blocker",
+    "retrieval_baseline_current": {
+      "correct": 169,
+      "n": 498,
+      "accuracy": 0.3394,
+      "source": "NZChiefy retrieval_baseline.py rerun by Feldy on expanded pack"
     },
-    "hypothesis": "Synthetic MSA wording variety helps clause quoting.",
-    "baseline_to_beat": "empty-quote shortcut 0.257 on the 35-row challenge (audit_summary.json); only 11 distinct targets.",
-    "trio": {
-      "a_base_eval": {
-        "challenge_set": "/workspace/mt-run/out/multimodal/contracts_clauses/challenge.jsonl",
-        "prompt_setup": "zero-shot",
-        "command": "none: no eval-only CLI path",
-        "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
-        "offline_cost": "$0 hosted (local inference); time unknown",
-        "role": "go/no-go: fund (b) only if (a) misses the pass line",
-        "pass_line": "base beats empty-quote shortcut and reaches >= 0.90 -> do not fund (b)"
-      },
-      "b_new_data_finetune": {
-        "command": "uv run train jobs run --recipe clause-extract --budget 12.0 --preset mistral-clause-extract-quick --dataset /workspace/mt-run/out/multimodal/contracts_clauses/quick_matched.jsonl --model mistral --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 45 --flavor a100-large --paid --plan-id PLAN_ID --idempotency-key datarun-clauses-contracts-quick-new-20261230-01",
-        "offline_cost_usd": 6.3,
-        "time": "<= 45 min timeout",
-        "condition": "only if (a) misses"
-      },
-      "c_old_data_ablation": {
-        "command": "uv run finetune run clauses --tier quick",
-        "offline_cost_usd": 6.3,
-        "purpose": "same base/seed/preset on the old pack; separates new-data gain from fine-tuning itself",
-        "pass_line": "(b) >= (c) + 10 pts; beats empty-quote shortcut"
+    "source": "/workspace/mt-growth/proposals/FELDY_CANDIDATES.md (MadiPeni)",
+    "requires_model_profiles": "Requires catalog model profiles from MadiPeni branch bots/models-growth-20261230 @ 118cd16, which are not on main 6afcb4b.",
+    "alternatives": [
+      {
+        "model": "Qwen/Qwen3-14B",
+        "plan_command": "uv run train jobs plan --recipe tool-router --dataset /workspace/mt-run/out/high_roi_private/vespera_tools/quick_matched.jsonl --model qwen3-14b --method lora --backend peft --metric json --epochs 2 --minutes 60 --flavor a100-large --budget 12.0 --seed 42 --json",
+        "observed_plan_id": "a526717ceadfb55c58ce639bd23198dbc7e4da3e727f10e9103145deffaea1e4",
+        "offline_cost_usd_per_arm": 8.4,
+        "note": "Not ranked separately. A matched (b)+(c) pair would be $16.80. Choose one of 8B or 14B."
       }
-    },
-    "idempotency_key": {
-      "new_arm": "datarun-clauses-contracts-quick-new-20261230-01",
-      "old_arm": "datarun-clauses-contracts-quick-old-20261230-01"
-    },
-    "economics": {
-      "label": "ESTIMATE",
-      "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
-      "tokens_basis": "mean challenge prompt 804 chars ~201 tokens, target 113 chars ~28 tokens (chars/4 approximation); spec already in prompt or not applicable",
-      "small_finetuned_model": "Mistral 7B, $0.20/M tokens",
-      "small_finetuned_usd_per_1k_calls": 0.0459,
-      "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
-      "large_prompted_usd_per_1k_calls": 0.1127,
-      "daily_serving_savings_usd": 0.669,
-      "training_cost_usd_for_payback": 12.6,
-      "payback_days": 18.84,
-      "price_sources": [
-        "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
-        "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
-      ],
-      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
-    },
-    "risk": "Coarse targets; A100 cost.",
-    "quote": "William runs quote",
-    "needs_v131": false,
-    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
-    "nzchiefy_flag": null
-  },
-  {
-    "id": "C1-support-llama3b-quick-newdata",
-    "rank": 9,
-    "task": "support (public policy in prompt)",
-    "base_model": "meta-llama/Llama-3.2-3B-Instruct",
-    "preset": "llama-support-escalation-quick",
-    "private_knowledge": "none: the routing policy is printed in every prompt (checked all 6 prompt variants)",
-    "dataset": {
-      "new_arm": "/workspace/mt-run/out/text/support_escalation/train_quick_matched.jsonl",
-      "sha256": "04879537fc4e27de7cf83cf63d85e1bf916acd4e2708c19ccd5a1e6de67c33cc",
-      "rows": "64 train / 32 eval",
-      "challenge": "/workspace/mt-run/out/text/support_escalation/challenge.jsonl (500 rows)",
-      "challenge_sha256": "0e4f0dcbddac7bc55ccd2fd4a86cbdc39a24d7e2ff6b62acd6719cd6ba7136f0",
-      "seed": 20261230,
-      "manifest_sha256": "99e32d03663598eac30ce2f88414300d3270620ec6e09c96217b455e6497ad77",
-      "old_arm": "recipes/support-escalation/data.jsonl",
-      "status": "landed 04:27 PT"
-    },
-    "hypothesis": "More phrasing variety improves routing.",
-    "baseline_to_beat": "baselines.py priority rules 128/500 = 0.256 on challenge (manifest agrees).",
-    "trio": {
-      "a_base_eval": {
-        "challenge_set": "/workspace/mt-run/out/text/support_escalation/challenge.jsonl",
-        "prompt_setup": "zero-shot; policy already in prompt",
-        "command": "none: no eval-only CLI path",
-        "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
-        "offline_cost": "$0 hosted (local inference); time unknown",
-        "role": "go/no-go: fund (b) only if (a) misses the pass line",
-        "pass_line": "base joint accuracy >= 0.90 -> do not fund (b)"
-      },
-      "b_new_data_finetune": {
-        "command": "uv run train jobs run --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-run/out/text/support_escalation/train_quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID --idempotency-key datarun-support-quick-new-20261230-01",
-        "offline_cost_usd": 1.05,
-        "time": "<= 30 min timeout",
-        "condition": "only if (a) misses"
-      },
-      "c_old_data_ablation": {
-        "command": "uv run finetune run support --model llama --tier quick",
-        "offline_cost_usd": 1.05,
-        "purpose": "same base/seed/preset on the old pack; separates new-data gain from fine-tuning itself",
-        "pass_line": "(b) >= (c) + 10 pts"
-      }
-    },
-    "idempotency_key": {
-      "new_arm": "datarun-support-quick-new-20261230-01",
-      "old_arm": "datarun-support-quick-old-20261230-01"
-    },
-    "economics": {
-      "label": "ESTIMATE",
-      "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
-      "tokens_basis": "mean challenge prompt 549 chars ~137 tokens, target 69 chars ~17 tokens (chars/4 approximation); spec already in prompt or not applicable",
-      "small_finetuned_model": "Llama 3.2 3B, $0.10/M tokens",
-      "small_finetuned_usd_per_1k_calls": 0.0155,
-      "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
-      "large_prompted_usd_per_1k_calls": 0.0739,
-      "daily_serving_savings_usd": 0.585,
-      "training_cost_usd_for_payback": 2.1,
-      "payback_days": 3.59,
-      "price_sources": [
-        "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
-        "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
-      ],
-      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
-    },
-    "risk": "Demoted: prompt-solvable; replaced by P1 for private policy.",
-    "quote": "William runs quote",
-    "needs_v131": false,
-    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
-    "nzchiefy_flag": null
-  },
-  {
-    "id": "C2-tools-nemotron-nano4b-quick-newdata",
-    "rank": 10,
-    "task": "tools (public tool list in prompt)",
-    "base_model": "nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1",
-    "preset": "nemotron-tool-router-quick",
-    "private_knowledge": "none: allowed tools listed in each prompt",
-    "dataset": {
-      "new_arm": "/workspace/mt-run/out/text/tool_router/train_quick_matched.jsonl",
-      "sha256": "39f2270d7cef73db1818f8cd747dd987f8280a20da77caf08a1454c9bd026ac6",
-      "rows": "64 train / 32 eval",
-      "challenge": "/workspace/mt-run/out/text/tool_router/challenge.jsonl (500 rows)",
-      "challenge_sha256": "6197dab01203e60860789d22ca68c67da57c829450882bcb27795e467597aaa7",
-      "seed": 20261230,
-      "manifest_sha256": "e6103b9369e0e34c71cd16e8d7b06559038d2e055c1ee814e91bbc81bf74a9ca",
-      "old_arm": "recipes/tool-router/data.jsonl",
-      "status": "landed 04:27 PT"
-    },
-    "hypothesis": "Phrasing variety improves routing.",
-    "baseline_to_beat": "always-refuse shortcut 0.328 on challenge (audit_summary.json).",
-    "trio": {
-      "a_base_eval": {
-        "challenge_set": "/workspace/mt-run/out/text/tool_router/challenge.jsonl",
-        "prompt_setup": "zero-shot; tool list in prompt",
-        "command": "none: no eval-only CLI path",
-        "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
-        "offline_cost": "$0 hosted (local inference); time unknown",
-        "role": "go/no-go: fund (b) only if (a) misses the pass line",
-        "pass_line": "base exact JSON >= 0.90 -> do not fund (b)"
-      },
-      "b_new_data_finetune": {
-        "command": "uv run train jobs run --recipe tool-router --budget 12.0 --preset nemotron-tool-router-quick --dataset /workspace/mt-run/out/text/tool_router/train_quick_matched.jsonl --model nemotron --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 45 --flavor a100-large --paid --plan-id PLAN_ID --idempotency-key datarun-tools-quick-new-20261230-01",
-        "offline_cost_usd": 6.3,
-        "time": "<= 45 min timeout",
-        "condition": "only if (a) misses"
-      },
-      "c_old_data_ablation": {
-        "command": "uv run finetune run tools --tier quick",
-        "offline_cost_usd": 6.3,
-        "purpose": "same base/seed/preset on the old pack; separates new-data gain from fine-tuning itself",
-        "pass_line": "(b) >= (c) + 10 pts"
-      }
-    },
-    "idempotency_key": {
-      "new_arm": "datarun-tools-quick-new-20261230-01",
-      "old_arm": "datarun-tools-quick-old-20261230-01"
-    },
-    "economics": {
-      "label": "ESTIMATE",
-      "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
-      "tokens_basis": "mean challenge prompt 569 chars ~142 tokens, target 49 chars ~12 tokens (chars/4 approximation); spec already in prompt or not applicable",
-      "small_finetuned_model": "Nemotron Nano 4B, $0.20/M tokens",
-      "small_finetuned_usd_per_1k_calls": 0.0309,
-      "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
-      "large_prompted_usd_per_1k_calls": 0.0682,
-      "daily_serving_savings_usd": 0.373,
-      "training_cost_usd_for_payback": 12.6,
-      "payback_days": 33.81,
-      "price_sources": [
-        "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
-        "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
-      ],
-      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
-    },
-    "risk": "Demoted: single-step routing with tools in prompt.",
-    "quote": "William runs quote",
-    "needs_v131": false,
-    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
-    "nzchiefy_flag": null
-  },
-  {
-    "id": "C10-sdk-mistral-newdata",
-    "rank": 11,
-    "task": "sdk (api-snippets)",
-    "base_model": "mistralai/Mistral-7B-Instruct-v0.3",
-    "preset": "mistral-api-snippets-quick",
-    "private_knowledge": "none yet: SDK spec is written in each prompt; internal_sdk_v2.yaml exists but no private SDK dataset has landed",
-    "dataset": {
-      "new_arm": "/workspace/mt-run/out/text/api_snippets/train_quick_matched.jsonl",
-      "sha256": "fd24d3ce6221e7daa56ea83598bcac197e7d7ec254e7b0f2b165a4e502a0af11",
-      "rows": "64 train / 32 eval",
-      "challenge": "/workspace/mt-run/out/text/api_snippets/challenge.jsonl (500 rows)",
-      "challenge_sha256": "6e7d6aee3cb13e5fbcc976e342e9bbd3b14e15d55053c98f4503cc70c2444ff7",
-      "seed": 20261230,
-      "manifest_sha256": "1b248b6bc8e485b5292817ac7df41b54daaef0d5fe0851ba3b6897ab19aff529",
-      "old_arm": "recipes/api-snippets/data.jsonl",
-      "status": "landed 04:27 PT"
-    },
-    "hypothesis": "More SDK variants improve request builders.",
-    "baseline_to_beat": "unknown; functional grading inconclusive without Docker (manifest).",
-    "trio": {
-      "a_base_eval": {
-        "challenge_set": "/workspace/mt-run/out/text/api_snippets/challenge.jsonl",
-        "prompt_setup": "zero-shot; spec in prompt",
-        "command": "none: no eval-only CLI path",
-        "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
-        "offline_cost": "$0 hosted (local inference); time unknown",
-        "role": "go/no-go: fund (b) only if (a) misses the pass line",
-        "pass_line": "base passes diagnostic grader >= 0.90 -> do not fund (b)"
-      },
-      "b_new_data_finetune": {
-        "command": "uv run train jobs run --recipe api-snippets --budget 12.0 --preset mistral-api-snippets-quick --dataset /workspace/mt-run/out/text/api_snippets/train_quick_matched.jsonl --model mistral --seed 42 --method lora --backend peft --metric python --epochs 2 --minutes 45 --flavor a100-large --paid --plan-id PLAN_ID --idempotency-key datarun-sdk-quick-new-20261230-01",
-        "offline_cost_usd": 6.3,
-        "time": "<= 45 min timeout",
-        "condition": "only if (a) misses"
-      },
-      "c_old_data_ablation": {
-        "command": "uv run finetune run sdk --tier quick",
-        "offline_cost_usd": 6.3,
-        "purpose": "same base/seed/preset on the old pack; separates new-data gain from fine-tuning itself",
-        "pass_line": "cannot be decided without sandbox"
-      }
-    },
-    "idempotency_key": {
-      "new_arm": "datarun-sdk-quick-new-20261230-01",
-      "old_arm": "datarun-sdk-quick-old-20261230-01"
-    },
-    "economics": {
-      "label": "ESTIMATE",
-      "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
-      "tokens_basis": "mean challenge prompt 375 chars ~94 tokens, target 284 chars ~71 tokens (chars/4 approximation); spec already in prompt or not applicable",
-      "small_finetuned_model": "Mistral 7B, $0.20/M tokens",
-      "small_finetuned_usd_per_1k_calls": 0.033,
-      "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
-      "large_prompted_usd_per_1k_calls": 0.1393,
-      "daily_serving_savings_usd": 1.064,
-      "training_cost_usd_for_payback": 12.6,
-      "payback_days": 11.85,
-      "price_sources": [
-        "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
-        "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
-      ],
-      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
-    },
-    "risk": "Do not fund until functional grading works or a private SDK pack lands.",
-    "quote": "William runs quote",
-    "needs_v131": false,
-    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
-    "nzchiefy_flag": null
-  },
-  {
-    "id": "C8-sql-llama3b-quick-baseline",
-    "rank": 12,
-    "task": "sql",
-    "base_model": "meta-llama/Llama-3.2-3B-Instruct",
-    "preset": "llama-sql-query-quick",
-    "private_knowledge": "low: schema in prompt",
-    "dataset": {
-      "challenge": "/workspace/mt-run/out/text/sql_challenge/challenge.jsonl (400 rows)",
-      "challenge_sha256": "d32633bbf7e50ffd603c4a8afb7c52dd7fda171e6eec351586ac335b3141253e",
-      "train_eval_sha256": "aa5fbb4812434f4059024a32cc49b3856584f88cee7854fdfe1727da54e0083e",
-      "seed": 20261230,
-      "manifest_sha256": "b95c25284f8ab92c2f7fc4a4775e34f81a7eed74fdc76fc24d2afe5575f249d5",
-      "status": "landed 04:27 PT; manifest says exploratory_only"
-    },
-    "hypothesis": "Baseline only.",
-    "baseline_to_beat": "unknown",
-    "trio": {
-      "a_base_eval": {
-        "challenge_set": "/workspace/mt-run/out/text/sql_challenge/challenge.jsonl",
-        "prompt_setup": "zero-shot",
-        "command": "none: no eval-only CLI path",
-        "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
-        "offline_cost": "$0 hosted (local inference); time unknown",
-        "role": "go/no-go: fund (b) only if (a) misses the pass line",
-        "pass_line": "record base execution match"
-      },
-      "b_new_data_finetune": {
-        "command": "n/a: sql challenge is exploratory; no new-data training arm proposed",
-        "offline_cost_usd": null,
-        "time": null,
-        "condition": "only if (a) misses"
-      },
-      "c_old_data_ablation": {
-        "command": "uv run finetune run sql --tier quick",
-        "offline_cost_usd": 1.05,
-        "purpose": "same base/seed/preset on the old pack; separates new-data gain from fine-tuning itself",
-        "pass_line": "n/a"
-      }
-    },
-    "idempotency_key": {
-      "old_arm": "datarun-sql-quick-baseline-20261230-01"
-    },
-    "economics": {
-      "label": "ESTIMATE",
-      "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
-      "tokens_basis": "mean challenge prompt 387 chars ~97 tokens, target 129 chars ~32 tokens (chars/4 approximation); spec already in prompt or not applicable",
-      "small_finetuned_model": "Llama 3.2 3B, $0.10/M tokens",
-      "small_finetuned_usd_per_1k_calls": 0.0129,
-      "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
-      "large_prompted_usd_per_1k_calls": 0.0822,
-      "daily_serving_savings_usd": 0.693,
-      "training_cost_usd_for_payback": 1.05,
-      "payback_days": 1.51,
-      "price_sources": [
-        "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
-        "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
-      ],
-      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
-    },
-    "risk": "Exploratory only.",
-    "quote": "William runs quote",
-    "needs_v131": false,
-    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
-    "nzchiefy_flag": null
-  },
-  {
-    "id": "C4-lecture-advisor-mistral-warmstart-clauses",
-    "rank": 13,
-    "task": "lecture-advisor warm start",
-    "base_model": "mistralai/Mistral-7B-Instruct-v0.3 + clause adapter",
-    "preset": "mistral-lecture-advisor-quick",
-    "private_knowledge": "low",
-    "dataset": {
-      "status": "existing pack; needs William's local Stanford corpus"
-    },
-    "hypothesis": "Clause adapter warm start helps grounded quoting.",
-    "baseline_to_beat": "unknown",
-    "trio": {
-      "a_base_eval": {
-        "challenge_set": "lecture challenge",
-        "prompt_setup": "zero-shot",
-        "command": "none: no eval-only CLI path",
-        "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
-        "offline_cost": "$0 hosted (local inference); time unknown",
-        "role": "go/no-go: fund (b) only if (a) misses the pass line",
-        "pass_line": "base grounded pass >= 0.90 -> do not fund"
-      },
-      "b_new_data_finetune": {
-        "command": "uv run finetune run lecture-advisor --model mistral --init-adapter will-olson/mt-clause-extract-461826afde --tier quick",
-        "offline_cost_usd": 6.3,
-        "time": "<= 45 min",
-        "condition": "only if (a) misses"
-      },
-      "c_old_data_ablation": {
-        "command": "uv run finetune run lecture-advisor --model mistral --tier quick (cold)",
-        "offline_cost_usd": 6.3,
-        "purpose": "same base/seed/preset on the old pack; separates new-data gain from fine-tuning itself",
-        "pass_line": "warm >= cold + 10 pts"
-      }
-    },
-    "idempotency_key": {
-      "note": "finetune binds its own key"
-    },
-    "economics": {
-      "label": "ESTIMATE",
-      "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
-      "tokens_basis": "mean challenge prompt 642 chars ~160 tokens, target 329 chars ~82 tokens (chars/4 approximation); spec already in prompt or not applicable",
-      "small_finetuned_model": "Mistral 7B, $0.20/M tokens",
-      "small_finetuned_usd_per_1k_calls": 0.0486,
-      "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
-      "large_prompted_usd_per_1k_calls": 0.1795,
-      "daily_serving_savings_usd": 1.31,
-      "training_cost_usd_for_payback": 12.6,
-      "payback_days": 9.62,
-      "price_sources": [
-        "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
-        "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
-      ],
-      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
-    },
-    "risk": "Needs local corpus; tests lineage, not data.",
-    "quote": "William runs quote",
-    "needs_v131": false,
-    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
-    "nzchiefy_flag": null
+    ],
+    "nzchiefy_flag": "BLOCKER-004 (NZChiefy, open): vespera_tools is solved by regex with the catalog (NZChiefy reports 100%, 498/498). The spec says missing fields return clarify field account_id, while 83/498 challenge rows use id. Do not fund (b) until the data and spec are fixed.",
+    "tier_recommendation": "on hold: open NZChiefy audit blocker; do not fund (b) on the current pack"
   },
   {
     "id": "M1-muse-glimmer-workflows-base-eval",
-    "rank": 14,
+    "rank": 18,
     "task": "multi-step workflows (ticket->tool->reply; PDF->extract->reconcile->exception)",
     "base_model": "meta-models/Muse-Glimmer-1.5-30B",
     "preset": "none (no profile)",
@@ -1032,7 +1431,7 @@
   },
   {
     "id": "M2-muse-glimmer-page-image-base-eval",
-    "rank": 15,
+    "rank": 19,
     "task": "page-image / chart extraction",
     "base_model": "meta-models/Muse-Glimmer-1.5-30B",
     "preset": "none (no profile)",
@@ -1070,6 +1469,57 @@
     "needs_v131": false,
     "funding_status": "(b) not funded: step (a) has not been run for any candidate",
     "owner_note": "MadiPeni owns new models including Muse Glimmer; see handoff-to-MadiPeni.md",
+    "nzchiefy_flag": null
+  },
+  {
+    "id": "G5-vlm-charts-gemma4-e4b",
+    "rank": 20,
+    "task": "page-image / chart extraction (Gemma 4 E4B)",
+    "base_model": "google/gemma-4-E4B-it",
+    "preset": "none (no profile)",
+    "private_knowledge": "low-medium: image reading; schemas printed",
+    "source": "/workspace/mt-growth/proposals/FELDY_CANDIDATES.md (MadiPeni)",
+    "dataset": {
+      "train_eval": "/workspace/mt-run/out/multimodal/charts_vlm/train_eval.jsonl",
+      "full_train_eval_sha256": "bd10243baad89e2da23dcfd7bf902b077f56f9b6ef39336b66bad948cc1702e6",
+      "challenge": "/workspace/mt-run/out/multimodal/charts_vlm/challenge.jsonl (80 rows)",
+      "challenge_sha256": "8a9f43944ebe1fb1584cf0fae6fbe769cadf2d099eb1daf3471cc2e79c386e1d",
+      "manifest_sha256": "51ee8f1f7b9256d3054e504cd8607ec759bd3c00eaab5e091ed7c3a6453d746f",
+      "seed": 20261230,
+      "additional_eval": "/workspace/mt-run/out/vlm_staging/vlm_pairs.jsonl",
+      "additional_eval_sha256": "47f423c3a3b2299313ba77222ad4f64e59d1cd8c31827d32f65d6e688f669284",
+      "status": "watch list only"
+    },
+    "hypothesis": "A small vision-language model can read chart images if the base model cannot.",
+    "baseline_to_beat": "unknown",
+    "trio": {
+      "a_base_eval": {
+        "challenge_set": "/workspace/mt-run/out/multimodal/charts_vlm/challenge.jsonl",
+        "prompt_setup": "zero-shot image + prompt",
+        "command": "none: no image eval path in repo tooling",
+        "route": "Local inference outside repo tooling with a transformers version that supports the model; score numeric values and categories separately.",
+        "offline_cost": "unknown",
+        "pass_line": "base exact JSON >= 0.90 -> do not fund (b)"
+      },
+      "b_new_data_finetune": {
+        "command": "not proposed: watch list only; no image training path",
+        "offline_cost_usd": "unknown"
+      },
+      "c_old_data_ablation": {
+        "command": "n/a",
+        "purpose": "No old image training pack exists.",
+        "pass_line": "(b) >= 0.85 exact JSON and >= (a) + 15 pts"
+      }
+    },
+    "idempotency_key": null,
+    "economics": {
+      "label": "ESTIMATE",
+      "note": "Serving cost unknown: no sourced serving price for Gemma 4 E4B or for image-token counts. MadiPeni estimates training ceilings of $1.58 (45 min L4) and $16.80 (120 min A100); Feldy could not verify these with train jobs plan. Payback unknown."
+    },
+    "risk": "Watch list only. Worker is text-only AutoModelForCausalLM. vlm_staging eval and challenge images derive from documents in the wave 3 text training split.",
+    "quote": "William runs quote",
+    "needs_v131": true,
+    "funding_status": "watch list only; not proposed for funding",
     "nzchiefy_flag": null
   }
 ]

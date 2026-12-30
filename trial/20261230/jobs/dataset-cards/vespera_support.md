@@ -24,4 +24,4 @@ Note: the rule spec is a separate YAML file. Step (a) of the trio should run the
 ## NZChiefy BLOCKER-001
 - Original pack: 3-gram retrieval 290/300 = 96.67% (blocking).
 - Regenerated pack: Feldy reran NZChiefy's retrieval_baseline.py and got 22/300 = 7.33% at 04:52 PT, and 39/500 = 7.8% after the 04:54 PT expansion.
-- Independent re-audit: pending.
+- Independent re-audit: NZChiefy marked BLOCKER-001 resolved at 04:56 PT on ee960d8 (23/300 = 7.67%).
