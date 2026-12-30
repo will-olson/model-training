@@ -133,3 +133,89 @@ def test_missing_image_fails_closed(tmp_path):
         peft_worker.load_image(tmp_path, {"id": "a", "image": "charts/none.png"})
     with pytest.raises(ValueError, match="need an image"):
         peft_worker.load_image(tmp_path, {"id": "b"})
+
+
+def _vision_plan(tmp_path, monkeypatch):
+    from model_training import catalog
+
+    svc = _service(tmp_path)
+    real = catalog.profiles
+
+    def fake(registry):
+        found = dict(real(registry))
+        found["tiny-vlm"] = ModelProfile(id="tiny-vlm", repo="org/tiny-vlm", architecture="vision_lm")
+        return found
+
+    monkeypatch.setattr(catalog, "profiles", fake)
+    data = _write(tmp_path / "ds", _rows())
+    plan = svc.plan_job(recipe_key="doc-to-json", dataset_path=data, model_id="tiny-vlm", flavor="l4x1")
+    return svc, plan
+
+
+def test_vision_warm_start_is_rejected_when_planning(tmp_path, monkeypatch):
+    from model_training.cli.finetune import warmstart
+
+    svc, plan = _vision_plan(tmp_path, monkeypatch)
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("Adapter source should not be read for vision_lm")
+
+    monkeypatch.setattr(warmstart, "_load_source", unexpected)
+    with pytest.raises(ValueError, match="Warm-start .*not supported for vision_lm"):
+        warmstart.resolve_init_adapter(svc, plan, "org/adapter")
+    assert "init_adapter" not in plan.manifest
+
+
+@pytest.mark.parametrize("location", ["settings", "manifest"])
+def test_vision_warm_start_is_rejected_before_submission(tmp_path, monkeypatch, location):
+    from decimal import Decimal
+
+    svc, plan = _vision_plan(tmp_path, monkeypatch)
+    settings = {"architecture": "vision_lm"}
+    adapter = {"repo": "org/adapter"}
+    if location == "settings":
+        settings["init_adapter"] = adapter
+    else:
+        settings["manifest"] = {"init_adapter": adapter}
+    with pytest.raises(ValueError, match="Warm-start .*not supported for vision_lm"):
+        svc.provider.submit_adapter(
+            object(), "unused", svc.registry.get(plan.recipe), _rows(), settings,
+            minutes=30, budget=Decimal("5"),
+        )
+
+
+def test_text_warm_start_still_reads_adapter_source(tmp_path, monkeypatch):
+    from model_training.cli.finetune import warmstart
+
+    svc = _service(tmp_path)
+    data = _write(tmp_path / "text", _rows(image=False))
+    plan = svc.plan_job(recipe_key="doc-to-json", dataset_path=data, model_id="qwen-small", flavor="l4x1")
+
+    def reached(*args, **kwargs):
+        raise RuntimeError("reached adapter source")
+
+    monkeypatch.setattr(warmstart, "_load_source", reached)
+    with pytest.raises(RuntimeError, match="reached adapter source"):
+        warmstart.resolve_init_adapter(svc, plan, "org/adapter")
+
+
+def test_vision_worker_rejects_warm_start_before_loading(tmp_path):
+    config = {"architecture": "vision_lm", "init_adapter": {"repo": "org/adapter"}}
+    with pytest.raises(ValueError, match="Warm-start .*not supported for vision_lm"):
+        peft_worker.base_model(config)
+    with pytest.raises(ValueError, match="Warm-start .*not supported for vision_lm"):
+        peft_worker.train_vision(None, None, [], config, tmp_path / "out", tmp_path)
+    assert not (tmp_path / "out").exists()
+
+
+def test_vision_worker_reports_missing_pillow(tmp_path, monkeypatch):
+    import sys
+
+    monkeypatch.setitem(sys.modules, "PIL", None)
+    config = {"architecture": "vision_lm"}
+    with pytest.raises(ValueError, match="Pillow.*requirements-train.txt"):
+        peft_worker.base_model(config)
+    with pytest.raises(ValueError, match="Pillow.*requirements-train.txt"):
+        peft_worker.train_vision(None, None, [], config, tmp_path / "out", tmp_path)
+    with pytest.raises(ValueError, match="Pillow.*requirements-train.txt"):
+        peft_worker.load_image(tmp_path, {"id": "a", "image": "charts/a.png"})

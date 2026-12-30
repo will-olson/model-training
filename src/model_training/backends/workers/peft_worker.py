@@ -182,12 +182,32 @@ def image_root(config: dict, default: str | Path) -> Path:
     return Path(config.get("image_root") or default)
 
 
+def check_vision_config(config: dict) -> None:
+    if config.get("init_adapter") is not None:
+        raise ValueError(
+            "Warm-start (init_adapter) is not supported for vision_lm models. "
+            "Remove the warm-start adapter or choose a causal_lm model."
+        )
+    try:
+        from PIL import Image  # noqa: F401
+    except ImportError as exc:
+        raise ValueError(
+            "Vision-language training needs Pillow, but PIL could not be imported. "
+            "Add Pillow to the training worker dependencies (requirements-train.txt), "
+            "or install it locally with: uv sync --extra images"
+        ) from exc
+
+
 def load_image(root: str | Path, row: dict):
     """Open a row image stored relative to the dataset directory."""
     try:
         from PIL import Image
     except ImportError as exc:
-        raise ValueError("Vision-language training needs Pillow: uv sync --extra images") from exc
+        raise ValueError(
+            "Vision-language training needs Pillow, but PIL could not be imported. "
+            "Add Pillow to the training worker dependencies (requirements-train.txt), "
+            "or install it locally with: uv sync --extra images"
+        ) from exc
     if "image" not in row:
         raise ValueError(f"Vision-language rows need an image: {row['id']}")
     path = Path(root) / row["image"]
@@ -252,6 +272,7 @@ def vision_generate(model, processor, prompt: str, image, config: dict, limit: i
 
 
 def train_vision(model, processor, rows, config: dict, out: str | Path, root) -> dict:
+    check_vision_config(config)
     import peft
     import torch
     import transformers
@@ -403,6 +424,8 @@ def smoke(path: str | Path) -> dict:
 
 
 def base_model(config: dict):
+    if is_vision(config):
+        check_vision_config(config)
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 

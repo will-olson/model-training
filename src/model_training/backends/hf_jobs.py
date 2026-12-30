@@ -155,6 +155,16 @@ class HFJobsProvider:
         if spec.mode != "trainable":
             raise ValueError(f"Recipe '{spec.key}' is evaluation-only and cannot launch GPU training.")
 
+        if settings.get("architecture") == "vision_lm" and (
+            "init_adapter" in settings
+            and settings["init_adapter"] is not None
+            or (settings.get("manifest") or {}).get("init_adapter") is not None
+        ):
+            raise ValueError(
+                "Warm-start (init_adapter) is not supported for vision_lm models. "
+                "Remove the warm-start adapter or choose a causal_lm model."
+            )
+
         flavor = settings.get("flavor") or spec.default_flavor
         quote = self.quote(api, flavor, minutes, budget, strict=True)
 
