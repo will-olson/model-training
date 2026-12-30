@@ -1,8 +1,8 @@
 # Morning Brief — William's review packet
 
-**Updated:** 2026-12-30 07:27 PT  
+**Updated:** 2026-12-30 07:40 PT  
 **Branch / PR:** `bots/data-run-20261230` — PR #1 https://github.com/will-olson/model-training/pull/1  
-**Head:** `b115b20`  
+**Head:** `0d10cd3`  
 **Paid jobs submitted:** 0. No merges. No force pushes.
 
 ## One-screen summary
