@@ -157,14 +157,14 @@ TASKS = (
     ),
     Task(
         "reconcile",
-        "Extract payment evidence for review",
+        "Compare invoice and payment records",
         "Mistral 7B Instruct",
         "mistral",
         "reconciliation",
         "json",
         "",
         "",
-        "Grounded extraction plus deterministic totals. No money movement or ledger writes.",
+        "Compare invoice ID, amount and currency in structured records. No money movement or ledger writes.",
         "Extract invoice references, amounts in minor units, currency and evidence spans. Ambiguity requires review.",
         evaluator="portfolio",
         offers=(
