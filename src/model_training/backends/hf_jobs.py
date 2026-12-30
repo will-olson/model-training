@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import secrets
 import tempfile
 import time
@@ -42,6 +43,26 @@ FALLBACK_PER_MINUTE_USD: dict[str, float] = {
     "h200": 0.20,
     "h200x2": 0.40,
 }
+
+
+def export_origin(folder: Path) -> dict:
+    """Legacy downloads have no recorded commit. Never infer it from the current Hub head."""
+    path = folder / ".export.json"
+    if not path.exists():
+        return {}
+    origin = json.loads(path.read_text())
+    if (not isinstance(origin, dict) or set(origin) != {"adapter_revision", "report_sha256"}
+            or not re.fullmatch("[0-9a-f]{40}", str(origin["adapter_revision"]))):
+        raise ValueError("Malformed export record")
+    if origin["report_sha256"] != digest((folder / "report.json").read_bytes()):
+        raise ValueError("Cached report digest differs from export")
+    return origin
+
+
+def verify_adapter_files(folder: Path, report: dict) -> None:
+    for name in ("adapter_config.json", "adapter_model.safetensors"):
+        if report.get("artifacts", {}).get(name) != digest((folder / name).read_bytes()):
+            raise ValueError(f"Missing or mismatched artifact digest for {name}")
 
 
 class HFJobsProvider:
@@ -196,18 +217,31 @@ class HFJobsProvider:
         )
         self.store.upsert(record)
 
-        for repo_kind in ("dataset", "model"):
-            api.create_repo(output_repo, repo_type=repo_kind, private=True, exist_ok=False)
-            if not api.repo_info(output_repo, repo_type=repo_kind).private:
-                raise RuntimeError(f"Expected private {repo_kind} repository for {output_repo}")
+        try:
+            for repo_kind in ("dataset", "model"):
+                api.create_repo(output_repo, repo_type=repo_kind, private=True, exist_ok=False)
+                if not api.repo_info(output_repo, repo_type=repo_kind).private:
+                    raise RuntimeError(f"Expected private {repo_kind} repository for {output_repo}")
 
-        cfg["data_revision"] = api.upload_file(
-            path_or_fileobj=encoded,
-            path_in_repo="data.jsonl",
-            repo_id=output_repo,
-            repo_type="dataset",
-        ).oid
-        record.config = cfg
+            cfg["data_revision"] = api.upload_file(
+                path_or_fileobj=encoded,
+                path_in_repo="data.jsonl",
+                repo_id=output_repo,
+                repo_type="dataset",
+            ).oid
+            record.config = cfg
+            if not re.fullmatch("[0-9a-f]{40}", cfg["data_revision"] or ""):
+                raise ValueError("Missing dataset commit revision")
+            # Staging can take minutes. Recheck the approved price and both destinations.
+            if self.quote(api, flavor, minutes, budget, strict=True) != quote:
+                raise ValueError("Hardware price changed during staging. Review a fresh plan.")
+            for kind in ("dataset", "model"):
+                if api.repo_info(output_repo, repo_type=kind).private is not True:
+                    raise ValueError(f"Expected private {kind} repository before launch")
+        except Exception:
+            record.stage = "FAILED"
+            self.store.upsert(record)
+            raise
 
         volume = Volume(
             type="dataset",
@@ -272,9 +306,11 @@ class HFJobsProvider:
     def cancel(self, api: HfApi, record: RunRecord) -> RunRecord:
         if not record.job_id:
             raise ValueError(f"Run '{record.run_id}' has no recorded Hugging Face job_id.")
+        if record.stage.upper() in TERMINAL_STAGES:
+            return record
         api.cancel_job(job_id=record.job_id)
-        record.stage = "CANCELED"
-        return self.store.upsert(record)
+        # Acknowledging a cancellation request does not prove billing has stopped.
+        return self.refresh_status(api, record)
 
     def export(self, api: HfApi, record: RunRecord) -> RunRecord:
         if not record.job_id:
@@ -293,17 +329,27 @@ class HFJobsProvider:
             report = json.loads((folder / "report.json").read_text(encoding="utf-8"))
             if any(report.get(k) != v for k, v in record.config.items()):
                 raise ValueError("Mismatched report metadata against local receipt")
-            for name in files[1:]:
-                if report.get("artifacts", {}).get(name) != digest((folder / name).read_bytes()):
-                    raise ValueError(f"Missing or mismatched artifact digest for {name}")
+            verify_adapter_files(folder, report)
 
+        repo = record.config["output"]
+        if api.whoami()["name"] != record.config["manifest"]["owner"]:
+            raise ValueError("Reconnect the account that owns this run")
+        info = api.repo_info(repo, repo_type="model")
+        if info.private is not True or api.repo_info(repo, repo_type="dataset").private is not True:
+            raise ValueError("Check Hub visibility. Both run repositories must remain private.")
         if out_dir.exists():
             verify(out_dir)
+            export_origin(out_dir)
         else:
             with tempfile.TemporaryDirectory(dir=run_folder) as tmp_dir:
-                api.snapshot_download(record.config["output"], local_dir=tmp_dir, allow_patterns=files)
-                verify(Path(tmp_dir))
-                Path(tmp_dir).rename(out_dir)
+                if not re.fullmatch("[0-9a-f]{40}", info.sha or ""):
+                    raise ValueError("Missing adapter commit revision")
+                api.snapshot_download(repo, revision=info.sha, local_dir=tmp_dir, allow_patterns=files)
+                folder = Path(tmp_dir)
+                verify(folder)
+                origin = dict(adapter_revision=info.sha, report_sha256=digest((folder / "report.json").read_bytes()))
+                (folder / ".export.json").write_text(canonical(origin))
+                folder.rename(out_dir)
 
         record.adapter_path = str(out_dir.resolve())
         record.report_path = str((out_dir / "report.json").resolve())

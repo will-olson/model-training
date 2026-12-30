@@ -9,6 +9,7 @@ import zipfile
 
 import yaml
 from pydantic import BaseModel
+from model_training.backends.hf_jobs import export_origin, verify_adapter_files
 from model_training.catalog import profiles
 from model_training.eval import canonical, digest, evaluate, load_rows, paired
 
@@ -42,6 +43,24 @@ def label_counts(registry, key, fingerprint, flags):
     return dict(groups) if len(groups) <= 12 else {}
 
 
+def replay(registry, key="intent"):
+    """Recompute the published CPU pilot without authentication, downloads or inference."""
+    pilot = json.loads((registry.recipe_dir(key) / "pilot.json").read_text())
+    rows = load_rows(registry.dataset_path(key), pilot["metric"])
+    expected = {row["id"] for row in rows if row["split"] == "eval"}
+    if digest(("".join(canonical(row) + "\n" for row in rows)).encode()) != pilot["data_sha256"]:
+        raise ValueError("The bundled dataset has changed since the pilot")
+    for trial in pilot["runs"]:
+        flags = trial["by_id"]
+        if set(flags) != expected or any(len(v) != 2 or set(v) - {0, 1} for v in flags.values()):
+            raise ValueError("Invalid pilot evaluation rows")
+        scores = paired({k: v[0] for k, v in flags.items()}, {k: v[1] for k, v in flags.items()})
+        if any(trial[k] != value for k, value in scores.items()):
+            raise ValueError("Published pilot scores disagree with row flags")
+        trial["labels"] = label_counts(registry, key, pilot["data_sha256"], flags)
+    return dict(source="Recorded CPU pilot, recomputed from paired flags", **pilot)
+
+
 def menu(svc):
     jobs = defaultdict(list)
     for task in svc.registry.list(trainable_only=True):
@@ -53,15 +72,15 @@ def menu(svc):
             )
             samples = svc.registry.load_sample_rows(task.key, limit=10)
             first = next((row for row in samples if row["split"] == "train"), None)
-            pilot_path = svc.registry.recipe_dir(task.key) / "pilot.json"
-            pilot = json.loads(pilot_path.read_text()) if pilot_path.exists() else None
-            if pilot and pilot["preset"] != preset.id:
-                pilot = None
-            if pilot:
-                for trial in pilot["runs"]:
-                    trial["labels"] = label_counts(
-                        svc.registry, task.key, pilot["data_sha256"], trial["by_id"]
-                    )
+            pilot = None
+            if (svc.registry.recipe_dir(task.key) / "pilot.json").exists():
+                try:
+                    recorded = replay(svc.registry, task.key)
+                    if recorded["preset"] == preset.id:
+                        pilot = recorded
+                except (ValueError, KeyError, OSError):
+                    # An outdated demo must not block a fresh plan.
+                    pass
             jobs[preset.model_id].append(
                 dict(
                     id=preset.id,
@@ -139,10 +158,14 @@ def score_external(registry, model, task, predictions):
     )
 
 
-def _checked(svc, run):
+def _checked(svc, run, *, check_weights=True):
     if not run.report_path or not run.config.get("manifest"):
         raise ValueError("Export a versioned adapter run first")
+    folder = Path(run.report_path).parent
+    origin = export_origin(folder)
     raw = json.loads(Path(run.report_path).read_text())
+    if check_weights:
+        verify_adapter_files(folder, raw)
     if any(raw.get(k) != v for k, v in run.config.items()):
         raise ValueError("Export metadata no longer matches the run receipt")
     report = svc.load_report(run.run_id)
@@ -177,6 +200,10 @@ def _checked(svc, run):
         data_sha256=run.config["data_sha256"],
         versions=raw.get("versions"),
         artifacts=raw.get("artifacts"),
+        adapter_url=f"https://huggingface.co/{run.output_repo}",
+        dataset_url=f"https://huggingface.co/datasets/{run.output_repo}",
+        data_revision=run.config["data_revision"],
+        **origin,
     )
 
 
@@ -218,7 +245,7 @@ def evidence(svc, run_id):
             manifest = other.config["manifest"]
             if _cohort(manifest) != cohort:
                 continue
-            checked = _checked(svc, other)
+            checked = _checked(svc, other, check_weights=False)
             trials.append(dict(run_id=other.run_id, seed=manifest["settings"]["seed"], gain=checked["gain"]))
         except (KeyError, ValueError, OSError):
             continue

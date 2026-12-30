@@ -37,3 +37,11 @@ Actual local CPU LoRA on Qwen3-0.6B with 64 examples and two epochs. Each column
 The two adapters improved strict format accuracy on these templates. Volume changes remain unreliable. Before using a model in a device controller, compare against a chat-prompted baseline and evaluate independently authored commands, ambiguous utterances and refusal cases. No paid jobs were submitted. Hosted lifecycle checks use a fake Hub. No other pairing has a real-weight benchmark in this release.
 
 Local verification passed with 34 pytest tests, schema and JavaScript checks, the package build, the extracted wheel menu outside the repository, Chromium at widths 320 through 1280, four PEFT and TRL integrations, and 21 miniature preset runs. Use the commands in the [engineering record](../README.md) to repeat these checks.
+
+## 0.6.0 · first run and private delivery
+
+Baseline 9113343, integrated over the 2797ff1 logo update. The README now leads with the adapter, measured outcomes, model cards, all 21 Quick IDs and where the artifacts live. Run `uv run train demo` to recompute the recorded pilot or use the MCP tool `replay_demo`. The interactive `quick` command prompts privately if needed, quotes by default and requires both `--paid` and an affirmative terminal response for submission. Automated callers continue through approved plans and stable keys.
+
+The provider rechecks prices and privacy after upload, records failed staging, and uses provider status after cancellation. Export checks ownership and both repositories, pins the model repository commit and records the report hash in the downloaded folder. `jobs evidence` and MCP `job_evidence` check the local adapter against the report and return private links with row flags. Older exports have no recorded adapter commit.
+
+Verification covered 40 tests, four worker integrations, 21 miniature preset checks, Chromium against a simulated Hub, and an offline demo. No paid jobs were submitted. See the [paid rollout checklist](../paid-rollout.md) for outstanding cloud checks and operational limits.

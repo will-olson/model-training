@@ -124,6 +124,52 @@ def _svc() -> TrainingService:
 # ── UI & MCP Entrypoints ──────────────────────────────────────────────────
 
 
+@app.command("demo")
+def cmd_demo(as_json: bool = typer.Option(False, "--json")):
+    """Recompute a recorded Qwen pilot offline. No token, weights or GPU needed."""
+    from model_training.cli.quick import demo
+    from model_training.recipes import RecipeRegistry
+    try:
+        demo(RecipeRegistry(), as_json, _emit)
+    except (OSError, ValueError, KeyError) as exc:
+        _fail(str(exc), as_json=as_json)
+
+
+@app.command("quick")
+def cmd_quick(
+    preset: str = "qwen-small-intent",
+    dataset: Optional[Path] = None,
+    seed: int = typer.Option(42, min=0, max=2147483647),
+    budget: Optional[float] = typer.Option(None, min=0.01),
+    paid: bool = typer.Option(False, "--paid", help="Ask for confirmation after showing the live quote."),
+    connect: bool = typer.Option(False, "--connect", help="Prompt for a session-only token even if configured."),
+):
+    """Get a live quote or interactively train, wait, export and score a Quick preset."""
+    from model_training.cli.quick import interactive
+    from model_training.core.auth import redact_secrets
+    try:
+        interactive(_svc(), preset, dataset, seed, budget, paid, connect)
+    except (typer.Abort, KeyboardInterrupt, EOFError):
+        _fail("Interrupted. Remote jobs continue until canceled.")
+    except Exception as exc:
+        _fail(redact_secrets(str(exc)), hint="If submission was interrupted, check train jobs list --sync before retrying.")
+
+
+@jobs_app.command("evidence")
+def cmd_evidence(run_id: str, as_json: bool = typer.Option(False, "--json")):
+    """Verify and summarize an exported adapter, including its Hub locations."""
+    from model_training.cli.quick import show_delivery
+    from model_training.guided import evidence
+    try:
+        report = evidence(_svc(), run_id)
+    except (KeyError, ValueError, OSError) as exc:
+        _fail(str(exc), as_json=as_json)
+    if as_json:
+        _emit(report, True)
+    else:
+        show_delivery(report)
+
+
 @app.command("ui")
 def cmd_ui(
     port: int = typer.Option(DEFAULT_UI_PORT, "--port", help="Loopback port for the localhost UI."),
@@ -641,7 +687,7 @@ def cmd_jobs_cancel(
     if as_json:
         _emit(rec, True)
     else:
-        typer.echo(f"canceled {rec.run_id} (job_id: {rec.job_id})")
+        typer.echo(f"{rec.run_id} · provider status {rec.stage} (job_id: {rec.job_id})")
 
 
 @jobs_app.command("export")

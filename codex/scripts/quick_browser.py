@@ -51,6 +51,8 @@ def check(url, hub):
         page.click("#q-start")
         page.wait_for_selector("#q-results h2")
         assert len(hub.submitted_jobs) == 1 and "75.0%" in page.inner_text("#q-results")
+        assert "/tester/mt-intent-" in page.get_by_text("Open Hub adapter").get_attribute("href")
+        assert "/datasets/tester/" in page.get_by_text("Open Hub dataset").get_attribute("href")
         page.get_by_text("Review another seed").click()
         page.wait_for_function("""document.querySelector('#q-review').innerText.includes('Seed 43')""")
         page.click("#mode-link")

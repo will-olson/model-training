@@ -169,6 +169,8 @@ def test_mcp_server_tools(tmp_path: Path, monkeypatch):
         "job_logs",
         "cancel_job",
         "export_job",
+        "replay_demo",
+        "job_evidence",
         "score_predictions",
         "run_smoke",
     }

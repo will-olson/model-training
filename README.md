@@ -1,26 +1,84 @@
 # model-training
 
-Fine-tune an open-weight language model from a local web UI, CLI or MCP server. Quick mode pairs seven text models with 21 LoRA presets across eight tasks. Full studio includes DPO, QLoRA, TRL SFT, course jobs and run history. Paid training uses [Hugging Face Jobs](https://huggingface.co/docs/huggingface_hub/guides/jobs) with private datasets and adapters.
+**Train a private adapter for one specific job and measure whether it helps.** Start with an open-weight model, examples of the output you want and a rule for grading it. Hugging Face Jobs rents the GPU. The adapter lands in your own private Hugging Face account alongside a report comparing the original and tuned model on the same held-out examples.
 
-## Quick mode
+For example, a sales team can teach NVIDIA Nemotron to turn a follow-up email into a CRM `log_note`. A support team can train Meta Llama to return one of its queue names. An engineer can train Mistral to turn “Invoice A1000 total USD 10.00” into `{"invoice":"A1000","total_cents":1000}`. The report shows which examples improved and which broke, so you can decide whether to keep the adapter.
 
-Run `uv run train ui` and open [Quick mode](http://127.0.0.1:8420/?mode=quick). Explore offline or connect a fine-grained token for live pricing. Tokens entered here stay in server memory. Choose a model and task, inspect a sample, and optionally upload your own CSV or JSONL. The **Full studio** toggle remembers your view.
+## See the evidence first
 
-The price estimates compute at the full timeout. Queue time, actual runtime and billing can vary. Review the live amount and confirm the paid run. You can leave the tab and return in the same browser to resume tracking. After completion, Quick mode checks the export, compares predictions on identical held-out IDs and offers a JSON evidence download. Review another seed for a separately approved repeat. Use independent domain examples before making a deployment decision.
+With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, run the following commands. Skip the first two lines if you’re already in the project. The first run installs the CLI dependencies.
 
-| Model | Curated tasks |
+```bash
+git clone https://github.com/will-olson/model-training.git
+cd model-training
+uv run train demo
+```
+
+This recomputes the scores and paired intervals from [recorded CPU runs](recipes/intent/pilot.json). It checks the dataset hash and test IDs. No token, weight download, new training or GPU charge is involved.
+
+**Alibaba Qwen3-0.6B · device commands · LoRA · 64 training examples · 32 held out**
+
+| Correct action codes | Original | Seed 42 | Seed 43 |
+|---|---:|---:|---:|
+| All commands | 0/32 | 23/32 (71.9%) | 20/32 (62.5%) |
+| ON and OFF | 0/16 | 16/16 | 16/16 |
+| UP | 0/8 | 4/8 | 4/8 |
+| DOWN | 0/8 | 3/8 | 0/8 |
+
+The grader accepted only the requested action code within six generated tokens. Extra explanation failed. The original model scored zero under that prompt and decoding rule. Both adapters learned the on/off format, but one missed every volume-down request. **Do not deploy this pilot as a device controller.** The two seeds reuse the same synthetic templates. Compare against a strong prompted baseline on independently written requests before judging real-world value. [Repeat the actual CPU training](codex/README.md#repeat-the-qwen3-device-command-pilot).
+
+## Train your own adapter
+
+Choose either path. Both default to `qwen-small-intent`. You need [Hugging Face Jobs access, billing and a fine-grained token](#hugging-face-fine-grained-access-token-setup). No local GPU is needed.
+
+**Browser** — Run `uv run train ui`, open [Quick mode](http://127.0.0.1:8420/?mode=quick), connect your token and pick a model and task. Try the bundled data or upload your own JSONL or CSV. Review the quote, confirm the paid run and wait for the scores, private Hub links and downloadable evidence. Switch to **Full studio** for additional methods, logs and run history.
+
+**Terminal** — Pick one command. The hidden prompt keeps the token in this process. Use `--connect` to override an existing credential.
+
+```bash
+uv run train quick                             # live quote only
+uv run train quick --paid                      # quote, confirm, train, wait, export and score
+uv run train quick --preset mistral-invoice --dataset invoices.jsonl --budget 8 --paid
+```
+
+**With a chat agent** — Configure `HF_TOKEN` through the agent environment's secret settings or use `uv run train auth set` privately in your terminal for a saved local credential. Keep tokens out of chat, command arguments, screenshots and Git. A Quick UI session token stays in the server process and cannot authenticate a separate CLI process.
+
+> Plan `qwen-small-intent` with a $3 admission budget. Show me the account, model revision, GPU, timeout, live estimate and split counts. Wait for my approval. Then use the approved command once, track the job, export it and show the private adapter URL, before/after scores and regression IDs.
+
+For MCP agents, use `replay_demo` offline or `job_evidence` after `export_job`.
+
+The CLI and UI check the live compute rate times the timeout against the admission budget. **This is an estimate, not a provider billing cap or completion time.** Queueing, setup, runtime and billing can vary. Closing the terminal or browser leaves a remote job running. Use the cancel button or `uv run train jobs cancel RUN_ID --yes` and verify provider status.
+
+## Pick a model and a measurable job
+
+These are the 21 Quick preset IDs. Each uses two LoRA epochs, 64 synthetic training rows and 32 held-out rows. Substitute an ID after `--preset` in `uv run train quick --preset nemotron-tools`. The model names link to the labs' Hub cards and license terms.
+
+| Lab and base checkpoint | Training jobs and expected outputs | Offline compute at timeout |
+|---|---|---|
+| Alibaba · [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) | `qwen-small-intent` device code · `qwen-small-dispatch` repair trade · `qwen-small-unit-tests` Python boundary assertion | L4 · 30 min · $1.05 |
+| Alibaba · [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B) | `qwen-invoice` invoice JSON · `qwen-python-maps` field transform · `qwen-unit-tests` Python assertion | L4 · 30 min · $1.05 |
+| Meta · [Llama 3.2 3B Instruct](https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct) (gated) | `llama-calendar` reminder JSON · `llama-dispatch` repair trade · `llama-tools` travel tool selection | L4 · 30 min · $1.05 |
+| Liquid AI · [LFM2.5 1.2B Instruct](https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct) | `liquid-calendar` reminder JSON · `liquid-dispatch` repair trade · `liquid-intent` device code | L4 · 30 min · $1.05 |
+| NVIDIA · [Llama 3.1 Nemotron Nano 4B v1.1](https://huggingface.co/nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1) | `nemotron-invoice` invoice JSON · `nemotron-orders` typed order call · `nemotron-tools` travel tool selection | A100 Large · 45 min · $6.30 |
+| NVIDIA · [Nemotron Orchestrator 8B](https://huggingface.co/nvidia/Nemotron-Orchestrator-8B) | `orchestrator-tools` travel tool selection · `orchestrator-orders` typed order call · `orchestrator-calendar` reminder JSON | A100 Large · 45 min · $6.30 |
+| Mistral AI · [Mistral 7B Instruct v0.3](https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.3) | `mistral-invoice` invoice JSON · `mistral-orders` typed order call · `mistral-python-maps` Python field transform | A100 Large · 45 min · $6.30 |
+
+**Thinking Machines** [Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) and [Inkling 2 Small](https://huggingface.co/thinkingmachines/Inkling-2-Small) support external chart and invoice packs. Use a compatible multimodal trainer elsewhere and import predictions for scoring. The text worker cannot launch these models.
+
+**Validation coverage** — All 21 pairings passed miniature training checks. [18 passed real configuration and tokenizer checks](codex/artifacts/domain-preflight.txt). The gated Meta checkpoint needs authorized verification. The device-command pilot above is the only real-weight result in this set. Hosted workflow tests use a simulated Hub. Treat the other pairings as starting points for experiments. [Paid rollout checklist](codex/paid-rollout.md).
+
+## Where the adapter lives
+
+| Location | What you get |
 |---|---|
-| Qwen3 0.6B | Device commands, repair dispatch, Python boundary tests |
-| Qwen3 1.7B | Invoice fields, Python transforms, Python boundary tests |
-| Llama 3.2 3B Instruct (gated) | Repair dispatch, travel tool routing, reminders |
-| Liquid LFM2.5 1.2B Instruct | Reminders, repair dispatch, device commands |
-| NVIDIA Llama 3.1 Nemotron Nano 4B | Invoice fields, JSON order calls, travel tool routing |
-| NVIDIA Nemotron Orchestrator 8B | Travel tool routing, JSON order calls, reminders |
-| Mistral 7B Instruct v0.3 | Invoice fields, JSON order calls, Python transforms |
+| `https://huggingface.co/USERNAME/RUN_ID` | Private model repo with `adapter_model.safetensors`, `adapter_config.json` and `report.json` |
+| `https://huggingface.co/datasets/USERNAME/RUN_ID` | Private copy of the staged `data.jsonl`, including evaluation labels |
+| `runs/RUN_ID/receipt.json` | Local job ID, model revision, GPU, timeout, quote, plan, dataset and worker hashes |
+| `runs/RUN_ID/adapter/` | Local export with the three Hub files and a hidden record of the downloaded commit and report digest for new exports |
 
-Each preset uses 64 training and 32 test examples. These synthetic tasks test output contracts. Model pairings are suggestions, with [validation coverage and replication steps](codex/README.md) and [two CPU pilot runs](recipes/intent/pilot.json). They do not establish a model ranking.
+Quick mode exports automatically. For agent runs, use `uv run train jobs export RUN_ID`, then `uv run train jobs evidence RUN_ID --json`. Look for `[0,1]` improvements and `[1,0]` regressions in `by_id`. The adapter requires the original checkpoint and its license. Load it together with the recorded base revision, or try `uv run train eval compare RUN_ID --prompt "Your task"` locally with enough memory to load the base weights.
 
-**Thinking Machines Inkling 2 Mini and Small** appear as external options. The pinned causal LM worker cannot train their multimodal architecture. Download a chart or invoice pack, tune externally on the training split, and import the completed predictions file for paired scoring. The app labels these as user-supplied results.
+The private Hub assets survive deleting the checkout. Git ignores `runs/`. Keep the local receipts and registry for recovery and retry protection. Remove private data separately on the Hub when your retention policy requires it.
 
 ## Paid job approval
 
@@ -40,37 +98,13 @@ Use `train jobs local RECIPE REVISION --model MODEL_ID` for local training with 
 
 Use `train experiments replan RUN_ID` to inspect configuration drift or preview a fork with `--model` or `--epochs`. Compare exported runs with `train experiments compare RUN_A RUN_B`. A sweep preview returns a total maximum estimate and an approval digest. Only after reviewing the live estimate and approving all candidates, repeat the same sweep command with `--paid --approval DIGEST`. An identical retry resumes through the local run registry. The sample gate requires 30 held-out rows, so small starter sets deliberately yield inconclusive results.
 
-## 60-Second Quickstart
-
-### Prerequisites
-- **[uv](https://docs.astral.sh/uv/getting-started/installation/)** (`brew install uv` on macOS, or `curl -LsSf https://astral.sh/uv/install.sh | sh`)
-- No Node.js, Docker, or local GPU required.
-
-### 1. Launch the Minimalist Localhost UI
-
-```bash
-uv run train ui
-```
-
-This starts a loopback-only FastAPI server at `http://127.0.0.1:8420`. You can browse all pre-built models, inspect datasets, validate custom JSONL/CSV files, and copy CLI commands immediately with **zero spend**. Use **Connect** in Quick mode for live GPU quotes and paid job review.
-
-### 2. Or Run the Free Offline CPU Smoke Test (No Token Required)
-
-Verify worker bundling, LoRA weight updates, adapter save/reload, and generation locally on CPU using a miniature random-weight Qwen3:
-
-```bash
-uv run train smoke
-```
-
----
-
 ## Hugging Face Fine-Grained Access Token Setup
 
 Never use a broad classic account token when a **fine-grained** least-privilege token works. All training artifacts (staged datasets, trained LoRA adapters, evaluation reports, and optional course Spaces) are created as **private** repositories under your namespace by default.
 
 ### Account Prerequisites
 
-1. **Plan & Billing:** Hugging Face Jobs requires a paid Hugging Face plan (**Pro**, **Team**, or **Enterprise**) with a payment method or prepaid credits configured at [huggingface.co/settings/billing](https://huggingface.co/settings/billing).
+1. **Plan & Billing:** Check your account’s current Hugging Face Jobs eligibility and payment method or prepaid credits at [huggingface.co/settings/billing](https://huggingface.co/settings/billing).
 2. **Spending Controls:** Set a monthly account spending limit in Hugging Face Billing settings before launching GPU jobs. The platform's `--budget` flag performs a pre-launch admission check (`per_minute_rate × timeout <= budget`), which prevents accidental expensive launches, but it is **not** a provider-enforced billing cap.
 3. **Gated Models (e.g., Meta Llama 3.2):** Visit the model card on Hugging Face (for example, [meta-llama/Llama-3.2-3B-Instruct](https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct)) while signed into your account and accept the model license terms **before** launching jobs for that model.
 
@@ -109,26 +143,13 @@ If you prefer configuring the token manually:
    - Add your target organization under **Organizations** and grant `repo.content.read`, `repo.write`, `job.read`, and `job.write` for that organization.
 8. Click **Create token** and copy the `hf_...` string once (Hugging Face will not show it again).
 
-### Connecting Your Token (UI, CLI, or Shell)
+### Credential storage
 
-Choose any one of these methods—the UI, CLI, and MCP server share the exact same resolver (`HF_TOKEN` env var → gitignored `.env` (`0600`) → `~/.cache/huggingface/token`):
-
-- **Localhost UI (easiest):** Run `uv run train ui`, click **Connect HF Token**, paste your token, choose a persistence mode (`.env` `0600`, `.env` + `~/.cache/huggingface/token`, or session memory only), and click **Verify & Unlock**. The modal immediately verifies your username, HF Jobs hardware access, and gated-model consent.
-- **CLI (non-interactive, safe against shell history):**
-  ```zsh
-  read -rs "HF_TOKEN?HF token: "
-  printf '%s' "$HF_TOKEN" | uv run train auth set --stdin
-  unset HF_TOKEN
-  ```
-- **Ephemeral environment variable:**
-  ```bash
-  export HF_TOKEN="hf_..."
-  uv run train auth status
-  ```
+Quick mode and the hidden prompt in `train quick` use memory only. For reuse across processes, `uv run train auth set` prompts privately and writes a local `.env` by default. The resolver checks a session override, the environment, the project's saved token, then the local Hugging Face cache. For noninteractive use, inject the credential through a secret manager.
 
 ### Token Hygiene & Revocation
 - `.env` is written atomically with `0600` (owner read/write only) permissions and is listed in `.gitignore`.
-- All logs and error responses automatically redact `hf_...` strings.
+- Job logs filter common Hugging Face token patterns. Review logs and evidence before sharing them.
 - Disconnect locally anytime with `uv run train auth clear` (or **Disconnect** in the UI) and revoke/rotate unused tokens at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens).
 
 ---
@@ -166,7 +187,7 @@ Every screen in the localhost UI calls the exact same `TrainingService` as the C
 | Action | Localhost UI (`uv run train ui`) | Mirrored CLI (`uv run train ...`) |
 |---|---|---|
 | Verify token & model access | Top-right **Connect HF Token** pill | `uv run train auth status --json` |
-| Save token | **Verify & Unlock** modal | `printf '%s' "$HF_TOKEN" \| uv run train auth set --stdin` |
+| Save token | **Verify & Unlock** modal | `uv run train auth set` |
 | Browse models & presets | **Launch** catalog cards | `uv run train recipes list --trainable-only --json` |
 | Validate custom dataset | **Data & Smoke** file validator | `uv run train data validate --recipe llama --dataset my.jsonl --json` |
 | Preview plan & live USD quote | **Launch** live quote panel | `uv run train jobs plan --preset nemotron-lora-crm --json` |

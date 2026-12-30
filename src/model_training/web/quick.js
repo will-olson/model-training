@@ -14,7 +14,7 @@ export async function quick() {
   root.innerHTML = `
     <div class="eyebrow">Quick training</div>
     <h1>Fine-tune a model</h1>
-    <p>Choose a task, then compare the original and tuned model on the same held-out examples.</p>
+    <p>Get a private adapter in your Hugging Face account and a before-and-after score on held-out examples.</p>
     <section class="q-card">
       <form id="q-auth">
         <label for="q-token">Hugging Face token</label>
@@ -37,7 +37,7 @@ export async function quick() {
           <input type="file" id="q-upload" accept=".jsonl,.csv">
           <button class="ghost-btn" id="q-reset">Use sample data</button>
         </details>
-        <details id="q-pilot" hidden><summary>Local pilot results</summary><p id="q-observed"></p></details>
+        <details id="q-pilot" hidden><summary id="q-pilot-title">Recorded CPU pilot</summary><p id="q-observed"></p></details>
         <div id="q-review" aria-live="polite"></div>
         <div id="q-budget-row" hidden><label for="q-budget">Admission budget (USD)</label>
           <input id="q-budget" type="number" min="0.01" step="0.01"></div>
@@ -135,7 +135,9 @@ export async function quick() {
       $("q-pilot").hidden = !job.pilot || !!file || job.pilot.data_sha256 !== plan.data_sha256 ||
         job.pilot.model !== plan.model_repo || (plan.manifest.revision && job.pilot.revision !== plan.manifest.revision);
       if (!$("q-pilot").hidden) {
-        $("q-observed").textContent = "CPU pilot on 32 synthetic test rows. " +
+        $("q-pilot-title").textContent = "Recorded CPU pilot · " +
+          job.pilot.runs.map(t => Math.round(t.candidate * t.n) + "/" + t.n).join(" and ") + " correct";
+        $("q-observed").textContent = "Two runs on 32 synthetic test rows. Exact action codes, six generated tokens. " +
           job.pilot.runs.map(t => "Seed " + t.seed + " · " + pct(t.baseline) + " to " + pct(t.candidate) + ". " + breakdown(t.labels)).join(". ") +
           ". Same test set across seeds. Results may differ on new phrasing, devices or model revisions.";
       }
@@ -197,6 +199,9 @@ export async function quick() {
     status("Checking " + id + "…");
     try {
       const run = await api.getJob(id);
+      if (run.config?.manifest?.owner && run.config.manifest.owner !== auth.username) {
+        throw Error("Reconnect the account that owns this run.");
+      }
       const stage = run.stage.toUpperCase();
       if (terminal.has(stage)) {
         finish();
@@ -216,7 +221,7 @@ export async function quick() {
       status(stage + " · " + run.model_repo + " · " + id + ". You can leave and return while the job runs.");
       button(progress, "Cancel job", async () => {
         if (!confirm("Cancel this paid training run?")) return;
-        try { await api.cancelJob(id); } catch (e) { error.textContent = e.message; }
+        try { await api.cancelJob(id); if (active === id) status("Cancellation requested. Waiting for provider status…"); } catch (e) { error.textContent = e.message; }
       });
       setTimeout(() => { if (active === id) watch(id); }, 15000);
     } catch (e) {
@@ -249,6 +254,21 @@ export async function quick() {
       results.append(detail);
     }
     if (r.manifest) {
+      const destinations = document.createElement("p");
+      destinations.className = "q-line";
+      for (const [label, url] of [["Open Hub adapter", r.adapter_url], ["Open Hub dataset", r.dataset_url]]) {
+        const link = document.createElement("a");
+        link.href = url;
+        link.textContent = label;
+        link.target = "_blank";
+        link.rel = "noreferrer";
+        destinations.append(link);
+      }
+      results.append(destinations);
+      const files = document.createElement("small");
+      files.textContent = "Local files · runs/" + r.run_id + "/adapter/ · Load the adapter with " +
+        r.model + " at revision " + r.manifest.revision.slice(0, 12) + ".";
+      results.append(files);
       const repeats = document.createElement("p");
       const trials = [{seed:r.manifest.settings.seed, gain:r.gain}, ...r.related_runs];
       const seeds = new Set(trials.map(t => t.seed));

@@ -6,6 +6,7 @@ from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 
+from model_training.guided import evidence, replay
 from model_training.core.models import BackendKind, MethodKind, MetricKind
 from model_training.service import TrainingService, get_service
 
@@ -160,13 +161,23 @@ def create_mcp_server(service: TrainingService | None = None) -> FastMCP:
 
     @mcp.tool()
     def cancel_job(run_id: str) -> dict[str, Any]:
-        """Cancel a running Hugging Face Job immediately."""
+        """Request cancellation and return the latest provider status."""
         return svc.cancel_run(run_id).model_dump(mode="json")
 
     @mcp.tool()
     def export_job(run_id: str) -> dict[str, Any]:
         """Download and SHA-verify adapter weights and report.json for a COMPLETED run."""
         return svc.export_run(run_id).model_dump(mode="json")
+
+    @mcp.tool()
+    def replay_demo() -> dict[str, Any]:
+        """Recompute the recorded Qwen pilot from bundled flags without submitting a job."""
+        return replay(svc.registry)
+
+    @mcp.tool()
+    def job_evidence(run_id: str) -> dict[str, Any]:
+        """Check an exported adapter and return paired flags, hashes, revisions and private Hub links."""
+        return evidence(svc, run_id)
 
     @mcp.tool()
     def score_predictions(

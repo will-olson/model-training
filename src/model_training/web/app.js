@@ -1090,7 +1090,7 @@ function bindRunsEvents() {
       if (!confirm(`Cancel HF Job for ${btn.dataset.cancel}?`)) return;
       try {
         await api.cancelJob(btn.dataset.cancel);
-        toast(`Canceled ${btn.dataset.cancel}`);
+        toast(`Cancellation requested for ${btn.dataset.cancel}. Check provider status.`);
         await refreshRuns(false);
       } catch (err) {
         toast(err.message);

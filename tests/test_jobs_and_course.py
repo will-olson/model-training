@@ -75,10 +75,9 @@ def test_job_admission_privacy_idempotency_and_lifecycle(tmp_path: Path, monkeyp
     report = svc.load_report(rec1.run_id)
     assert report.gain == 0.5
 
-    # Cancel records job cancellation
-    canceled = svc.cancel_run(rec1.run_id)
-    assert canceled.stage == "CANCELED"
-    assert fake.canceled_jobs == ["job-1"]
+    # A late cancellation cannot rewrite a completed receipt.
+    assert svc.cancel_run(rec1.run_id).stage == "COMPLETED"
+    assert fake.canceled_jobs == []
 
 
 def test_course_plan_drive_resume_and_failure():

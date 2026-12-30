@@ -84,6 +84,8 @@ def test_seed_bound_to_plan_and_result(guided_service):
     report = json.loads(report_file.read_text())
     ids = json.loads(svc.registry.oracle_path("intent").read_text())
     report.update(paired(dict.fromkeys(ids, 0), dict.fromkeys(ids, 1)))
+    # Exercise backwards compatibility with exports from before commit pinning.
+    (report_file.parent / ".export.json").unlink()
     report_file.write_text(json.dumps(report))
     result = client.get(path).json()
     assert digest(canonical(result["manifest"]).encode()) == plan.plan_id
@@ -96,6 +98,7 @@ def test_seed_bound_to_plan_and_result(guided_service):
     second_file = Path(svc.export_run(repeat.run_id).report_path)
     second = json.loads(second_file.read_text())
     second.update(paired(dict.fromkeys(ids, 0), dict.fromkeys(ids, 1)))
+    (second_file.parent / ".export.json").unlink()
     second_file.write_text(json.dumps(second))
     assert client.get(path).json()["related_runs"] == [dict(run_id=repeat.run_id, seed=42, gain=1.0)]
     second["candidate"] = 0
