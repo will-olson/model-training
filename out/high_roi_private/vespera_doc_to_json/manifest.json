@@ -159,5 +159,6 @@
   "synthetic": true,
   "task": "vespera_doc_to_json",
   "eligibility": "eligible_pending_reaudit",
-  "eligibility_note": "Local surface-normalized strong baseline is below 70% on challenge. Not an auditor ship verdict."
+  "eligibility_note": "Local surface-normalized strong baseline is below 70% on challenge. Not an auditor ship verdict.",
+  "data_snapshot_commit": "c73ef656306f3e2036f238942418a28e71676e65"
 }

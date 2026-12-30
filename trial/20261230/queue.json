@@ -34,9 +34,9 @@
     "queue_status": "READY",
     "hold_reason": null,
     "dataset_pilot_sha256": "493e5694b2cf3305d9e16fe3d0b525d0537ee15064932b68634ec0d2c20ea172",
-    "data_snapshot_commit": "fa7bfa05154ad6d0cf1f222a155cf958a904784e",
+    "data_snapshot_commit": "c73ef656306f3e2036f238942418a28e71676e65",
     "pinned_p1_snapshot": "07caf565103c1d5e087868a58b2acdfff7ce0e6b",
-    "snapshot_note": "data_snapshot_commit is the commit whose working tree produced the recorded hashes. pinned_p1_snapshot is the earlier P1 pin and is not this data.",
+    "snapshot_note": "data_snapshot_commit is the commit that contains the recorded hashes. pinned_p1_snapshot is the earlier P1 pin and is not this data.",
     "dataset_full_sha256": "705012c2e69dba20cfe49ea938ba30391e5e5325401b56c50b93a675d565951f"
   },
   {
@@ -74,9 +74,9 @@
     "queue_status": "READY",
     "hold_reason": null,
     "dataset_pilot_sha256": "df68bae6a5cfab9065488121ef32e207cdf225bd054fc5cb8c71d758a039ab11",
-    "data_snapshot_commit": "fa7bfa05154ad6d0cf1f222a155cf958a904784e",
+    "data_snapshot_commit": "c73ef656306f3e2036f238942418a28e71676e65",
     "pinned_p1_snapshot": "07caf565103c1d5e087868a58b2acdfff7ce0e6b",
-    "snapshot_note": "data_snapshot_commit is the commit whose working tree produced the recorded hashes. pinned_p1_snapshot is the earlier P1 pin and is not this data.",
+    "snapshot_note": "data_snapshot_commit is the commit that contains the recorded hashes. pinned_p1_snapshot is the earlier P1 pin and is not this data.",
     "dataset_full_sha256": "e089aaae39936df8ed953af2ad32789038855d2db2b128b16a326d91b61a85d3"
   },
   {
@@ -115,9 +115,9 @@
     "hold_reason": null,
     "dataset_pilot_sha256": "6b7ecde251c87ea8fea6bd26f6a9341bf5538335f457b1b4acdbe5a555c484d8",
     "model_id_note": "Matches recipes/nemotron/recipe.yaml repo for preset nemotron-tool-router-quick.",
-    "data_snapshot_commit": "fa7bfa05154ad6d0cf1f222a155cf958a904784e",
+    "data_snapshot_commit": "c73ef656306f3e2036f238942418a28e71676e65",
     "pinned_p1_snapshot": "07caf565103c1d5e087868a58b2acdfff7ce0e6b",
-    "snapshot_note": "data_snapshot_commit is the commit whose working tree produced the recorded hashes. pinned_p1_snapshot is the earlier P1 pin and is not this data.",
+    "snapshot_note": "data_snapshot_commit is the commit that contains the recorded hashes. pinned_p1_snapshot is the earlier P1 pin and is not this data.",
     "dataset_full_sha256": "bce9275876415d00f89ac57c5706eb2c021c27ee84707cea8383e02d3c2d866d"
   },
   {
@@ -155,9 +155,9 @@
     "queue_status": "READY",
     "hold_reason": null,
     "dataset_pilot_sha256": "1ccff8e31542c7faab2e366282f5d07b07cf5528fa7d4c13b0dbe73e8a7c0df7",
-    "data_snapshot_commit": "fa7bfa05154ad6d0cf1f222a155cf958a904784e",
+    "data_snapshot_commit": "c73ef656306f3e2036f238942418a28e71676e65",
     "pinned_p1_snapshot": "07caf565103c1d5e087868a58b2acdfff7ce0e6b",
-    "snapshot_note": "data_snapshot_commit is the commit whose working tree produced the recorded hashes. pinned_p1_snapshot is the earlier P1 pin and is not this data.",
+    "snapshot_note": "data_snapshot_commit is the commit that contains the recorded hashes. pinned_p1_snapshot is the earlier P1 pin and is not this data.",
     "dataset_full_sha256": "568f1213441c544894ee7824360a6e54f01e951dfa6fe425beef57309d941b15"
   },
   {
@@ -195,9 +195,9 @@
     "queue_status": "READY",
     "hold_reason": null,
     "dataset_pilot_sha256": "00bf825efd0e97c9fd5aeac684d215dc5869e6b201206e808986897f34bc97db",
-    "data_snapshot_commit": "fa7bfa05154ad6d0cf1f222a155cf958a904784e",
+    "data_snapshot_commit": "c73ef656306f3e2036f238942418a28e71676e65",
     "pinned_p1_snapshot": "07caf565103c1d5e087868a58b2acdfff7ce0e6b",
-    "snapshot_note": "data_snapshot_commit is the commit whose working tree produced the recorded hashes. pinned_p1_snapshot is the earlier P1 pin and is not this data.",
+    "snapshot_note": "data_snapshot_commit is the commit that contains the recorded hashes. pinned_p1_snapshot is the earlier P1 pin and is not this data.",
     "dataset_full_sha256": "00bf825efd0e97c9fd5aeac684d215dc5869e6b201206e808986897f34bc97db"
   },
   {
@@ -213,8 +213,8 @@
     "feldy_alignment": "HOLD until VLM recipe merges",
     "queue_status": "HOLD",
     "hold_reason": "HOLD — requires VLM vision recipe (v1.3.1 ModelProfile.architecture only supports causal_lm; see /workspace/mt-growth/MODEL_SCOUT.md).",
-    "data_snapshot_commit": "fa7bfa05154ad6d0cf1f222a155cf958a904784e",
+    "data_snapshot_commit": "c73ef656306f3e2036f238942418a28e71676e65",
     "pinned_p1_snapshot": "07caf565103c1d5e087868a58b2acdfff7ce0e6b",
-    "snapshot_note": "data_snapshot_commit is the commit whose working tree produced the recorded hashes. pinned_p1_snapshot is the earlier P1 pin and is not this data."
+    "snapshot_note": "data_snapshot_commit is the commit that contains the recorded hashes. pinned_p1_snapshot is the earlier P1 pin and is not this data."
   }
 ]
