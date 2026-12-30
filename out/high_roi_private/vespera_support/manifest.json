@@ -150,5 +150,8 @@
   "spec_version": "3.0",
   "synthetic": true,
   "task": "vespera_support",
-  "data_snapshot_commit": "87aba4baa86f10db6dfd968c83ebef699cd76535"
+  "data_snapshot_commit": "87aba4baa86f10db6dfd968c83ebef699cd76535",
+  "eligibility": "HOLD",
+  "hold": "HOLD",
+  "hold_reason": "PHRASEBANK-P1: NZChiefy withdrew SHIP-OK; train-only fuzzy lookup + spec scores 90.25% challenge / 91.67% anchors"
 }

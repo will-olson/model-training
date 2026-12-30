@@ -165,6 +165,8 @@ def evaluate_family(family: str, spec_lint_res: dict[str, Any], bar: str = "stri
     else:
         # Hidden-state agreement is informational only and must not gate.
         # It is not imported at module load, so the base venv without faker can run.
+        # A family with no independent checker is a hard FAIL, never a PASS.
+        indep_ok = False
         indep_note = "no checker"
 
     reasons = []
@@ -174,7 +176,9 @@ def evaluate_family(family: str, spec_lint_res: dict[str, Any], bar: str = "stri
         reasons.append("schema_validate_failed")
     if not shortcut_ok:
         reasons.append(f"shortcut_ge_70pct(max={sc['max_score']})")
-    if not indep_ok:
+    if indep_note == "no checker":
+        reasons.append("no_independent_checker")
+    elif not indep_ok:
         reasons.append(f"independent_agreement_lt_98pct({indep_note})")
     anchor_ok, anchor_reason = _anchor_content_ok(fdir, anchor_path)
     if not anchor_ok:
@@ -190,6 +194,15 @@ def evaluate_family(family: str, spec_lint_res: dict[str, Any], bar: str = "stri
             reasons.append(f"auditor_shipping_truncation({strong_ch.get('truncated_count')})")
         else:
             reasons.append(f"auditor_strong_baseline_ge_70pct({strong_ch.get('accuracy')})")
+    prompt_spec_parser = None
+    if family in prompt_families and indep_ch.get("agreement") is not None:
+        prompt_spec_parser = float(indep_ch["agreement"])
+        if bar == "strict" and prompt_spec_parser >= 0.70:
+            reasons.append(f"prompt_spec_parser_ge_70pct({prompt_spec_parser:.4f})")
+    if bar == "strict" and family == "vespera_support":
+        # NZChiefy PHRASEBANK-P1: train-only fuzzy-NN + spec is 90.25% challenge / 91.67% anchors.
+        # Recorded auditor finding, not a local advisory score.
+        reasons.append("phrasebank_p1(nzchiefy_fuzzy_nn_challenge=0.9025)")
     hold_reason = _family_hold_reason(fdir)
     if hold_reason:
         reasons.append(f"manifest_hold({hold_reason})")
@@ -219,6 +232,7 @@ def evaluate_family(family: str, spec_lint_res: dict[str, Any], bar: str = "stri
         "independent_note": indep_note,
         "independent_ok": indep_ok,
         "auditor_strong_challenge": strong_ch,
+        "prompt_spec_parser_challenge": prompt_spec_parser,
     }
 
 

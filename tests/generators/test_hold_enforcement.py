@@ -76,11 +76,12 @@ def test_train_jobs_plan_cli_refuses_hold() -> None:
     ])
     assert held.exit_code != 0
     assert "HOLD" in (held.stdout + held.stderr + str(held.exception or ""))
-    ready = _invoke_train([
+    q1 = _invoke_train([
         "jobs", "plan", "--preset", "llama-support-escalation-quick",
         "--dataset", "out/high_roi_private/vespera_support/quick_matched.jsonl", "--json",
     ])
-    assert ready.exit_code == 0, ready.stdout + ready.stderr
+    assert q1.exit_code != 0, q1.stdout + q1.stderr
+    assert "HOLD" in (q1.stdout + q1.stderr + str(q1.exception or ""))
 
 
 def test_train_jobs_run_preview_refuses_hold() -> None:
@@ -90,8 +91,28 @@ def test_train_jobs_run_preview_refuses_hold() -> None:
     ])
     assert held.exit_code != 0
     assert "HOLD" in (held.stdout + held.stderr + str(held.exception or ""))
-    ready = _invoke_train([
+    q1 = _invoke_train([
         "jobs", "run", "--preset", "llama-support-escalation-quick",
         "--dataset", "out/high_roi_private/vespera_support/quick_matched.jsonl", "--json",
     ])
-    assert ready.exit_code == 0, ready.stdout + ready.stderr
+    assert q1.exit_code != 0, q1.stdout + q1.stderr
+    assert "HOLD" in (q1.stdout + q1.stderr + str(q1.exception or ""))
+
+
+def test_cli_refuses_q1() -> None:
+    dataset = "out/high_roi_private/vespera_support/quick_matched.jsonl"
+    plan = _invoke_train([
+        "jobs", "plan", "--preset", "llama-support-escalation-quick",
+        "--dataset", dataset, "--json",
+    ])
+    assert plan.exit_code != 0, plan.stdout + plan.stderr
+    assert "HOLD" in (plan.stdout + plan.stderr + str(plan.exception or ""))
+    preview = _invoke_train([
+        "jobs", "run", "--preset", "llama-support-escalation-quick",
+        "--dataset", dataset, "--json",
+    ])
+    assert preview.exit_code != 0, preview.stdout + preview.stderr
+    assert "HOLD" in (preview.stdout + preview.stderr + str(preview.exception or ""))
+    manifest = json.loads(Path("out/high_roi_private/vespera_support/manifest.json").read_text(encoding="utf-8"))
+    assert str(manifest.get("eligibility", "")).upper().startswith("HOLD")
+    assert str(manifest.get("hold", "")).upper() == "HOLD"

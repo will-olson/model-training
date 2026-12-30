@@ -1,4 +1,7 @@
-"""Mirror of NZChiefy's three train-only lookups and sentence-leak metric.
+"""Advisory only. This local mirror must never stand in for NZChiefy's tools
+and must never weaken them. A local pass here is not an NZChiefy clearance.
+
+Mirror of NZChiefy's three train-only lookups and sentence-leak metric.
 
 Implements:
 - train_exact: exact sentence lookup from train + spec priority tie-break
