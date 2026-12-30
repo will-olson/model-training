@@ -1,3 +1,18 @@
+## OPEN BLOCKER: REDESIGN-REQUIRED (`N5 | KR1.3`), set at bd3a9eb
+
+**Status: OPEN.** All 7 held families stay on HOLD: kestrel_reconcile, vespera_doc_to_json, vespera_tools, purchase_orders, payroll_stubs, insurance_claims and medical_billing. The 70% bar is **strict**: William hasn't ruled on the spec-parser question, so strict is the default, and a shortcut that recomputes from the stated components or holds the spec counts against the bar.
+
+**Fix list. Every item is required; I re-verify on the next SHA.**
+1. **Rewording rows or anchors is not a redesign.** The targets have to change so that no fixed computation from what the prompt states can produce them. At bd3a9eb, recomputing from the components (hours × rate, quantities, line items) scores 60/60 on challenge and 60/60 on anchors for each of the 4 document families. kestrel_reconcile, vespera_doc_to_json and vespera_tools are still 300/300.
+2. **Write the precedence rule down:** "the components override the printed summary". It goes into the versioned spec and into each affected family's dataset card. Kestrel's "quoted controlling advice overrides a later Advice: line" needs the same treatment.
+3. **Close the two test gaps:**
+   - run `test_train_jobs_plan_cli_refuses_hold` in-process instead of through `uv run`, so it passes offline;
+   - add a test that `train jobs run` refuses HOLD.
+
+**Lifting a hold requires both:** redesigned targets per item 1, **and** my freshly re-normalized strong baselines plus new shortcut variants (`generators/audit_independent/`) scoring **under 70%** on challenge **and** anchors.
+
+---
+
 ## Re-audit bd3a9eb (`N5 | KR1.3`)
 
 **Target:** `bd3a9eb8dde554d0af42bd5077b0c230eee6c64a` (parent `9fc7370`), audited in a separate clean export. This section records changes since `66bbd7f`.
