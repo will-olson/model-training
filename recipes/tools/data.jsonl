@@ -1,0 +1,96 @@
+{"id": "tools-000", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: rain forecast at Dallas", "target": "weather"}
+{"id": "tools-001", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: walking directions at Dallas", "target": "maps"}
+{"id": "tools-002", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: room prices at Dallas", "target": "hotels"}
+{"id": "tools-003", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: airfare at Dallas", "target": "flights"}
+{"id": "tools-004", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: wind tomorrow at Rome", "target": "weather"}
+{"id": "tools-005", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: nearest metro at Rome", "target": "maps"}
+{"id": "tools-006", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: available suites at Rome", "target": "hotels"}
+{"id": "tools-007", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: departure times at Rome", "target": "flights"}
+{"id": "tools-008", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: temperature at Milan", "target": "weather"}
+{"id": "tools-009", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: driving route at Milan", "target": "maps"}
+{"id": "tools-010", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: where to stay at Milan", "target": "hotels"}
+{"id": "tools-011", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: direct flights at Milan", "target": "flights"}
+{"id": "tools-012", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: snow risk at Kyoto", "target": "weather"}
+{"id": "tools-013", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: distance to airport at Kyoto", "target": "maps"}
+{"id": "tools-014", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: book lodging at Kyoto", "target": "hotels"}
+{"id": "tools-015", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: airline options at Kyoto", "target": "flights"}
+{"id": "tools-016", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: rain forecast at Lyon", "target": "weather"}
+{"id": "tools-017", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: walking directions at Lyon", "target": "maps"}
+{"id": "tools-018", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: room prices at Lyon", "target": "hotels"}
+{"id": "tools-019", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: airfare at Lyon", "target": "flights"}
+{"id": "tools-020", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: wind tomorrow at Austin", "target": "weather"}
+{"id": "tools-021", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: nearest metro at Austin", "target": "maps"}
+{"id": "tools-022", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: available suites at Austin", "target": "hotels"}
+{"id": "tools-023", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: departure times at Austin", "target": "flights"}
+{"id": "tools-024", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: temperature at Miami", "target": "weather"}
+{"id": "tools-025", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: driving route at Miami", "target": "maps"}
+{"id": "tools-026", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: where to stay at Miami", "target": "hotels"}
+{"id": "tools-027", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: direct flights at Miami", "target": "flights"}
+{"id": "tools-028", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: snow risk at Seoul", "target": "weather"}
+{"id": "tools-029", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: distance to airport at Seoul", "target": "maps"}
+{"id": "tools-030", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: book lodging at Seoul", "target": "hotels"}
+{"id": "tools-031", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: airline options at Seoul", "target": "flights"}
+{"id": "tools-032", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: rain forecast at Lima", "target": "weather"}
+{"id": "tools-033", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: walking directions at Lima", "target": "maps"}
+{"id": "tools-034", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: room prices at Lima", "target": "hotels"}
+{"id": "tools-035", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: airfare at Lima", "target": "flights"}
+{"id": "tools-036", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: wind tomorrow at London", "target": "weather"}
+{"id": "tools-037", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: nearest metro at London", "target": "maps"}
+{"id": "tools-038", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: available suites at London", "target": "hotels"}
+{"id": "tools-039", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: departure times at London", "target": "flights"}
+{"id": "tools-040", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: temperature at Madrid", "target": "weather"}
+{"id": "tools-041", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: driving route at Madrid", "target": "maps"}
+{"id": "tools-042", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: where to stay at Madrid", "target": "hotels"}
+{"id": "tools-043", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: direct flights at Madrid", "target": "flights"}
+{"id": "tools-044", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: snow risk at Berlin", "target": "weather"}
+{"id": "tools-045", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: distance to airport at Berlin", "target": "maps"}
+{"id": "tools-046", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: book lodging at Berlin", "target": "hotels"}
+{"id": "tools-047", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: airline options at Berlin", "target": "flights"}
+{"id": "tools-048", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: rain forecast at Cairo", "target": "weather"}
+{"id": "tools-049", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: walking directions at Cairo", "target": "maps"}
+{"id": "tools-050", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: room prices at Cairo", "target": "hotels"}
+{"id": "tools-051", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: airfare at Cairo", "target": "flights"}
+{"id": "tools-052", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: wind tomorrow at Tokyo", "target": "weather"}
+{"id": "tools-053", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: nearest metro at Tokyo", "target": "maps"}
+{"id": "tools-054", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: available suites at Tokyo", "target": "hotels"}
+{"id": "tools-055", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: departure times at Tokyo", "target": "flights"}
+{"id": "tools-056", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: temperature at Oslo", "target": "weather"}
+{"id": "tools-057", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: driving route at Oslo", "target": "maps"}
+{"id": "tools-058", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: where to stay at Oslo", "target": "hotels"}
+{"id": "tools-059", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: direct flights at Oslo", "target": "flights"}
+{"id": "tools-060", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: snow risk at Dublin", "target": "weather"}
+{"id": "tools-061", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: distance to airport at Dublin", "target": "maps"}
+{"id": "tools-062", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: book lodging at Dublin", "target": "hotels"}
+{"id": "tools-063", "split": "train", "prompt": "Return only one label (weather, maps, hotels, flights). Request: airline options at Dublin", "target": "flights"}
+{"id": "tools-064", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Porto: chance of showers", "target": "weather"}
+{"id": "tools-065", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Porto: way to downtown", "target": "maps"}
+{"id": "tools-066", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Porto: find accommodation", "target": "hotels"}
+{"id": "tools-067", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Porto: plane tickets", "target": "flights"}
+{"id": "tools-068", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Paris: humidity outlook", "target": "weather"}
+{"id": "tools-069", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Paris: cycle path", "target": "maps"}
+{"id": "tools-070", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Paris: vacant rooms", "target": "hotels"}
+{"id": "tools-071", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Paris: arrivals board", "target": "flights"}
+{"id": "tools-072", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Boston: chance of showers", "target": "weather"}
+{"id": "tools-073", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Boston: way to downtown", "target": "maps"}
+{"id": "tools-074", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Boston: find accommodation", "target": "hotels"}
+{"id": "tools-075", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Boston: plane tickets", "target": "flights"}
+{"id": "tools-076", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Denver: humidity outlook", "target": "weather"}
+{"id": "tools-077", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Denver: cycle path", "target": "maps"}
+{"id": "tools-078", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Denver: vacant rooms", "target": "hotels"}
+{"id": "tools-079", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Denver: arrivals board", "target": "flights"}
+{"id": "tools-080", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Hanoi: chance of showers", "target": "weather"}
+{"id": "tools-081", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Hanoi: way to downtown", "target": "maps"}
+{"id": "tools-082", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Hanoi: find accommodation", "target": "hotels"}
+{"id": "tools-083", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Hanoi: plane tickets", "target": "flights"}
+{"id": "tools-084", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Prague: humidity outlook", "target": "weather"}
+{"id": "tools-085", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Prague: cycle path", "target": "maps"}
+{"id": "tools-086", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Prague: vacant rooms", "target": "hotels"}
+{"id": "tools-087", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Prague: arrivals board", "target": "flights"}
+{"id": "tools-088", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Lagos: chance of showers", "target": "weather"}
+{"id": "tools-089", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Lagos: way to downtown", "target": "maps"}
+{"id": "tools-090", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Lagos: find accommodation", "target": "hotels"}
+{"id": "tools-091", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Lagos: plane tickets", "target": "flights"}
+{"id": "tools-092", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Riga: humidity outlook", "target": "weather"}
+{"id": "tools-093", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Riga: cycle path", "target": "maps"}
+{"id": "tools-094", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Riga: vacant rooms", "target": "hotels"}
+{"id": "tools-095", "split": "eval", "prompt": "Return only one label (weather, maps, hotels, flights). Request: Riga: arrivals board", "target": "flights"}

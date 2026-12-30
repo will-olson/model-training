@@ -8,7 +8,8 @@ import json
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi.responses import StreamingResponse, Response
+from model_training import guided
 from pydantic import BaseModel, Field
 
 from model_training.core.config import RESOURCE_ROOT
@@ -37,6 +38,7 @@ class ValidateDataRequest(BaseModel):
 
 
 class PlanJobRequest(BaseModel):
+    seed: int = Field(default=42, ge=0, le=2147483647)
     recipe: str | None = None
     preset_id: str | None = None
     method: MethodKind | None = None
@@ -79,6 +81,33 @@ def _parse_inline_dataset(content: str, filename: str | None = None) -> list[dic
 def build_router(svc: TrainingService) -> APIRouter:
     router = APIRouter()
 
+    @router.get("/guided")
+    def guided_menu():
+        return guided.menu(svc)
+
+    @router.get("/guided/{model}/{task}/pack")
+    def download_pack(model: str, task: str):
+        try:
+            payload = guided.training_pack(svc.registry, model, task)
+        except (KeyError, ValueError) as exc:
+            raise HTTPException(404, str(exc)) from exc
+        return Response(payload, media_type="application/zip",
+                        headers={"Content-Disposition": f'attachment; filename="{model}-{task}.zip"'})
+
+    @router.post("/guided/{model}/{task}/score")
+    def external_score(model: str, task: str, body: guided.Predictions):
+        try:
+            return guided.score_external(svc.registry, model, task, body)
+        except (KeyError, ValueError) as exc:
+            raise HTTPException(400, str(exc)) from exc
+
+    @router.get("/jobs/{run_id}/evidence")
+    def evidence(run_id: str):
+        try:
+            return guided.evidence(svc, run_id)
+        except (KeyError, ValueError, FileNotFoundError) as exc:
+            raise HTTPException(400, str(exc)) from exc
+
     @router.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
@@ -86,13 +115,13 @@ def build_router(svc: TrainingService) -> APIRouter:
     # ── Auth ──────────────────────────────────────────────────────────────
 
     @router.get("/auth/status")
-    def auth_status():
-        return svc.auth_status().model_dump(mode="json")
+    def auth_status(compact: bool = False):
+        return svc.auth_status(compact=compact).model_dump(mode="json")
 
     @router.post("/auth/token")
-    def auth_set_token(body: SetTokenRequest):
+    def auth_set_token(body: SetTokenRequest, compact: bool = False):
         try:
-            status = svc.auth_set(body.token, persist=body.persist, verify=body.verify)
+            status = svc.auth_set(body.token, persist=body.persist, verify=body.verify, compact=compact)
             return status.model_dump(mode="json")
         except Exception as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -167,7 +196,7 @@ def build_router(svc: TrainingService) -> APIRouter:
                 raise HTTPException(status_code=400, detail=f"Invalid custom dataset: {exc}") from exc
         try:
             plan = svc.plan_job(
-                model_id=body.model_id, trackio_project=body.trackio_project, slug=body.slug, sha=body.sha,
+                seed=body.seed, model_id=body.model_id, trackio_project=body.trackio_project, slug=body.slug, sha=body.sha,
                 recipe_key=body.recipe,
                 preset_id=body.preset_id,
                 method=body.method,
@@ -194,7 +223,7 @@ def build_router(svc: TrainingService) -> APIRouter:
                 raise HTTPException(status_code=400, detail=f"Invalid custom dataset: {exc}") from exc
         try:
             rec = svc.submit_job(
-                model_id=body.model_id, plan_id=body.plan_id,
+                seed=body.seed, model_id=body.model_id, plan_id=body.plan_id,
                 recipe_key=body.recipe,
                 preset_id=body.preset_id,
                 method=body.method,

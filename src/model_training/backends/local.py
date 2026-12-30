@@ -15,7 +15,7 @@ from model_training.core.models import RunRecord
 from model_training.eval import canonical, digest, load_rows
 
 
-def train_local(svc, recipe, model_id, revision, dataset, backend, method, epochs, python=None):
+def train_local(svc, recipe, model_id, revision, dataset, backend, method, epochs, python=None, seed=42):
     import re
 
     if not re.fullmatch("[a-f0-9]{40}", revision):
@@ -32,6 +32,8 @@ def train_local(svc, recipe, model_id, revision, dataset, backend, method, epoch
     cfg = dict(
         **settings,
         recipe=recipe,
+        limit=task.generation_limit,
+        seed=seed,
         model=profile.repo,
         revision=revision,
         metric=task.metric,

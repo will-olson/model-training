@@ -16,6 +16,7 @@ PersistMode = Literal["env", "hf", "memory"]
 
 
 class JobPreset(BaseModel):
+    model_id: str | None = None
     id: str
     name: str
     summary: str
@@ -31,6 +32,7 @@ class JobPreset(BaseModel):
 
 
 class RecipeSpec(BaseModel):
+    generation_limit: int = Field(default=128, ge=1, le=128)
     default_model: str | None = None
     key: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]*$")
     name: str
@@ -73,6 +75,7 @@ class AuthStatus(BaseModel):
 
 
 class ValidationResult(BaseModel):
+    eval_ids_sha256: str | None = None
     valid: bool
     recipe: str
     metric: MetricKind

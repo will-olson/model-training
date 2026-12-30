@@ -1,0 +1,6 @@
+- id: inkling-mini
+  repo: thinkingmachines/Inkling-2-Mini
+  tasks: [inkling, invoice]
+- id: inkling
+  repo: thinkingmachines/Inkling-2-Small
+  tasks: [inkling, invoice]

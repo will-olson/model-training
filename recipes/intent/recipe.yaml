@@ -1,0 +1,27 @@
+key: intent
+name: Device commands
+domain: Smart home
+task: Map voice commands to a device action code.
+default_model: qwen-small
+logo: task.svg
+metric: exact
+goal: Match the held-out reference using exact scoring.
+note: Synthetic contract test. Validate on independent domain data before deployment.
+generation_limit: 6
+presets:
+- id: qwen-small-intent
+  model_id: qwen-small
+  name: Device commands · qwen-small
+  summary: Map voice commands to a device action code.
+  flavor: l4x1
+  minutes: 30
+  epochs: 2
+  budget_usd: 3.0
+- id: liquid-intent
+  model_id: liquid
+  name: Device commands · liquid
+  summary: Map voice commands to a device action code.
+  flavor: l4x1
+  minutes: 30
+  epochs: 2
+  budget_usd: 3.0

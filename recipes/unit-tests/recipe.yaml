@@ -1,0 +1,27 @@
+key: unit-tests
+name: Generate boundary tests
+domain: Software QA
+task: Produce a Python assertion for a shipping rule boundary.
+default_model: qwen
+logo: task.svg
+metric: python
+goal: Match the held-out reference using python scoring.
+note: Synthetic contract test. Validate on independent domain data before deployment.
+generation_limit: 64
+presets:
+- id: qwen-unit-tests
+  model_id: qwen
+  name: Generate boundary tests · qwen
+  summary: Produce a Python assertion for a shipping rule boundary.
+  flavor: l4x1
+  minutes: 30
+  epochs: 2
+  budget_usd: 3.0
+- id: qwen-small-unit-tests
+  model_id: qwen-small
+  name: Generate boundary tests · qwen-small
+  summary: Produce a Python assertion for a shipping rule boundary.
+  flavor: l4x1
+  minutes: 30
+  epochs: 2
+  budget_usd: 3.0

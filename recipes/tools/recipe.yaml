@@ -1,0 +1,35 @@
+key: tools
+name: Route a tool request
+domain: Agent routing
+task: Choose a service from a travel assistant's tool menu.
+default_model: orchestrator
+logo: task.svg
+metric: exact
+goal: Match the held-out reference using exact scoring.
+note: Synthetic contract test. Validate on independent domain data before deployment.
+generation_limit: 8
+presets:
+- id: orchestrator-tools
+  model_id: orchestrator
+  name: Route a tool request · orchestrator
+  summary: Choose a service from a travel assistant's tool menu.
+  flavor: a100-large
+  minutes: 45
+  epochs: 2
+  budget_usd: 8.0
+- id: nemotron-tools
+  model_id: nemotron
+  name: Route a tool request · nemotron
+  summary: Choose a service from a travel assistant's tool menu.
+  flavor: a100-large
+  minutes: 45
+  epochs: 2
+  budget_usd: 8.0
+- id: llama-tools
+  model_id: llama
+  name: Route a tool request · llama
+  summary: Choose a service from a travel assistant's tool menu.
+  flavor: l4x1
+  minutes: 30
+  epochs: 2
+  budget_usd: 3.0

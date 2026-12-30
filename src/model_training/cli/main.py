@@ -368,6 +368,7 @@ def cmd_jobs_plan(
     slug: Optional[str] = typer.Option(None, "--slug"),
     sha: Optional[str] = typer.Option(None, "--sha"),
     model_id: Optional[str] = typer.Option(None, "--model"),
+    seed: int = typer.Option(42, "--seed", min=0, max=2147483647),
     recipe: Optional[str] = typer.Option(None, "--recipe", "-r", help="Recipe key (qwen, nemotron, llama, liquid)."),
     preset: Optional[str] = typer.Option(None, "--preset", "-p", help="Pre-built preset ID (e.g., qwen-lora-quick)."),
     dataset: Optional[Path] = typer.Option(None, "--dataset", "-d", help="Custom JSONL or CSV dataset."),
@@ -390,7 +391,7 @@ def cmd_jobs_plan(
     try:
         plan = _svc().plan_job(
             sha=sha, slug=slug, trackio_project=trackio_project,
-            recipe_key=recipe, model_id=model_id,
+            recipe_key=recipe, model_id=model_id, seed=seed,
             preset_id=preset,
             dataset_path=dataset,
             metric=metric,
@@ -423,6 +424,7 @@ def cmd_jobs_plan(
 def cmd_jobs_run(
     plan_id: Optional[str] = typer.Option(None, "--plan-id"),
     model_id: Optional[str] = typer.Option(None, "--model"),
+    seed: int = typer.Option(42, "--seed", min=0, max=2147483647),
     recipe: Optional[str] = typer.Option(None, "--recipe", "-r", help="Recipe key (qwen, nemotron, llama, liquid)."),
     preset: Optional[str] = typer.Option(None, "--preset", "-p", help="Pre-built preset ID."),
     dataset: Optional[Path] = typer.Option(None, "--dataset", "-d", help="Custom JSONL or CSV dataset."),
@@ -451,7 +453,7 @@ def cmd_jobs_run(
         try:
             plan = _svc().plan_job(
                 sha=sha, slug=slug, trackio_project=trackio_project,
-                recipe_key=recipe, model_id=model_id,
+                recipe_key=recipe, model_id=model_id, seed=seed,
                 preset_id=preset,
                 dataset_path=dataset,
                 metric=metric,
@@ -475,7 +477,7 @@ def cmd_jobs_run(
     try:
         rec = _svc().submit_job(
             plan_id=plan_id,
-            recipe_key=recipe, model_id=model_id,
+            recipe_key=recipe, model_id=model_id, seed=seed,
             preset_id=preset,
             dataset_path=dataset,
             metric=metric,
@@ -749,11 +751,11 @@ def experiment_compare(runs: list[str]):
 def local_train(recipe: str, revision: str, model: Optional[str] = None,
                 dataset: Optional[Path] = None, backend: BackendKind = "peft",
                 method: MethodKind = "lora", epochs: int = typer.Option(2, min=1, max=5),
-                python: Optional[Path] = None):
+                python: Optional[Path] = None, seed: int = typer.Option(42, min=0, max=2147483647)):
     """Train on local CPU or GPU using a pinned Hub revision. Never submits remote jobs."""
     from model_training.backends.local import train_local
     try:
-        _emit(train_local(_svc(), recipe, model, revision, dataset, backend, method, epochs, python), True)
+        _emit(train_local(_svc(), recipe, model, revision, dataset, backend, method, epochs, python, seed=seed), True)
     except Exception as exc:
         _fail(str(exc), as_json=True)
 

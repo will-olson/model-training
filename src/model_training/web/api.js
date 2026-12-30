@@ -21,9 +21,13 @@ async function request(path, options = {}) {
 }
 
 export const api = {
-  authStatus: () => request("/auth/status"),
-  setToken: (token, persist = "env", verify = true) =>
-    request("/auth/token", {
+  guided: () => request("/guided"),
+  evidence: id => request(`/jobs/${encodeURIComponent(id)}/evidence`),
+  scoreExternal: (model, task, body) => request(`/guided/${encodeURIComponent(model)}/${encodeURIComponent(task)}/score`,
+    {method: "POST", body: JSON.stringify(body)}),
+  authStatus: (compact = false) => request("/auth/status?compact=" + compact),
+  setToken: (token, persist = "env", verify = true, compact = false) =>
+    request("/auth/token?compact=" + compact, {
       method: "POST",
       body: JSON.stringify({ token, persist, verify }),
     }),

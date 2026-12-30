@@ -1,0 +1,35 @@
+key: calendar
+name: Parse calendar requests
+domain: Scheduling
+task: Extract a local reminder as a structured action.
+default_model: liquid
+logo: task.svg
+metric: json
+goal: Match the held-out reference using json scoring.
+note: Synthetic contract test. Validate on independent domain data before deployment.
+generation_limit: 64
+presets:
+- id: liquid-calendar
+  model_id: liquid
+  name: Parse calendar requests · liquid
+  summary: Extract a local reminder as a structured action.
+  flavor: l4x1
+  minutes: 30
+  epochs: 2
+  budget_usd: 3.0
+- id: llama-calendar
+  model_id: llama
+  name: Parse calendar requests · llama
+  summary: Extract a local reminder as a structured action.
+  flavor: l4x1
+  minutes: 30
+  epochs: 2
+  budget_usd: 3.0
+- id: orchestrator-calendar
+  model_id: orchestrator
+  name: Parse calendar requests · orchestrator
+  summary: Extract a local reminder as a structured action.
+  flavor: a100-large
+  minutes: 45
+  epochs: 2
+  budget_usd: 8.0

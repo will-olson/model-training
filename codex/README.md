@@ -42,3 +42,27 @@ Course admission includes 23 hours of controller time and every child timeout. T
 * Profiling streams records with memory proportional to unique keys. Validation and training still materialize rows. Add sharded staging and resumable optimizer checkpoints before large runs.
 * Sweeps execute sequentially and resume at job boundaries. They use one dataset and metric. Distributed scheduling, cross-host locks, a provider-neutral cloud protocol and general dependency graphs remain future work.
 * Export compares digests against the worker report. A compromised producer could replace both. Older adapters without digests require independent verification. The registry is single-user. Keep the web app on loopback.
+
+## Quick mode validation
+
+The Quick menu reads the same model profiles and recipe presets as the planner. Each adapter preset with an explicit `model_id` joins the menu. Use a unique preset ID and pick a realistic GPU, budget, timeout, epoch count and answer token limit. For new architectures, verify worker support before publishing a preset. External packs are configured separately in `catalog/external.yaml`.
+
+- `uv run python codex/scripts/domain_jobs.py` regenerates the eight synthetic task fixtures. It overwrites their YAML, data and reference answers. Keep the pilot file only while the inputs match.
+- `bash codex/scripts/verify.sh --workers` tests scoring and plan resolution and performs one optimizer update per pairing on tiny random models. Those runs validate execution only.
+- In a worker environment with PyYAML, run `python codex/scripts/preflight.py qwen-small=/path/to/snapshot`. Supply more ID=directory arguments to check other cached snapshots. The [recorded checks](artifacts/domain-preflight.txt) cover six public model configurations, projection layers, tokenizers and token limits on all 96 rows per preset. Gated Llama still requires access and its own preflight.
+- With Chromium installed, run `PYTHONPATH=. uv run --extra dev --with playwright python codex/scripts/quick_browser.py`. The test uses a temporary store and a simulated Hub. It checks responsive widths, switching views, approval, export and repeat review.
+
+### Repeat the Qwen3 device-command pilot
+
+Use [the pinned model snapshot](https://huggingface.co/Qwen/Qwen3-0.6B/tree/c1899de289a04d12100db370d81485cdf75e47ca) with config.json, generation_config.json, tokenizer.json, tokenizer_config.json and model.safetensors. From the repository root, replace SNAPSHOT with that directory. Choose fresh output paths for each run.
+
+```bash
+uv venv /tmp/intent-worker --python 3.12
+uv pip install --python /tmp/intent-worker/bin/python --index-url https://download.pytorch.org/whl/cpu 'torch==2.8.0+cpu'
+uv pip install --python /tmp/intent-worker/bin/python -r requirements-train.txt
+for seed in 42 43; do
+  uv run python codex/scripts/repeat_intent.py SNAPSHOT "/tmp/intent-$seed" --seed "$seed" --python /tmp/intent-worker/bin/python
+done
+```
+
+Compare each result/report.json with the [published paired flags](../recipes/intent/pilot.json). The script checks the weight digest and uses the bundled PEFT worker offline. Both runs use the same raw task template, six generated tokens, greedy generation, exact action codes, two epochs and the same 32 test IDs. Failure includes extra text. A zero baseline means the output failed this strict contract. Chat prompting or a different decoding budget may yield a stronger baseline. Repeated templates make the row bootstrap optimistic. A second seed tests training variability on the same examples. It adds no new test data. GPU precision, library versions and hardware may change results.

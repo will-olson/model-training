@@ -9,7 +9,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any, Iterator
 
-from model_training import catalog
+from model_training import catalog, guided
 from model_training.backends.base import ComputeProvider
 from model_training.backends.course import (
     _build_standalone_course_controller,
@@ -64,8 +64,8 @@ class TrainingService:
 
     # ── Authentication ────────────────────────────────────────────────────
 
-    def auth_status(self) -> AuthStatus:
-        return self.auth.check_status(recipes=self.registry.list())
+    def auth_status(self, *, compact: bool = False) -> AuthStatus:
+        return self.auth.check_status(recipes=[] if compact else self.registry.list())
 
     def auth_set(
         self,
@@ -73,12 +73,13 @@ class TrainingService:
         *,
         persist: PersistMode = "env",
         verify: bool = True,
+        compact: bool = False,
     ) -> AuthStatus:
         return self.auth.set_token(
             token,
             persist=persist,
             verify=verify,
-            recipes=self.registry.list(),
+            recipes=[] if compact else self.registry.list(),
         )
 
     def auth_clear(self) -> AuthStatus:
@@ -117,6 +118,8 @@ class TrainingService:
                 rows = validate_rows(rows_override, effective_metric, method=method)
             else:
                 rows = load_rows(resolved_path, effective_metric, method=method)
+            if spec.mode == "trainable" and any("image" in row for row in rows):
+                raise ValueError("Text training accepts text-only rows.")
         except Exception as exc:
             return ValidationResult(
                 valid=False,
@@ -144,6 +147,7 @@ class TrainingService:
             train_rows=train_n,
             eval_rows=eval_n,
             data_sha256=fingerprint.hexdigest(),
+            eval_ids_sha256=digest(canonical(sorted(r["id"] for r in rows if r["split"] == "eval")).encode()),
         )
 
     # ── Job Planning & Submission ─────────────────────────────────────────
@@ -212,6 +216,7 @@ class TrainingService:
         return {
             "models": [m.model_dump() for m in catalog.profiles(self.registry).values()],
             "strategies": catalog.STRATEGIES,
+            "external": guided.external_models(self.registry),
             "backends": catalog.BACKENDS,
             "tasks": [s.key for s in self.registry.list(trainable_only=True)],
         }
@@ -232,6 +237,7 @@ class TrainingService:
         through: int | None = None,
         rows_override: list[dict[str, Any]] | None = None,
         model_id: str | None = None,
+        seed: int = 42,
         trackio_project: str | None = None,
         sha: str | None = None,
         slug: str | None = None,
@@ -261,7 +267,7 @@ class TrainingService:
 
         owner = api.whoami()["name"] if api else None
         if params["kind"] == "course":
-            if model_id or dataset_path or rows_override is not None or trackio_project:
+            if seed != 42 or model_id or dataset_path or rows_override is not None or trackio_project:
                 raise ValueError("Course uses a fixed model, dataset and monitoring configuration")
             eff_through = params["through"] if params["through"] is not None else 2
             if not 0 <= eff_through <= 7:
@@ -310,13 +316,24 @@ class TrainingService:
         if params["flavor"].startswith(("cpu", "t4")):
             raise ValueError("BF16 GPU required")
         profile, settings = catalog.resolve(
-            self.registry, model_id or spec.default_model or spec.key, params["backend"], params["method"]
+            self.registry, model_id or (params["preset"].model_id if params["preset"] else None)
+            or spec.default_model or spec.key, params["backend"], params["method"]
         )
+        if not 0 <= seed <= 2147483647:
+            raise ValueError("Invalid seed")
+        settings.update(seed=seed, limit=spec.generation_limit)
         if trackio_project:
             if params["backend"] != "trl":
                 raise ValueError("Trackio requires TRL")
             settings["trackio_project"] = trackio_project
-        revision = api.model_info(profile.repo).sha if api else None
+        if api:
+            try:
+                api.auth_check(profile.repo, repo_type="model")
+                revision = api.model_info(profile.repo).sha
+            except Exception as exc:
+                raise ValueError(f"Cannot access {profile.repo}. Check model terms and token permissions.") from exc
+        else:
+            revision = None
         worker = bundle_worker(
             backend=params["backend"], method=params["method"], trackio=bool(trackio_project)
         )
@@ -371,7 +388,8 @@ class TrainingService:
         )
 
         return seal(
-            plan, owner=owner, settings=settings, revision=revision, worker_sha256=digest(worker.encode())
+            plan, owner=owner, settings=settings, revision=revision, worker_sha256=digest(worker.encode()),
+            eval_ids_sha256=val.eval_ids_sha256
         )
 
     def submit_job(
@@ -390,6 +408,7 @@ class TrainingService:
         through: int | None = None,
         plan_id: str | None = None,
         model_id: str | None = None,
+        seed: int = 42,
         paid: bool = False,
         idempotency_key: str | None = None,
         trackio_project: str | None = None,
@@ -416,6 +435,7 @@ class TrainingService:
             through=through,
             rows_override=rows_override,
             model_id=model_id,
+            seed=seed,
             sha=sha,
             slug=slug,
             trackio_project=trackio_project,

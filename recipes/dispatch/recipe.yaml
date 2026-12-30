@@ -1,0 +1,35 @@
+key: dispatch
+name: Dispatch a repair
+domain: Field service
+task: Route equipment faults to the right trade.
+default_model: llama
+logo: task.svg
+metric: exact
+goal: Match the held-out reference using exact scoring.
+note: Synthetic contract test. Validate on independent domain data before deployment.
+generation_limit: 8
+presets:
+- id: llama-dispatch
+  model_id: llama
+  name: Dispatch a repair · llama
+  summary: Route equipment faults to the right trade.
+  flavor: l4x1
+  minutes: 30
+  epochs: 2
+  budget_usd: 3.0
+- id: qwen-small-dispatch
+  model_id: qwen-small
+  name: Dispatch a repair · qwen-small
+  summary: Route equipment faults to the right trade.
+  flavor: l4x1
+  minutes: 30
+  epochs: 2
+  budget_usd: 3.0
+- id: liquid-dispatch
+  model_id: liquid
+  name: Dispatch a repair · liquid
+  summary: Route equipment faults to the right trade.
+  flavor: l4x1
+  minutes: 30
+  epochs: 2
+  budget_usd: 3.0

@@ -244,6 +244,7 @@ function applyPreset(recipeKey, presetId = null) {
   state.selectedPresetId = preset ? preset.id : null;
   state.launchConfirm = false;
   if (preset) {
+    state.form.model_id = preset.model_id || state.form.model_id;
     state.form.method = preset.method;
     state.form.backend = preset.backend;
     state.form.flavor = preset.flavor;
@@ -382,14 +383,15 @@ function renderLaunchView() {
   const preset = spec?.presets.find((p) => p.id === state.selectedPresetId);
   const isCourse = preset?.kind === "course";
   const auth = state.auth || {};
-  const modelAccess = (auth.model_access || []).find((m) => m.key === spec?.key);
+  const selectedModel = state.catalog?.models.find(m => m.id === state.form.model_id);
+  const modelAccess = (auth.model_access || []).find((m) => m.repo === selectedModel?.repo);
   const plan = state.plan;
 
   return `
     <div class="section-head">
       <div>
         <div class="eyebrow">Pre-Built Open-Source Training Runs</div>
-        <h1>Select a model &amp; launch a training job</h1>
+        <h1>Choose a task and configure training</h1>
       </div>
       <div class="row-actions">
         <button class="secondary-btn" id="quick-smoke-btn">Run Free CPU Smoke</button>
@@ -442,7 +444,7 @@ function renderLaunchView() {
                   <div class="eyebrow">${esc(spec.domain)} · metric: ${esc(spec.metric)}</div>
                   <h2>${esc(spec.name)}</h2>
                 </div>
-                <a class="mono" style="font-size:12px" href="https://huggingface.co/${esc(spec.repo)}" target="_blank" rel="noreferrer">${esc(spec.repo)} ↗</a>
+                <a class="mono" style="font-size:12px" href="https://huggingface.co/${esc(selectedModel?.repo || spec.repo)}" target="_blank" rel="noreferrer">${esc(selectedModel?.repo || spec.repo)} ↗</a>
               </div>
               <p>${esc(spec.note)}</p>
 
@@ -1228,6 +1230,16 @@ function bindDataEvents() {
 
 async function init() {
   initTheme();
+  const requested = new URLSearchParams(location.search).get("mode");
+  const mode = requested || localStorage.getItem("mt-mode") || "quick";
+  localStorage.setItem("mt-mode", mode);
+  if (mode === "quick") {
+    document.body.classList.add("quick-mode");
+    const {quick} = await import("./quick.js");
+    return quick();
+  }
+  $("#mode-link").href = "?mode=quick";
+  $("#mode-link").textContent = "Quick mode";
   $("#auth-pill").onclick = openAuthModal;
   $("#auth-modal-close").onclick = closeAuthModal;
   $("#auth-modal").onclick = (e) => {

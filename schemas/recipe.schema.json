@@ -2,6 +2,18 @@
   "$defs": {
     "JobPreset": {
       "properties": {
+        "model_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Id"
+        },
         "id": {
           "title": "Id",
           "type": "string"
@@ -104,6 +116,13 @@
     }
   },
   "properties": {
+    "generation_limit": {
+      "default": 128,
+      "maximum": 128,
+      "minimum": 1,
+      "title": "Generation Limit",
+      "type": "integer"
+    },
     "default_model": {
       "anyOf": [
         {

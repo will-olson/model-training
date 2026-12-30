@@ -45,12 +45,12 @@ def remote(local=None) -> None:
     from transformers import AutoModelForCausalLM, AutoTokenizer
     from trl import DPOConfig, DPOTrainer, SFTConfig, SFTTrainer
 
-    torch.manual_seed(42)
+    config = json.loads(os.environ["AP_CONFIG"])
+    torch.manual_seed(config.get("seed", 42))
     gpu = torch.cuda.is_available() and torch.cuda.is_bf16_supported()
     if not local and not gpu:
         raise RuntimeError("TRL worker requires a BF16-capable CUDA GPU")
 
-    config = json.loads(os.environ["AP_CONFIG"])
     data_path = Path(local or "/mnt/training/data.jsonl")
     if digest(data_path.read_bytes()) != config["data_sha256"]:
         raise ValueError("Training dataset checksum mismatch")
@@ -116,6 +116,7 @@ def remote(local=None) -> None:
                 learning_rate=float(config.get("lr", 5e-5)),
                 bf16=gpu,
                 use_cpu=not gpu,
+                seed=config.get("seed", 42),
                 logging_steps=1,
                 save_strategy="no",
                 report_to=report_to,
@@ -142,6 +143,7 @@ def remote(local=None) -> None:
                 learning_rate=float(config.get("lr", 2e-4)),
                 bf16=gpu,
                 use_cpu=not gpu,
+                seed=config.get("seed", 42),
                 logging_steps=1,
                 save_strategy="no",
                 report_to=report_to,
@@ -171,7 +173,7 @@ def remote(local=None) -> None:
             "transformers": transformers.__version__,
             "trl": trl.__version__,
         },
-        seed=42,
+        seed=config.get("seed", 42),
         train_rows=len(train_rows),
     )
 

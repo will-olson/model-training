@@ -24,7 +24,7 @@ def create_app(service: TrainingService | None = None) -> FastAPI:
     svc = service or get_service()
     app = FastAPI(
         title="model-training",
-        version="0.4.0",
+        version="0.5.0",
         docs_url="/api/docs",
         redoc_url=None,
     )
@@ -60,6 +60,10 @@ def create_app(service: TrainingService | None = None) -> FastAPI:
     @app.get("/api.js", include_in_schema=False)
     def serve_api_js():
         return FileResponse(WEB_DIR / "api.js", media_type="application/javascript")
+
+    @app.get("/quick.js", include_in_schema=False)
+    def serve_quick_js():
+        return FileResponse(WEB_DIR / "quick.js", media_type="application/javascript")
 
     @app.get("/app.js", include_in_schema=False)
     def serve_app_js():

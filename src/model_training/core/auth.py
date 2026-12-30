@@ -218,9 +218,11 @@ class AuthManager:
 
         model_checks: list[ModelAccessCheck] = []
         can_read_gated: bool | None = None
+        seen = set()
         for spec in recipes or []:
-            if spec.mode != "trainable":
+            if spec.mode != "trainable" or spec.repo in seen:
                 continue
+            seen.add(spec.repo)
             try:
                 api.auth_check(spec.repo, repo_type="model")
                 accessible = True

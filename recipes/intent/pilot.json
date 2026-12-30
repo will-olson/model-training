@@ -1,0 +1,319 @@
+{
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "data_sha256": "92d176e94451e878d325e2eb6e03b8a911102f280bc848a8b87eb1001ee4e13d",
+  "worker_sha256": "879c81eb96095b8f86484e9e320d2d97f48cac7eb07cf054f4d0f187a54ba989",
+  "versions": {
+    "torch": "2.8.0+cpu",
+    "peft": "0.18.0",
+    "transformers": "4.57.3"
+  },
+  "train_rows": 64,
+  "epochs": 2,
+  "limit": 6,
+  "metric": "exact",
+  "method": "lora",
+  "recipe": "intent",
+  "preset": "qwen-small-intent",
+  "model": "Qwen/Qwen3-0.6B",
+  "device": "cpu",
+  "runs": [
+    {
+      "n": 32,
+      "baseline": 0.0,
+      "candidate": 0.71875,
+      "gain": 0.71875,
+      "interval": [
+        0.5625,
+        0.875
+      ],
+      "better": 23,
+      "tied": 9,
+      "worse": 0,
+      "by_id": {
+        "intent-064": [
+          0,
+          1
+        ],
+        "intent-065": [
+          0,
+          1
+        ],
+        "intent-066": [
+          0,
+          0
+        ],
+        "intent-067": [
+          0,
+          0
+        ],
+        "intent-068": [
+          0,
+          1
+        ],
+        "intent-069": [
+          0,
+          1
+        ],
+        "intent-070": [
+          0,
+          1
+        ],
+        "intent-071": [
+          0,
+          1
+        ],
+        "intent-072": [
+          0,
+          1
+        ],
+        "intent-073": [
+          0,
+          1
+        ],
+        "intent-074": [
+          0,
+          0
+        ],
+        "intent-075": [
+          0,
+          0
+        ],
+        "intent-076": [
+          0,
+          1
+        ],
+        "intent-077": [
+          0,
+          1
+        ],
+        "intent-078": [
+          0,
+          1
+        ],
+        "intent-079": [
+          0,
+          1
+        ],
+        "intent-080": [
+          0,
+          1
+        ],
+        "intent-081": [
+          0,
+          1
+        ],
+        "intent-082": [
+          0,
+          0
+        ],
+        "intent-083": [
+          0,
+          0
+        ],
+        "intent-084": [
+          0,
+          1
+        ],
+        "intent-085": [
+          0,
+          1
+        ],
+        "intent-086": [
+          0,
+          1
+        ],
+        "intent-087": [
+          0,
+          0
+        ],
+        "intent-088": [
+          0,
+          1
+        ],
+        "intent-089": [
+          0,
+          1
+        ],
+        "intent-090": [
+          0,
+          0
+        ],
+        "intent-091": [
+          0,
+          0
+        ],
+        "intent-092": [
+          0,
+          1
+        ],
+        "intent-093": [
+          0,
+          1
+        ],
+        "intent-094": [
+          0,
+          1
+        ],
+        "intent-095": [
+          0,
+          1
+        ]
+      },
+      "warning": "Bootstrap over evaluation rows. Check independence.",
+      "seed": 42,
+      "artifacts": {
+        "adapter_config.json": "72790407381069dbfba02c18c829a5b1760c37e067453996cb89dc8d76997e37",
+        "adapter_model.safetensors": "42ef2a25d32787bd7a639f0c041cc571be332a3b71f1eac7e3a635f8a73f4a57"
+      }
+    },
+    {
+      "n": 32,
+      "baseline": 0.0,
+      "candidate": 0.625,
+      "gain": 0.625,
+      "interval": [
+        0.4375,
+        0.78125
+      ],
+      "better": 20,
+      "tied": 12,
+      "worse": 0,
+      "by_id": {
+        "intent-064": [
+          0,
+          1
+        ],
+        "intent-065": [
+          0,
+          1
+        ],
+        "intent-066": [
+          0,
+          0
+        ],
+        "intent-067": [
+          0,
+          0
+        ],
+        "intent-068": [
+          0,
+          1
+        ],
+        "intent-069": [
+          0,
+          1
+        ],
+        "intent-070": [
+          0,
+          1
+        ],
+        "intent-071": [
+          0,
+          0
+        ],
+        "intent-072": [
+          0,
+          1
+        ],
+        "intent-073": [
+          0,
+          1
+        ],
+        "intent-074": [
+          0,
+          0
+        ],
+        "intent-075": [
+          0,
+          0
+        ],
+        "intent-076": [
+          0,
+          1
+        ],
+        "intent-077": [
+          0,
+          1
+        ],
+        "intent-078": [
+          0,
+          1
+        ],
+        "intent-079": [
+          0,
+          0
+        ],
+        "intent-080": [
+          0,
+          1
+        ],
+        "intent-081": [
+          0,
+          1
+        ],
+        "intent-082": [
+          0,
+          0
+        ],
+        "intent-083": [
+          0,
+          0
+        ],
+        "intent-084": [
+          0,
+          1
+        ],
+        "intent-085": [
+          0,
+          1
+        ],
+        "intent-086": [
+          0,
+          1
+        ],
+        "intent-087": [
+          0,
+          0
+        ],
+        "intent-088": [
+          0,
+          1
+        ],
+        "intent-089": [
+          0,
+          1
+        ],
+        "intent-090": [
+          0,
+          0
+        ],
+        "intent-091": [
+          0,
+          0
+        ],
+        "intent-092": [
+          0,
+          1
+        ],
+        "intent-093": [
+          0,
+          1
+        ],
+        "intent-094": [
+          0,
+          1
+        ],
+        "intent-095": [
+          0,
+          0
+        ]
+      },
+      "warning": "Bootstrap over evaluation rows. Check independence.",
+      "seed": 43,
+      "artifacts": {
+        "adapter_config.json": "2b61e064d8ba7890f700e041b2ef7f269644b2fe204523fb85246bc0e309051f",
+        "adapter_model.safetensors": "0c256f53aa04e55d0015c261cc5a877eabade3ca74725ccf7f21d52daff22de0"
+      }
+    }
+  ]
+}

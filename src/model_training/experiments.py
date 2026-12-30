@@ -141,6 +141,7 @@ def replan(svc, identifier, dataset=None, model=None, epochs=None):
                                        "minutes", "budget_usd")}
     plan = svc.plan_job(**inputs, recipe_key=run.recipe, dataset_path=dataset,
                         model_id=model or original["settings"]["model_id"],
+                        seed=original["settings"].get("seed", 42),
                         trackio_project=original["settings"].get("trackio_project"),
                         epochs=epochs if epochs is not None else original["epochs"])
     if plan.data_sha256 != original["data_sha256"] and dataset is None:

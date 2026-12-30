@@ -60,7 +60,7 @@ def train(model, tok, rows, config: dict, out: str | Path) -> dict:
 
     model.requires_grad_(False)
     examples = batches(rows, tok)
-    rng = random.Random(42)
+    rng = random.Random(config.get("seed", 42))
     out_dir = Path(out)
     out_dir.mkdir(parents=True, exist_ok=False)
 
@@ -140,7 +140,7 @@ def train(model, tok, rows, config: dict, out: str | Path) -> dict:
             "peft": peft.__version__,
             "transformers": transformers.__version__,
         },
-        seed=42,
+        seed=config.get("seed", 42),
         train_rows=len(examples),
     )
     adapted.save_pretrained(str(out_dir), safe_serialization=True, save_embedding_layers=False)
@@ -263,10 +263,10 @@ def remote() -> None:
     import torch
     from huggingface_hub import HfApi
 
-    torch.manual_seed(42)
     if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported():
         raise RuntimeError("Remote PEFT worker requires a BF16-capable CUDA GPU")
     config = json.loads(os.environ["AP_CONFIG"])
+    torch.manual_seed(config.get("seed", 42))
     path = Path("/mnt/training/data.jsonl")
     if digest(path.read_bytes()) != config["data_sha256"]:
         raise ValueError("Training dataset checksum mismatch")
@@ -290,8 +290,8 @@ if __name__ == "__main__":
         smoke(sys.argv[2])
     elif sys.argv[1:2] == ["local"]:
         import torch
-        torch.manual_seed(42)
         config = json.loads(os.environ["AP_CONFIG"])
+        torch.manual_seed(config.get("seed", 42))
         path = Path(sys.argv[2])
         if digest(path.read_bytes()) != config["data_sha256"]:
             raise ValueError("Training dataset checksum mismatch")

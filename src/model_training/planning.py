@@ -48,7 +48,7 @@ def seal(plan, **details):
     if plan.preset_id:
         args.extend(["--preset", plan.preset_id])
     if plan.kind == "adapter":
-        args.extend(["--dataset", plan.dataset, "--model", details["settings"]["model_id"]])
+        args.extend(["--dataset", plan.dataset, "--model", details["settings"]["model_id"], "--seed", str(details["settings"]["seed"])])
         for key in ("method", "backend", "metric", "epochs", "minutes", "flavor"):
             args.extend(["--" + key, str(getattr(plan, key))])
         if details["settings"].get("trackio_project"):

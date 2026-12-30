@@ -1,0 +1,225 @@
+"""Curated presets for the compact launcher and portable external evaluation sets."""
+
+from collections import defaultdict
+from decimal import Decimal
+from pathlib import Path
+import io
+import json
+import zipfile
+
+import yaml
+from pydantic import BaseModel
+from model_training.catalog import profiles
+from model_training.eval import canonical, digest, evaluate, load_rows, paired
+
+
+class Predictions(BaseModel):
+    baseline: dict[str, str]
+    candidate: dict[str, str]
+
+
+def external_models(registry):
+    path = registry.recipes_dir.parent / "catalog/external.yaml"
+    return yaml.safe_load(path.read_text()) if path.exists() else []
+
+
+def label_counts(registry, key, fingerprint, flags):
+    """Only use public bundled targets when the full training and evaluation data match."""
+    spec = registry.get(key)
+    if spec.metric != "exact":
+        return {}
+    rows = load_rows(registry.dataset_path(key), spec.metric)
+    if digest(("".join(canonical(row) + "\n" for row in rows)).encode()) != fingerprint:
+        return {}
+    groups = defaultdict(lambda: dict(n=0, before=0, after=0))
+    for row in rows:
+        if row["split"] == "eval":
+            group = groups[row["target"]]
+            before, after = flags[row["id"]]
+            group["n"] += 1
+            group["before"] += before
+            group["after"] += after
+    return dict(groups) if len(groups) <= 12 else {}
+
+
+def menu(svc):
+    jobs = defaultdict(list)
+    for task in svc.registry.list(trainable_only=True):
+        for preset in task.presets:
+            if preset.kind != "adapter" or not preset.model_id:
+                continue
+            estimate = svc.provider.quote(
+                None, preset.flavor, preset.minutes, Decimal(str(preset.budget_usd))
+            )
+            samples = svc.registry.load_sample_rows(task.key, limit=10)
+            first = next((row for row in samples if row["split"] == "train"), None)
+            pilot_path = svc.registry.recipe_dir(task.key) / "pilot.json"
+            pilot = json.loads(pilot_path.read_text()) if pilot_path.exists() else None
+            if pilot and pilot["preset"] != preset.id:
+                pilot = None
+            if pilot:
+                for trial in pilot["runs"]:
+                    trial["labels"] = label_counts(
+                        svc.registry, task.key, pilot["data_sha256"], trial["by_id"]
+                    )
+            jobs[preset.model_id].append(
+                dict(
+                    id=preset.id,
+                    name=task.name,
+                    summary=task.task,
+                    example=dict(prompt=first["prompt"], target=first["target"]) if first else None,
+                    pilot=pilot,
+                    recipe=task.key,
+                    metric=task.metric,
+                    minutes=preset.minutes,
+                    estimate=estimate.estimated_max_usd,
+                )
+            )
+    result = [
+        dict(id=m.id, repo=m.repo, gated=m.gated, jobs=jobs[m.id], external=False)
+        for m in profiles(svc.registry).values()
+        if jobs[m.id]
+    ]
+    for model in external_models(svc.registry):
+        options = []
+        for key in model["tasks"]:
+            task = svc.registry.get(key)
+            options.append(dict(id=key, name=task.task, summary=task.goal, metric=task.metric))
+        result.append(dict(id=model["id"], repo=model["repo"], external=True, jobs=options))
+    return result
+
+
+def external_data(registry, model, task):
+    entry = next((m for m in external_models(registry) if m["id"] == model and task in m["tasks"]), None)
+    if not entry:
+        raise ValueError("Unknown external model or task")
+    spec = registry.get(task)
+    rows = load_rows(registry.dataset_path(task), spec.metric)
+    return entry["repo"], spec.metric, rows
+
+
+def training_pack(registry, model, task):
+    repo, metric, rows = external_data(registry, model, task)
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        for split in ("train", "eval"):
+            subset = [dict(row) for row in rows if row["split"] == split]
+            for row in subset:
+                if split == "eval":
+                    del row["target"]
+                if "image" in row:
+                    archive.write(registry.recipe_dir(task) / row["image"], row["image"])
+            archive.writestr(split + ".jsonl", "".join(canonical(r) + "\n" for r in subset))
+        ids = {r["id"]: "" for r in rows if r["split"] == "eval"}
+        archive.writestr("predictions.json", json.dumps(dict(baseline=ids, candidate=ids), indent=2))
+        archive.writestr(
+            "README.txt",
+            f"{repo} / {task} / {metric}\nUse only train.jsonl for tuning. "
+            "Generate answers to eval.jsonl before and after tuning. Fill predictions.json with "
+            "each raw response as a string and open it in Quick mode. Keep images relative to this folder.",
+        )
+    return buffer.getvalue()
+
+
+def score_external(registry, model, task, predictions):
+    repo, metric, rows = external_data(registry, model, task)
+    expected = {row["id"] for row in rows if row["split"] == "eval"}
+    for values in (predictions.baseline, predictions.candidate):
+        if set(values) != expected or not all(v.strip() for v in values.values()):
+            raise ValueError("Supply a nonempty prediction for every held-out ID in both groups.")
+    result = paired(
+        evaluate(rows, predictions.baseline, metric), evaluate(rows, predictions.candidate, metric)
+    )
+    return dict(
+        **result,
+        model=repo,
+        metric=metric,
+        source="user-supplied predictions",
+        data_sha256=digest(("".join(canonical(r) + "\n" for r in rows)).encode()),
+    )
+
+
+def _checked(svc, run):
+    if not run.report_path or not run.config.get("manifest"):
+        raise ValueError("Export a versioned adapter run first")
+    raw = json.loads(Path(run.report_path).read_text())
+    if any(raw.get(k) != v for k, v in run.config.items()):
+        raise ValueError("Export metadata no longer matches the run receipt")
+    report = svc.load_report(run.run_id)
+    if run.stage != "COMPLETED" or not report.loss:
+        raise ValueError("A completed job with training loss is required")
+    manifest = run.config["manifest"]
+    if digest(canonical(manifest).encode()) != run.config["plan_id"]:
+        raise ValueError("Plan fingerprint mismatch")
+    if manifest.get("eval_ids_sha256") != digest(canonical(sorted(report.by_id)).encode()):
+        raise ValueError("Held-out IDs differ from the approved plan")
+    if report.model != manifest["model_repo"] or report.metric != manifest["metric"]:
+        raise ValueError("Model or metric mismatch")
+    if (
+        report.n != manifest["eval_rows"]
+        or len(report.by_id) != report.n
+        or any(len(pair) != 2 or set(pair) - {0, 1} for pair in report.by_id.values())
+    ):
+        raise ValueError("Invalid held-out row count or flags")
+    # Recompute the paired statistics from raw flags before displaying the result.
+    result = paired({k: v[0] for k, v in report.by_id.items()}, {k: v[1] for k, v in report.by_id.items()})
+    if any(
+        getattr(report, k) != result[k] for k in ("baseline", "candidate", "gain", "better", "worse", "tied")
+    ):
+        raise ValueError("Reported scores do not match held-out flags")
+    return dict(
+        **result,
+        run_id=run.run_id,
+        model=run.model_repo,
+        metric=run.metric,
+        plan_id=run.config["plan_id"],
+        manifest=manifest,
+        data_sha256=run.config["data_sha256"],
+        versions=raw.get("versions"),
+        artifacts=raw.get("artifacts"),
+    )
+
+
+def _cohort(manifest):
+    """Ignore price and seed, but keep all scientific inputs and implementation hashes."""
+    return {
+        **{
+            key: manifest[key]
+            for key in (
+                "recipe",
+                "model_repo",
+                "revision",
+                "data_sha256",
+                "worker_sha256",
+                "metric",
+                "backend",
+                "method",
+                "epochs",
+                "flavor",
+                "eval_ids_sha256",
+                "owner",
+            )
+        },
+        "settings": {k: v for k, v in manifest["settings"].items() if k != "seed"},
+    }
+
+
+def evidence(svc, run_id):
+    run = svc.get_run(run_id, refresh=False)
+    result = _checked(svc, run)
+    if run.recipe in {task.key for task in svc.registry.list(trainable_only=True)}:
+        result["labels"] = label_counts(svc.registry, run.recipe, result["data_sha256"], result["by_id"])
+    cohort = _cohort(result["manifest"])
+    trials = []
+    for other in svc.store.list(recipe=run.recipe, status="COMPLETED", limit=100):
+        if not other.report_path or other.run_id == run.run_id:
+            continue
+        try:
+            manifest = other.config["manifest"]
+            if _cohort(manifest) != cohort:
+                continue
+            checked = _checked(svc, other)
+            trials.append(dict(run_id=other.run_id, seed=manifest["settings"]["seed"], gain=checked["gain"]))
+        except (KeyError, ValueError, OSError):
+            continue
+    return dict(**result, related_runs=trials)

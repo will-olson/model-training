@@ -1,0 +1,96 @@
+{"id": "intent-000", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: switch on the speaker 1000", "target": "ON"}
+{"id": "intent-001", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: switch off the speaker 1079", "target": "OFF"}
+{"id": "intent-002", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: raise the volume on the speaker 1158", "target": "UP"}
+{"id": "intent-003", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: lower the volume on the speaker 1237", "target": "DOWN"}
+{"id": "intent-004", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: power up the speaker 1316", "target": "ON"}
+{"id": "intent-005", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: power down the speaker 1395", "target": "OFF"}
+{"id": "intent-006", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: increase volume for the speaker 1474", "target": "UP"}
+{"id": "intent-007", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: reduce volume for the speaker 1553", "target": "DOWN"}
+{"id": "intent-008", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: turn on the speaker 1632", "target": "ON"}
+{"id": "intent-009", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: turn off the speaker 1711", "target": "OFF"}
+{"id": "intent-010", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: turn up the speaker 1790", "target": "UP"}
+{"id": "intent-011", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: turn down the speaker 1869", "target": "DOWN"}
+{"id": "intent-012", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: enable the speaker 1948", "target": "ON"}
+{"id": "intent-013", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: disable the speaker 1030", "target": "OFF"}
+{"id": "intent-014", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: boost audio on the speaker 1109", "target": "UP"}
+{"id": "intent-015", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: decrease audio on the speaker 1188", "target": "DOWN"}
+{"id": "intent-016", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: switch on the speaker 1267", "target": "ON"}
+{"id": "intent-017", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: switch off the speaker 1346", "target": "OFF"}
+{"id": "intent-018", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: raise the volume on the speaker 1425", "target": "UP"}
+{"id": "intent-019", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: lower the volume on the speaker 1504", "target": "DOWN"}
+{"id": "intent-020", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: power up the speaker 1583", "target": "ON"}
+{"id": "intent-021", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: power down the speaker 1662", "target": "OFF"}
+{"id": "intent-022", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: increase volume for the speaker 1741", "target": "UP"}
+{"id": "intent-023", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: reduce volume for the speaker 1820", "target": "DOWN"}
+{"id": "intent-024", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: turn on the speaker 1899", "target": "ON"}
+{"id": "intent-025", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: turn off the speaker 1978", "target": "OFF"}
+{"id": "intent-026", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: turn up the speaker 1060", "target": "UP"}
+{"id": "intent-027", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: turn down the speaker 1139", "target": "DOWN"}
+{"id": "intent-028", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: enable the speaker 1218", "target": "ON"}
+{"id": "intent-029", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: disable the speaker 1297", "target": "OFF"}
+{"id": "intent-030", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: boost audio on the speaker 1376", "target": "UP"}
+{"id": "intent-031", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: decrease audio on the speaker 1455", "target": "DOWN"}
+{"id": "intent-032", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: switch on the speaker 1534", "target": "ON"}
+{"id": "intent-033", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: switch off the speaker 1613", "target": "OFF"}
+{"id": "intent-034", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: raise the volume on the speaker 1692", "target": "UP"}
+{"id": "intent-035", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: lower the volume on the speaker 1771", "target": "DOWN"}
+{"id": "intent-036", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: power up the speaker 1850", "target": "ON"}
+{"id": "intent-037", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: power down the speaker 1929", "target": "OFF"}
+{"id": "intent-038", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: increase volume for the speaker 1011", "target": "UP"}
+{"id": "intent-039", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: reduce volume for the speaker 1090", "target": "DOWN"}
+{"id": "intent-040", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: turn on the speaker 1169", "target": "ON"}
+{"id": "intent-041", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: turn off the speaker 1248", "target": "OFF"}
+{"id": "intent-042", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: turn up the speaker 1327", "target": "UP"}
+{"id": "intent-043", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: turn down the speaker 1406", "target": "DOWN"}
+{"id": "intent-044", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: enable the speaker 1485", "target": "ON"}
+{"id": "intent-045", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: disable the speaker 1564", "target": "OFF"}
+{"id": "intent-046", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: boost audio on the speaker 1643", "target": "UP"}
+{"id": "intent-047", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: decrease audio on the speaker 1722", "target": "DOWN"}
+{"id": "intent-048", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: switch on the speaker 1801", "target": "ON"}
+{"id": "intent-049", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: switch off the speaker 1880", "target": "OFF"}
+{"id": "intent-050", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: raise the volume on the speaker 1959", "target": "UP"}
+{"id": "intent-051", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: lower the volume on the speaker 1041", "target": "DOWN"}
+{"id": "intent-052", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: power up the speaker 1120", "target": "ON"}
+{"id": "intent-053", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: power down the speaker 1199", "target": "OFF"}
+{"id": "intent-054", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: increase volume for the speaker 1278", "target": "UP"}
+{"id": "intent-055", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: reduce volume for the speaker 1357", "target": "DOWN"}
+{"id": "intent-056", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: turn on the speaker 1436", "target": "ON"}
+{"id": "intent-057", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: turn off the speaker 1515", "target": "OFF"}
+{"id": "intent-058", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: turn up the speaker 1594", "target": "UP"}
+{"id": "intent-059", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: turn down the speaker 1673", "target": "DOWN"}
+{"id": "intent-060", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: enable the speaker 1752", "target": "ON"}
+{"id": "intent-061", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: disable the speaker 1831", "target": "OFF"}
+{"id": "intent-062", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: boost audio on the speaker 1910", "target": "UP"}
+{"id": "intent-063", "split": "train", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: decrease audio on the speaker 1989", "target": "DOWN"}
+{"id": "intent-064", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please start up the speaker 1071", "target": "ON"}
+{"id": "intent-065", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please shut down the speaker 1150", "target": "OFF"}
+{"id": "intent-066", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please make louder on the speaker 1229", "target": "UP"}
+{"id": "intent-067", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please make quieter on the speaker 1308", "target": "DOWN"}
+{"id": "intent-068", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please activate the speaker 1387", "target": "ON"}
+{"id": "intent-069", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please deactivate the speaker 1466", "target": "OFF"}
+{"id": "intent-070", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please amplify the sound from the speaker 1545", "target": "UP"}
+{"id": "intent-071", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please soften the sound from the speaker 1624", "target": "DOWN"}
+{"id": "intent-072", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please start up the speaker 1703", "target": "ON"}
+{"id": "intent-073", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please shut down the speaker 1782", "target": "OFF"}
+{"id": "intent-074", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please make louder on the speaker 1861", "target": "UP"}
+{"id": "intent-075", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please make quieter on the speaker 1940", "target": "DOWN"}
+{"id": "intent-076", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please activate the speaker 1022", "target": "ON"}
+{"id": "intent-077", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please deactivate the speaker 1101", "target": "OFF"}
+{"id": "intent-078", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please amplify the sound from the speaker 1180", "target": "UP"}
+{"id": "intent-079", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please soften the sound from the speaker 1259", "target": "DOWN"}
+{"id": "intent-080", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please start up the speaker 1338", "target": "ON"}
+{"id": "intent-081", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please shut down the speaker 1417", "target": "OFF"}
+{"id": "intent-082", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please make louder on the speaker 1496", "target": "UP"}
+{"id": "intent-083", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please make quieter on the speaker 1575", "target": "DOWN"}
+{"id": "intent-084", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please activate the speaker 1654", "target": "ON"}
+{"id": "intent-085", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please deactivate the speaker 1733", "target": "OFF"}
+{"id": "intent-086", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please amplify the sound from the speaker 1812", "target": "UP"}
+{"id": "intent-087", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please soften the sound from the speaker 1891", "target": "DOWN"}
+{"id": "intent-088", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please start up the speaker 1970", "target": "ON"}
+{"id": "intent-089", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please shut down the speaker 1052", "target": "OFF"}
+{"id": "intent-090", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please make louder on the speaker 1131", "target": "UP"}
+{"id": "intent-091", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please make quieter on the speaker 1210", "target": "DOWN"}
+{"id": "intent-092", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please activate the speaker 1289", "target": "ON"}
+{"id": "intent-093", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please deactivate the speaker 1368", "target": "OFF"}
+{"id": "intent-094", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please amplify the sound from the speaker 1447", "target": "UP"}
+{"id": "intent-095", "split": "eval", "prompt": "Return only one label (ON, OFF, UP, DOWN). Request: Please soften the sound from the speaker 1526", "target": "DOWN"}

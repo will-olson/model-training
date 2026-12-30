@@ -1,0 +1,96 @@
+{"id": "dispatch-000", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: tap leaking at site 1000", "target": "plumbing"}
+{"id": "dispatch-001", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: breaker tripped at site 1079", "target": "electrical"}
+{"id": "dispatch-002", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: no cooling at site 1158", "target": "hvac"}
+{"id": "dispatch-003", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: key stuck at site 1237", "target": "locksmith"}
+{"id": "dispatch-004", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: sink blocked at site 1316", "target": "plumbing"}
+{"id": "dispatch-005", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: socket dead at site 1395", "target": "electrical"}
+{"id": "dispatch-006", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: AC rattles at site 1474", "target": "hvac"}
+{"id": "dispatch-007", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: door jammed at site 1553", "target": "locksmith"}
+{"id": "dispatch-008", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: pipe burst at site 1632", "target": "plumbing"}
+{"id": "dispatch-009", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: lamp flickers at site 1711", "target": "electrical"}
+{"id": "dispatch-010", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: heater broken at site 1790", "target": "hvac"}
+{"id": "dispatch-011", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: lock broken at site 1869", "target": "locksmith"}
+{"id": "dispatch-012", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: toilet overflowing at site 1948", "target": "plumbing"}
+{"id": "dispatch-013", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: outlet sparks at site 1030", "target": "electrical"}
+{"id": "dispatch-014", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: thermostat blank at site 1109", "target": "hvac"}
+{"id": "dispatch-015", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: lost keys at site 1188", "target": "locksmith"}
+{"id": "dispatch-016", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: tap leaking at site 1267", "target": "plumbing"}
+{"id": "dispatch-017", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: breaker tripped at site 1346", "target": "electrical"}
+{"id": "dispatch-018", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: no cooling at site 1425", "target": "hvac"}
+{"id": "dispatch-019", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: key stuck at site 1504", "target": "locksmith"}
+{"id": "dispatch-020", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: sink blocked at site 1583", "target": "plumbing"}
+{"id": "dispatch-021", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: socket dead at site 1662", "target": "electrical"}
+{"id": "dispatch-022", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: AC rattles at site 1741", "target": "hvac"}
+{"id": "dispatch-023", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: door jammed at site 1820", "target": "locksmith"}
+{"id": "dispatch-024", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: pipe burst at site 1899", "target": "plumbing"}
+{"id": "dispatch-025", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: lamp flickers at site 1978", "target": "electrical"}
+{"id": "dispatch-026", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: heater broken at site 1060", "target": "hvac"}
+{"id": "dispatch-027", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: lock broken at site 1139", "target": "locksmith"}
+{"id": "dispatch-028", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: toilet overflowing at site 1218", "target": "plumbing"}
+{"id": "dispatch-029", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: outlet sparks at site 1297", "target": "electrical"}
+{"id": "dispatch-030", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: thermostat blank at site 1376", "target": "hvac"}
+{"id": "dispatch-031", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: lost keys at site 1455", "target": "locksmith"}
+{"id": "dispatch-032", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: tap leaking at site 1534", "target": "plumbing"}
+{"id": "dispatch-033", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: breaker tripped at site 1613", "target": "electrical"}
+{"id": "dispatch-034", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: no cooling at site 1692", "target": "hvac"}
+{"id": "dispatch-035", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: key stuck at site 1771", "target": "locksmith"}
+{"id": "dispatch-036", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: sink blocked at site 1850", "target": "plumbing"}
+{"id": "dispatch-037", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: socket dead at site 1929", "target": "electrical"}
+{"id": "dispatch-038", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: AC rattles at site 1011", "target": "hvac"}
+{"id": "dispatch-039", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: door jammed at site 1090", "target": "locksmith"}
+{"id": "dispatch-040", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: pipe burst at site 1169", "target": "plumbing"}
+{"id": "dispatch-041", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: lamp flickers at site 1248", "target": "electrical"}
+{"id": "dispatch-042", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: heater broken at site 1327", "target": "hvac"}
+{"id": "dispatch-043", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: lock broken at site 1406", "target": "locksmith"}
+{"id": "dispatch-044", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: toilet overflowing at site 1485", "target": "plumbing"}
+{"id": "dispatch-045", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: outlet sparks at site 1564", "target": "electrical"}
+{"id": "dispatch-046", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: thermostat blank at site 1643", "target": "hvac"}
+{"id": "dispatch-047", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: lost keys at site 1722", "target": "locksmith"}
+{"id": "dispatch-048", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: tap leaking at site 1801", "target": "plumbing"}
+{"id": "dispatch-049", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: breaker tripped at site 1880", "target": "electrical"}
+{"id": "dispatch-050", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: no cooling at site 1959", "target": "hvac"}
+{"id": "dispatch-051", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: key stuck at site 1041", "target": "locksmith"}
+{"id": "dispatch-052", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: sink blocked at site 1120", "target": "plumbing"}
+{"id": "dispatch-053", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: socket dead at site 1199", "target": "electrical"}
+{"id": "dispatch-054", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: AC rattles at site 1278", "target": "hvac"}
+{"id": "dispatch-055", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: door jammed at site 1357", "target": "locksmith"}
+{"id": "dispatch-056", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: pipe burst at site 1436", "target": "plumbing"}
+{"id": "dispatch-057", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: lamp flickers at site 1515", "target": "electrical"}
+{"id": "dispatch-058", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: heater broken at site 1594", "target": "hvac"}
+{"id": "dispatch-059", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: lock broken at site 1673", "target": "locksmith"}
+{"id": "dispatch-060", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: toilet overflowing at site 1752", "target": "plumbing"}
+{"id": "dispatch-061", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: outlet sparks at site 1831", "target": "electrical"}
+{"id": "dispatch-062", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: thermostat blank at site 1910", "target": "hvac"}
+{"id": "dispatch-063", "split": "train", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: lost keys at site 1989", "target": "locksmith"}
+{"id": "dispatch-064", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1071: drain clogged", "target": "plumbing"}
+{"id": "dispatch-065", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1150: lights dimming", "target": "electrical"}
+{"id": "dispatch-066", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1229: air conditioner iced up", "target": "hvac"}
+{"id": "dispatch-067", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1308: deadbolt jammed", "target": "locksmith"}
+{"id": "dispatch-068", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1387: faucet dripping", "target": "plumbing"}
+{"id": "dispatch-069", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1466: fuse blown", "target": "electrical"}
+{"id": "dispatch-070", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1545: furnace stopped", "target": "hvac"}
+{"id": "dispatch-071", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1624: key snapped", "target": "locksmith"}
+{"id": "dispatch-072", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1703: drain clogged", "target": "plumbing"}
+{"id": "dispatch-073", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1782: lights dimming", "target": "electrical"}
+{"id": "dispatch-074", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1861: air conditioner iced up", "target": "hvac"}
+{"id": "dispatch-075", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1940: deadbolt jammed", "target": "locksmith"}
+{"id": "dispatch-076", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1022: faucet dripping", "target": "plumbing"}
+{"id": "dispatch-077", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1101: fuse blown", "target": "electrical"}
+{"id": "dispatch-078", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1180: furnace stopped", "target": "hvac"}
+{"id": "dispatch-079", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1259: key snapped", "target": "locksmith"}
+{"id": "dispatch-080", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1338: drain clogged", "target": "plumbing"}
+{"id": "dispatch-081", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1417: lights dimming", "target": "electrical"}
+{"id": "dispatch-082", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1496: air conditioner iced up", "target": "hvac"}
+{"id": "dispatch-083", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1575: deadbolt jammed", "target": "locksmith"}
+{"id": "dispatch-084", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1654: faucet dripping", "target": "plumbing"}
+{"id": "dispatch-085", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1733: fuse blown", "target": "electrical"}
+{"id": "dispatch-086", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1812: furnace stopped", "target": "hvac"}
+{"id": "dispatch-087", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1891: key snapped", "target": "locksmith"}
+{"id": "dispatch-088", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1970: drain clogged", "target": "plumbing"}
+{"id": "dispatch-089", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1052: lights dimming", "target": "electrical"}
+{"id": "dispatch-090", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1131: air conditioner iced up", "target": "hvac"}
+{"id": "dispatch-091", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1210: deadbolt jammed", "target": "locksmith"}
+{"id": "dispatch-092", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1289: faucet dripping", "target": "plumbing"}
+{"id": "dispatch-093", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1368: fuse blown", "target": "electrical"}
+{"id": "dispatch-094", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1447: furnace stopped", "target": "hvac"}
+{"id": "dispatch-095", "split": "eval", "prompt": "Return only one label (plumbing, electrical, hvac, locksmith). Request: site 1526: key snapped", "target": "locksmith"}

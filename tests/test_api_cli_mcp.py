@@ -51,7 +51,7 @@ def test_fastapi_endpoints_security_and_sse(tmp_path: Path, monkeypatch):
 
     # Recipes & samples
     recipes = client.get("/api/v1/recipes").json()
-    assert len(recipes) == 5
+    assert {"qwen","nemotron","llama","liquid","inkling","intent","tools","invoice"} <= {r["key"] for r in recipes}
     samples = client.get("/api/v1/recipes/qwen/samples?limit=5").json()
     assert len(samples["rows"]) == 5
 

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "model-training"
-version = "0.4.0"
+version = "0.5.0"
 description = "Out-of-the-box open-source model training platform with minimalist localhost UI, agent-native CLI, and MCP server."
 readme = "README.md"
 license = { text = "Apache-2.0" }

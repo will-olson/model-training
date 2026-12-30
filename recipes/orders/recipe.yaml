@@ -1,0 +1,35 @@
+key: orders
+name: Create an order call
+domain: Commerce
+task: Turn a stock request into a typed JSON function call.
+default_model: mistral
+logo: task.svg
+metric: json
+goal: Match the held-out reference using json scoring.
+note: Synthetic contract test. Validate on independent domain data before deployment.
+generation_limit: 64
+presets:
+- id: mistral-orders
+  model_id: mistral
+  name: Create an order call · mistral
+  summary: Turn a stock request into a typed JSON function call.
+  flavor: a100-large
+  minutes: 45
+  epochs: 2
+  budget_usd: 8.0
+- id: orchestrator-orders
+  model_id: orchestrator
+  name: Create an order call · orchestrator
+  summary: Turn a stock request into a typed JSON function call.
+  flavor: a100-large
+  minutes: 45
+  epochs: 2
+  budget_usd: 8.0
+- id: nemotron-orders
+  model_id: nemotron
+  name: Create an order call · nemotron
+  summary: Turn a stock request into a typed JSON function call.
+  flavor: a100-large
+  minutes: 45
+  epochs: 2
+  budget_usd: 8.0

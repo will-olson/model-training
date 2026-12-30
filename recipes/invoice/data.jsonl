@@ -1,0 +1,96 @@
+{"id": "invoice-000", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1000 total USD 10.00", "target": "{\"invoice\": \"A1000\", \"total_cents\": 1000}"}
+{"id": "invoice-001", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1079 total USD 11.33", "target": "{\"invoice\": \"A1079\", \"total_cents\": 1133}"}
+{"id": "invoice-002", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1158 total USD 12.66", "target": "{\"invoice\": \"A1158\", \"total_cents\": 1266}"}
+{"id": "invoice-003", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1237 total USD 13.99", "target": "{\"invoice\": \"A1237\", \"total_cents\": 1399}"}
+{"id": "invoice-004", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1316 total USD 15.32", "target": "{\"invoice\": \"A1316\", \"total_cents\": 1532}"}
+{"id": "invoice-005", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1395 total USD 16.65", "target": "{\"invoice\": \"A1395\", \"total_cents\": 1665}"}
+{"id": "invoice-006", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1474 total USD 17.98", "target": "{\"invoice\": \"A1474\", \"total_cents\": 1798}"}
+{"id": "invoice-007", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1553 total USD 19.31", "target": "{\"invoice\": \"A1553\", \"total_cents\": 1931}"}
+{"id": "invoice-008", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1632 total USD 20.64", "target": "{\"invoice\": \"A1632\", \"total_cents\": 2064}"}
+{"id": "invoice-009", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1711 total USD 21.97", "target": "{\"invoice\": \"A1711\", \"total_cents\": 2197}"}
+{"id": "invoice-010", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1790 total USD 23.30", "target": "{\"invoice\": \"A1790\", \"total_cents\": 2330}"}
+{"id": "invoice-011", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1869 total USD 24.63", "target": "{\"invoice\": \"A1869\", \"total_cents\": 2463}"}
+{"id": "invoice-012", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1948 total USD 25.96", "target": "{\"invoice\": \"A1948\", \"total_cents\": 2596}"}
+{"id": "invoice-013", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1030 total USD 27.29", "target": "{\"invoice\": \"A1030\", \"total_cents\": 2729}"}
+{"id": "invoice-014", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1109 total USD 28.62", "target": "{\"invoice\": \"A1109\", \"total_cents\": 2862}"}
+{"id": "invoice-015", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1188 total USD 29.95", "target": "{\"invoice\": \"A1188\", \"total_cents\": 2995}"}
+{"id": "invoice-016", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1267 total USD 31.28", "target": "{\"invoice\": \"A1267\", \"total_cents\": 3128}"}
+{"id": "invoice-017", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1346 total USD 32.61", "target": "{\"invoice\": \"A1346\", \"total_cents\": 3261}"}
+{"id": "invoice-018", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1425 total USD 33.94", "target": "{\"invoice\": \"A1425\", \"total_cents\": 3394}"}
+{"id": "invoice-019", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1504 total USD 35.27", "target": "{\"invoice\": \"A1504\", \"total_cents\": 3527}"}
+{"id": "invoice-020", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1583 total USD 36.60", "target": "{\"invoice\": \"A1583\", \"total_cents\": 3660}"}
+{"id": "invoice-021", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1662 total USD 37.93", "target": "{\"invoice\": \"A1662\", \"total_cents\": 3793}"}
+{"id": "invoice-022", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1741 total USD 39.26", "target": "{\"invoice\": \"A1741\", \"total_cents\": 3926}"}
+{"id": "invoice-023", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1820 total USD 40.59", "target": "{\"invoice\": \"A1820\", \"total_cents\": 4059}"}
+{"id": "invoice-024", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1899 total USD 41.92", "target": "{\"invoice\": \"A1899\", \"total_cents\": 4192}"}
+{"id": "invoice-025", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1978 total USD 43.25", "target": "{\"invoice\": \"A1978\", \"total_cents\": 4325}"}
+{"id": "invoice-026", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1060 total USD 44.58", "target": "{\"invoice\": \"A1060\", \"total_cents\": 4458}"}
+{"id": "invoice-027", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1139 total USD 45.91", "target": "{\"invoice\": \"A1139\", \"total_cents\": 4591}"}
+{"id": "invoice-028", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1218 total USD 47.24", "target": "{\"invoice\": \"A1218\", \"total_cents\": 4724}"}
+{"id": "invoice-029", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1297 total USD 48.57", "target": "{\"invoice\": \"A1297\", \"total_cents\": 4857}"}
+{"id": "invoice-030", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1376 total USD 49.90", "target": "{\"invoice\": \"A1376\", \"total_cents\": 4990}"}
+{"id": "invoice-031", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1455 total USD 51.23", "target": "{\"invoice\": \"A1455\", \"total_cents\": 5123}"}
+{"id": "invoice-032", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1534 total USD 52.56", "target": "{\"invoice\": \"A1534\", \"total_cents\": 5256}"}
+{"id": "invoice-033", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1613 total USD 53.89", "target": "{\"invoice\": \"A1613\", \"total_cents\": 5389}"}
+{"id": "invoice-034", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1692 total USD 55.22", "target": "{\"invoice\": \"A1692\", \"total_cents\": 5522}"}
+{"id": "invoice-035", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1771 total USD 56.55", "target": "{\"invoice\": \"A1771\", \"total_cents\": 5655}"}
+{"id": "invoice-036", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1850 total USD 57.88", "target": "{\"invoice\": \"A1850\", \"total_cents\": 5788}"}
+{"id": "invoice-037", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1929 total USD 59.21", "target": "{\"invoice\": \"A1929\", \"total_cents\": 5921}"}
+{"id": "invoice-038", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1011 total USD 60.54", "target": "{\"invoice\": \"A1011\", \"total_cents\": 6054}"}
+{"id": "invoice-039", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1090 total USD 61.87", "target": "{\"invoice\": \"A1090\", \"total_cents\": 6187}"}
+{"id": "invoice-040", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1169 total USD 63.20", "target": "{\"invoice\": \"A1169\", \"total_cents\": 6320}"}
+{"id": "invoice-041", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1248 total USD 64.53", "target": "{\"invoice\": \"A1248\", \"total_cents\": 6453}"}
+{"id": "invoice-042", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1327 total USD 65.86", "target": "{\"invoice\": \"A1327\", \"total_cents\": 6586}"}
+{"id": "invoice-043", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1406 total USD 67.19", "target": "{\"invoice\": \"A1406\", \"total_cents\": 6719}"}
+{"id": "invoice-044", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1485 total USD 68.52", "target": "{\"invoice\": \"A1485\", \"total_cents\": 6852}"}
+{"id": "invoice-045", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1564 total USD 69.85", "target": "{\"invoice\": \"A1564\", \"total_cents\": 6985}"}
+{"id": "invoice-046", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1643 total USD 71.18", "target": "{\"invoice\": \"A1643\", \"total_cents\": 7118}"}
+{"id": "invoice-047", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1722 total USD 72.51", "target": "{\"invoice\": \"A1722\", \"total_cents\": 7251}"}
+{"id": "invoice-048", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1801 total USD 73.84", "target": "{\"invoice\": \"A1801\", \"total_cents\": 7384}"}
+{"id": "invoice-049", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1880 total USD 75.17", "target": "{\"invoice\": \"A1880\", \"total_cents\": 7517}"}
+{"id": "invoice-050", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1959 total USD 76.50", "target": "{\"invoice\": \"A1959\", \"total_cents\": 7650}"}
+{"id": "invoice-051", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1041 total USD 77.83", "target": "{\"invoice\": \"A1041\", \"total_cents\": 7783}"}
+{"id": "invoice-052", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1120 total USD 79.16", "target": "{\"invoice\": \"A1120\", \"total_cents\": 7916}"}
+{"id": "invoice-053", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1199 total USD 80.49", "target": "{\"invoice\": \"A1199\", \"total_cents\": 8049}"}
+{"id": "invoice-054", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1278 total USD 81.82", "target": "{\"invoice\": \"A1278\", \"total_cents\": 8182}"}
+{"id": "invoice-055", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1357 total USD 83.15", "target": "{\"invoice\": \"A1357\", \"total_cents\": 8315}"}
+{"id": "invoice-056", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1436 total USD 84.48", "target": "{\"invoice\": \"A1436\", \"total_cents\": 8448}"}
+{"id": "invoice-057", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1515 total USD 85.81", "target": "{\"invoice\": \"A1515\", \"total_cents\": 8581}"}
+{"id": "invoice-058", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1594 total USD 87.14", "target": "{\"invoice\": \"A1594\", \"total_cents\": 8714}"}
+{"id": "invoice-059", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1673 total USD 88.47", "target": "{\"invoice\": \"A1673\", \"total_cents\": 8847}"}
+{"id": "invoice-060", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1752 total USD 89.80", "target": "{\"invoice\": \"A1752\", \"total_cents\": 8980}"}
+{"id": "invoice-061", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1831 total USD 91.13", "target": "{\"invoice\": \"A1831\", \"total_cents\": 9113}"}
+{"id": "invoice-062", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1910 total USD 92.46", "target": "{\"invoice\": \"A1910\", \"total_cents\": 9246}"}
+{"id": "invoice-063", "split": "train", "prompt": "Return JSON with invoice and integer total_cents. Invoice A1989 total USD 93.79", "target": "{\"invoice\": \"A1989\", \"total_cents\": 9379}"}
+{"id": "invoice-064", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 95.12 due on invoice A1071", "target": "{\"invoice\": \"A1071\", \"total_cents\": 9512}"}
+{"id": "invoice-065", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 96.45 due on invoice A1150", "target": "{\"invoice\": \"A1150\", \"total_cents\": 9645}"}
+{"id": "invoice-066", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 97.78 due on invoice A1229", "target": "{\"invoice\": \"A1229\", \"total_cents\": 9778}"}
+{"id": "invoice-067", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 99.11 due on invoice A1308", "target": "{\"invoice\": \"A1308\", \"total_cents\": 9911}"}
+{"id": "invoice-068", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 100.44 due on invoice A1387", "target": "{\"invoice\": \"A1387\", \"total_cents\": 10044}"}
+{"id": "invoice-069", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 101.77 due on invoice A1466", "target": "{\"invoice\": \"A1466\", \"total_cents\": 10177}"}
+{"id": "invoice-070", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 103.10 due on invoice A1545", "target": "{\"invoice\": \"A1545\", \"total_cents\": 10310}"}
+{"id": "invoice-071", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 104.43 due on invoice A1624", "target": "{\"invoice\": \"A1624\", \"total_cents\": 10443}"}
+{"id": "invoice-072", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 105.76 due on invoice A1703", "target": "{\"invoice\": \"A1703\", \"total_cents\": 10576}"}
+{"id": "invoice-073", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 107.09 due on invoice A1782", "target": "{\"invoice\": \"A1782\", \"total_cents\": 10709}"}
+{"id": "invoice-074", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 108.42 due on invoice A1861", "target": "{\"invoice\": \"A1861\", \"total_cents\": 10842}"}
+{"id": "invoice-075", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 109.75 due on invoice A1940", "target": "{\"invoice\": \"A1940\", \"total_cents\": 10975}"}
+{"id": "invoice-076", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 111.08 due on invoice A1022", "target": "{\"invoice\": \"A1022\", \"total_cents\": 11108}"}
+{"id": "invoice-077", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 112.41 due on invoice A1101", "target": "{\"invoice\": \"A1101\", \"total_cents\": 11241}"}
+{"id": "invoice-078", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 113.74 due on invoice A1180", "target": "{\"invoice\": \"A1180\", \"total_cents\": 11374}"}
+{"id": "invoice-079", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 115.07 due on invoice A1259", "target": "{\"invoice\": \"A1259\", \"total_cents\": 11507}"}
+{"id": "invoice-080", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 116.40 due on invoice A1338", "target": "{\"invoice\": \"A1338\", \"total_cents\": 11640}"}
+{"id": "invoice-081", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 117.73 due on invoice A1417", "target": "{\"invoice\": \"A1417\", \"total_cents\": 11773}"}
+{"id": "invoice-082", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 119.06 due on invoice A1496", "target": "{\"invoice\": \"A1496\", \"total_cents\": 11906}"}
+{"id": "invoice-083", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 120.39 due on invoice A1575", "target": "{\"invoice\": \"A1575\", \"total_cents\": 12039}"}
+{"id": "invoice-084", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 121.72 due on invoice A1654", "target": "{\"invoice\": \"A1654\", \"total_cents\": 12172}"}
+{"id": "invoice-085", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 123.05 due on invoice A1733", "target": "{\"invoice\": \"A1733\", \"total_cents\": 12305}"}
+{"id": "invoice-086", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 124.38 due on invoice A1812", "target": "{\"invoice\": \"A1812\", \"total_cents\": 12438}"}
+{"id": "invoice-087", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 125.71 due on invoice A1891", "target": "{\"invoice\": \"A1891\", \"total_cents\": 12571}"}
+{"id": "invoice-088", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 127.04 due on invoice A1970", "target": "{\"invoice\": \"A1970\", \"total_cents\": 12704}"}
+{"id": "invoice-089", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 128.37 due on invoice A1052", "target": "{\"invoice\": \"A1052\", \"total_cents\": 12837}"}
+{"id": "invoice-090", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 129.70 due on invoice A1131", "target": "{\"invoice\": \"A1131\", \"total_cents\": 12970}"}
+{"id": "invoice-091", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 131.03 due on invoice A1210", "target": "{\"invoice\": \"A1210\", \"total_cents\": 13103}"}
+{"id": "invoice-092", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 132.36 due on invoice A1289", "target": "{\"invoice\": \"A1289\", \"total_cents\": 13236}"}
+{"id": "invoice-093", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 133.69 due on invoice A1368", "target": "{\"invoice\": \"A1368\", \"total_cents\": 13369}"}
+{"id": "invoice-094", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 135.02 due on invoice A1447", "target": "{\"invoice\": \"A1447\", \"total_cents\": 13502}"}
+{"id": "invoice-095", "split": "eval", "prompt": "Return JSON with invoice and integer total_cents. USD 136.35 due on invoice A1526", "target": "{\"invoice\": \"A1526\", \"total_cents\": 13635}"}

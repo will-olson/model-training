@@ -42,6 +42,9 @@ class RecipeRegistry:
         from model_training.catalog import profiles
         models = profiles(self)
         for spec in cache.values():
+            for preset in spec.presets:
+                if preset.model_id and preset.model_id not in models:
+                    raise ValueError(f"Unknown preset model: {preset.model_id}")
             if spec.default_model:
                 if spec.default_model not in models:
                     raise ValueError(f"Unknown task model: {spec.default_model}")

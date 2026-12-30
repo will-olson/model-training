@@ -10,10 +10,10 @@ from model_training.eval import evaluate, load_rows, normalize, paired, validate
 from model_training.recipes import RecipeRegistry
 
 
-def test_five_recipes_and_oracles():
+def test_recipe_catalog_and_oracles():
     reg = RecipeRegistry()
     recipes = reg.list()
-    assert len(recipes) == 5
+    assert len(recipes) >= 13
     trainable = reg.list(trainable_only=True)
     assert len(trainable) >= 4
     for spec in recipes:
@@ -27,6 +27,7 @@ def test_five_recipes_and_oracles():
                 assert (reg.recipe_dir(spec.key) / row["image"]).is_file()
         if spec.mode == "trainable":
             assert len(spec.presets) >= 2
+        if spec.preferences_dataset:
             pref_rows = load_rows(reg.dataset_path(spec.key, method="dpo"), spec.metric, method="dpo")
             assert len(pref_rows) > 0
 

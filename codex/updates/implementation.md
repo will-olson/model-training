@@ -15,3 +15,25 @@ Model profiles can be selected independently of recipe tasks. A small Qwen profi
 ## Verification
 
 See [verification.json](../artifacts/verification.json). The tests include generated worker execution, empty smoke results, concurrent claims, changed approvals, command round trips, SDK enum recovery, per-step course admission, cached export tampering and sweep resumption. Manual browser checks exercised the localhost application. No paid jobs were launched. See the [operating boundaries](../README.md#boundaries-and-follow-up) before deployment.
+
+## 0.5.0 · guided training and paired evidence
+
+Baseline 835376b. Added three curated domain jobs per text model, including Mistral 7B Instruct and Nemotron Orchestrator. The two Inkling profiles support external packs and prediction imports. The pinned worker lacks multimodal Inkling training support. See [validation coverage](../README.md#quick-mode-validation) and [preflight results](../artifacts/domain-preflight.txt).
+
+The Quick launcher keeps a supplied token in server memory and displays estimated compute at timeout. A selected plan binds its seed, answer limit and held-out ID digest. The results screen recomputes paired changes from the exported flags and groups recent comparable runs by owner, model revision, worker, training settings, hardware and dataset. It checks up to 100 completed runs for the task. A repeated seed does not count as a new seed.
+
+### Device-command pilot
+
+Actual local CPU LoRA on Qwen3-0.6B with 64 examples and two epochs. Each column below uses the same 32 held-out rows. [Paired row flags and hashes](../../recipes/intent/pilot.json) are included with the recipe.
+
+| Correct | Base | Seed 42 | Seed 43 |
+|---|---:|---:|---:|
+| ON | 0/8 | 8/8 | 8/8 |
+| OFF | 0/8 | 8/8 | 8/8 |
+| UP | 0/8 | 4/8 | 4/8 |
+| DOWN | 0/8 | 3/8 | 0/8 |
+| Total | 0/32 | 23/32 | 20/32 |
+
+The two adapters improved strict format accuracy on these templates. Volume changes remain unreliable. Before using a model in a device controller, compare against a chat-prompted baseline and evaluate independently authored commands, ambiguous utterances and refusal cases. No paid jobs were submitted. Hosted lifecycle checks use a fake Hub. No other pairing has a real-weight benchmark in this release.
+
+Local verification passed with 34 pytest tests, schema and JavaScript checks, the package build, the extracted wheel menu outside the repository, Chromium at widths 320 through 1280, four PEFT and TRL integrations, and 21 miniature preset runs. Use the commands in the [engineering record](../README.md) to repeat these checks.

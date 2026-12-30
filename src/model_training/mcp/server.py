@@ -57,6 +57,7 @@ def create_mcp_server(service: TrainingService | None = None) -> FastMCP:
         recipe: str | None = None,
         preset_id: str | None = None,
         model_id: str | None = None,
+        seed: int = 42,
         dataset_path: str | None = None,
         method: MethodKind | None = None,
         backend: BackendKind | None = None,
@@ -69,7 +70,7 @@ def create_mcp_server(service: TrainingService | None = None) -> FastMCP:
     ) -> dict[str, Any]:
         """Preview a training job plan and live USD cost quote without spending compute."""
         return svc.plan_job(
-            model_id=model_id, trackio_project=trackio_project,
+            seed=seed, model_id=model_id, trackio_project=trackio_project,
             recipe_key=recipe,
             preset_id=preset_id,
             dataset_path=dataset_path,
@@ -91,6 +92,7 @@ def create_mcp_server(service: TrainingService | None = None) -> FastMCP:
         recipe: str | None = None,
         preset_id: str | None = None,
         model_id: str | None = None,
+        seed: int = 42,
         dataset_path: str | None = None,
         method: MethodKind | None = None,
         backend: BackendKind | None = None,
@@ -104,7 +106,7 @@ def create_mcp_server(service: TrainingService | None = None) -> FastMCP:
     ) -> dict[str, Any]:
         """Submit a paid Hugging Face training job. Requires paid=True and a unique idempotency_key."""
         return svc.submit_job(
-            model_id=model_id, plan_id=plan_id,
+            seed=seed, model_id=model_id, plan_id=plan_id,
             recipe_key=recipe,
             preset_id=preset_id,
             dataset_path=dataset_path,

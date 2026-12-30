@@ -1,0 +1,35 @@
+key: invoice
+name: Extract invoice fields
+domain: Finance
+task: Normalize invoice references and totals into JSON.
+default_model: nemotron
+logo: task.svg
+metric: json
+goal: Match the held-out reference using json scoring.
+note: Synthetic contract test. Validate on independent domain data before deployment.
+generation_limit: 64
+presets:
+- id: nemotron-invoice
+  model_id: nemotron
+  name: Extract invoice fields · nemotron
+  summary: Normalize invoice references and totals into JSON.
+  flavor: a100-large
+  minutes: 45
+  epochs: 2
+  budget_usd: 8.0
+- id: mistral-invoice
+  model_id: mistral
+  name: Extract invoice fields · mistral
+  summary: Normalize invoice references and totals into JSON.
+  flavor: a100-large
+  minutes: 45
+  epochs: 2
+  budget_usd: 8.0
+- id: qwen-invoice
+  model_id: qwen
+  name: Extract invoice fields · qwen
+  summary: Normalize invoice references and totals into JSON.
+  flavor: l4x1
+  minutes: 30
+  epochs: 2
+  budget_usd: 3.0

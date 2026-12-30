@@ -1,14 +1,30 @@
 # model-training
 
-An out-of-the-box, set-and-forget open-source model training platform with a **minimalist localhost UI**, a **1:1 agent-native CLI**, and a **local MCP server**—backed by private-by-default [Hugging Face Jobs](https://huggingface.co/docs/huggingface_hub/guides/jobs) compute.
+Fine-tune an open-weight language model from a local web UI, CLI or MCP server. Quick mode pairs seven text models with 21 LoRA presets across eight tasks. Full studio includes DPO, QLoRA, TRL SFT, course jobs and run history. Paid training uses [Hugging Face Jobs](https://huggingface.co/docs/huggingface_hub/guides/jobs) with private datasets and adapters.
 
-Connect your fine-grained `HF_TOKEN` once to unlock pre-built fine-tuning jobs (**LoRA**, **DPO**, **4-bit QLoRA**, **TRL SFT**, and the multi-step **HF Training Agents Course**) across four open-source model families, stream live redacted logs, export SHA-verified adapters, and prove before/after gains with paired bootstrap evaluation.
+## Quick mode
 
----
+Run `uv run train ui` and open [Quick mode](http://127.0.0.1:8420/?mode=quick). Explore offline or connect a fine-grained token for live pricing. Tokens entered here stay in server memory. Choose a model and task, inspect a sample, and optionally upload your own CSV or JSONL. The **Full studio** toggle remembers your view.
 
-## Version 0.4.0
+The price estimates compute at the full timeout. Queue time, actual runtime and billing can vary. Review the live amount and confirm the paid run. You can leave the tab and return in the same browser to resume tracking. After completion, Quick mode checks the export, compares predictions on identical held-out IDs and offers a JSON evidence download. Review another seed for a separately approved repeat. Use independent domain examples before making a deployment decision.
 
-**Paid submission has changed.** Authenticate, review the live plan, then use its generated command with the same inputs, `--plan-id` and a stable `--idempotency-key`. API and MCP clients pass `plan_id` and `idempotency_key`. The UI supplies both. A changed price, account, dataset, worker or model revision requires another review. Course admission includes controller and child timeouts. No quote is a billing cap.
+| Model | Curated tasks |
+|---|---|
+| Qwen3 0.6B | Device commands, repair dispatch, Python boundary tests |
+| Qwen3 1.7B | Invoice fields, Python transforms, Python boundary tests |
+| Llama 3.2 3B Instruct (gated) | Repair dispatch, travel tool routing, reminders |
+| Liquid LFM2.5 1.2B Instruct | Reminders, repair dispatch, device commands |
+| NVIDIA Llama 3.1 Nemotron Nano 4B | Invoice fields, JSON order calls, travel tool routing |
+| NVIDIA Nemotron Orchestrator 8B | Travel tool routing, JSON order calls, reminders |
+| Mistral 7B Instruct v0.3 | Invoice fields, JSON order calls, Python transforms |
+
+Each preset uses 64 training and 32 test examples. These synthetic tasks test output contracts. Model pairings are suggestions, with [validation coverage and replication steps](codex/README.md) and [two CPU pilot runs](recipes/intent/pilot.json). They do not establish a model ranking.
+
+**Thinking Machines Inkling 2 Mini and Small** appear as external options. The pinned causal LM worker cannot train their multimodal architecture. Download a chart or invoice pack, tune externally on the training split, and import the completed predictions file for paired scoring. The app labels these as user-supplied results.
+
+## Paid job approval
+
+Authenticate, review the live plan, then use its generated command with the same inputs, `--plan-id` and a stable `--idempotency-key`. API and MCP clients pass `plan_id` and `idempotency_key`. The UI supplies both. A changed price, account, dataset, worker or model revision requires another review. Course admission includes controller and child timeouts. No quote is a billing cap.
 
 See the [engineering record](codex/README.md) for verification, recovery, limitations and how to add models or tasks. The following commands spend no cloud compute.
 
@@ -36,7 +52,7 @@ Use `train experiments replan RUN_ID` to inspect configuration drift or preview 
 uv run train ui
 ```
 
-This starts a loopback-only FastAPI server at `http://127.0.0.1:8420`. You can browse all pre-built models, inspect datasets, validate custom JSONL/CSV files, and copy CLI commands immediately with **zero spend**. Click **Connect HF Token** in the top-right corner to unlock live GPU quotes and 1-click cloud job submission.
+This starts a loopback-only FastAPI server at `http://127.0.0.1:8420`. You can browse all pre-built models, inspect datasets, validate custom JSONL/CSV files, and copy CLI commands immediately with **zero spend**. Use **Connect** in Quick mode for live GPU quotes and paid job review.
 
 ### 2. Or Run the Free Offline CPU Smoke Test (No Token Required)
 
@@ -119,7 +135,7 @@ Choose any one of these methods—the UI, CLI, and MCP server share the exact sa
 
 ## Pre-Built Models & Demonstrative Use Cases
 
-All recipes are defined declaratively under `recipes/<key>/recipe.yaml`. Add a new model or domain by dropping a folder in `recipes/`—no Python changes required.
+All recipes are defined declaratively under `recipes/<key>/recipe.yaml`. Add supported text models under `catalog/models/` and reference them from task presets via `model_id`. The original studio examples are listed below.
 
 | Recipe | Base Model | Demonstrative Use Case | Grader | Default GPU | Pre-Built Job Presets |
 |---|---|---|---|---|---|

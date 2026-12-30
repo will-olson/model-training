@@ -1,0 +1,27 @@
+key: python-maps
+name: Generate Python transforms
+domain: Data engineering
+task: Write a Python function that renames and selects a field.
+default_model: qwen
+logo: task.svg
+metric: python
+goal: Match the held-out reference using python scoring.
+note: Synthetic contract test. Validate on independent domain data before deployment.
+generation_limit: 80
+presets:
+- id: qwen-python-maps
+  model_id: qwen
+  name: Generate Python transforms · qwen
+  summary: Write a Python function that renames and selects a field.
+  flavor: l4x1
+  minutes: 30
+  epochs: 2
+  budget_usd: 3.0
+- id: mistral-python-maps
+  model_id: mistral
+  name: Generate Python transforms · mistral
+  summary: Write a Python function that renames and selects a field.
+  flavor: a100-large
+  minutes: 45
+  epochs: 2
+  budget_usd: 8.0
