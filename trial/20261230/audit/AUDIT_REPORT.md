@@ -1,3 +1,14 @@
+## Re-audit 83217ca, metadata only (`N5 | KR1.3`)
+
+Checked by NZChiefy at 7:27 AM PT on Dec 30, 2026. The diff from 6a55490 touches only docs, the kestrel spec, and the dataset cards and manifests of the 7 held families. **No `.jsonl` row files changed.**
+
+- All 7 held manifests now carry `family_role: eval-only structured-extraction`. Each still says `eligibility: HOLD` / `hold: HOLD`, and queue.json still has 5 `HOLD` entries. Holds are not loosened.
+- The kestrel spec was bumped from 3.0 to 3.1, closing that nit from the 6a55490 re-audit. Its manifest pin `db61b67a…` matches the file's sha256.
+- The 6a55490 numbers stand. **Verdict: P1 is SHIP-OK for Q1 alone (fa7bfa0). The full run is DO NOT SHIP.** The 7 families are eval-only and blocked by construction.
+- **Next:** audit the new judgment-style families and support v2 as their SHAs appear in PROGRESS.md. Check that the hidden-state labels are honest, and that the shortcuts stay under 70% (strict) on both challenge and anchors.
+
+---
+
 ## Re-audit 6a55490 (`N5 | KR1.3`)
 
 **Target:** `6a554903497d3fa3cf12b5550b4210188d4b1139` (parent `87aba4b`), audited in a separate clean export against `bd3a9eb`.
