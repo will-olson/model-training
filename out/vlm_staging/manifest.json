@@ -1,0 +1,18 @@
+{
+  "family": "vlm_staging",
+  "recipe": "vlm_vision_staged_not_in_v1.3.1",
+  "seed": 20261230,
+  "synthetic": true,
+  "scanned_pngs": 600,
+  "scanned_pdfs": 600,
+  "doc_types": [
+    "insurance_claim",
+    "medical_billing_synthetic",
+    "payroll_stub",
+    "purchase_order",
+    "shipping_manifest"
+  ],
+  "files": {
+    "vlm_pairs": "/workspace/mt-run/out/vlm_staging/vlm_pairs.jsonl"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "timestamp_pt": "2026-12-30 04:12 AM PT",
+  "repo": "https://github.com/will-olson/model-training",
+  "branch": "bots/data-run-20261230",
+  "base_sha": "189896d0f64738e37a297e59b9e05b18f72f0674",
+  "base_commit_message": "Plan finetune v1.3.1 with support, reconcile, SDK and lecture-advisor jobs plus Ergo evaluation",
+  "v1_3_1_landed": false,
+  "contract_source": "plan-v1.3.1",
+  "provisional": true,
+  "finetune_tasks_landed": [
+    "clauses",
+    "sql",
+    "tools"
+  ],
+  "pytest": {
+    "passed": 437,
+    "skipped": 7,
+    "failed": 0,
+    "seconds": 94.63
+  },
+  "existing_recipes_validated": [
+    "sql-query",
+    "tool-router",
+    "clause-extract",
+    "lecture-advisor",
+    "reconciliation"
+  ],
+  "stanford_cards": {
+    "total": 615,
+    "train": 390,
+    "selection": 75,
+    "locked": 150,
+    "locked_approved": 0,
+    "review_status": "ai_drafted_not_human_verified",
+    "manifest_sha256": "9d3c6bdd27518895755f7c471e92af55cca6008e92fa09842295a5403569db63"
+  },
+  "pins": {
+    "sql": "041357f0ff8356b94e36b38263a278cdb76c82daa9d67692d67e0e8239070671",
+    "tools": "271a42b1187b1e31015b60a27ac7b042a2241d9115679ce645b3232b5d345538",
+    "clauses": "1444a4b399c31b6631e45b78b5dd5e6ae443cef8c2834ac2876e0b60c3787442"
+  },
+  "box": {
+    "cpus": 8,
+    "ram_gb": 15,
+    "gpu": false,
+    "docker": false,
+    "pdftotext": true,
+    "pdftoppm": true
+  },
+  "generator_deps": "generators/requirements.txt (faker==37.1.0, reportlab==4.3.1, openpyxl==3.1.5, pyarrow==19.0.1, matplotlib==3.10.1, Pillow==11.1.0, PyYAML==6.0.2)"
+}

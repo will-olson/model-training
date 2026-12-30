@@ -1,0 +1,41 @@
+{
+  "family": "multimodal/shipping_manifests",
+  "recipe": "doc-to-json",
+  "seed": 20261230,
+  "synthetic": true,
+  "pdf_count": 600,
+  "png_count": 60,
+  "counts": {
+    "train": 480,
+    "eval": 60,
+    "challenge": 60
+  },
+  "files": {
+    "train_eval": {
+      "path": "train_eval.jsonl",
+      "sha256": "b4886eee46bf1ed000c0de444a5368cea18bd31d2b8df21f0dece3be952d17c4",
+      "bytes": 2145574
+    },
+    "challenge": {
+      "path": "challenge.jsonl",
+      "sha256": "2fb1d1f7e2d077818a45c4a5330e1142868a95e5df84c70eff69600a1865f9b7",
+      "bytes": 238123
+    },
+    "sample_20": {
+      "path": "sample_20.jsonl",
+      "sha256": "d38ef475f5ce375ddc579f5839910de54c67095ea20919f92ebf1e56685eb906",
+      "bytes": 80240
+    },
+    "gold_anchor_60": {
+      "path": "gold_anchor_60.jsonl",
+      "sha256": "d24902d8be27a4c68699135eafeabc7371560fb0a92b3a9e857c58716c43d7a9",
+      "bytes": 245863
+    },
+    "provenance": {
+      "path": "provenance.jsonl",
+      "sha256": "42e4ca6673bd36617a6c6aa338aca4baf47984154f6637085164a2d312cd95c0",
+      "bytes": 72480
+    }
+  },
+  "data_snapshot_commit": "87aba4baa86f10db6dfd968c83ebef699cd76535"
+}

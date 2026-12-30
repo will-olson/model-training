@@ -1,0 +1,6 @@
+version: "3.4"
+company: "vespera_mesh Internal Python SDK (SYNTHETIC)"
+contract: "api-snippets (python metric, diagnostic only on box without Docker)"
+why_prompting_fails: >
+  Made-up internal SDK names (MeshEnvelope, opaque_tok, X-Vespera-Tenant-Hash, ERR_MESH_4091)
+  do not exist in any public pretraining corpus.

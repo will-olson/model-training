@@ -1,0 +1,1383 @@
+{
+  "generated_at_pt": "2026-12-30 08:17 PT",
+  "spec_lint": {
+    "all_ok": true,
+    "specs": {
+      "reconcile_house_rules_v2.yaml": {
+        "ok": true,
+        "sha256": "db61b67ada9345df413dc6798abaf24543f50ee9237166769356a3db3a8ede4c",
+        "errors": []
+      },
+      "doc_schema_v2.yaml": {
+        "ok": true,
+        "sha256": "6ef1270c500fb23e56411ee360f5a56c799faa9712684bde3f5c27e4f5a898af",
+        "errors": []
+      },
+      "private_tool_catalog_v2.yaml": {
+        "ok": true,
+        "sha256": "d03e5436aa2f3c49de921b7d9af24279f8cd7e37e0e13e14b4af26a8c6b9ef0b",
+        "errors": []
+      },
+      "support_policy_v2.yaml": {
+        "ok": true,
+        "sha256": "c7470e9c9f522c03dd87c49dafb33559dbd323d807b6bb36f70acfd84d476ea1",
+        "errors": []
+      },
+      "multimodal_document_totals_v1.yaml": {
+        "ok": true,
+        "sha256": "aa695b914f777cede47789a3948f4ac5411a72c2fbb5d249fc5c814f625b007f",
+        "errors": []
+      },
+      "insurance_triage_policy_v1.yaml": {
+        "ok": true,
+        "sha256": "01e7b8ef33f0be00fab3bff43b90ddc44853df9a103cad221abf1a27dc4677bf",
+        "errors": []
+      },
+      "vespera_access_policy_v1.yaml": {
+        "ok": true,
+        "sha256": "d6998a9ec6b328e1aa80420d5b5bcbb5526810570cb042972c44ad5f56c65862",
+        "errors": []
+      },
+      "kestrel_refund_policy_v1.yaml": {
+        "ok": true,
+        "sha256": "6a5896c0e0efd7ed190174d7d7ed8e0ddef70c1046719724b69fe47ac0d08812",
+        "errors": []
+      },
+      "support_policy_v3.yaml": {
+        "ok": true,
+        "sha256": "3d2cebffd3ac77f6a39edd7569aab27b56c520a5f9c1e1ad1f561c2dc7ce3e2c",
+        "errors": []
+      }
+    }
+  },
+  "families": [
+    {
+      "family": "kestrel_reconcile",
+      "recipe": "reconciliation-messy",
+      "kind": "text",
+      "passed": false,
+      "reasons": [
+        "auditor_strong_baseline_ge_70pct(1.0)",
+        "manifest_hold(HOLD)"
+      ],
+      "train_rows": 1600,
+      "eval_rows": 200,
+      "challenge_rows": 300,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": true,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 1800,
+        "n": 1800,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_challenge": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 300,
+        "n": 300,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_anchors": null,
+      "independent_note": "100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "family": "kestrel_reconcile",
+        "baseline": "spec_solver",
+        "accuracy": 1.0,
+        "correct": 300,
+        "n": 300,
+        "fails_70_bar": true,
+        "available": true,
+        "registry_family": "kestrel_reconcile"
+      },
+      "prompt_spec_parser_challenge": null
+    },
+    {
+      "family": "vespera_doc_to_json",
+      "recipe": "doc-to-json",
+      "kind": "text",
+      "passed": false,
+      "reasons": [
+        "manifest_hold(HOLD)"
+      ],
+      "train_rows": 1600,
+      "eval_rows": 200,
+      "challenge_rows": 300,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": true,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 1800,
+        "n": 1800,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_challenge": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 300,
+        "n": 300,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_anchors": null,
+      "independent_note": "100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "family": "vespera_doc_to_json",
+        "baseline": "spec_regex",
+        "accuracy": 0.0,
+        "correct": 0,
+        "n": 300,
+        "fails_70_bar": false,
+        "available": true,
+        "registry_family": "vespera_doc_to_json"
+      },
+      "prompt_spec_parser_challenge": null
+    },
+    {
+      "family": "vespera_tools",
+      "recipe": "tool-router",
+      "kind": "text",
+      "passed": false,
+      "reasons": [
+        "manifest_hold(HOLD)"
+      ],
+      "train_rows": 1600,
+      "eval_rows": 200,
+      "challenge_rows": 300,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.3333,
+        "nn_ngram_3_retrieval": 0.3333,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.1667,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.3333,
+      "has_provenance": true,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 1800,
+        "n": 1800,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_challenge": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 300,
+        "n": 300,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_anchors": null,
+      "independent_note": "100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "family": "vespera_tools",
+        "baseline": "spec_phrase_table",
+        "accuracy": 0.333333,
+        "correct": 100,
+        "n": 300,
+        "fails_70_bar": false,
+        "available": true,
+        "registry_family": "vespera_tools"
+      },
+      "prompt_spec_parser_challenge": null
+    },
+    {
+      "family": "vespera_support",
+      "recipe": "support-escalation",
+      "kind": "text",
+      "passed": false,
+      "reasons": [
+        "phrasebank_p1(nzchiefy_fuzzy_nn_challenge=0.9025)",
+        "manifest_hold(HOLD)"
+      ],
+      "train_rows": 2000,
+      "eval_rows": 250,
+      "challenge_rows": 400,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.5675,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.155,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.5675,
+      "has_provenance": true,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 2250,
+        "n": 2250,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_challenge": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 400,
+        "n": 400,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_anchors": null,
+      "independent_note": "100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "family": "vespera_support",
+        "baseline": "spec_keyword",
+        "accuracy": 0.16,
+        "correct": 64,
+        "n": 400,
+        "fails_70_bar": false,
+        "available": true,
+        "registry_family": "vespera_support"
+      },
+      "prompt_spec_parser_challenge": null
+    },
+    {
+      "family": "vespera_support_v3",
+      "recipe": "support-escalation",
+      "kind": "text",
+      "passed": false,
+      "reasons": [
+        "prompt_spec_parser_ge_70pct(1.0000)"
+      ],
+      "train_rows": 2000,
+      "eval_rows": 250,
+      "challenge_rows": 400,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.1125,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.1775,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.1775,
+      "has_provenance": true,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "rendered_prompt_plus_spec",
+        "agreement": 1.0,
+        "ok": 2250,
+        "n": 2250,
+        "unparsed": 0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "rendered_prompt_plus_spec",
+        "agreement": 1.0,
+        "ok": 400,
+        "n": 400,
+        "unparsed": 0,
+        "failures": []
+      },
+      "independent_anchors": {
+        "available": true,
+        "source": "rendered_prompt_plus_spec",
+        "agreement": 1.0,
+        "ok": 60,
+        "n": 60,
+        "unparsed": 0,
+        "failures": []
+      },
+      "independent_note": "100.0%/100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      },
+      "prompt_spec_parser_challenge": 1.0
+    },
+    {
+      "family": "kestrel_refund_adjudication",
+      "recipe": "support-escalation",
+      "kind": "text",
+      "passed": false,
+      "reasons": [
+        "prompt_spec_parser_ge_70pct(1.0000)"
+      ],
+      "train_rows": 1600,
+      "eval_rows": 200,
+      "challenge_rows": 300,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.3433,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.4333,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.4333,
+      "has_provenance": true,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "rendered_prompt_plus_spec",
+        "agreement": 1.0,
+        "ok": 1800,
+        "n": 1800,
+        "unparsed": 0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "rendered_prompt_plus_spec",
+        "agreement": 1.0,
+        "ok": 300,
+        "n": 300,
+        "unparsed": 0,
+        "failures": []
+      },
+      "independent_anchors": {
+        "available": true,
+        "source": "rendered_prompt_plus_spec",
+        "agreement": 1.0,
+        "ok": 60,
+        "n": 60,
+        "unparsed": 0,
+        "failures": []
+      },
+      "independent_note": "100.0%/100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      },
+      "prompt_spec_parser_challenge": 1.0
+    },
+    {
+      "family": "vespera_access_approval",
+      "recipe": "support-escalation",
+      "kind": "text",
+      "passed": false,
+      "reasons": [
+        "prompt_spec_parser_ge_70pct(1.0000)"
+      ],
+      "train_rows": 1600,
+      "eval_rows": 200,
+      "challenge_rows": 300,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.2567,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.5467,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.5467,
+      "has_provenance": true,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "rendered_prompt_plus_spec",
+        "agreement": 1.0,
+        "ok": 1800,
+        "n": 1800,
+        "unparsed": 0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "rendered_prompt_plus_spec",
+        "agreement": 1.0,
+        "ok": 300,
+        "n": 300,
+        "unparsed": 0,
+        "failures": []
+      },
+      "independent_anchors": {
+        "available": true,
+        "source": "rendered_prompt_plus_spec",
+        "agreement": 1.0,
+        "ok": 60,
+        "n": 60,
+        "unparsed": 0,
+        "failures": []
+      },
+      "independent_note": "100.0%/100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      },
+      "prompt_spec_parser_challenge": 1.0
+    },
+    {
+      "family": "insurance_claim_triage",
+      "recipe": "support-escalation",
+      "kind": "text",
+      "passed": false,
+      "reasons": [
+        "prompt_spec_parser_ge_70pct(1.0000)"
+      ],
+      "train_rows": 1600,
+      "eval_rows": 200,
+      "challenge_rows": 300,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.2967,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.4533,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.4533,
+      "has_provenance": true,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "rendered_prompt_plus_spec",
+        "agreement": 1.0,
+        "ok": 1800,
+        "n": 1800,
+        "unparsed": 0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "rendered_prompt_plus_spec",
+        "agreement": 1.0,
+        "ok": 300,
+        "n": 300,
+        "unparsed": 0,
+        "failures": []
+      },
+      "independent_anchors": {
+        "available": true,
+        "source": "rendered_prompt_plus_spec",
+        "agreement": 1.0,
+        "ok": 60,
+        "n": 60,
+        "unparsed": 0,
+        "failures": []
+      },
+      "independent_note": "100.0%/100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      },
+      "prompt_spec_parser_challenge": 1.0
+    },
+    {
+      "family": "support_escalation",
+      "recipe": "support-escalation",
+      "kind": "text",
+      "passed": false,
+      "reasons": [
+        "phrasebank_p1(feldy_fuzzy_nn_challenge=0.8850)",
+        "manifest_hold(HOLD)"
+      ],
+      "train_rows": 2000,
+      "eval_rows": 250,
+      "challenge_rows": 400,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.465,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.155,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.465,
+      "has_provenance": true,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 2250,
+        "n": 2250,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_challenge": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 400,
+        "n": 400,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_anchors": null,
+      "independent_note": "100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "family": "support_escalation",
+        "baseline": "spec_keyword",
+        "accuracy": 0.15,
+        "correct": 60,
+        "n": 400,
+        "fails_70_bar": false,
+        "available": true,
+        "registry_family": "support_escalation"
+      },
+      "prompt_spec_parser_challenge": null
+    },
+    {
+      "family": "reconciliation_messy",
+      "recipe": "reconciliation-messy",
+      "kind": "text",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 5000,
+      "eval_rows": 400,
+      "challenge_rows": 500,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": true,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 5400,
+        "n": 5400,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_challenge": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 500,
+        "n": 500,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_anchors": null,
+      "independent_note": "100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      },
+      "prompt_spec_parser_challenge": null
+    },
+    {
+      "family": "tool_router",
+      "recipe": "tool-router",
+      "kind": "text",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 5000,
+      "eval_rows": 400,
+      "challenge_rows": 500,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.544,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.328,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.544,
+      "has_provenance": true,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 5400,
+        "n": 5400,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_challenge": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 500,
+        "n": 500,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_anchors": null,
+      "independent_note": "100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      },
+      "prompt_spec_parser_challenge": null
+    },
+    {
+      "family": "lecture_advisor",
+      "recipe": "lecture-advisor",
+      "kind": "text",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 5000,
+      "eval_rows": 400,
+      "challenge_rows": 500,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": true,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 5400,
+        "n": 5400,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_challenge": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 500,
+        "n": 500,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_anchors": null,
+      "independent_note": "100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      },
+      "prompt_spec_parser_challenge": null
+    },
+    {
+      "family": "api_snippets",
+      "recipe": "api-snippets",
+      "kind": "text",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 5000,
+      "eval_rows": 400,
+      "challenge_rows": 500,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": true,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 5400,
+        "n": 5400,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_challenge": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 500,
+        "n": 500,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_anchors": null,
+      "independent_note": "100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      },
+      "prompt_spec_parser_challenge": null
+    },
+    {
+      "family": "sql_challenge",
+      "recipe": "sql-query",
+      "kind": "text",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 120,
+      "eval_rows": 40,
+      "challenge_rows": 400,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": true,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 160,
+        "n": 160,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_challenge": {
+        "available": true,
+        "agreement": 1.0,
+        "ok": 400,
+        "n": 400,
+        "failures": [],
+        "api_version": "1.1.0"
+      },
+      "independent_anchors": null,
+      "independent_note": "100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      },
+      "prompt_spec_parser_challenge": null
+    },
+    {
+      "family": "mm_invoices",
+      "recipe": "doc-to-json",
+      "kind": "multimodal",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 220,
+      "eval_rows": 40,
+      "challenge_rows": 40,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": false,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 260,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 40,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_anchors": null,
+      "independent_note": "mm 100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      },
+      "prompt_spec_parser_challenge": null
+    },
+    {
+      "family": "mm_bank_statements",
+      "recipe": "doc-to-json",
+      "kind": "multimodal",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 180,
+      "eval_rows": 35,
+      "challenge_rows": 35,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": false,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 215,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 35,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_anchors": null,
+      "independent_note": "mm 100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      },
+      "prompt_spec_parser_challenge": null
+    },
+    {
+      "family": "mm_contracts_clauses",
+      "recipe": "doc-to-json",
+      "kind": "multimodal",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 180,
+      "eval_rows": 35,
+      "challenge_rows": 35,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.5429,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.2571,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.5429,
+      "has_provenance": false,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 215,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 35,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_anchors": null,
+      "independent_note": "mm 100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      },
+      "prompt_spec_parser_challenge": null
+    },
+    {
+      "family": "mm_quarterly_reports",
+      "recipe": "doc-to-json",
+      "kind": "multimodal",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 110,
+      "eval_rows": 20,
+      "challenge_rows": 20,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": false,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 130,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 20,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_anchors": null,
+      "independent_note": "mm 100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      },
+      "prompt_spec_parser_challenge": null
+    },
+    {
+      "family": "mm_messy_tables",
+      "recipe": "doc-to-json",
+      "kind": "multimodal",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 880,
+      "eval_rows": 160,
+      "challenge_rows": 160,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0625,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0813,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0813,
+      "has_provenance": false,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 1040,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 160,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_anchors": null,
+      "independent_note": "mm 100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      },
+      "prompt_spec_parser_challenge": null
+    },
+    {
+      "family": "mm_purchase_orders",
+      "recipe": "doc-to-json",
+      "kind": "multimodal",
+      "passed": false,
+      "reasons": [
+        "manifest_hold(HOLD)"
+      ],
+      "train_rows": 480,
+      "eval_rows": 60,
+      "challenge_rows": 60,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": false,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 540,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 60,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_anchors": null,
+      "independent_note": "mm 100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "family": "purchase_orders",
+        "baseline": "mm_regex_extraction",
+        "accuracy": 0.0,
+        "correct": 0,
+        "n": 60,
+        "fails_70_bar": false,
+        "available": true,
+        "registry_family": "purchase_orders"
+      },
+      "prompt_spec_parser_challenge": null
+    },
+    {
+      "family": "mm_payroll_stubs",
+      "recipe": "doc-to-json",
+      "kind": "multimodal",
+      "passed": false,
+      "reasons": [
+        "manifest_hold(HOLD)"
+      ],
+      "train_rows": 480,
+      "eval_rows": 60,
+      "challenge_rows": 60,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": false,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 540,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 60,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_anchors": null,
+      "independent_note": "mm 100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "family": "payroll_stubs",
+        "baseline": "mm_regex_extraction",
+        "accuracy": 0.0,
+        "correct": 0,
+        "n": 60,
+        "fails_70_bar": false,
+        "available": true,
+        "registry_family": "payroll_stubs"
+      },
+      "prompt_spec_parser_challenge": null
+    },
+    {
+      "family": "mm_insurance_claims",
+      "recipe": "doc-to-json",
+      "kind": "multimodal",
+      "passed": false,
+      "reasons": [
+        "manifest_hold(HOLD)"
+      ],
+      "train_rows": 480,
+      "eval_rows": 60,
+      "challenge_rows": 60,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": false,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 540,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 60,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_anchors": null,
+      "independent_note": "mm 100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "family": "insurance_claims",
+        "baseline": "mm_regex_extraction",
+        "accuracy": 0.0,
+        "correct": 0,
+        "n": 60,
+        "fails_70_bar": false,
+        "available": true,
+        "registry_family": "insurance_claims"
+      },
+      "prompt_spec_parser_challenge": null
+    },
+    {
+      "family": "mm_shipping_manifests",
+      "recipe": "doc-to-json",
+      "kind": "multimodal",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 480,
+      "eval_rows": 60,
+      "challenge_rows": 60,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": true,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 540,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 60,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_anchors": null,
+      "independent_note": "mm 100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "family": "shipping_manifests",
+        "baseline": "shipping_truncation_grounding_check",
+        "accuracy": 1.0,
+        "correct": 60,
+        "n": 60,
+        "truncated_count": 0,
+        "truncated_ids": [],
+        "fails_70_bar": false,
+        "fails_grounding_gate": false,
+        "available": true,
+        "registry_family": "shipping_manifests"
+      },
+      "prompt_spec_parser_challenge": null
+    },
+    {
+      "family": "mm_medical_billing",
+      "recipe": "doc-to-json",
+      "kind": "multimodal",
+      "passed": false,
+      "reasons": [
+        "manifest_hold(HOLD)"
+      ],
+      "train_rows": 480,
+      "eval_rows": 60,
+      "challenge_rows": 60,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.0,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.0,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.0,
+      "has_provenance": false,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 540,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "multimodal_gates",
+        "n": 60,
+        "grounding": 1.0,
+        "uniqueness": 1.0,
+        "agreement": 1.0,
+        "failures": []
+      },
+      "independent_anchors": null,
+      "independent_note": "mm 100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "family": "medical_billing",
+        "baseline": "mm_regex_extraction",
+        "accuracy": 0.0,
+        "correct": 0,
+        "n": 60,
+        "fails_70_bar": false,
+        "available": true,
+        "registry_family": "medical_billing"
+      },
+      "prompt_spec_parser_challenge": null
+    }
+  ]
+}

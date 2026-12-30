@@ -1,0 +1,116 @@
+version: '3.0'
+family: vespera_support
+recipe: support-escalation
+company: Vespera Support Ops (SYNTHETIC)
+contract: 'support-escalation (strict canonical JSON: category, priority, queue, sla_hours,
+  needs_human)'
+rounding_rule: sla_hours is an exact positive integer from the matched rule
+tie_rule: highest priority tier (P0 > P1 > P2 > P3) wins; security incidents always
+  override billing/sales/access/bug
+enumerated_fields:
+- category
+- priority
+- queue
+- sla_hours
+- needs_human
+rules:
+- id: R01_sec_takeover
+  event: account_takeover
+  category: security
+  priority: P0
+  queue: secops-incident
+  sla_hours: 1
+  needs_human: true
+- id: R02_sec_exposure
+  event: data_exposure
+  category: security
+  priority: P0
+  queue: secops-incident
+  sla_hours: 1
+  needs_human: true
+- id: R03_sec_fraud
+  event: fraud_charge
+  category: security
+  priority: P0
+  queue: secops-fraud
+  sla_hours: 1
+  needs_human: true
+- id: R04_fed_any_nonsec
+  event: fed_escalation
+  category: compliance
+  priority: P1
+  queue: fed-compliance
+  sla_hours: 2
+  needs_human: true
+- id: R05_vip_outage
+  event: vip_api_error
+  category: bug
+  priority: P1
+  queue: tier2-vip-eng
+  sla_hours: 2
+  needs_human: true
+- id: R06_vip_billing
+  event: vip_billing
+  category: billing
+  priority: P1
+  queue: vip-finance
+  sla_hours: 4
+  needs_human: true
+- id: R07_bill_refund
+  event: refund_status
+  category: billing
+  priority: P2
+  queue: billing-ops
+  sla_hours: 12
+  needs_human: false
+- id: R08_bill_vat
+  event: invoice_question
+  category: billing
+  priority: P3
+  queue: billing-ops
+  sla_hours: 24
+  needs_human: false
+- id: R09_bill_ach
+  event: payment_method
+  category: billing
+  priority: P3
+  queue: billing-ops
+  sla_hours: 24
+  needs_human: false
+- id: R10_sales_upgrade
+  event: upgrade
+  category: sales
+  priority: P2
+  queue: account-exec
+  sla_hours: 8
+  needs_human: true
+- id: R11_sales_rfp
+  event: plan_quote
+  category: sales
+  priority: P2
+  queue: enterprise-sales
+  sla_hours: 8
+  needs_human: true
+- id: R12_access_mfa
+  event: mfa_help
+  category: access
+  priority: P2
+  queue: identity-ops
+  sla_hours: 6
+  needs_human: false
+- id: R13_bug_std
+  event: api_error_or_crash
+  category: bug
+  priority: P2
+  queue: tier2-eng
+  sla_hours: 8
+  needs_human: true
+generated_prose: 'Spec vespera_support v3.0 (Vespera Support Ops (SYNTHETIC)). Recipe:
+  support-escalation. Contract: support-escalation (strict canonical JSON: category,
+  priority, queue, sla_hours, needs_human). Rounding: sla_hours is an exact positive
+  integer from the matched rule. Tie-break: highest priority tier (P0 > P1 > P2 >
+  P3) wins; security incidents always override billing/sales/access/bug. Enumerated
+  fields (5): category, priority, queue, sla_hours, needs_human. Rules (13): R01_sec_takeover;
+  R02_sec_exposure; R03_sec_fraud; R04_fed_any_nonsec; R05_vip_outage; R06_vip_billing;
+  R07_bill_refund; R08_bill_vat; R09_bill_ach; R10_sales_upgrade; R11_sales_rfp; R12_access_mfa;
+  R13_bug_std.'

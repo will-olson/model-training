@@ -1,0 +1,37 @@
+{
+  "family": "multimodal/purchase_orders",
+  "recipe": "doc-to-json",
+  "seed": 20261230,
+  "synthetic": true,
+  "pdf_count": 600,
+  "png_count": 60,
+  "counts": {
+    "train": 480,
+    "eval": 60,
+    "challenge": 60
+  },
+  "files": {
+    "train_eval": {
+      "path": "train_eval.jsonl",
+      "sha256": "83554b7ccf9cc441f363218eb7cbae4393c69c7ccc3f9b0a5aa956efb258ed4b",
+      "bytes": 528857
+    },
+    "challenge": {
+      "path": "challenge.jsonl",
+      "sha256": "950afe8984d54eed65f651dc1f9c69c902aaeb982b8f7b748b36ed8114e59347",
+      "bytes": 59079
+    },
+    "sample_20": {
+      "path": "sample_20.jsonl",
+      "sha256": "a2d3ea4fdb07b0fd0d9327262e678a783216fc85f3c1a1d65bcf3eb50721ac0a",
+      "bytes": 19751
+    }
+  },
+  "eligibility": "HOLD",
+  "hold": "HOLD",
+  "data_snapshot_commit": "87aba4baa86f10db6dfd968c83ebef699cd76535",
+  "rule_spec": "generators/rule_specs/multimodal_document_totals_v1.yaml",
+  "spec_sha256": "aa695b914f777cede47789a3948f4ac5411a72c2fbb5d249fc5c814f625b007f",
+  "spec_version": "1.0",
+  "family_role": "eval-only structured-extraction"
+}

@@ -1,0 +1,74 @@
+version: '3.1'
+family: kestrel_reconcile
+recipe: reconciliation-messy
+company: Kestrel Clearing House (SYNTHETIC)
+contract: 'reconciliation-messy (strict canonical JSON: amount_minor, currency, disposition,
+  evidence, invoice_refs)'
+rounding_rule: integer minor units (cents/pence); no floating-point rounding; amounts
+  parsed exact to 2 decimal places
+tie_rule: 'if multiple rules apply, precedence order is: null_amount -> multi_invoice
+  -> swift_fee -> vip_zero_tolerance -> currency_tolerance -> exact_or_mismatch'
+enumerated_fields:
+- amount_minor
+- currency
+- disposition
+- evidence
+- invoice_refs
+enumerated_dispositions:
+- match
+- mismatch
+- review
+precedence_rules:
+- id: null_amount_rule
+  priority: 1
+  condition: payment amount absent or null
+  disposition: review
+  amount_minor_rule: 'null'
+- id: multi_invoice_rule
+  priority: 2
+  condition: remittance references >= 2 KCH- invoices
+  disposition: review
+  amount_minor_rule: exact rendered bundled wire total in minor units
+- id: swift_fee_rule
+  priority: 3
+  condition: USD single invoice with delta in {-1500, -2500} minor units and SWIFT
+    fee note
+  disposition: review
+- id: vip_zero_tol_rule
+  priority: 4
+  condition: invoice prefix KCH-VIP- with any non-zero delta
+  disposition: mismatch
+- id: gbp_zero_tol_rule
+  priority: 5
+  condition: currency GBP with any non-zero delta
+  disposition: mismatch
+- id: usd_tol_rule
+  priority: 6
+  condition: non-VIP USD with abs(delta) <= 50 minor units
+  disposition: match
+- id: eur_sepa_tol_rule
+  priority: 7
+  condition: EUR SEPA with abs(delta) <= 100 minor units
+  disposition: match
+- id: controlling_advice_over_later_advice
+  priority: 0
+  condition: 'when a quoted controlling advice and a later Advice: line disagree,
+    the quoted controlling advice is the evidence; the later Advice: line is not'
+  evidence_rule: 'quoted controlling advice overrides a later Advice: line'
+tolerances_minor:
+  USD_non_vip: 50
+  USD_vip: 0
+  EUR_sepa: 100
+  GBP: 0
+swift_fee_deltas_minor:
+- -1500
+- -2500
+generated_prose: 'Spec kestrel_reconcile v3.1 (Kestrel Clearing House (SYNTHETIC)).
+  Recipe: reconciliation-messy. Contract: reconciliation-messy (strict canonical JSON:
+  amount_minor, currency, disposition, evidence, invoice_refs). Rounding: integer
+  minor units (cents/pence); no floating-point rounding; amounts parsed exact to 2
+  decimal places. Tie-break: if multiple rules apply, precedence order is: null_amount
+  -> multi_invoice -> swift_fee -> vip_zero_tolerance -> currency_tolerance -> exact_or_mismatch.
+  Enumerated fields (5): amount_minor, currency, disposition, evidence, invoice_refs.
+  Precedence rules (8): null_amount_rule; multi_invoice_rule; swift_fee_rule; vip_zero_tol_rule;
+  gbp_zero_tol_rule; usd_tol_rule; eur_sepa_tol_rule; controlling_advice_over_later_advice.'

@@ -1,0 +1,9 @@
+# Keep large generated artifacts out of git; manifests, READMEs, and small samples are tracked.
+*
+!.gitignore
+!*/
+!**/
+!**/manifest.json
+!**/DATASET_CARD.md
+!**/README.md
+!**/sample_20.jsonl

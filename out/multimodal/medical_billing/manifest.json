@@ -1,0 +1,37 @@
+{
+  "family": "multimodal/medical_billing",
+  "recipe": "doc-to-json",
+  "seed": 20261230,
+  "synthetic": true,
+  "pdf_count": 600,
+  "png_count": 60,
+  "counts": {
+    "train": 480,
+    "eval": 60,
+    "challenge": 60
+  },
+  "files": {
+    "train_eval": {
+      "path": "train_eval.jsonl",
+      "sha256": "f61dd261513dd618c2285e8aff1307be4180481aff5a881146903b03a1626b40",
+      "bytes": 534617
+    },
+    "challenge": {
+      "path": "challenge.jsonl",
+      "sha256": "4f8ceb6e69c365ecdf1272c286d71c13068e2c983240651fbc6224305c1cb5af",
+      "bytes": 59473
+    },
+    "sample_20": {
+      "path": "sample_20.jsonl",
+      "sha256": "3c2df0cd5f6680b004e4e266cb0e4981b458de3c187488f378f838dfa1972963",
+      "bytes": 20108
+    }
+  },
+  "eligibility": "HOLD",
+  "hold": "HOLD",
+  "data_snapshot_commit": "87aba4baa86f10db6dfd968c83ebef699cd76535",
+  "rule_spec": "generators/rule_specs/multimodal_document_totals_v1.yaml",
+  "spec_sha256": "aa695b914f777cede47789a3948f4ac5411a72c2fbb5d249fc5c814f625b007f",
+  "spec_version": "1.0",
+  "family_role": "eval-only structured-extraction"
+}

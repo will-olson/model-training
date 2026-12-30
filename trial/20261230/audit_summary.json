@@ -1,0 +1,501 @@
+{
+  "audits": {
+    "api_snippets": {
+      "counts": {
+        "challenge": 500,
+        "selection": 400,
+        "train": 5000
+      },
+      "diversity": {
+        "coverage_rate": 1.0,
+        "distinct_targets_all": 5900,
+        "distinct_targets_challenge": 500,
+        "distinct_targets_train": 5000,
+        "families_per_split": {
+          "challenge": 32,
+          "selection": 32,
+          "train": 64
+        },
+        "skeletons_per_row": 1.0,
+        "top_skeleton_share": 0.0002,
+        "train_challenge_skeleton_overlap": 0,
+        "train_distinct_skeletons": 5000
+      },
+      "labels": {
+        "agreement_rate": 1.0,
+        "re_derived_passed": 5900,
+        "re_derived_total": 5900
+      },
+      "leakage": {
+        "cross_split_exact_duplicates": 0,
+        "cross_split_family_overlap": 0,
+        "exact_locked_leaks": 0,
+        "near_dup_locked_count": 0,
+        "near_dup_locked_examples": []
+      },
+      "shortcut_probes_challenge": {
+        "always_refuse_or_review_accuracy": 0.0,
+        "empty_output_accuracy": 0.0,
+        "majority_target_accuracy": 0.002
+      },
+      "task": "api_snippets",
+      "thresholds_passed": {
+        "coverage_ge_0_90": true,
+        "label_agreement_ge_0_98": true,
+        "leakage_zero": true,
+        "skeletons_per_row_ge_0_5": true,
+        "top_skeleton_le_0_05": true
+      }
+    },
+    "lecture_advisor": {
+      "counts": {
+        "challenge": 500,
+        "selection": 400,
+        "train": 5000
+      },
+      "diversity": {
+        "coverage_rate": 1.0,
+        "distinct_targets_all": 3400,
+        "distinct_targets_challenge": 265,
+        "distinct_targets_train": 2883,
+        "families_per_split": {
+          "challenge": 90,
+          "selection": 45,
+          "train": 1170
+        },
+        "skeletons_per_row": 1.0,
+        "top_skeleton_share": 0.0002,
+        "train_challenge_skeleton_overlap": 0,
+        "train_distinct_skeletons": 5000
+      },
+      "labels": {
+        "agreement_rate": 1.0,
+        "re_derived_passed": 5900,
+        "re_derived_total": 5900
+      },
+      "leakage": {
+        "cross_split_exact_duplicates": 0,
+        "cross_split_family_overlap": 0,
+        "exact_locked_leaks": 0,
+        "near_dup_locked_count": 0,
+        "near_dup_locked_examples": []
+      },
+      "shortcut_probes_challenge": {
+        "always_refuse_or_review_accuracy": 0.0,
+        "empty_output_accuracy": 0.0,
+        "majority_target_accuracy": 0.036
+      },
+      "task": "lecture_advisor",
+      "thresholds_passed": {
+        "coverage_ge_0_90": true,
+        "label_agreement_ge_0_98": true,
+        "leakage_zero": true,
+        "skeletons_per_row_ge_0_5": true,
+        "top_skeleton_le_0_05": true
+      }
+    },
+    "mm_bank_statements": {
+      "counts": {
+        "challenge": 35,
+        "selection": 35,
+        "train": 180
+      },
+      "diversity": {
+        "coverage_rate": null,
+        "distinct_targets_all": 250,
+        "distinct_targets_challenge": 35,
+        "distinct_targets_train": 180,
+        "families_per_split": {
+          "challenge": 0,
+          "selection": 0,
+          "train": 0
+        },
+        "skeletons_per_row": 1.0,
+        "top_skeleton_share": 0.0056,
+        "train_challenge_skeleton_overlap": 0,
+        "train_distinct_skeletons": 180
+      },
+      "labels": {
+        "agreement_rate": 1.0,
+        "re_derived_passed": 250,
+        "re_derived_total": 250
+      },
+      "leakage": {
+        "cross_split_exact_duplicates": 0,
+        "cross_split_family_overlap": 0,
+        "exact_locked_leaks": 0,
+        "near_dup_locked_count": 0,
+        "near_dup_locked_examples": []
+      },
+      "shortcut_probes_challenge": {
+        "always_refuse_or_review_accuracy": 0.0,
+        "empty_output_accuracy": 0.0,
+        "majority_target_accuracy": 0.0286
+      },
+      "task": "mm_bank_statements",
+      "thresholds_passed": {
+        "coverage_ge_0_90": true,
+        "label_agreement_ge_0_98": true,
+        "leakage_zero": true,
+        "skeletons_per_row_ge_0_5": true,
+        "top_skeleton_le_0_05": true
+      }
+    },
+    "mm_contracts_clauses": {
+      "counts": {
+        "challenge": 35,
+        "selection": 35,
+        "train": 180
+      },
+      "diversity": {
+        "coverage_rate": null,
+        "distinct_targets_all": 11,
+        "distinct_targets_challenge": 11,
+        "distinct_targets_train": 11,
+        "families_per_split": {
+          "challenge": 0,
+          "selection": 0,
+          "train": 0
+        },
+        "skeletons_per_row": 1.0,
+        "top_skeleton_share": 0.0056,
+        "train_challenge_skeleton_overlap": 0,
+        "train_distinct_skeletons": 180
+      },
+      "labels": {
+        "agreement_rate": 1.0,
+        "re_derived_passed": 250,
+        "re_derived_total": 250
+      },
+      "leakage": {
+        "cross_split_exact_duplicates": 0,
+        "cross_split_family_overlap": 0,
+        "exact_locked_leaks": 0,
+        "near_dup_locked_count": 0,
+        "near_dup_locked_examples": []
+      },
+      "shortcut_probes_challenge": {
+        "always_refuse_or_review_accuracy": 0.0,
+        "empty_output_accuracy": 0.2571,
+        "majority_target_accuracy": 0.2571
+      },
+      "task": "mm_contracts_clauses",
+      "thresholds_passed": {
+        "coverage_ge_0_90": true,
+        "label_agreement_ge_0_98": true,
+        "leakage_zero": true,
+        "skeletons_per_row_ge_0_5": true,
+        "top_skeleton_le_0_05": true
+      }
+    },
+    "mm_invoices": {
+      "counts": {
+        "challenge": 40,
+        "selection": 40,
+        "train": 220
+      },
+      "diversity": {
+        "coverage_rate": null,
+        "distinct_targets_all": 300,
+        "distinct_targets_challenge": 40,
+        "distinct_targets_train": 220,
+        "families_per_split": {
+          "challenge": 0,
+          "selection": 0,
+          "train": 0
+        },
+        "skeletons_per_row": 1.0,
+        "top_skeleton_share": 0.0045,
+        "train_challenge_skeleton_overlap": 0,
+        "train_distinct_skeletons": 220
+      },
+      "labels": {
+        "agreement_rate": 1.0,
+        "re_derived_passed": 300,
+        "re_derived_total": 300
+      },
+      "leakage": {
+        "cross_split_exact_duplicates": 0,
+        "cross_split_family_overlap": 0,
+        "exact_locked_leaks": 0,
+        "near_dup_locked_count": 0,
+        "near_dup_locked_examples": []
+      },
+      "shortcut_probes_challenge": {
+        "always_refuse_or_review_accuracy": 0.0,
+        "empty_output_accuracy": 0.0,
+        "majority_target_accuracy": 0.025
+      },
+      "task": "mm_invoices",
+      "thresholds_passed": {
+        "coverage_ge_0_90": true,
+        "label_agreement_ge_0_98": true,
+        "leakage_zero": true,
+        "skeletons_per_row_ge_0_5": true,
+        "top_skeleton_le_0_05": true
+      }
+    },
+    "mm_messy_tables": {
+      "counts": {
+        "challenge": 160,
+        "selection": 160,
+        "train": 880
+      },
+      "diversity": {
+        "coverage_rate": null,
+        "distinct_targets_all": 907,
+        "distinct_targets_challenge": 125,
+        "distinct_targets_train": 667,
+        "families_per_split": {
+          "challenge": 0,
+          "selection": 0,
+          "train": 0
+        },
+        "skeletons_per_row": 1.0,
+        "top_skeleton_share": 0.0011,
+        "train_challenge_skeleton_overlap": 0,
+        "train_distinct_skeletons": 880
+      },
+      "labels": {
+        "agreement_rate": 1.0,
+        "re_derived_passed": 1200,
+        "re_derived_total": 1200
+      },
+      "leakage": {
+        "cross_split_exact_duplicates": 0,
+        "cross_split_family_overlap": 0,
+        "exact_locked_leaks": 0,
+        "near_dup_locked_count": 0,
+        "near_dup_locked_examples": []
+      },
+      "shortcut_probes_challenge": {
+        "always_refuse_or_review_accuracy": 0.0,
+        "empty_output_accuracy": 0.0,
+        "majority_target_accuracy": 0.0813
+      },
+      "task": "mm_messy_tables",
+      "thresholds_passed": {
+        "coverage_ge_0_90": true,
+        "label_agreement_ge_0_98": true,
+        "leakage_zero": true,
+        "skeletons_per_row_ge_0_5": true,
+        "top_skeleton_le_0_05": true
+      }
+    },
+    "reconciliation_messy": {
+      "counts": {
+        "challenge": 500,
+        "selection": 400,
+        "train": 5000
+      },
+      "diversity": {
+        "coverage_rate": 1.3333,
+        "distinct_targets_all": 5900,
+        "distinct_targets_challenge": 500,
+        "distinct_targets_train": 5000,
+        "families_per_split": {
+          "challenge": 24,
+          "selection": 24,
+          "train": 36
+        },
+        "skeletons_per_row": 0.9694,
+        "top_skeleton_share": 0.0012,
+        "train_challenge_skeleton_overlap": 0,
+        "train_distinct_skeletons": 4847
+      },
+      "labels": {
+        "agreement_rate": 1.0,
+        "re_derived_passed": 5900,
+        "re_derived_total": 5900
+      },
+      "leakage": {
+        "cross_split_exact_duplicates": 0,
+        "cross_split_family_overlap": 0,
+        "exact_locked_leaks": 0,
+        "near_dup_locked_count": 0,
+        "near_dup_locked_examples": []
+      },
+      "shortcut_probes_challenge": {
+        "always_refuse_or_review_accuracy": 0.0,
+        "empty_output_accuracy": 0.0,
+        "majority_target_accuracy": 0.002
+      },
+      "task": "reconciliation_messy",
+      "thresholds_passed": {
+        "coverage_ge_0_90": true,
+        "label_agreement_ge_0_98": true,
+        "leakage_zero": true,
+        "skeletons_per_row_ge_0_5": true,
+        "top_skeleton_le_0_05": true
+      }
+    },
+    "sql_challenge": {
+      "counts": {
+        "challenge": 400,
+        "selection": 40,
+        "train": 120
+      },
+      "diversity": {
+        "coverage_rate": null,
+        "distinct_targets_all": 560,
+        "distinct_targets_challenge": 400,
+        "distinct_targets_train": 120,
+        "families_per_split": {
+          "challenge": 36,
+          "selection": 36,
+          "train": 36
+        },
+        "skeletons_per_row": 1.0,
+        "top_skeleton_share": 0.0083,
+        "train_challenge_skeleton_overlap": 0,
+        "train_distinct_skeletons": 120
+      },
+      "labels": {
+        "agreement_rate": 1.0,
+        "re_derived_passed": 560,
+        "re_derived_total": 560
+      },
+      "leakage": {
+        "cross_split_exact_duplicates": 0,
+        "cross_split_family_overlap": 0,
+        "exact_locked_leaks": 0,
+        "near_dup_locked_count": 0,
+        "near_dup_locked_examples": []
+      },
+      "shortcut_probes_challenge": {
+        "always_refuse_or_review_accuracy": 0.0,
+        "empty_output_accuracy": 0.0,
+        "majority_target_accuracy": 0.0025
+      },
+      "task": "sql_challenge",
+      "thresholds_passed": {
+        "coverage_ge_0_90": true,
+        "label_agreement_ge_0_98": true,
+        "leakage_zero": true,
+        "skeletons_per_row_ge_0_5": true,
+        "top_skeleton_le_0_05": true
+      }
+    },
+    "support_escalation": {
+      "counts": {
+        "challenge": 500,
+        "selection": 400,
+        "train": 5000
+      },
+      "diversity": {
+        "coverage_rate": 1.0,
+        "distinct_targets_all": 16,
+        "distinct_targets_challenge": 16,
+        "distinct_targets_train": 16,
+        "families_per_split": {
+          "challenge": 48,
+          "selection": 48,
+          "train": 48
+        },
+        "skeletons_per_row": 1.0,
+        "top_skeleton_share": 0.0002,
+        "train_challenge_skeleton_overlap": 0,
+        "train_distinct_skeletons": 5000
+      },
+      "labels": {
+        "agreement_rate": 1.0,
+        "re_derived_passed": 5900,
+        "re_derived_total": 5900
+      },
+      "leakage": {
+        "cross_split_exact_duplicates": 0,
+        "cross_split_family_overlap": 0,
+        "exact_locked_leaks": 0,
+        "near_dup_locked_count": 0,
+        "near_dup_locked_examples": []
+      },
+      "shortcut_probes_challenge": {
+        "always_refuse_or_review_accuracy": 0.0,
+        "empty_output_accuracy": 0.0,
+        "majority_target_accuracy": 0.064
+      },
+      "task": "support_escalation",
+      "thresholds_passed": {
+        "coverage_ge_0_90": true,
+        "label_agreement_ge_0_98": true,
+        "leakage_zero": true,
+        "skeletons_per_row_ge_0_5": true,
+        "top_skeleton_le_0_05": true
+      }
+    },
+    "tool_router": {
+      "counts": {
+        "challenge": 500,
+        "selection": 400,
+        "train": 5000
+      },
+      "diversity": {
+        "coverage_rate": 1.0,
+        "distinct_targets_all": 1568,
+        "distinct_targets_challenge": 172,
+        "distinct_targets_train": 1258,
+        "families_per_split": {
+          "challenge": 18,
+          "selection": 18,
+          "train": 27
+        },
+        "skeletons_per_row": 0.9968,
+        "top_skeleton_share": 0.0004,
+        "train_challenge_skeleton_overlap": 0,
+        "train_distinct_skeletons": 4984
+      },
+      "labels": {
+        "agreement_rate": 1.0,
+        "re_derived_passed": 5900,
+        "re_derived_total": 5900
+      },
+      "leakage": {
+        "cross_split_exact_duplicates": 0,
+        "cross_split_family_overlap": 0,
+        "exact_locked_leaks": 0,
+        "near_dup_locked_count": 0,
+        "near_dup_locked_examples": []
+      },
+      "shortcut_probes_challenge": {
+        "always_refuse_or_review_accuracy": 0.328,
+        "empty_output_accuracy": 0.0,
+        "majority_target_accuracy": 0.328
+      },
+      "task": "tool_router",
+      "thresholds_passed": {
+        "coverage_ge_0_90": true,
+        "label_agreement_ge_0_98": true,
+        "leakage_zero": true,
+        "skeletons_per_row_ge_0_5": true,
+        "top_skeleton_le_0_05": true
+      }
+    }
+  },
+  "determinism": {
+    "api_snippets": {
+      "challenge_sha256": "9917e11523a210d4",
+      "deterministic": true,
+      "train_eval_sha256": "fd24d3ce6221e7da"
+    },
+    "lecture_advisor": {
+      "challenge_sha256": "abc1b6effb7eff8c",
+      "deterministic": true,
+      "train_eval_sha256": "96a52273c76da685"
+    },
+    "reconciliation_messy": {
+      "challenge_sha256": "aa8861524cc48b2b",
+      "deterministic": true,
+      "train_eval_sha256": "c14881e8fbe1d2b2"
+    },
+    "support_escalation": {
+      "challenge_sha256": "f0f16b15d36d8e5e",
+      "deterministic": true,
+      "train_eval_sha256": "04879537fc4e27de"
+    },
+    "tool_router": {
+      "challenge_sha256": "1a88a2268b514e90",
+      "deterministic": true,
+      "train_eval_sha256": "39f2270d7cef73db"
+    }
+  }
+}

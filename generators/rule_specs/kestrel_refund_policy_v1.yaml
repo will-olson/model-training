@@ -1,0 +1,114 @@
+version: '1.1'
+family: kestrel_refund_adjudication
+recipe: support-escalation
+company: Kestrel Clearing House (SYNTHETIC)
+contract: 'support-escalation (strict canonical JSON: category, priority, queue, sla_hours,
+  needs_human)'
+rounding_rule: days and amounts are exact integers stated in the rendered prompt
+tie_rule: 'precedence: desk finding overrides the buyer opening message; already_refunded
+  -> fraud -> duplicate -> not_received -> defective -> changed_mind; high value turns
+  an approval into manual review'
+enumerated_fields:
+- category
+- priority
+- queue
+- sla_hours
+- needs_human
+output_mapping:
+  approve:
+    category: approve
+    priority: P2
+    queue: policy-approve
+    sla_hours: 12
+    needs_human: false
+  deny:
+    category: deny
+    priority: P3
+    queue: policy-deny
+    sla_hours: 24
+    needs_human: false
+  investigate:
+    category: investigate
+    priority: P0
+    queue: policy-investigate
+    sla_hours: 2
+    needs_human: true
+  manual_review:
+    category: manual_review
+    priority: P1
+    queue: policy-review
+    sla_hours: 4
+    needs_human: true
+precedence_rules:
+- id: desk_finding_overrides_buyer
+  priority: 0
+  condition: when the prompt says the desk finding is different, the reason is the
+    desk finding, not the buyer's opening message
+  decision: use_desk_finding
+- id: already_refunded
+  priority: 1
+  condition: the charge was already refunded
+  decision: deny
+- id: fraud_investigate
+  priority: 2
+  condition: fraud reason and not already refunded
+  decision: investigate
+- id: duplicate_repeat
+  priority: 3
+  condition: duplicate reason and prior refunds >= 2
+  decision: manual_review
+- id: duplicate_window
+  priority: 4
+  condition: duplicate reason, prior refunds < 2, days <= 60 for vip else 45
+  decision: approve
+- id: duplicate_late
+  priority: 5
+  condition: duplicate reason, prior refunds < 2, and days outside the duplicate window
+  decision: deny
+- id: delivery_confirmed
+  priority: 6
+  condition: not received reason but merchant fulfilled delivery
+  decision: deny
+- id: not_received_open
+  priority: 7
+  condition: not received, not fulfilled, days <= 30
+  decision: approve
+- id: not_received_late
+  priority: 8
+  condition: not_received + unfulfilled + days > 30
+  decision: manual_review
+- id: defective_window
+  priority: 9
+  condition: defective reason, days <= 90 for vip else 60
+  decision: approve
+- id: defective_late
+  priority: 10
+  condition: defective reason outside the defective window
+  decision: deny
+- id: changed_mind_window
+  priority: 11
+  condition: changed mind, prior refunds == 0, days <= 30 for vip else 14
+  decision: approve
+- id: changed_mind_repeat
+  priority: 12
+  condition: changed_mind in window with prior_refunds >= 1
+  decision: manual_review
+- id: changed_mind_late
+  priority: 13
+  condition: changed mind outside the return window
+  decision: deny
+- id: high_value_review
+  priority: 14
+  condition: an approval whose amount_minor >= 250000 becomes manual review
+  decision: manual_review
+generated_prose: 'Spec kestrel_refund_adjudication v1.1 (Kestrel Clearing House (SYNTHETIC)).
+  Recipe: support-escalation. Contract: support-escalation (strict canonical JSON:
+  category, priority, queue, sla_hours, needs_human). Rounding: days and amounts are
+  exact integers stated in the rendered prompt. Tie-break: precedence: desk finding
+  overrides the buyer opening message; already_refunded -> fraud -> duplicate -> not_received
+  -> defective -> changed_mind; high value turns an approval into manual review. Enumerated
+  fields (5): category, priority, queue, sla_hours, needs_human. Precedence rules
+  (15): desk_finding_overrides_buyer; already_refunded; fraud_investigate; duplicate_repeat;
+  duplicate_window; duplicate_late; delivery_confirmed; not_received_open; not_received_late;
+  defective_window; defective_late; changed_mind_window; changed_mind_repeat; changed_mind_late;
+  high_value_review.'

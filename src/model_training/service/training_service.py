@@ -280,6 +280,8 @@ class TrainingService:
         sha: str | None = None,
         slug: str | None = None,
     ) -> JobPlan:
+        if dataset_path is not None:
+            _refuse_held_dataset(Path(dataset_path))
         params = self._resolve_job_params(
             recipe_key=recipe_key,
             preset_id=preset_id,
@@ -703,6 +705,24 @@ class TrainingService:
 
 
 _DEFAULT_SERVICE: TrainingService | None = None
+
+
+
+def _refuse_held_dataset(dataset_path: Path) -> None:
+    """Refuse planning or running a dataset whose family manifest is HOLD."""
+    import json
+    family_dir = dataset_path if dataset_path.is_dir() else dataset_path.parent
+    manifest = family_dir / "manifest.json"
+    if not manifest.exists():
+        return
+    try:
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+    except Exception:
+        return
+    eligibility = str(data.get("eligibility", "")).strip().lower()
+    hold = str(data.get("hold", "")).strip().lower()
+    if eligibility.startswith(("hold", "ineligible")) or hold in {"hold", "true", "1"}:
+        raise ValueError(f"HOLD: refusing to plan or run held dataset {dataset_path}")
 
 
 def get_service() -> TrainingService:
