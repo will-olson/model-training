@@ -60,19 +60,13 @@ def reconcile_rules(rows):
         if not record:
             continue
         invoice, payment = record.get("invoice", {}), record.get("payment", {})
-        fields = []
-        for key, pay_key in (("id", "invoice_id"), ("amount", "amount"), ("currency", "currency")):
-            if invoice.get(key) is None or payment.get(pay_key) is None:
-                fields.append(key)
-            elif invoice.get(key) != payment.get(pay_key):
-                fields.append(key)
-        if any(invoice.get(k) is None or payment.get(pk) is None
-               for k, pk in (("id", "invoice_id"), ("amount", "amount"), ("currency", "currency"))):
-            decision = "insufficient"
-        elif fields:
-            decision = "mismatch"
-        else:
-            decision = "match"
+        pairs = (("invoice_id", invoice.get("id"), payment.get("invoice_id")),
+                 ("amount", invoice.get("amount"), payment.get("amount")),
+                 ("currency", invoice.get("currency"), payment.get("currency")))
+        missing = [key for key, left, right in pairs if left is None or right is None]
+        mismatches = [key for key, left, right in pairs if left != right]
+        fields = missing if missing else mismatches
+        decision = "insufficient" if missing else "mismatch" if mismatches else "match"
         correct += int(decision == target.get("decision") and fields == target.get("fields"))
     return {"baseline": "deterministic_rules", "n": total, "correct": correct,
             "accuracy": correct / total if total else 0.0}
@@ -85,6 +79,7 @@ def baseline_report(task, rows, target_accuracy=0.95):
         result = reconcile_rules(rows)
     else:
         return None
+    result["scope"] = ("queue and escalation only" if task.key == "support" else "decision and fields")
     result["target_accuracy"] = target_accuracy
     result["headroom"] = max(0.0, target_accuracy - result["accuracy"])
     result["suppress_paid"] = result["accuracy"] >= target_accuracy

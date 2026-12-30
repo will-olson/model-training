@@ -41,6 +41,15 @@ def preview(card, full=True):
         )
     else:
         say(card.get("reason", "Evaluation only · no training job."))
+    baseline = card.get("baseline")
+    if baseline:
+        say(
+            f"Selection rules   {baseline['correct']}/{baseline['n']} "
+            f"({baseline['accuracy']:.1%}) · {baseline['baseline']}"
+        )
+        say(f"Checks {baseline['scope']} · no base-model or locked-test evidence")
+        if baseline.get("suppress_paid"):
+            say("Rules meet the selection target · review the business case before training")
     if full:
         say(card.get("repo", ""))
         say(card.get("source", ""))

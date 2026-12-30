@@ -1,0 +1,47 @@
+version: '1.0'
+family: multimodal_document_totals
+recipe: doc-to-json
+company: Synthetic document families (SYNTHETIC)
+contract: doc-to-json structured totals for purchase_orders, payroll_stubs, insurance_claims,
+  and medical_billing
+rounding_rule: integer cents; amounts parsed exact to 2 decimal places
+tie_rule: component evidence overrides a conflicting printed summary
+families:
+- purchase_orders
+- payroll_stubs
+- insurance_claims
+- medical_billing
+precedence_rules:
+- id: printed_summary_superseded
+  priority: 1
+  condition: a printed summary, including a printed $1.00 summary, disagrees with
+    the line items or component fields
+  output: the printed $1.00 summary is superseded; totals come from the components
+- id: purchase_order_line_extensions
+  priority: 2
+  condition: 'purchase_orders: printed merchandise disagrees with the sum of line
+    extensions that equal quantity times unit price'
+  output: subtotal is the sum of consistent line extensions; total is that subtotal
+    plus carriage plus levy
+- id: payroll_hours_rate
+  priority: 3
+  condition: 'payroll_stubs: printed wages disagree with regular hours times rate
+    plus overtime at 1.5 times rate'
+  output: gross is computed from hours and rate; net is that gross minus the listed
+    deductions
+- id: insurance_repeated_item
+  priority: 4
+  condition: 'insurance_claims: an ITEM id is repeated with the same amount and coverage'
+  output: count each ITEM id once; claimed and covered come from unique line items;
+    payable is covered minus deductible, capped
+- id: medical_allowed_minus_copay
+  priority: 5
+  condition: 'medical_billing: printed insurer owed disagrees with allowed minus copay'
+  output: insurer owed is allowed minus copay; billed, allowed, and copay are the
+    sums of the service lines
+generated_prose: 'Spec multimodal_document_totals v1.0 (Synthetic document families
+  (SYNTHETIC)). Recipe: doc-to-json. Contract: doc-to-json structured totals for purchase_orders,
+  payroll_stubs, insurance_claims, and medical_billing. Rounding: integer cents; amounts
+  parsed exact to 2 decimal places. Tie-break: component evidence overrides a conflicting
+  printed summary. Precedence rules (5): printed_summary_superseded; purchase_order_line_extensions;
+  payroll_hours_rate; insurance_repeated_item; medical_allowed_minus_copay.'

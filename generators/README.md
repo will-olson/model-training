@@ -1,0 +1,15 @@
+# Experimental generators and audit checks
+
+The independent checkers and sample anchors were selected from `bots/audit-20261230` at `bd81a3d`. The text generators and rule specifications were selected from `bots/data-run-20261230` at `4c8e8e2`. Full bot challenge datasets were not included. The anchors are synthetic fixtures and their agreement with a checker is not independent human validation. The checkers contain family-specific assumptions and published spec hashes. They do not load or verify specification bytes. Review the relevant assumptions and verify spec hashes before applying them to another pack.
+
+These are research tools, not training offers. The bot audit found phrase lookup and deterministic shortcuts for several families, including support. Regenerating data does not clear those findings. Existing FineTune recipes and their locked sets have separate identities. Do not treat these checks as evidence for an adapter or as an authorization to submit a job.
+
+Install the optional generator dependency and run focused checks from the repository root.
+
+```bash
+uv pip install -r generators/requirements.txt
+uv run --extra dev pytest -q generators/audit_independent/test_api_and_gold.py generators/audit_independent/test_baselines.py generators/audit_independent/test_retrieval_determinism.py tests/generators/test_generators.py
+uv run python generators/support/generate.py --seed 20261230 --scale quick --out /tmp/support-research
+```
+
+Inspect generator arguments before using other outputs. Dataset rows and model predictions can contain sensitive information. Generated outputs should be stored outside Git unless deliberately reviewed. For retrieval comparisons use `--train-only`, and keep challenge cases separate from selection. The default retrieval mode can include evaluation rows when separate files are supplied.

@@ -84,3 +84,7 @@ uv run finetune runs --json
 - `runs` lists compatible presets across the registry, including failed attempts. Its cost sum includes entries with a recorded bill. Its net subtotal includes only runs with both recorded cost and benefit. Do not infer profitability from incomplete entries.
 
 If the test fails, examine paired mistakes before changing data or funding another attempt. If the prompted base already performs well, use the prompt. A benchmark pass with negative net benefit warrants an economic review before deployment.
+
+### Research datasets and rules checks
+
+The task preview displays the available selection-set rules checks for support and reconciliation. Support checks queue and escalation only. These are free comparisons, and they do not measure a model or establish performance on locked or customer data. The experimental generators and independent checks under [generators](../../generators/README.md) come from the bot audit and data branches. Their synthetic examples are research fixtures. Known shortcut findings remain open, and generated datasets require independent review before being used to justify a paid job.
