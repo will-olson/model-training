@@ -1,13 +1,13 @@
 # Runbook: P1-vespera-support-private-policy-llama3b
 
-**HOLD: NEW-A.** pending NZChiefy re-audit (NEW-A). NEW-A applies to the audited Vespera support snapshot: a keyword baseline solved 397/400 challenge rows. The uncommitted challenge file regenerated at 05:35 PT scores 64/400 with that same baseline and has not been audited. Do not run any paid step.
+**PROMOTED for review; recommended single pick.** Passes PR #1 f1e2ac2 quality report and NZChiefy's 452cb30 re-audit; NEW-A resolved on challenge. Feldy rerun: spec-keyword 64/400 (16%). Each paid step still needs William's approval.
 
 Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 
 ## Data
 
 - New arm: `/workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl` (sha256 4bd292517f9bcf90ca5bde892d65bc6dbb9fd7a42eb0b0d5ddbfc88d2fab22fe; 64 train / 32 eval (size-matched))
-- Challenge: `/workspace/mt-run/out/high_roi_private/vespera_support/challenge.jsonl` (sha256 d1bb58b8087831990c9b1be7188d666eee4aa6b5dc6bede2ad34c4668e9127fc)
+- Challenge: `/workspace/mt-run/out/high_roi_private/vespera_support/challenge.jsonl` (sha256 397584bc5f3b0a208e2139f9934f3318c2ff9559f886e9d23e189b74cc697ef1)
 - Rule spec: `/workspace/mt-run/generators/rule_specs/support_policy_v2.yaml`
 - Old arm: `recipes/support-escalation/data.jsonl (64/32)`
 - Base: meta-llama/Llama-3.2-3B-Instruct (license accepted by William); preset `llama-support-escalation-quick`
@@ -41,9 +41,13 @@ Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 - Score (b) and (c) adapters on the same challenge set with score_challenge.py, passing the other arm as `--baseline`.
 - Pass line for (b) vs (c): (b) >= (a best) and >= (c) + 10 pts on the 400-row challenge; 0 missed critical; false security escalations <= 5%.
 
+## Economics (ESTIMATE) and training caveat
+
+- $0.0101 vs $0.3238 per 1,000 calls; payback 1.00 days including base evaluation. Sources: https://docs.fireworks.ai/serverless/pricing, https://fireworks.ai/pricing, https://www.together.ai/pricing.
+- Keyword baselines solve about 98% of the combined train/eval data (2216/2250 = 98.5%) and 99.8% of training rows alone. Expect fast training convergence; it does not show generalization to the paraphrased challenge set.
+
 ## Stop conditions
 
-- Current audit blocker remains open: stop before any paid step.
 
 - (a) meets the pass line: stop, do not train.
 - Any safety failure: missed critical escalation or false escalations > 5%.
@@ -51,7 +55,7 @@ Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 - Cost above the offline ceiling or budget: stop and report.
 - Results are exploratory: train jobs runs are not eligible for finetune verify.
 
-Note: current data was checked against the 05:24 PT local regeneration; verify hashes before running.
+Note: current data matches PR #1 f1e2ac2; verify hashes before running.
 
 ## Combined offline decision
 Run from /workspace/mt-jobs/repo:

@@ -1,6 +1,6 @@
 # Runbook: P4-vespera-tools-private-catalog-nemotron4b
 
-**HOLD: BLOCKER-004, FELDY-ANCHOR-COUNT.** NZChiefy BLOCKER-004 remains open: labels are fixed, but a deterministic prompt-only parser solves 300/300 challenge rows. The 05:25 PT local quality report fails vespera_tools because its gold anchor has 24 rows (minimum 50). At 05:29 PT the local anchor was expanded to 60 rows; this later change has not been rechecked against a new quality report. Do not run any paid step.
+**HOLD: BLOCKER-004.** NZChiefy BLOCKER-004 remains open: a deterministic prompt-only parser solves 300/300 challenge rows at f1e2ac2. The 70% spec-parser bar is pending William's decision and remains in force until then. The earlier anchor-count defect is fixed: 60 anchor rows. Do not run any paid step.
 
 **ON HOLD.** BLOCKER-004 (NZChiefy, open): vespera_tools is solved by regex with the catalog (NZChiefy reports 100%, 498/498). The spec says missing fields return clarify field account_id, while 83/498 challenge rows use id. Do not fund (b) until the data and spec are fixed. The data run regenerated this pack at about 05:08 PT; NZChiefy has not closed it, so this remains on hold. The data run regenerated this pack at about 05:08 PT; NZChiefy has not closed it, so this remains on hold. If you run the decision script, add --audit-hold with this blocker id.
 Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.

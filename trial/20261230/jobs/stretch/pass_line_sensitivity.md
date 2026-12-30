@@ -12,7 +12,6 @@ No model predictions exist yet, so this table shows how the decision rule change
 | C5-reconcile-messy-mistral-quick-newdata | 500 | 0.20 | 400 | 425 | 450 | 475 |
 | C9-clauses-contracts-mistral-quick | 35 | 2.86 | 28 | 30 | 32 | 34 |
 | C1-support-llama3b-quick-newdata | 400 | 0.25 | 320 | 340 | 360 | 380 |
-| C2-tools-nemotron-nano4b-quick-newdata | 500 | 0.20 | 400 | 425 | 450 | 475 |
 | G3-sdk-code-qwen25-coder-7b | 500 | 0.20 | 400 | 425 | 450 | 475 |
 | C10-sdk-mistral-newdata | 500 | 0.20 | 400 | 425 | 450 | 475 |
 | C8-sql-llama3b-quick-baseline | 400 | 0.25 | 320 | 340 | 360 | 380 |

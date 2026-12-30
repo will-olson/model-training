@@ -9,7 +9,7 @@ Recorded by Feldy from /workspace/mt-run (local branch bots/data-run-20261230, w
 | Path | /workspace/mt-run/out/multimodal/purchase_orders/ |
 | Master seed | 20261230 |
 | Recipe | doc-to-json |
-| manifest.json sha256 | a9a08d73aedacd109a709a2d8af4bcb845631ed78c01d131de47327b88fef103 |
+| manifest.json sha256 | b403af60df296a62b6365727c00e406595fc8c63b12086e110bfb48274c31786 |
 | train_eval.jsonl | 540 rows, splits {"train": 480, "eval": 60}, sha256 83554b7ccf9cc441f363218eb7cbae4393c69c7ccc3f9b0a5aa956efb258ed4b |
 | challenge.jsonl | 60 rows, splits {"eval": 60}, sha256 d4f5ff43e34c2071fd7e8311a2d647dd191cbe3b1657a32785dd8bd7bde37401 |
 | Files | 600 PDFs, 60 PNG renders, index.csv, index.parquet |
@@ -17,6 +17,7 @@ Recorded by Feldy from /workspace/mt-run (local branch bots/data-run-20261230, w
 | Prompt | Extract the structured JSON record from this purchase_orders document. Return valid JSON only. |
 | Prompt length | mean 599 chars, max 678 chars (chars/4 gives a rough token estimate) |
 | Validation | uv run train data validate --recipe doc-to-json --dataset /workspace/mt-run/out/multimodal/purchase_orders/train_eval.jsonl: valid after the data run removed the extra meta column (c67af47) |
+| gold_anchor_60.jsonl | 60 rows, sha256 20e5153a647677b05911829c928633f4d1a9a242c3fb2fbd6bc022230ac3572c |
 
 ## Use
 
@@ -30,4 +31,4 @@ Leakage check (Feldy): prompt overlap 0, id overlap 0, source PDF overlap 0 betw
 
 ## Latest independent audit
 
-NZChiefy PR #2 d3ae32a, AUDIT_REPORT.md 05:30 PT: FAIL, NEW-B: regex extraction solves 60/60 challenge rows.
+NZChiefy PR #2 17cce3b, AUDIT_REPORT.md 05:51 PT at PR #1 452cb30: FAIL, NEW-B: regex extraction solves 60/60 challenge rows. The 70% spec-parser bar is pending William's decision and remains in force until then.

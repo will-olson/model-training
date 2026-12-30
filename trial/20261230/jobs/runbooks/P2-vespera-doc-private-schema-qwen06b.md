@@ -1,6 +1,6 @@
 # Runbook: P2-vespera-doc-private-schema-qwen06b
 
-**HOLD: BLOCKER-003.** NZChiefy BLOCKER-003 remains open: labels are fixed, but a deterministic prompt-only parser solves 300/300 challenge rows. Do not run any paid step.
+**HOLD: BLOCKER-003.** NZChiefy BLOCKER-003 remains open: a deterministic prompt-only parser solves 300/300 challenge rows at f1e2ac2. The 70% spec-parser bar is pending William's decision and remains in force until then. Do not run any paid step.
 
 **ON HOLD.** BLOCKER-003 (NZChiefy, open): vespera_doc_to_json uses a rigid pipe-delimited template; a regex parser with the rule spec solves it without a model (NZChiefy reports 100%, 500/500). The spec also omits the rounding rule. Do not fund (b) until the prompts are varied across splits and the spec is fixed. The data run regenerated this pack at about 05:08 PT; NZChiefy has not closed it, so this remains on hold. The data run regenerated this pack at about 05:08 PT; NZChiefy has not closed it, so this remains on hold. If you run the decision script, add --audit-hold with this blocker id.
 Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.

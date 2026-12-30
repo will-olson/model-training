@@ -1,6 +1,6 @@
 # Runbook: P3-kestrel-reconcile-house-rules-mistral
 
-**HOLD: BLOCKER-002.** NZChiefy BLOCKER-002 remains open: grounding and labels are fixed, but a deterministic prompt-only parser solves 300/300 challenge rows. Do not run any paid step.
+**HOLD: BLOCKER-002.** NZChiefy BLOCKER-002 remains open: a deterministic prompt-only parser solves 300/300 challenge rows at f1e2ac2. The 70% spec-parser bar is pending William's decision and remains in force until then. Do not run any paid step.
 
 **ON HOLD.** BLOCKER-002 (NZChiefy, open): 83/500 Kestrel challenge rows and 732/4,400 train/selection rows have an amount_minor that cannot be derived from the prompt. A regex parser solves the other 417/417 challenge rows per NZChiefy. Do not fund (b) until labels and templates are fixed. The data run regenerated this pack at about 05:08 PT; NZChiefy has not closed it, so this remains on hold. The data run regenerated this pack at about 05:08 PT; NZChiefy has not closed it, so this remains on hold. If you run the decision script, add --audit-hold with this blocker id.
 Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
