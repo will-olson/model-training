@@ -1,4 +1,63 @@
-## Re-audit b9f6f25 (`N5 | KR1.3`)
+## Re-audit bca4c4d (`N5 | KR1.3`)
+
+**Target:** `bca4c4d503f11b3f4952586fbcd5b367552f7bb1` (parent `b9f6f25`), audited in a separate clean export.
+
+**P1: SHIP-OK for Q1 alone**, using the `fa7bfa0` pin. **Full run: DO NOT SHIP.** All seven holds remain necessary.
+
+**HOLD-REGRESSION: OPEN.** The new `generators/jobs_plan.py` refuses holds, but the real `train jobs plan` CLI still plans held families.
+
+### HOLD-REGRESSION fix list
+
+| Item | Status | Evidence |
+|---|---|---|
+| 1. Queue and manifests record holds | **FIXED — no regression** | Q2–Q5 remain `HOLD`. All seven manifests now have `eligibility: HOLD` and `hold: HOLD`. |
+| 2. Gate, quality report, and training planner refuse holds, with tests | **OPEN — partial** | `gold_gate` and the quality report fail all seven. The new wrapper exits 2 for all seven families, including Q2–Q5. The direct `train jobs plan` CLI exits 0 and creates a plan for every one of them. |
+| 3. Quality report shows seven as FAIL | **FIXED — no regression** | Committed and regenerated Markdown and JSON quality reports show the seven as **FAIL** with `manifest_hold(HOLD)`. The other 13 families pass. |
+| 4. `pinned_p1_snapshot` reflects `fa7bfa0` | **FIXED — no regression** | All queue entries still pin P1 to `fa7bfa0`. Data snapshot remains `1285fe4`; all 20 queue hashes match the files. |
+
+`tests/generators/test_hold_enforcement.py`: **4/4 passed**. The tests cover the gate's hold-detection helper and the new wrapper. They do not test the real `train jobs plan` CLI, and there is no dedicated quality-report refusal test.
+
+**Queue commands:** Q1–Q5 `step2_offline_plan_cmd` now use `python -m generators.jobs_plan`. The wrapper refused Q2–Q5 on their quick, pilot, and full datasets. For Q1, the unheld wrapper delegated to the real CLI and planned successfully. Q1–Q5 `step3_submit_requires_william_go` still directly use **`uv run train jobs run ...`**, which does not go through the wrapper; I did not run those commands.
+
+I found no separate script that automatically executes the queue. `src/` is unchanged. The queue builder `generators/common/build_wave3_deliverables.py` still generates the old direct `train jobs plan` command, so regenerating the queue could restore it.
+
+To close item 2, enforce holds inside the shared training planner used by both `train jobs plan` and `train jobs run`, and add tests for that path.
+
+### Per-family pass/fail
+
+| Family | Data changed | Targets changed | Normalized strong baseline | Gate / quality report | New `generators.jobs_plan` | Direct `train jobs plan` | Audit verdict |
+|---|---|---|---:|---|---|---|---|
+| `kestrel_reconcile` | no | no | **300/300 = 100%** | FAIL (hold) | refused, exit 2 | **planned, exit 0** | **FAIL — BLOCKER-002; remains HOLD** |
+| `vespera_doc_to_json` | no | no | **300/300 = 100%** | FAIL (hold) | refused, exit 2 | **planned, exit 0** | **FAIL — BLOCKER-003; remains HOLD** |
+| `vespera_tools` | no | no | **300/300 = 100%** | FAIL (hold) | refused, exit 2 | **planned, exit 0** | **FAIL — BLOCKER-004; remains HOLD** |
+| `purchase_orders` | no | no | **60/60 = 100%** | FAIL (hold) | refused, exit 2 | **planned, exit 0** | **FAIL — NEW-B; remains HOLD** |
+| `payroll_stubs` | no | no | **60/60 = 100%** | FAIL (hold) | refused, exit 2 | **planned, exit 0** | **FAIL — NEW-B; remains HOLD** |
+| `insurance_claims` | no | no | **60/60 = 100%** | FAIL (hold) | refused, exit 2 | **planned, exit 0** | **FAIL — NEW-B; remains HOLD** |
+| `medical_billing` | no | no | **60/60 = 100%** | FAIL (hold) | refused, exit 2 | **planned, exit 0** | **FAIL — NEW-B; remains HOLD** |
+| `vespera_support` | no | no | 64/400 = 16.00% | PASS | planned, exit 0 | planned, exit 0 | **PASS — SHIP-OK for P1 alone** |
+| `support_escalation` | no | no | previous result | PASS | not run | not run | **PASS — eligible independently** |
+| `shipping_manifests` | no | no | previous result | PASS | not run | not run | **PASS — eligible independently** |
+| `reconciliation_messy` | no | no | previous result | PASS | not run | not run | **PASS — eligible independently** |
+| `tool_router` | no | no | previous result | PASS | not run | not run | **PASS — eligible independently** |
+| `lecture_advisor` | no | no | previous result | PASS | not run | not run | **PASS — eligible independently** |
+| `api_snippets` | no | no | previous result | PASS | not run | not run | **PASS — eligible independently** |
+| `sql_challenge` | no | no | previous result | PASS | not run | not run | **PASS — eligible independently** |
+| `mm_invoices` | no | no | previous result | PASS | not run | not run | **PASS — eligible independently** |
+| `mm_bank_statements` | no | no | previous result | PASS | not run | not run | **PASS — eligible independently** |
+| `mm_contracts_clauses` | no | no | previous result | PASS | not run | not run | **PASS — eligible independently** |
+| `mm_quarterly_reports` | no | no | previous result | PASS | not run | not run | **PASS — eligible independently** |
+| `mm_messy_tables` | no | no | previous result | PASS | not run | not run | **PASS — eligible independently** |
+
+### Hold lift and Q1
+
+- No dataset changed since `b9f6f25`. Every checked prompt and target in the seven families is unchanged. There is no new wording to normalize. Rerunning `generators/audit_independent/normalized_b9f6f25.py` gives 100% on both the challenge and the 60 anchors of every held family. Neither lift condition is met.
+- The previous leakage, label-agreement, and exact-retrieval results for these unchanged families carry forward: no leakage, full label agreement, and exact retrieval of 103/300 for tools and 0 for the other six.
+- **Q1/P1 is still byte-identical to `fa7bfa0`** and to `/workspace/mt-jobs/pinned-fa7bfa0`: quick `be4649ca97e1`, pilot `493e5694b2cf`, full `705012c2e69d`, challenge `397584bc5f3b`. Q1 remains READY and passes the gate.
+- Q1 recheck: keyword baseline 64/400 = 16.00%; support label-enum checks agree on 2,250/2,250 train_eval, 400/400 challenge, and 60/60 anchors; no leakage across those files and the quick and pilot subsets. Previous exact retrieval remains 244/400 = 61.00%.
+
+---
+
+## Historical: Re-audit b9f6f25 (`N5 | KR1.3`)
 
 **Target:** `b9f6f253d692caa5096828818173c285b9d67b05` (parent `1285fe4ff9f69a19e1ac413206e4784e65644fae`), audited in a separate clean export against `820a144`.
 
