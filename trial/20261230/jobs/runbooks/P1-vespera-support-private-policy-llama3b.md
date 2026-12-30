@@ -4,8 +4,8 @@ Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 
 ## Data
 
-- New arm: `/workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl` (sha256 4d4e603cc0f0ac055f09a51ebc0827bfa10e0792a8c37a8b9cf93deb4e47f405; 64 train / 32 eval (size-matched))
-- Challenge: `/workspace/mt-run/out/high_roi_private/vespera_support/challenge.jsonl` (sha256 22980a4362f49409fed3f29dbca86f2ee117969a75a0ce6da51a3258a770cb6e)
+- New arm: `/workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl` (sha256 5d2ff63bc621a4c271850b8f60397d06c0a61283e6b0ddecfe387cc11c092c48; 64 train / 32 eval (size-matched))
+- Challenge: `/workspace/mt-run/out/high_roi_private/vespera_support/challenge.jsonl` (sha256 ddf724264846bfafd53396e8b7937515721c6712a0e1d4ef00f36ba16f7d905c)
 - Rule spec: `/workspace/mt-run/generators/rule_specs/support_policy_v2.yaml`
 - Old arm: `recipes/support-escalation/data.jsonl (64/32)`
 - Base: meta-llama/Llama-3.2-3B-Instruct (license accepted by William); preset `llama-support-escalation-quick`
@@ -47,4 +47,4 @@ Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 - Cost above the offline ceiling or budget: stop and report.
 - Results are exploratory: train jobs runs are not eligible for finetune verify.
 
-Note (04:55 PT): NZChiefy BLOCKER-001 demoted this candidate to rank 13. A 3-gram retrieval lookup scores 96.67% on its challenge. Do not fund (b) on the current pack.
+Note: The data run regenerated this pack at 04:52 PT. Retrieval now scores 7.33% (was 96.67%). This candidate is back at rank 2 provisionally. Before funding (b), confirm that NZChiefy has re-audited the regenerated pack.

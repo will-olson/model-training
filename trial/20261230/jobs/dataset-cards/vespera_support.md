@@ -1,21 +1,26 @@
 # Dataset card: vespera_support (private-knowledge v2, SYNTHETIC / SAMPLE)
 
-Vespera private support policy: prompts say "Apply Vespera Support Policy v2.0" but do not include the rules. Event codes (EVT_*) and account prefixes carry the signal.
+Vespera private support policy: prompts ask the model to classify a ticket under Vespera policy v2.0 and do not include the rules. The first version used literal event codes, which made retrieval easy. The pack regenerated at 04:52 PT (data-run commit ee960d8) uses split-disjoint phrasings and no EventCode fields.
 
 | Field | Value |
 |---|---|
 | Path | /workspace/mt-run/out/high_roi_private/vespera_support/ |
 | Master seed | 20261230 |
-| Generator git SHA | 30aab534eaa65012c667737c3972302a1be0e9ea |
+| Generator git SHA | ee960d87e9799ec490d5edbf4abeba24ee315509 |
 | Contract source | v1.3.1-support-escalation |
 | Rule spec | generators/rule_specs/support_policy_v2.yaml (sha256 fdc6d899d874e9a3b200953a9d78f02a083d90162567868bcb9f3153c66673d2) |
-| manifest.json sha256 | d2b383f1325994b93df177c3f148e6112f79f9c6cead60faf51a175c2aeffac9 |
-| train_eval.jsonl | 2200 rows, splits {"train": 2000, "eval": 200}, distinct targets 13, sha256 3330d897741a5d47e2d752fb050545d167e01a99e46e509d7b03dfb8c963600d |
-| challenge.jsonl | 300 rows, splits {"eval": 300}, distinct targets 13, sha256 22980a4362f49409fed3f29dbca86f2ee117969a75a0ce6da51a3258a770cb6e |
-| quick_matched.jsonl | 96 rows, splits {"train": 64, "eval": 32}, distinct targets 13, sha256 4d4e603cc0f0ac055f09a51ebc0827bfa10e0792a8c37a8b9cf93deb4e47f405 |
+| manifest.json sha256 | 8c7b63da3f84c40331d09b2ce4da2afbaaf25edbe805f8833b5ad75e8f097642 |
+| train_eval.jsonl | 2200 rows, splits {"train": 2000, "eval": 200}, distinct targets 13, sha256 b60ad52cb162254ba01d8a0256489983c360775b5677d96842067e26c29cae4b |
+| challenge.jsonl | 300 rows, splits {"eval": 300}, distinct targets 13, sha256 ddf724264846bfafd53396e8b7937515721c6712a0e1d4ef00f36ba16f7d905c |
+| quick_matched.jsonl | 96 rows, splits {"train": 64, "eval": 32}, distinct targets 13, sha256 5d2ff63bc621a4c271850b8f60397d06c0a61283e6b0ddecfe387cc11c092c48 |
 | quick_matched validation | uv run train data validate --recipe support-escalation: valid (64 train, 32 eval) |
-| Rule baseline (manifest) | {"accuracy": 0.28, "baseline": "priority_rules", "correct": 84, "n": 300} |
+| Rule baseline (manifest) | {"accuracy": 0.186, "baseline": "priority_rules", "correct": 93, "n": 500} |
 
 Leakage check (Feldy): exact prompt and id overlap between train rows and challenge rows is 0.
 
 Note: the rule spec is a separate YAML file. Step (a) of the trio should run the base model twice: zero-shot (spec withheld) and with the spec pasted into the prompt.
+
+## NZChiefy BLOCKER-001
+- Original pack: 3-gram retrieval 290/300 = 96.67% (blocking).
+- Regenerated pack: Feldy reran NZChiefy's retrieval_baseline.py and got 22/300 = 7.33%.
+- Independent re-audit: pending.

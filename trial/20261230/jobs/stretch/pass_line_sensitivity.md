@@ -4,8 +4,8 @@ No model predictions exist yet, so this table shows how the decision rule change
 
 | Candidate | Challenge rows | 1 row = pts | line 0.80: correct needed | line 0.85: correct needed | line 0.90: correct needed | line 0.95: correct needed |
 |---|---|---|---|---|---|---|
-| P1-vespera-support-private-policy-llama3b | 300 | 0.33 | 240 | 255 | 270 | 285 |
 | P2-vespera-doc-private-schema-qwen06b | 200 | 0.50 | 160 | 170 | 180 | 190 |
+| P1-vespera-support-private-policy-llama3b | 300 | 0.33 | 240 | 255 | 270 | 285 |
 | P3-kestrel-reconcile-house-rules-mistral | 200 | 0.50 | 160 | 170 | 180 | 190 |
 | P4-vespera-tools-private-catalog-nemotron4b | 299 | 0.33 | 240 | 255 | 270 | 285 |
 | C5-reconcile-messy-mistral-quick-newdata | 500 | 0.20 | 400 | 425 | 450 | 475 |

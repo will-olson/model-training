@@ -5,7 +5,7 @@ Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 ## Data
 
 - New arm: `/workspace/mt-run/out/high_roi_private/vespera_tools/quick_matched.jsonl` (sha256 c44a54007307203a26157c2ed73a6c70927a41702c1a9a50df18ed6ce53fee60; 64 train / 32 eval)
-- Challenge: `/workspace/mt-run/out/high_roi_private/vespera_tools/challenge.jsonl` (sha256 16daf1a3e344a743cc6b4276977ca1ca842f97ad941dcb8ebead6d3b136deada)
+- Challenge: `/workspace/mt-run/out/high_roi_private/vespera_tools/challenge.jsonl` (sha256 7bf224e33b9942014884e6d942ca9a200e248b7695241de2a05f24dd7fb9ca78)
 - Rule spec: `/workspace/mt-run/generators/rule_specs/private_tool_catalog_v2.yaml`
 - Old arm: `recipes/tool-router/data.jsonl (64/32)`
 - Base: nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1; preset `nemotron-tool-router-quick`

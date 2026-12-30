@@ -6,12 +6,12 @@ Vespera ERP schema: Feb-1 fiscal calendar, region cost-center codes, regional wi
 |---|---|
 | Path | /workspace/mt-run/out/high_roi_private/vespera_doc_to_json/ |
 | Master seed | 20261230 |
-| Generator git SHA | 30aab534eaa65012c667737c3972302a1be0e9ea |
+| Generator git SHA | ee960d87e9799ec490d5edbf4abeba24ee315509 |
 | Contract source | v1.3.1-doc-to-json |
 | Rule spec | generators/rule_specs/doc_schema_v2.yaml (sha256 b96d9bfc1538b5e45fdc6af87367a3a507991f975c5cd4697ed21dfdc3334042) |
-| manifest.json sha256 | 50fe889f5ef88f1c02d2ed1938fe186e1e2dc6094aa597a5d4760a0f368c1522 |
-| train_eval.jsonl | 1650 rows, splits {"train": 1500, "eval": 150}, distinct targets 1650, sha256 890bf9ecc83cb8cd503fd7b1ca029c3744032edee75b589d35115a1b7b39efc9 |
-| challenge.jsonl | 200 rows, splits {"eval": 200}, distinct targets 200, sha256 fb81f3ffb60f1f1aed88c365d9042bc53f5fb5b1c42f56eb3f9e0ac4fdb63f94 |
+| manifest.json sha256 | 0188d99eacd1d23571a437435d709c001ea71c88beba46f07515d9e482c942a4 |
+| train_eval.jsonl | 1650 rows, splits {"train": 1500, "eval": 150}, distinct targets 1650, sha256 03e2431846763ec4fa0c1095eb0b3204f4fe39edc816ee8126d46f1f217c3b08 |
+| challenge.jsonl | 200 rows, splits {"eval": 200}, distinct targets 200, sha256 91771645913df7a53b5bc35d30e3a013142b772b97c6bc76bdc991362ec18f5a |
 | quick_matched.jsonl | 96 rows, splits {"train": 64, "eval": 32}, distinct targets 96, sha256 209113fda7dade2e3b923816943c46c38bfaf6499f38edb527994cfc68af9b18 |
 | quick_matched validation | uv run train data validate --recipe doc-to-json: valid (64 train, 32 eval) |
 

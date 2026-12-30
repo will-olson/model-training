@@ -4,32 +4,6 @@
   "applied": false,
   "entries": [
     {
-      "candidate_id": "P1-vespera-support-private-policy-llama3b",
-      "run_id": null,
-      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
-      "ledger_inputs": {
-        "billed": null,
-        "other_cost": null,
-        "realized": null,
-        "volume": null,
-        "per_correct": null,
-        "extra_per_case": null
-      },
-      "offline_estimate_not_a_bill_usd": {
-        "b_new_arm": 1.05,
-        "c_old_arm": 1.05,
-        "pair": 2.1
-      },
-      "qualifying_locked_pass": false,
-      "expected_status_until_locked_pass": "No qualifying held-out gain",
-      "assumed_daily_volume_for_estimates": 10000,
-      "serving_estimate": {
-        "small_finetuned_usd_per_1k_calls": 0.0092,
-        "large_prompted_usd_per_1k_calls": 0.293,
-        "payback_days": 0.74
-      }
-    },
-    {
       "candidate_id": "P2-vespera-doc-private-schema-qwen06b",
       "run_id": null,
       "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
@@ -53,6 +27,32 @@
         "small_finetuned_usd_per_1k_calls": 0.0099,
         "large_prompted_usd_per_1k_calls": 0.1334,
         "payback_days": 1.7
+      }
+    },
+    {
+      "candidate_id": "P1-vespera-support-private-policy-llama3b",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 1.05,
+        "c_old_arm": 1.05,
+        "pair": 2.1
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0088,
+        "large_prompted_usd_per_1k_calls": 0.2916,
+        "payback_days": 0.74
       }
     },
     {

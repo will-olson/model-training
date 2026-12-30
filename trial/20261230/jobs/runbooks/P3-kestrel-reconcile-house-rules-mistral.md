@@ -5,7 +5,7 @@ Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 ## Data
 
 - New arm: `/workspace/mt-run/out/high_roi_private/kestrel_reconcile/quick_matched.jsonl` (sha256 e7dd509ebdff65603a2e8a64f8d576d186b277aa9253b839c028ceb60fdbf152; 64 train / 32 eval)
-- Challenge: `/workspace/mt-run/out/high_roi_private/kestrel_reconcile/challenge.jsonl` (sha256 d4dc8f39bb249de71dce543e6062bc3bcd2d3ba2416315b33c1008a480c9cd30)
+- Challenge: `/workspace/mt-run/out/high_roi_private/kestrel_reconcile/challenge.jsonl` (sha256 e7b46dfb993a7dd8bea97992a292fa5788c0e7ded4fc0fa6e0c805b75288f73d)
 - Rule spec: `/workspace/mt-run/generators/rule_specs/reconcile_house_rules_v2.yaml`
 - Old arm: `recipes/reconciliation-messy/data.jsonl (64/32)`
 - Base: mistralai/Mistral-7B-Instruct-v0.3; preset `mistral-reconciliation-messy-quick`

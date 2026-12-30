@@ -5,7 +5,7 @@ Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 ## Data
 
 - New arm: `/workspace/mt-run/out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl` (sha256 209113fda7dade2e3b923816943c46c38bfaf6499f38edb527994cfc68af9b18; 64 train / 32 eval)
-- Challenge: `/workspace/mt-run/out/high_roi_private/vespera_doc_to_json/challenge.jsonl` (sha256 fb81f3ffb60f1f1aed88c365d9042bc53f5fb5b1c42f56eb3f9e0ac4fdb63f94)
+- Challenge: `/workspace/mt-run/out/high_roi_private/vespera_doc_to_json/challenge.jsonl` (sha256 91771645913df7a53b5bc35d30e3a013142b772b97c6bc76bdc991362ec18f5a)
 - Rule spec: `/workspace/mt-run/generators/rule_specs/doc_schema_v2.yaml`
 - Old arm: `recipes/doc-to-json/data.jsonl (64/32)`
 - Base: Qwen/Qwen3-0.6B; preset `qwen-small-doc-to-json-quick`

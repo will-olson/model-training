@@ -11,11 +11,11 @@
       "sha256": "209113fda7dade2e3b923816943c46c38bfaf6499f38edb527994cfc68af9b18",
       "validator_sha256": "b29be43ae008412d8327cafd3c00ef91b5821a2140c4f253945e48ef2b56e377",
       "rows": "64 train / 32 eval",
-      "full_train_eval_sha256": "890bf9ecc83cb8cd503fd7b1ca029c3744032edee75b589d35115a1b7b39efc9",
+      "full_train_eval_sha256": "03e2431846763ec4fa0c1095eb0b3204f4fe39edc816ee8126d46f1f217c3b08",
       "challenge": "/workspace/mt-run/out/high_roi_private/vespera_doc_to_json/challenge.jsonl (200 rows)",
-      "challenge_sha256": "fb81f3ffb60f1f1aed88c365d9042bc53f5fb5b1c42f56eb3f9e0ac4fdb63f94",
+      "challenge_sha256": "91771645913df7a53b5bc35d30e3a013142b772b97c6bc76bdc991362ec18f5a",
       "seed": 20261230,
-      "manifest_sha256": "50fe889f5ef88f1c02d2ed1938fe186e1e2dc6094aa597a5d4760a0f368c1522",
+      "manifest_sha256": "0188d99eacd1d23571a437435d709c001ea71c88beba46f07515d9e482c942a4",
       "rule_spec": "/workspace/mt-run/generators/rule_specs/doc_schema_v2.yaml",
       "old_arm": "recipes/doc-to-json/data.jsonl (64/32)",
       "status": "landed 04:39 PT"
@@ -73,8 +73,83 @@
     "nzchiefy_flag": null
   },
   {
-    "id": "P3-kestrel-reconcile-house-rules-mistral",
+    "id": "P1-vespera-support-private-policy-llama3b",
     "rank": 2,
+    "task": "support (Vespera private policy v2)",
+    "base_model": "meta-llama/Llama-3.2-3B-Instruct (license accepted by William)",
+    "preset": "llama-support-escalation-quick",
+    "private_knowledge": "high: fictional company policy withheld from prompt",
+    "dataset": {
+      "new_arm": "/workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl",
+      "sha256": "5d2ff63bc621a4c271850b8f60397d06c0a61283e6b0ddecfe387cc11c092c48",
+      "validator_sha256": "d37576a0f8f6067e88e4b17f022b83c5d38e425c4fbca33e72db660582d0402c",
+      "rows": "64 train / 32 eval (size-matched)",
+      "full_train_eval_sha256": "b60ad52cb162254ba01d8a0256489983c360775b5677d96842067e26c29cae4b",
+      "challenge": "/workspace/mt-run/out/high_roi_private/vespera_support/challenge.jsonl (300 rows)",
+      "challenge_sha256": "ddf724264846bfafd53396e8b7937515721c6712a0e1d4ef00f36ba16f7d905c",
+      "seed": 20261230,
+      "manifest_sha256": "8c7b63da3f84c40331d09b2ce4da2afbaaf25edbe805f8833b5ad75e8f097642",
+      "rule_spec": "/workspace/mt-run/generators/rule_specs/support_policy_v2.yaml",
+      "old_arm": "recipes/support-escalation/data.jsonl (64/32)",
+      "status": "regenerated 04:52 PT in data-run commit ee960d8 (split-disjoint phrasings, no EventCode shortcut)"
+    },
+    "hypothesis": "A 3B LoRA can internalize Vespera's private precedence rules (event codes, FED-/VIP- prefixes, compliance overlays) that a base model cannot know without the policy in the prompt.",
+    "baseline_to_beat": "baselines.py support_priority_rule 57/300 = 0.19 on the regenerated challenge (rerun by Feldy; matches manifest). Majority target 0.140. NZChiefy 3-gram retrieval, rerun by Feldy: 22/300 = 0.0733 (was 0.9667). Base model: unknown.",
+    "trio": {
+      "a_base_eval": {
+        "challenge_set": "/workspace/mt-run/out/high_roi_private/vespera_support/challenge.jsonl",
+        "prompt_setup": "two passes: zero-shot, and with support_policy_v2.yaml pasted in the prompt",
+        "command": "none: no eval-only CLI path",
+        "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
+        "offline_cost": "$0 hosted (local inference); time unknown",
+        "role": "go/no-go: fund (b) only if (a) misses the pass line",
+        "pass_line": "base with spec in prompt reaches joint accuracy >= 0.90 with 0 missed critical -> do not fund (b); otherwise (b) is eligible"
+      },
+      "b_new_data_finetune": {
+        "command": "uv run train jobs run --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID --idempotency-key datarun-vespera-support-quick-new-20261230-01",
+        "offline_cost_usd": 1.05,
+        "time": "<= 30 min timeout",
+        "condition": "only if (a) misses"
+      },
+      "c_old_data_ablation": {
+        "command": "uv run finetune run support --model llama --tier quick   (interactive approval; trains recipes/support-escalation/data.jsonl)",
+        "offline_cost_usd": 1.05,
+        "purpose": "same base/seed/preset on the old pack; separates new-data gain from fine-tuning itself",
+        "pass_line": "(b) >= (a best) and >= (c) + 10 pts on the 300-row challenge; 0 missed critical; false security escalations <= 5%"
+      }
+    },
+    "idempotency_key": {
+      "new_arm": "datarun-vespera-support-quick-new-20261230-01",
+      "old_arm": "datarun-vespera-support-quick-old-20261230-01"
+    },
+    "observed_plan_id": "b58287d41d8b998ba31c51373d4749dd4c152cfcae692002a5fdbf1b4a3bce9b (Feldy offline plan on regenerated data; re-plan before launch)",
+    "economics": {
+      "label": "ESTIMATE",
+      "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
+      "tokens_basis": "mean challenge prompt 280 chars ~70 tokens, target 70 chars ~18 tokens (chars/4 approximation); rule spec 2750 chars ~688 tokens added to the prompted large model",
+      "small_finetuned_model": "Llama 3.2 3B, Fireworks size tier <4B, $0.10/M tokens",
+      "small_finetuned_usd_per_1k_calls": 0.0088,
+      "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
+      "large_prompted_usd_per_1k_calls": 0.2916,
+      "daily_serving_savings_usd": 2.828,
+      "training_cost_usd_for_payback": 2.1,
+      "payback_days": 0.74,
+      "price_sources": [
+        "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
+        "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
+      ],
+      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
+    },
+    "risk": "Regenerated pack awaits independent NZChiefy re-audit. Old pack puts its policy in the prompt, so (c) measures transfer from a different policy. Quick cannot verify a gain; label exploratory.",
+    "quote": "William runs quote",
+    "needs_v131": false,
+    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
+    "nzchiefy_flag": "BLOCKER-001 raised 04:48 PT on the previous pack (retrieval 96.67%). Data run regenerated the pack at 04:52 PT; Feldy's rerun gives 7.33%. NZChiefy has not yet re-audited.",
+    "tier_recommendation": "restored provisionally to rank 2; run base eval (a); wait for NZChiefy re-audit before funding (b)"
+  },
+  {
+    "id": "P3-kestrel-reconcile-house-rules-mistral",
+    "rank": 3,
     "task": "reconcile messy (Kestrel house rules v2)",
     "base_model": "mistralai/Mistral-7B-Instruct-v0.3",
     "preset": "mistral-reconciliation-messy-quick",
@@ -84,11 +159,11 @@
       "sha256": "e7dd509ebdff65603a2e8a64f8d576d186b277aa9253b839c028ceb60fdbf152",
       "validator_sha256": "10dbd0a0e568d261adba60be217ba5363f6fcc64f5bdf92dd1f25ba5c160e988",
       "rows": "64 train / 32 eval",
-      "full_train_eval_sha256": "8031f46872754abe7ce3659f7a3ee5239ca2d8512171fb348a63e229e26a0409",
+      "full_train_eval_sha256": "e10760985c5708c91528429ff267f70cb9e0a41a3bbac21e0aec6f98221c5fc4",
       "challenge": "/workspace/mt-run/out/high_roi_private/kestrel_reconcile/challenge.jsonl (200 rows)",
-      "challenge_sha256": "d4dc8f39bb249de71dce543e6062bc3bcd2d3ba2416315b33c1008a480c9cd30",
+      "challenge_sha256": "e7b46dfb993a7dd8bea97992a292fa5788c0e7ded4fc0fa6e0c805b75288f73d",
       "seed": 20261230,
-      "manifest_sha256": "ae6318c37ffef4e570dd8783e85de01028c65aa3b2f214b6d178404514013ffb",
+      "manifest_sha256": "56c20cc698a84072cabf54bedf6f74b4878d122b1f42f25fc3c646fb74b759b8",
       "rule_spec": "/workspace/mt-run/generators/rule_specs/reconcile_house_rules_v2.yaml",
       "old_arm": "recipes/reconciliation-messy/data.jsonl (64/32)",
       "status": "landed 04:39 PT"
@@ -148,7 +223,7 @@
   },
   {
     "id": "P4-vespera-tools-private-catalog-nemotron4b",
-    "rank": 3,
+    "rank": 4,
     "task": "tools (Vespera private tool catalog v2)",
     "base_model": "nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1",
     "preset": "nemotron-tool-router-quick",
@@ -158,11 +233,11 @@
       "sha256": "c44a54007307203a26157c2ed73a6c70927a41702c1a9a50df18ed6ce53fee60",
       "validator_sha256": "fd0c0729ec88a9b42d10a6f85661b7d9cd70900362d00f2f3096e812a0a78a11",
       "rows": "64 train / 32 eval",
-      "full_train_eval_sha256": "a8135bb5e90a676f1144df66911c0d46737e8d4b65e171101c79f8654619e6ef",
+      "full_train_eval_sha256": "1720f46b2604f21d6a1c13061633ce8e0b1d600c43a2a76b10089daa92d6cb79",
       "challenge": "/workspace/mt-run/out/high_roi_private/vespera_tools/challenge.jsonl (299 rows)",
-      "challenge_sha256": "16daf1a3e344a743cc6b4276977ca1ca842f97ad941dcb8ebead6d3b136deada",
+      "challenge_sha256": "7bf224e33b9942014884e6d942ca9a200e248b7695241de2a05f24dd7fb9ca78",
       "seed": 20261230,
-      "manifest_sha256": "3a02c55c0adb1875888d09174a7ff2fb034d7276e3f39de97a99c97276363821",
+      "manifest_sha256": "b1d7e10dbec3f0c0ee04de1209ffc35a9d9c7a1bc7eee32db276ffe361ebcad3",
       "rule_spec": "/workspace/mt-run/generators/rule_specs/private_tool_catalog_v2.yaml",
       "old_arm": "recipes/tool-router/data.jsonl (64/32)",
       "status": "landed 04:39 PT"
@@ -222,7 +297,7 @@
   },
   {
     "id": "C5-reconcile-messy-mistral-quick-newdata",
-    "rank": 4,
+    "rank": 5,
     "task": "reconcile messy (public-rules generated pack)",
     "base_model": "mistralai/Mistral-7B-Instruct-v0.3",
     "preset": "mistral-reconciliation-messy-quick",
@@ -293,7 +368,7 @@
   },
   {
     "id": "C3-lecture-advisor-llama3b-quick-newdata",
-    "rank": 5,
+    "rank": 6,
     "task": "lecture-advisor",
     "base_model": "meta-llama/Llama-3.2-3B-Instruct (license accepted by William)",
     "preset": "llama-lecture-advisor-quick",
@@ -364,7 +439,7 @@
   },
   {
     "id": "C6-docs-invoices-doc-to-json-qwen06b-quick",
-    "rank": 6,
+    "rank": 7,
     "task": "doc-to-json (invoice PDF text)",
     "base_model": "Qwen/Qwen3-0.6B",
     "preset": "qwen-small-doc-to-json-quick",
@@ -436,7 +511,7 @@
   },
   {
     "id": "C9-clauses-contracts-mistral-quick",
-    "rank": 7,
+    "rank": 8,
     "task": "clauses (synthetic contract text)",
     "base_model": "mistralai/Mistral-7B-Instruct-v0.3",
     "preset": "mistral-clause-extract-quick",
@@ -506,7 +581,7 @@
   },
   {
     "id": "C1-support-llama3b-quick-newdata",
-    "rank": 8,
+    "rank": 9,
     "task": "support (public policy in prompt)",
     "base_model": "meta-llama/Llama-3.2-3B-Instruct",
     "preset": "llama-support-escalation-quick",
@@ -576,7 +651,7 @@
   },
   {
     "id": "C2-tools-nemotron-nano4b-quick-newdata",
-    "rank": 9,
+    "rank": 10,
     "task": "tools (public tool list in prompt)",
     "base_model": "nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1",
     "preset": "nemotron-tool-router-quick",
@@ -646,7 +721,7 @@
   },
   {
     "id": "C10-sdk-mistral-newdata",
-    "rank": 10,
+    "rank": 11,
     "task": "sdk (api-snippets)",
     "base_model": "mistralai/Mistral-7B-Instruct-v0.3",
     "preset": "mistral-api-snippets-quick",
@@ -716,7 +791,7 @@
   },
   {
     "id": "C8-sql-llama3b-quick-baseline",
-    "rank": 11,
+    "rank": 12,
     "task": "sql",
     "base_model": "meta-llama/Llama-3.2-3B-Instruct",
     "preset": "llama-sql-query-quick",
@@ -782,7 +857,7 @@
   },
   {
     "id": "C4-lecture-advisor-mistral-warmstart-clauses",
-    "rank": 12,
+    "rank": 13,
     "task": "lecture-advisor warm start",
     "base_model": "mistralai/Mistral-7B-Instruct-v0.3 + clause adapter",
     "preset": "mistral-lecture-advisor-quick",
@@ -840,81 +915,6 @@
     "needs_v131": false,
     "funding_status": "(b) not funded: step (a) has not been run for any candidate",
     "nzchiefy_flag": null
-  },
-  {
-    "id": "P1-vespera-support-private-policy-llama3b",
-    "rank": 13,
-    "task": "support (Vespera private policy v2)",
-    "base_model": "meta-llama/Llama-3.2-3B-Instruct (license accepted by William)",
-    "preset": "llama-support-escalation-quick",
-    "private_knowledge": "high: fictional company policy withheld from prompt",
-    "dataset": {
-      "new_arm": "/workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl",
-      "sha256": "4d4e603cc0f0ac055f09a51ebc0827bfa10e0792a8c37a8b9cf93deb4e47f405",
-      "validator_sha256": "0e8982d36f192ca9453a6c0bf69333233004958405157d82c855e52c6b81512d",
-      "rows": "64 train / 32 eval (size-matched)",
-      "full_train_eval_sha256": "3330d897741a5d47e2d752fb050545d167e01a99e46e509d7b03dfb8c963600d",
-      "challenge": "/workspace/mt-run/out/high_roi_private/vespera_support/challenge.jsonl (300 rows)",
-      "challenge_sha256": "22980a4362f49409fed3f29dbca86f2ee117969a75a0ce6da51a3258a770cb6e",
-      "seed": 20261230,
-      "manifest_sha256": "d2b383f1325994b93df177c3f148e6112f79f9c6cead60faf51a175c2aeffac9",
-      "rule_spec": "/workspace/mt-run/generators/rule_specs/support_policy_v2.yaml",
-      "old_arm": "recipes/support-escalation/data.jsonl (64/32)",
-      "status": "landed 04:39 PT"
-    },
-    "hypothesis": "A 3B LoRA can internalize Vespera's private precedence rules (event codes, FED-/VIP- prefixes, compliance overlays) that a base model cannot know without the policy in the prompt.",
-    "baseline_to_beat": "baselines.py support_priority_rule 84/300 = 0.28 on the challenge (rerun by Feldy; matches manifest). Majority target 0.14. Base model: unknown.",
-    "trio": {
-      "a_base_eval": {
-        "challenge_set": "/workspace/mt-run/out/high_roi_private/vespera_support/challenge.jsonl",
-        "prompt_setup": "two passes: zero-shot, and with support_policy_v2.yaml pasted in the prompt",
-        "command": "none: no eval-only CLI path",
-        "route": "No eval-only path exists in repo tooling. `train eval compare` needs an exported adapter and takes one --prompt; `train eval heldout-run` requires --adapter; the replay worker (cli/specialize/replay_worker.py:22) loads a PEFT adapter before it can run the base with disable_adapter(). Smallest offline-plannable route (draft, local, no HF Jobs): load the pinned base revision on the box or William's Mac, generate on the challenge rows (zero-shot, plus spec-in-prompt where a rule spec exists), save {id: prediction}, then score offline with the task grader / `uv run train eval score` where the recipe is supported, or generators/workflows/score.py for workflows. Hosted cost $0 (local compute); wall time unknown.",
-        "offline_cost": "$0 hosted (local inference); time unknown",
-        "role": "go/no-go: fund (b) only if (a) misses the pass line",
-        "pass_line": "base with spec in prompt reaches joint accuracy >= 0.90 with 0 missed critical -> do not fund (b); otherwise (b) is eligible"
-      },
-      "b_new_data_finetune": {
-        "command": "uv run train jobs run --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID --idempotency-key datarun-vespera-support-quick-new-20261230-01",
-        "offline_cost_usd": 1.05,
-        "time": "<= 30 min timeout",
-        "condition": "only if (a) misses"
-      },
-      "c_old_data_ablation": {
-        "command": "uv run finetune run support --model llama --tier quick   (interactive approval; trains recipes/support-escalation/data.jsonl)",
-        "offline_cost_usd": 1.05,
-        "purpose": "same base/seed/preset on the old pack; separates new-data gain from fine-tuning itself",
-        "pass_line": "(b) >= (a best) and >= (c) + 10 pts on the 300-row challenge; 0 missed critical; false security escalations <= 5%"
-      }
-    },
-    "idempotency_key": {
-      "new_arm": "datarun-vespera-support-quick-new-20261230-01",
-      "old_arm": "datarun-vespera-support-quick-old-20261230-01"
-    },
-    "observed_plan_id": "e66d273ed2a77f5a22a27ac450df3712b6edd78c4793b046c93b853ba7f6ded2 (data-run trial/20261230/offline_plans.json; re-plan before launch)",
-    "economics": {
-      "label": "ESTIMATE",
-      "assumed_daily_volume": "10000 calls/day (ASSUMPTION, not sourced)",
-      "tokens_basis": "mean challenge prompt 299 chars ~75 tokens, target 70 chars ~18 tokens (chars/4 approximation); rule spec 2750 chars ~688 tokens added to the prompted large model",
-      "small_finetuned_model": "Llama 3.2 3B, Fireworks size tier <4B, $0.10/M tokens",
-      "small_finetuned_usd_per_1k_calls": 0.0092,
-      "large_prompted_model": "Muse Glimmer 30B serverless Standard, $0.35/M input, $1.50/M output",
-      "large_prompted_usd_per_1k_calls": 0.293,
-      "daily_serving_savings_usd": 2.838,
-      "training_cost_usd_for_payback": 2.1,
-      "payback_days": 0.74,
-      "price_sources": [
-        "https://docs.fireworks.ai/serverless/pricing (size tiers: <4B $0.10/M, 4B-16B $0.20/M, >16B $0.90/M, input and output)",
-        "https://fireworks.ai/pricing and https://www.together.ai/pricing (Muse Glimmer 30B $0.35 / $0.04 cached / $1.50 per 1M)"
-      ],
-      "caveats": "Serverless per-token prices only; ignores dedicated hosting, caching, retries and reasoning tokens. Muse defaults to reasoning_effort xhigh, which would raise output tokens; not modeled. Savings assume equal accuracy, which step (a)/(b) must show."
-    },
-    "risk": "Spec file lists 13 rule_id entries, while the generator card says 18 rules. Old pack puts its policy in the prompt, so (c) measures transfer from a different policy. Quick cannot verify a gain; label exploratory.",
-    "quote": "William runs quote",
-    "needs_v131": false,
-    "funding_status": "(b) not funded: step (a) has not been run for any candidate",
-    "nzchiefy_flag": "BLOCKER-001 (NZChiefy, 04:48 PT): word 3-gram nearest-neighbor retrieval scores 290/300 = 96.67% on the challenge, >= 95% \"does not demand fine-tune\" threshold. Demoted.",
-    "tier_recommendation": "demoted: retrieval lookup solves it; do not fund (b) unless the pack is regenerated with held-out phrasings and re-audited"
   },
   {
     "id": "M1-muse-glimmer-workflows-base-eval",
