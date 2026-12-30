@@ -1,7 +1,8 @@
 # Morning Brief — William's review packet
 
-**Updated:** 2026-12-30 07:28 PT  
+**Updated:** 2026-12-30 07:24 PT  
 **Branch / PR:** `bots/data-run-20261230` — PR #1 https://github.com/will-olson/model-training/pull/1  
+**Head:** `6a55490`  
 **Paid jobs submitted:** 0. No merges. No force pushes.
 
 ## One-screen summary
@@ -10,27 +11,29 @@
 
 **Full run: DO NOT SHIP.** Q2–Q5 and the seven families below remain HOLD. No hold was lifted. Only NZChiefy's re-audit can lift a hold.
 
-NZChiefy's latest re-audit is still of `66bbd7f`. Fresh wording-normalized and conflict-pattern shortcuts were **100%** on all seven held families there.
+NZChiefy's re-audit of `bd3a9eb` says a shortcut that recomputes from stated components counts against the strict 70% bar, and that targets must change so that computation cannot recover them. The four document targets are still those component totals, so they stay held even though the older conflict-pattern drop scores 0%.
 
-| Family | Hold | NZChiefy audit of 66bbd7f | Local wording-normalized + conflict-pattern shortcut now | Why it stays held |
-|---|---|---:|---:|---|
-| kestrel_reconcile | HOLD | 300/300 = 100% | 300/300 = 100% | Target is still the quoted controlling advice. A join or conversion that changes that target breaks NZChiefy's prompt checker. |
-| vespera_doc_to_json | HOLD | 300/300 = 100% | 300/300 = 100% | Later draft parentheticals are stripped by both the checker and the shortcut. |
-| vespera_tools | HOLD | 300/300 = 100% | 200/300 = 66.7% | Challenge US requests now use an alias, and an account directory maps that alias to the account id. A distractor EU id is listed first. Independent agreement 100%. Local score is under 70%, but the hold stays until NZChiefy re-audits. |
-| purchase_orders | HOLD | 60/60 = 100% | 0/60 = 0% | Merchandise disagrees with consistent line extensions. Spec says the printed $1.00 summary is superseded. Pending NZChiefy recheck. |
-| payroll_stubs | HOLD | 60/60 = 100% | 0/60 = 0% | Printed wages disagree with hours times rate. Same spec precedence. Pending NZChiefy recheck. |
-| insurance_claims | HOLD | 60/60 = 100% | 0/60 = 0% | A repeated ITEM row conflicts with counting each item once. Pending NZChiefy recheck. |
-| medical_billing | HOLD | 60/60 = 100% | 0/60 = 0% | Printed insurer-owed column is $1.00 and disagrees with allowed minus copay. Pending NZChiefy recheck. |
+| Family | Hold | NZChiefy on bd3a9eb | Local conflict-pattern drop | Local component recompute | Why it stays held |
+|---|---|---:|---:|---:|---|
+| kestrel_reconcile | HOLD | 300/300 = 100% | 300/300 = 100% | n/a | Target is still the quoted controlling advice. Changing that target breaks the independent prompt checker. |
+| vespera_doc_to_json | HOLD | 300/300 = 100% | 300/300 = 100% | n/a | The later draft is stripped by both the checker and the shortcut. |
+| vespera_tools | HOLD | 300/300 = 100% before the alias change | 200/300 = 66.7% | n/a | Challenge US requests now name an alias, and a directory maps it to the account id. Independent agreement 100%. Targets are unchanged, and the mapping is stated in the directory. HOLD remains pending NZChiefy. |
+| purchase_orders | HOLD | component shortcut 60/60 = 100% | 0/60 = 0% | 60/60 = 100% | Target is still the sum of line extensions plus carriage and levy. |
+| payroll_stubs | HOLD | component shortcut 60/60 = 100% | 0/60 = 0% | 60/60 = 100% | Target gross is still hours times rate. |
+| insurance_claims | HOLD | component shortcut 60/60 = 100% | 0/60 = 0% | 60/60 = 100% | Target is still the unique line items. |
+| medical_billing | HOLD | component shortcut 60/60 = 100% | 0/60 = 0% | 60/60 = 100% | Target insurer owed is still allowed minus copay. |
 
 Q6 is HOLD because there is no vision recipe.
 
-`gold_gate --all` fails the seven held families. `QUALITY_REPORT.md` shows those seven as FAIL.
+## Enforcement and specs
 
-Hold tests now call the `train` CLI in-process. They cover `train jobs plan` and the unpaid `train jobs run` preview. Both refuse HOLD. 7 tests passed.
+Hold tests call the `train` CLI in-process, so they do not need `uv run`. They cover `train jobs plan` and the unpaid `train jobs run` preview. 7 passed.
 
-Spec-lint passes, including the new `generators/rule_specs/multimodal_document_totals_v1.yaml`. Kestrel's versioned spec now declares that quoted controlling advice overrides a later Advice: line. The four document dataset cards and that new spec declare that the printed $1.00 summary is superseded.
+Spec-lint passes. Kestrel's versioned spec declares that quoted controlling advice overrides a later Advice: line, and the kestrel dataset card repeats that. `generators/rule_specs/multimodal_document_totals_v1.yaml` and the four document dataset cards declare that the printed $1.00 summary is superseded and that totals come from the components.
 
 `pinned_p1_snapshot` is `fa7bfa05154ad6d0cf1f222a155cf958a904784e`.
+
+Non-blocking items already in place: `wave3_mountain.py --out`, workflows sample hash matches its manifest, vespera_tools has 60 anchors, sql anchors carry context fixtures, and the gate checks anchor content.
 
 ## Suggested merge order (PRs #1-#6)
 

@@ -112,3 +112,9 @@
 - kestrel_reconcile and vespera_doc_to_json remain 100% on the conflict-pattern shortcut and remain HOLD.
 
 - Held-family data for NZChiefy re-audit: `87aba4b` (tools alias join; document families unchanged since `9fc7370`).
+
+## 2026-12-30 07:24 PT — NZChiefy bd3a9eb
+
+- Re-audit bd3a9eb: component shortcut 60/60 on the four document families. Targets unchanged. Holds remain.
+- Held-family SHA for re-audit remains `87aba4b`. Snapshot commit `6a55490`.
+- Brief updated with component-recompute numbers and the Pillow note for PR #6.
