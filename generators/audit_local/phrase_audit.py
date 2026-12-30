@@ -390,7 +390,6 @@ def main() -> None:
     root = Path(args.root)
     fams = [
         ("vespera_support", root / "out/high_roi_private/vespera_support"),
-        ("vespera_support_v2", root / "out/high_roi_private/vespera_support_v2"),
         ("vespera_support_v3", root / "out/high_roi_private/vespera_support_v3"),
         ("kestrel_refund_adjudication", root / "out/policy_judgment/kestrel_refund_adjudication"),
         ("vespera_access_approval", root / "out/policy_judgment/vespera_access_approval"),

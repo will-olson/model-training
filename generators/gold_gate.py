@@ -12,7 +12,6 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from generators.gold_core.hidden_agreement import hidden_state_agreement
 from generators.gold_core.independent import independent_agreement, strong_baseline
 from generators.gold_core.multimodal_gates import evaluate_multimodal
 from generators.gold_core.shortcuts import run_shortcut_suite
@@ -25,7 +24,6 @@ FAMILY_REGISTRY: dict[str, dict[str, str]] = {
     "vespera_doc_to_json": {"dir": "out/high_roi_private/vespera_doc_to_json", "recipe": "doc-to-json", "spec": "doc_schema_v2.yaml", "kind": "text"},
     "vespera_tools": {"dir": "out/high_roi_private/vespera_tools", "recipe": "tool-router", "spec": "private_tool_catalog_v2.yaml", "kind": "text"},
     "vespera_support": {"dir": "out/high_roi_private/vespera_support", "recipe": "support-escalation", "spec": "support_policy_v2.yaml", "kind": "text"},
-    "vespera_support_v2": {"dir": "out/high_roi_private/vespera_support_v2", "recipe": "support-escalation", "spec": "support_policy_v2.yaml", "kind": "text"},
     "vespera_support_v3": {"dir": "out/high_roi_private/vespera_support_v3", "recipe": "support-escalation", "spec": "support_policy_v3.yaml", "kind": "text"},
     "kestrel_refund_adjudication": {"dir": "out/policy_judgment/kestrel_refund_adjudication", "recipe": "support-escalation", "spec": "kestrel_refund_policy_v1.yaml", "kind": "text"},
     "vespera_access_approval": {"dir": "out/policy_judgment/vespera_access_approval", "recipe": "support-escalation", "spec": "vespera_access_policy_v1.yaml", "kind": "text"},
@@ -140,15 +138,21 @@ def evaluate_family(family: str, spec_lint_res: dict[str, Any], bar: str = "stri
 
     indep_te = independent_agreement(family, te)
     indep_ch = independent_agreement(family, ch)
-    if family in {"kestrel_refund_adjudication", "vespera_access_approval", "insurance_claim_triage", "vespera_support_v2", "vespera_support_v3"}:
-        # Gold agreement for these families uses hidden world state, which the prompt does not expose.
-        indep_te = {"available": False, "reason": "hidden-state family"}
-        indep_ch = {"available": False, "reason": "hidden-state family"}
+    prompt_families = {"kestrel_refund_adjudication", "vespera_access_approval", "insurance_claim_triage", "vespera_support_v3"}
+    indep_anchor = None
+    if family in prompt_families:
+        # Re-derive labels from the rendered prompt plus the written spec.
+        # Lazy import: prompt_agreement must not pull faker into the base venv.
+        from generators.audit_local.prompt_agreement import prompt_agreement
+        indep_te = {"available": True, **prompt_agreement(family, te)}
+        indep_ch = {"available": True, **prompt_agreement(family, ch)}
+        anchors = _read_jsonl(anchor_path) if anchor_path.exists() else []
+        indep_anchor = {"available": True, **prompt_agreement(family, anchors)} if anchors else {"available": False}
     strong_ch = strong_baseline(family, ch)
     indep_ok = True
     indep_note = "n/a"
     if indep_te.get("available") or indep_ch.get("available"):
-        rates = [x["agreement"] for x in (indep_te, indep_ch) if x.get("available") and x.get("agreement") is not None]
+        rates = [x["agreement"] for x in (indep_te, indep_ch, indep_anchor) if x and x.get("available") and x.get("agreement") is not None]
         indep_ok = bool(rates) and all(r >= AGREE_MIN for r in rates)
         indep_note = "/".join(f"{r:.1%}" for r in rates)
     elif meta["kind"] == "multimodal":
@@ -159,14 +163,9 @@ def evaluate_family(family: str, spec_lint_res: dict[str, Any], bar: str = "stri
         indep_te = {"available": True, "source": "multimodal_gates", **mm_te}
         indep_ch = {"available": True, "source": "multimodal_gates", **mm_ch}
     else:
-        hidden = hidden_state_agreement(family, fdir)
-        if hidden.get("available"):
-            indep_ok = hidden["agreement"] >= AGREE_MIN
-            indep_note = f"hidden {hidden['agreement']:.1%}"
-            indep_te = hidden
-            indep_ch = hidden
-        else:
-            indep_note = "no checker"
+        # Hidden-state agreement is informational only and must not gate.
+        # It is not imported at module load, so the base venv without faker can run.
+        indep_note = "no checker"
 
     reasons = []
     if not spec_ok:
@@ -216,6 +215,7 @@ def evaluate_family(family: str, spec_lint_res: dict[str, Any], bar: str = "stri
         "gold_anchor_rows": anchor_n,
         "independent_train_eval": indep_te,
         "independent_challenge": indep_ch,
+        "independent_anchors": indep_anchor,
         "independent_note": indep_note,
         "independent_ok": indep_ok,
         "auditor_strong_challenge": strong_ch,

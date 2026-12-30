@@ -1,4 +1,4 @@
-version: '1.0'
+version: '1.1'
 family: vespera_access_approval
 recipe: support-escalation
 company: Vespera Internal Security (SYNTHETIC)
@@ -14,6 +14,25 @@ enumerated_fields:
 - queue
 - sla_hours
 - needs_human
+output_mapping:
+  approve:
+    category: approve
+    priority: P2
+    queue: policy-approve
+    sla_hours: 12
+    needs_human: false
+  deny:
+    category: deny
+    priority: P3
+    queue: policy-deny
+    sla_hours: 24
+    needs_human: false
+  request_info:
+    category: request_info
+    priority: P2
+    queue: policy-info
+    sla_hours: 8
+    needs_human: false
 precedence_rules:
 - id: terminated_deny
   priority: 1
@@ -47,7 +66,7 @@ precedence_rules:
   priority: 8
   condition: no earlier clause matched
   decision: approve
-generated_prose: 'Spec vespera_access_approval v1.0 (Vespera Internal Security (SYNTHETIC)).
+generated_prose: 'Spec vespera_access_approval v1.1 (Vespera Internal Security (SYNTHETIC)).
   Recipe: support-escalation. Contract: support-escalation (strict canonical JSON:
   category, priority, queue, sla_hours, needs_human). Rounding: access decisions are
   categorical outcomes of the matched policy clause. Tie-break: precedence: terminated

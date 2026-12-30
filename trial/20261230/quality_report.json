@@ -1,11 +1,11 @@
 {
-  "generated_at_pt": "2026-12-30 07:21 PT",
+  "generated_at_pt": "2026-12-30 08:01 PT",
   "spec_lint": {
     "all_ok": true,
     "specs": {
       "reconcile_house_rules_v2.yaml": {
         "ok": true,
-        "sha256": "85df618fe1f68bed23cf847b0795c85b011f8dcffaca12b0dde0a62f3ca53c52",
+        "sha256": "db61b67ada9345df413dc6798abaf24543f50ee9237166769356a3db3a8ede4c",
         "errors": []
       },
       "doc_schema_v2.yaml": {
@@ -26,6 +26,26 @@
       "multimodal_document_totals_v1.yaml": {
         "ok": true,
         "sha256": "aa695b914f777cede47789a3948f4ac5411a72c2fbb5d249fc5c814f625b007f",
+        "errors": []
+      },
+      "insurance_triage_policy_v1.yaml": {
+        "ok": true,
+        "sha256": "01e7b8ef33f0be00fab3bff43b90ddc44853df9a103cad221abf1a27dc4677bf",
+        "errors": []
+      },
+      "vespera_access_policy_v1.yaml": {
+        "ok": true,
+        "sha256": "d6998a9ec6b328e1aa80420d5b5bcbb5526810570cb042972c44ad5f56c65862",
+        "errors": []
+      },
+      "kestrel_refund_policy_v1.yaml": {
+        "ok": true,
+        "sha256": "6a5896c0e0efd7ed190174d7d7ed8e0ddef70c1046719724b69fe47ac0d08812",
+        "errors": []
+      },
+      "support_policy_v3.yaml": {
+        "ok": true,
+        "sha256": "3d2cebffd3ac77f6a39edd7569aab27b56c520a5f9c1e1ad1f561c2dc7ce3e2c",
         "errors": []
       }
     }
@@ -74,6 +94,7 @@
         "failures": [],
         "api_version": "1.1.0"
       },
+      "independent_anchors": null,
       "independent_note": "100.0%/100.0%",
       "independent_ok": true,
       "auditor_strong_challenge": {
@@ -129,6 +150,7 @@
         "failures": [],
         "api_version": "1.1.0"
       },
+      "independent_anchors": null,
       "independent_note": "100.0%/100.0%",
       "independent_ok": true,
       "auditor_strong_challenge": {
@@ -184,6 +206,7 @@
         "failures": [],
         "api_version": "1.1.0"
       },
+      "independent_anchors": null,
       "independent_note": "100.0%/100.0%",
       "independent_ok": true,
       "auditor_strong_challenge": {
@@ -237,6 +260,7 @@
         "failures": [],
         "api_version": "1.1.0"
       },
+      "independent_anchors": null,
       "independent_note": "100.0%/100.0%",
       "independent_ok": true,
       "auditor_strong_challenge": {
@@ -248,6 +272,238 @@
         "fails_70_bar": false,
         "available": true,
         "registry_family": "vespera_support"
+      }
+    },
+    {
+      "family": "vespera_support_v3",
+      "recipe": "support-escalation",
+      "kind": "text",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 2000,
+      "eval_rows": 250,
+      "challenge_rows": 400,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.1125,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.1775,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.1775,
+      "has_provenance": true,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "rendered_prompt_plus_spec",
+        "agreement": 1.0,
+        "ok": 2250,
+        "n": 2250,
+        "unparsed": 0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "rendered_prompt_plus_spec",
+        "agreement": 1.0,
+        "ok": 400,
+        "n": 400,
+        "unparsed": 0,
+        "failures": []
+      },
+      "independent_anchors": {
+        "available": true,
+        "source": "rendered_prompt_plus_spec",
+        "agreement": 1.0,
+        "ok": 60,
+        "n": 60,
+        "unparsed": 0,
+        "failures": []
+      },
+      "independent_note": "100.0%/100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      }
+    },
+    {
+      "family": "kestrel_refund_adjudication",
+      "recipe": "support-escalation",
+      "kind": "text",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 1600,
+      "eval_rows": 200,
+      "challenge_rows": 300,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.3433,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.4333,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.4333,
+      "has_provenance": true,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "rendered_prompt_plus_spec",
+        "agreement": 1.0,
+        "ok": 1800,
+        "n": 1800,
+        "unparsed": 0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "rendered_prompt_plus_spec",
+        "agreement": 1.0,
+        "ok": 300,
+        "n": 300,
+        "unparsed": 0,
+        "failures": []
+      },
+      "independent_anchors": {
+        "available": true,
+        "source": "rendered_prompt_plus_spec",
+        "agreement": 1.0,
+        "ok": 60,
+        "n": 60,
+        "unparsed": 0,
+        "failures": []
+      },
+      "independent_note": "100.0%/100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      }
+    },
+    {
+      "family": "vespera_access_approval",
+      "recipe": "support-escalation",
+      "kind": "text",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 1600,
+      "eval_rows": 200,
+      "challenge_rows": 300,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.2567,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.5467,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.5467,
+      "has_provenance": true,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "rendered_prompt_plus_spec",
+        "agreement": 1.0,
+        "ok": 1800,
+        "n": 1800,
+        "unparsed": 0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "rendered_prompt_plus_spec",
+        "agreement": 1.0,
+        "ok": 300,
+        "n": 300,
+        "unparsed": 0,
+        "failures": []
+      },
+      "independent_anchors": {
+        "available": true,
+        "source": "rendered_prompt_plus_spec",
+        "agreement": 1.0,
+        "ok": 60,
+        "n": 60,
+        "unparsed": 0,
+        "failures": []
+      },
+      "independent_note": "100.0%/100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
+      }
+    },
+    {
+      "family": "insurance_claim_triage",
+      "recipe": "support-escalation",
+      "kind": "text",
+      "passed": true,
+      "reasons": [],
+      "train_rows": 1600,
+      "eval_rows": 200,
+      "challenge_rows": 300,
+      "quarantined_rows": 0,
+      "spec_ok": true,
+      "schema_ok": true,
+      "shortcut_ok": true,
+      "shortcuts": {
+        "regex_template_baseline": 0.0,
+        "nn_ngram_3_retrieval": 0.2967,
+        "baselines_py_rule": 0.0,
+        "majority_baseline": 0.4533,
+        "empty_baseline": 0.0
+      },
+      "max_shortcut": 0.4533,
+      "has_provenance": true,
+      "has_gold_anchor": true,
+      "gold_anchor_rows": 60,
+      "independent_train_eval": {
+        "available": true,
+        "source": "rendered_prompt_plus_spec",
+        "agreement": 1.0,
+        "ok": 1800,
+        "n": 1800,
+        "unparsed": 0,
+        "failures": []
+      },
+      "independent_challenge": {
+        "available": true,
+        "source": "rendered_prompt_plus_spec",
+        "agreement": 1.0,
+        "ok": 300,
+        "n": 300,
+        "unparsed": 0,
+        "failures": []
+      },
+      "independent_anchors": {
+        "available": true,
+        "source": "rendered_prompt_plus_spec",
+        "agreement": 1.0,
+        "ok": 60,
+        "n": 60,
+        "unparsed": 0,
+        "failures": []
+      },
+      "independent_note": "100.0%/100.0%/100.0%",
+      "independent_ok": true,
+      "auditor_strong_challenge": {
+        "available": false,
+        "reason": "no strong baseline registered"
       }
     },
     {
@@ -290,6 +546,7 @@
         "failures": [],
         "api_version": "1.1.0"
       },
+      "independent_anchors": null,
       "independent_note": "100.0%/100.0%",
       "independent_ok": true,
       "auditor_strong_challenge": {
@@ -343,6 +600,7 @@
         "failures": [],
         "api_version": "1.1.0"
       },
+      "independent_anchors": null,
       "independent_note": "100.0%/100.0%",
       "independent_ok": true,
       "auditor_strong_challenge": {
@@ -390,6 +648,7 @@
         "failures": [],
         "api_version": "1.1.0"
       },
+      "independent_anchors": null,
       "independent_note": "100.0%/100.0%",
       "independent_ok": true,
       "auditor_strong_challenge": {
@@ -437,6 +696,7 @@
         "failures": [],
         "api_version": "1.1.0"
       },
+      "independent_anchors": null,
       "independent_note": "100.0%/100.0%",
       "independent_ok": true,
       "auditor_strong_challenge": {
@@ -484,6 +744,7 @@
         "failures": [],
         "api_version": "1.1.0"
       },
+      "independent_anchors": null,
       "independent_note": "100.0%/100.0%",
       "independent_ok": true,
       "auditor_strong_challenge": {
@@ -531,6 +792,7 @@
         "failures": [],
         "api_version": "1.1.0"
       },
+      "independent_anchors": null,
       "independent_note": "100.0%/100.0%",
       "independent_ok": true,
       "auditor_strong_challenge": {
@@ -580,6 +842,7 @@
         "agreement": 1.0,
         "failures": []
       },
+      "independent_anchors": null,
       "independent_note": "mm 100.0%",
       "independent_ok": true,
       "auditor_strong_challenge": {
@@ -629,6 +892,7 @@
         "agreement": 1.0,
         "failures": []
       },
+      "independent_anchors": null,
       "independent_note": "mm 100.0%",
       "independent_ok": true,
       "auditor_strong_challenge": {
@@ -678,6 +942,7 @@
         "agreement": 1.0,
         "failures": []
       },
+      "independent_anchors": null,
       "independent_note": "mm 100.0%",
       "independent_ok": true,
       "auditor_strong_challenge": {
@@ -727,6 +992,7 @@
         "agreement": 1.0,
         "failures": []
       },
+      "independent_anchors": null,
       "independent_note": "mm 100.0%",
       "independent_ok": true,
       "auditor_strong_challenge": {
@@ -776,6 +1042,7 @@
         "agreement": 1.0,
         "failures": []
       },
+      "independent_anchors": null,
       "independent_note": "mm 100.0%",
       "independent_ok": true,
       "auditor_strong_challenge": {
@@ -827,6 +1094,7 @@
         "agreement": 1.0,
         "failures": []
       },
+      "independent_anchors": null,
       "independent_note": "mm 100.0%",
       "independent_ok": true,
       "auditor_strong_challenge": {
@@ -884,6 +1152,7 @@
         "agreement": 1.0,
         "failures": []
       },
+      "independent_anchors": null,
       "independent_note": "mm 100.0%",
       "independent_ok": true,
       "auditor_strong_challenge": {
@@ -941,6 +1210,7 @@
         "agreement": 1.0,
         "failures": []
       },
+      "independent_anchors": null,
       "independent_note": "mm 100.0%",
       "independent_ok": true,
       "auditor_strong_challenge": {
@@ -996,6 +1266,7 @@
         "agreement": 1.0,
         "failures": []
       },
+      "independent_anchors": null,
       "independent_note": "mm 100.0%",
       "independent_ok": true,
       "auditor_strong_challenge": {
@@ -1056,6 +1327,7 @@
         "agreement": 1.0,
         "failures": []
       },
+      "independent_anchors": null,
       "independent_note": "mm 100.0%",
       "independent_ok": true,
       "auditor_strong_challenge": {

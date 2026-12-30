@@ -1,10 +1,10 @@
-version: '1.0'
+version: '1.1'
 family: insurance_claim_triage
 recipe: support-escalation
 company: Synthetic Claims Desk (SYNTHETIC)
 contract: 'support-escalation (strict canonical JSON: category, priority, queue, sla_hours,
   needs_human)'
-rounding_rule: notice days are exact integers from hidden world state
+rounding_rule: notice days are exact integers stated in the rendered prompt
 tie_rule: 'precedence: inactive policy -> fraud with repeat claims -> severe injury
   without report -> late notice -> fast track -> human review'
 enumerated_fields:
@@ -13,6 +13,31 @@ enumerated_fields:
 - queue
 - sla_hours
 - needs_human
+output_mapping:
+  deny:
+    category: deny
+    priority: P3
+    queue: policy-deny
+    sla_hours: 24
+    needs_human: false
+  investigate:
+    category: investigate
+    priority: P0
+    queue: policy-investigate
+    sla_hours: 2
+    needs_human: true
+  human_review:
+    category: human_review
+    priority: P1
+    queue: policy-review
+    sla_hours: 4
+    needs_human: true
+  fast_track:
+    category: fast_track
+    priority: P3
+    queue: policy-fast
+    sla_hours: 24
+    needs_human: false
 precedence_rules:
 - id: inactive_policy
   priority: 1
@@ -39,11 +64,11 @@ precedence_rules:
   priority: 6
   condition: no earlier clause matched
   decision: human_review
-generated_prose: 'Spec insurance_claim_triage v1.0 (Synthetic Claims Desk (SYNTHETIC)).
+generated_prose: 'Spec insurance_claim_triage v1.1 (Synthetic Claims Desk (SYNTHETIC)).
   Recipe: support-escalation. Contract: support-escalation (strict canonical JSON:
   category, priority, queue, sla_hours, needs_human). Rounding: notice days are exact
-  integers from hidden world state. Tie-break: precedence: inactive policy -> fraud
-  with repeat claims -> severe injury without report -> late notice -> fast track
-  -> human review. Enumerated fields (5): category, priority, queue, sla_hours, needs_human.
-  Precedence rules (6): inactive_policy; fraud_repeat; severe_no_report; late_notice;
-  fast_track; default_review.'
+  integers stated in the rendered prompt. Tie-break: precedence: inactive policy ->
+  fraud with repeat claims -> severe injury without report -> late notice -> fast
+  track -> human review. Enumerated fields (5): category, priority, queue, sla_hours,
+  needs_human. Precedence rules (6): inactive_policy; fraud_repeat; severe_no_report;
+  late_notice; fast_track; default_review.'
