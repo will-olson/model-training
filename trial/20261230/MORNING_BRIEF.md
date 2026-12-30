@@ -1,6 +1,6 @@
 # Morning Brief — William's review packet
 
-**Updated:** 2026-12-30 07:24 PT  
+**Updated:** 2026-12-30 07:26 PT  
 **Branch / PR:** `bots/data-run-20261230` — PR #1 https://github.com/will-olson/model-training/pull/1  
 **Head:** `6a55490`  
 **Paid jobs submitted:** 0. No merges. No force pushes.
@@ -17,7 +17,7 @@ NZChiefy's re-audit of `bd3a9eb` says a shortcut that recomputes from stated com
 |---|---|---:|---:|---:|---|
 | kestrel_reconcile | HOLD | 300/300 = 100% | 300/300 = 100% | n/a | Target is still the quoted controlling advice. Changing that target breaks the independent prompt checker. |
 | vespera_doc_to_json | HOLD | 300/300 = 100% | 300/300 = 100% | n/a | The later draft is stripped by both the checker and the shortcut. |
-| vespera_tools | HOLD | 300/300 = 100% before the alias change | 200/300 = 66.7% | n/a | Challenge US requests now name an alias, and a directory maps it to the account id. Independent agreement 100%. Targets are unchanged, and the mapping is stated in the directory. HOLD remains pending NZChiefy. |
+| vespera_tools | HOLD | alias baseline on 6a55490: 300/300 = 100% | 200/300 = 66.7% before alias resolution | n/a | Challenge US requests name an alias, and a directory maps it to the account id. NZChiefy's alias baseline resolves that directory, and a suffix variant also recovers the id. Both score 300/300. Targets are unchanged. HOLD remains. |
 | purchase_orders | HOLD | component shortcut 60/60 = 100% | 0/60 = 0% | 60/60 = 100% | Target is still the sum of line extensions plus carriage and levy. |
 | payroll_stubs | HOLD | component shortcut 60/60 = 100% | 0/60 = 0% | 60/60 = 100% | Target gross is still hours times rate. |
 | insurance_claims | HOLD | component shortcut 60/60 = 100% | 0/60 = 0% | 60/60 = 100% | Target is still the unique line items. |

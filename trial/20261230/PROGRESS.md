@@ -118,3 +118,5 @@
 - Re-audit bd3a9eb: component shortcut 60/60 on the four document families. Targets unchanged. Holds remain.
 - Held-family SHA for re-audit remains `87aba4b`. Snapshot commit `6a55490`.
 - Brief updated with component-recompute numbers and the Pillow note for PR #6.
+
+- NZChiefy `alias_baselines_6a55490.py` resolves the tools account directory and scores vespera_tools 300/300 on challenge and anchors. The local 66.7% conflict-pattern score does not lift the hold.
