@@ -1,5 +1,7 @@
 # Specialize · shared development plan
 
+[Step-by-step implementation plan](implementation.md) · commands, reference checks, acceptance tests and handoff instructions.
+
 **Next experiment — reload the exported adapter and change one input.** The [first field test](field-test.md) verified private delivery. Use its [comparison procedure](field-test.md#next-experiment) before scheduling more training. No new GPU job is needed to inspect the export.
 
 This directory is the handoff between local development, Cursor, Codex and other contributors. Keep the observed result in the field record and update the work list here. The existing command is `uv run train test`. Everything under `specialize` below is proposed.
