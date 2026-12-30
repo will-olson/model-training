@@ -139,4 +139,4 @@
 - Policy-judgment families: `9d577a4`.
 - Support v2 beside pinned P1: `6632f0e`.
 - P1 hashes unchanged.
-
+- Brief and progress update: `b115b20`.
