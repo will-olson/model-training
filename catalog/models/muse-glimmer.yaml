@@ -1,0 +1,14 @@
+id: muse-glimmer
+repo: meta-models/Muse-Glimmer-1.5-30B
+# Evaluation-only catalog entry, modelled on ergo.yaml. No training methods.
+# Muse Glimmer 1.5 30B: Apache 2.0; text, image and video input; text output.
+# Source: https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B
+# Evaluation revision: 4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa (comment only;
+# ModelProfile has no revision field, so pass this revision to the evaluator).
+# The architecture value is the only one ModelProfile accepts; the actual
+# model class is MuseGlimmerForConditionalGeneration.
+# This file does not create an evaluation offer. See proposals/muse-glimmer-base-eval.md.
+architecture: causal_lm
+template: chat
+methods: []
+gated: false
