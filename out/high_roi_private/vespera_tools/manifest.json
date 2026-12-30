@@ -54,7 +54,7 @@
       "sha256": "bce9275876415d00f89ac57c5706eb2c021c27ee84707cea8383e02d3c2d866d"
     }
   },
-  "generator_git_sha": "820a1447f4c18b4c6d63230a8195613a5ef4d979",
+  "generator_git_sha": "bca4c4d503f11b3f4952586fbcd5b367552f7bb1",
   "generator_version": "gold-core-3.0.0",
   "gold_anchor_stats": {
     "anchor_count": 60,
@@ -131,7 +131,6 @@
   "synthetic": true,
   "task": "vespera_tools",
   "eligibility": "HOLD",
-  "eligibility_note": "HOLD. NZChiefy prompt-only reconstruction still derives the challenge targets. Do not treat wording-only baseline drops as a pass.",
-  "data_snapshot_commit": "1285fe4ff9f69a19e1ac413206e4784e65644fae",
-  "hold": "HOLD"
+  "hold": "HOLD",
+  "eligibility_note": "HOLD. Do not lift on wording-only baseline changes. NZChiefy wording-normalized reconstruction is authoritative."
 }

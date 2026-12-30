@@ -90,3 +90,8 @@
 - Seven families and Q2-Q5 set to HOLD. Manifests use eligibility HOLD, not eligible_pending_reaudit.
 - gold_gate and QUALITY_REPORT fail the seven holds. generators.jobs_plan refuses HOLD datasets. tests/generators/test_hold_enforcement.py added.
 - pinned_p1_snapshot remains fa7bfa0. P1/Q1 is the only launchable job, waiting on William GO.
+
+## 2026-12-30 07:15 PT — N2, N3 | KR1.1, KR1.3
+
+- Direct train jobs plan refuses HOLD manifests. Hold tests cover gate helper, quality report, wrapper, and CLI.
+- Conflict redesign locally drops NZChiefy normalized challenge baselines to 0% for kestrel, doc-to-json, and four document families. vespera_tools remains 100%. All seven stay HOLD pending auditor review.

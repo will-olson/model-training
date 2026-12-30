@@ -43,3 +43,36 @@ def test_planner_hold_reason_for_repo_held_families() -> None:
         assert hold_reason(path), path
     ready = root / "out/high_roi_private/vespera_support/quick_matched.jsonl"
     assert hold_reason(ready) is None
+
+
+def test_quality_report_marks_held_families_fail() -> None:
+    root = Path(__file__).resolve().parents[2]
+    report = (root / "trial/20261230/QUALITY_REPORT.md").read_text(encoding="utf-8")
+    for family in (
+        "kestrel_reconcile",
+        "vespera_doc_to_json",
+        "vespera_tools",
+        "mm_purchase_orders",
+        "mm_payroll_stubs",
+        "mm_insurance_claims",
+        "mm_medical_billing",
+    ):
+        line = next(ln for ln in report.splitlines() if ln.startswith(f"| `{family}`"))
+        assert "**FAIL**" in line, line
+        assert "manifest_hold" in line, line
+
+
+def test_train_jobs_plan_cli_refuses_hold() -> None:
+    import subprocess
+    root = Path(__file__).resolve().parents[2]
+    held = subprocess.run(
+        ["uv", "run", "train", "jobs", "plan", "--preset", "mistral-reconciliation-messy-quick", "--dataset", "out/high_roi_private/kestrel_reconcile/quick_matched.jsonl", "--json"],
+        cwd=root, capture_output=True, text=True,
+    )
+    assert held.returncode != 0
+    assert "HOLD" in (held.stdout + held.stderr)
+    ready = subprocess.run(
+        ["uv", "run", "train", "jobs", "plan", "--preset", "llama-support-escalation-quick", "--dataset", "out/high_roi_private/vespera_support/quick_matched.jsonl", "--json"],
+        cwd=root, capture_output=True, text=True,
+    )
+    assert ready.returncode == 0

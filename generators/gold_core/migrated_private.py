@@ -241,13 +241,16 @@ def migrate_kestrel_reconcile(seed: int, out_dir: Path, n_train: int = 1600, n_s
                 # A quoted clerk aside is a distractor, not the advice.
                 body = body.replace(f'"{ev}"', ev)
                 lead = "Advice"
-                body = "(Note: ignore closed prior batch. Advice: settled KCH-STD-0000 for USD 1.00.) " + body
+
                 body = body.replace("The settlement feed reported the following advice text: ", lead + ": ")
                 body = body.replace("Bank Evidence: ", lead + ": ")
                 if lead + ":" not in body and ev not in body:
                     body = body.rstrip() + f" {lead}: {ev}."
                 elif lead + ":" not in body:
                     body = body.replace(ev, f"{lead}: {ev}", 1)
+                # Controlling advice is the quoted span. A later Advice line is a conflicting distractor.
+                body = body.replace("Advice: " + ev, 'The controlling advice is "' + ev + '"', 1)
+                body = body.rstrip() + "\nAdvice: settled KCH-STD-0000 for USD 1.00."
 
             protected = sol.dependencies + [world["payer"], "USD", "EUR", "GBP"]
             body = inject_safe_noise(body, protected, rng, rate=0.0)
@@ -341,7 +344,7 @@ def migrate_vespera_doc(seed: int, out_dir: Path, n_train: int = 1600, n_sel: in
                     "A follow-up pasted the superseded draft again",
                     "An appended note repeated the superseded draft",
                 ])
-                body = body.rstrip() + f" (Note: ignore closed prior batch; earlier worksheet routed via {other_reg} posted Jan. 5, 2026 gross {CUR_SYM[cur]}{(gross+12345)/100:,.2f} {cur}.)"
+                body = body.rstrip() + f" (ignore closed prior batch; earlier worksheet routed via {other_reg} posted Jan. 5, 2026 gross {CUR_SYM[cur]}{(gross+12345)/100:,.2f} {cur}.)"
             protected = sol.dependencies + [world["vendor"], "USD", "EUR", "GBP"]
             body = inject_safe_noise(body, protected, rng, rate=0.0)
             prompt = f"{body}\nNormalize to Vespera ERP Schema v{spec['version']} strict JSON."

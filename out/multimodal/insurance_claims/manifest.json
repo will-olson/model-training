@@ -18,8 +18,8 @@
     },
     "challenge": {
       "path": "challenge.jsonl",
-      "sha256": "c367744dc7b448e98275258c5e89cb34a6b6c1d5403a367f618a3451d5e6e71c",
-      "bytes": 76205
+      "sha256": "fc5e431903b11cc647c05eb930d7df1ddcecb10889441e754d8b61849b779c9f",
+      "bytes": 88685
     },
     "sample_20": {
       "path": "sample_20.jsonl",
@@ -28,8 +28,8 @@
     },
     "gold_anchor_60": {
       "path": "gold_anchor_60.jsonl",
-      "sha256": "102f6af1334fde596fdf8d588b1a33d11193e08af23187a6dff8b37e22647fcd",
-      "bytes": 83585
+      "sha256": "0421c6bad390325eb3033bed380690aa1e853417a7e0b7e05686294e52cde13b",
+      "bytes": 96725
     },
     "provenance": {
       "path": "provenance.jsonl",
@@ -38,7 +38,6 @@
     }
   },
   "eligibility": "HOLD",
-  "eligibility_note": "HOLD. NZChiefy prompt-only reconstruction still derives the challenge targets. Do not treat wording-only baseline drops as a pass.",
-  "data_snapshot_commit": "1285fe4ff9f69a19e1ac413206e4784e65644fae",
-  "hold": "HOLD"
+  "hold": "HOLD",
+  "eligibility_note": "HOLD. Do not lift on wording-only baseline changes. NZChiefy wording-normalized reconstruction is authoritative."
 }

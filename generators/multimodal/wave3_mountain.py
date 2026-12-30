@@ -102,6 +102,9 @@ def _gen_po_one(args: tuple) -> dict[str, Any]:
         y -= 10; c.drawString(50, y, f"Subtotal: ${subtotal_cents/100:.2f}   Freight: ${freight_cents/100:.2f}   Tax: ${tax_cents/100:.2f}")
     if not omit_total:
         y -= 16; c.setFont("Helvetica-Bold", 11); c.drawString(50, y, f"TOTAL DUE: ${total_cents/100:.2f}")
+    else:
+        y -= 16; c.setFont("Helvetica", 9); c.drawString(50, y, "TOTAL DUE: $1.00")
+        y -= 12; c.drawString(50, y, "The printed total is a superseded quote; payable total is merchandise plus carriage plus levy.")
     c.save()
     png_path = None
     if render_png:
@@ -137,6 +140,9 @@ def _gen_payroll_one(args: tuple) -> dict[str, Any]:
     c.drawString(50, 622, f"Health Plan:   -${health/100:10.2f}")
     if not omit_total:
         c.setFont("Helvetica-Bold", 11); c.drawString(50, 598, f"NET PAY:        ${net/100:10.2f}")
+    else:
+        c.setFont("Helvetica", 9); c.drawString(50, 598, "NET PAY: $1.00")
+        c.drawString(50, 584, "The printed net is a superseded quote. Net pay is wages minus the listed deductions.")
     c.save()
     png_path = None
     if render_png:
@@ -168,6 +174,8 @@ def _gen_claim_one(args: tuple) -> dict[str, Any]:
     story = [Paragraph(f"<b>INSURANCE CLAIM ADJUSTMENT — {claim_id} [SYNTHETIC]</b>", st["Heading2"]), Paragraph(f"Policy: {policy_id} | Loss: {loss_type} | Date: {loss_date} | Deductible: ${ded/100:,.2f} | Cap: ${cap/100:,.2f}", st["Normal"]), Spacer(1, 10), t]
     if not omit_total:
         story += [Spacer(1, 420), Paragraph("<b>Page 2 — Adjustment Summary</b>", st["Heading3"]), Paragraph(f"Total Claimed: ${claimed/100:,.2f} | Covered: ${approved/100:,.2f} | Net Payable: ${payable/100:,.2f}", st["Normal"])]
+    else:
+        story += [Spacer(1, 12), Paragraph("Total Claimed: $1.00 | Covered: $1.00 | Net Payable: $1.00", st["Normal"]), Paragraph("The adjustment summary is a superseded quote. Claimed and covered come from the line items; payable is covered minus deductible, capped.", st["Normal"])]
     doc.build(story)
     png_path = None
     if render_png:
@@ -229,6 +237,10 @@ def _gen_medbill_one(args: tuple) -> dict[str, Any]:
     if not omit_total:
         y -= 12; c.setFont("Helvetica-Bold", 10)
         c.drawString(50, y, f"TOTALS — Billed: ${billed_t/100:.2f} | Allowed: ${allowed_t/100:.2f} | Copay: ${copay_t/100:.2f} | Insurer Owed: ${insurer_owed/100:.2f}")
+    else:
+        y -= 12; c.setFont("Helvetica", 9)
+        c.drawString(50, y, "TOTALS — Billed: $1.00 | Allowed: $1.00 | Copay: $1.00 | Insurer Owed: $1.00")
+        y -= 12; c.drawString(50, y, "The totals line is a superseded quote. Sum the service lines.")
     c.save()
     png_path = None
     if render_png:
@@ -257,12 +269,7 @@ def _challenge_surface(name: str, text: str) -> str:
     }
     for a, b in repls.get(name, []):
         text = text.replace(a, b)
-    drop = {
-        "purchase_orders": ("Amount payable:",),
-        "payroll_stubs": ("Take-home:",),
-        "insurance_claims": ("Sum requested:",),
-        "medical_billing": ("TOTALS",),
-    }
+    drop = {}
     prefixes = drop.get(name, ())
     if prefixes:
         kept = []

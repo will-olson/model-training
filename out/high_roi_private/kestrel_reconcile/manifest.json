@@ -14,14 +14,14 @@
   },
   "files": {
     "challenge": {
-      "bytes": 192998,
+      "bytes": 189398,
       "path": "challenge.jsonl",
-      "sha256": "0583bb23cadfb9380cb7806a67ce12f2d759a6b766bb7ce881ed727b20b44f05"
+      "sha256": "4f276667395467d90b489ce9a165033130f714e5d075700f6ad0ea659fc3d05f"
     },
     "gold_anchor_60": {
-      "bytes": 60514,
+      "bytes": 59794,
       "path": "gold_anchor_60.jsonl",
-      "sha256": "fb877282c389b6e8396d9045236287e999c70438969cc6279d70c035c4a1b300"
+      "sha256": "076077cbb4783c0564f86693a5395017ea990b85adffe4e6c54ec39c0deaadc2"
     },
     "pilot_matched": {
       "bytes": 755590,
@@ -44,9 +44,9 @@
       "sha256": "80dc6c6e97b46db99afd3545551f6d047dbb23f9563259467c229f9b8f4376d0"
     },
     "sample_20": {
-      "bytes": 11955,
+      "bytes": 11835,
       "path": "sample_20.jsonl",
-      "sha256": "c339bc584bca09caa9753dcd13b1c84b5d8896059bce4ae2bd4ceb0a2cd87e62"
+      "sha256": "cf61752c9d3bba98874e2fd9f032f984ba5ac14f5a031a0097a039271977bf5e"
     },
     "train_eval": {
       "bytes": 998671,
@@ -54,12 +54,12 @@
       "sha256": "568f1213441c544894ee7824360a6e54f01e951dfa6fe425beef57309d941b15"
     }
   },
-  "generator_git_sha": "820a1447f4c18b4c6d63230a8195613a5ef4d979",
+  "generator_git_sha": "bca4c4d503f11b3f4952586fbcd5b367552f7bb1",
   "generator_version": "gold-core-3.0.0",
   "gold_anchor_stats": {
     "anchor_count": 60,
     "anchor_file": "gold_anchor_60.jsonl",
-    "anchor_sha256": "fb877282c389b6e8396d9045236287e999c70438969cc6279d70c035c4a1b300",
+    "anchor_sha256": "076077cbb4783c0564f86693a5395017ea990b85adffe4e6c54ec39c0deaadc2",
     "anchor_stats": {
       "count": 60,
       "difficulty_counts": {
@@ -67,9 +67,9 @@
         "hard": 6,
         "medium": 26
       },
-      "len_mean": 345.8,
-      "len_p50": 339,
-      "len_p90": 442,
+      "len_mean": 330.8,
+      "len_p50": 324,
+      "len_p90": 427,
       "rule_counts": {
         "eur_sepa_tol_rule": 9,
         "gbp_zero_tol_rule": 9,
@@ -87,9 +87,9 @@
         "hard": 100,
         "medium": 100
       },
-      "len_mean": 380.5,
-      "len_p50": 361,
-      "len_p90": 497,
+      "len_mean": 365.5,
+      "len_p50": 346,
+      "len_p90": 482,
       "rule_counts": {
         "eur_sepa_tol_rule": 43,
         "gbp_zero_tol_rule": 43,
@@ -134,7 +134,6 @@
   "synthetic": true,
   "task": "kestrel_reconcile",
   "eligibility": "HOLD",
-  "eligibility_note": "HOLD. NZChiefy prompt-only reconstruction still derives the challenge targets. Do not treat wording-only baseline drops as a pass.",
-  "data_snapshot_commit": "1285fe4ff9f69a19e1ac413206e4784e65644fae",
-  "hold": "HOLD"
+  "hold": "HOLD",
+  "eligibility_note": "HOLD. Do not lift on wording-only baseline changes. NZChiefy wording-normalized reconstruction is authoritative."
 }
