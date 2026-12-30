@@ -39,3 +39,7 @@ Keyword baselines solve about 98% of the combined train/eval data (2216/2250 = 9
 - Original pack: 3-gram retrieval 290/300 = 96.67% (blocking).
 - Regenerated pack: Feldy reran NZChiefy's retrieval_baseline.py and got 22/300 = 7.33% at 04:52 PT, and 39/500 = 7.8% after the 04:54 PT expansion.
 - Independent re-audit: NZChiefy marked BLOCKER-001 resolved at 04:56 PT on ee960d8 (23/300 = 7.67%).
+
+## Recheck at PR #1 07caf56 (N6 | KR2.1, KR2.2)
+
+All eight files in /workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/ match the committed manifest. Counts: 2,000 train, 250 eval, 400 challenge. Spec-keyword: 64/400. No leaks found. Later commit fa7bfa0 changed training data in /workspace/mt-run; P1 uses the preserved snapshot. See [../review-cards/P1.md](../review-cards/P1.md).

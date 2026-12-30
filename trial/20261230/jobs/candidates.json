@@ -7,100 +7,107 @@
     "preset": "llama-support-escalation-quick",
     "private_knowledge": "high: fictional company policy withheld from prompt",
     "dataset": {
-      "new_arm": "/workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl",
+      "new_arm": "/workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/quick_matched.jsonl",
       "sha256": "4bd292517f9bcf90ca5bde892d65bc6dbb9fd7a42eb0b0d5ddbfc88d2fab22fe",
       "validator_sha256": "919fd9ed39be3d5fd2f76a520395db2bd9091ad8ea3fbe4d0788b77c1a227579",
       "rows": "64 train / 32 eval",
       "full_train_eval_sha256": "bd856a8a507170161b664754d977bcef287b2a3dd8e8520de73033ebeacbd163",
-      "challenge": "/workspace/mt-run/out/high_roi_private/vespera_support/challenge.jsonl (400 rows)",
+      "challenge": "/workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/challenge.jsonl (400 rows)",
       "challenge_sha256": "397584bc5f3b0a208e2139f9934f3318c2ff9559f886e9d23e189b74cc697ef1",
       "seed": 20261230,
       "manifest_sha256": "df55778960027d5098fc9e0824c80931672e2c22f11d163faf52f00394a49a00",
-      "rule_spec": "/workspace/mt-run/generators/rule_specs/support_policy_v2.yaml",
+      "rule_spec": "/workspace/mt-jobs/pinned-07caf56/generators/rule_specs/support_policy_v2.yaml",
       "old_arm": "recipes/support-escalation/data.jsonl (64/32)",
-      "status": "PR #1 at f1e2ac2; recorded files checked against committed manifests where hashes are available",
+      "status": "PR #1 at 07caf56; all eight manifest files checked in preserved snapshot",
       "full_counts": {
         "train": 2000,
         "selection": 250,
         "challenge": 400
       },
       "pilot_matched": {
-        "path": "/workspace/mt-run/out/high_roi_private/vespera_support/pilot_matched.jsonl",
+        "path": "/workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/pilot_matched.jsonl",
         "sha256": "05b3b716c57d4ed674692e45a9107cf689bb4de83b38e4733d6697460ec263a2",
         "rows": "1200 train / 160 eval",
         "proposed_for_funding": false
       }
     },
     "hypothesis": "A 3B LoRA can internalize Vespera's private precedence rules (event codes, FED-/VIP- prefixes, compliance overlays) that a base model cannot know without the policy in the prompt.",
-    "baseline_to_beat": "f1e2ac2, 400 challenge rows: spec-keyword 16.00%, exact 3-gram retrieval 24.00%, independent retrieval 25.25%, majority 15.50%. Base model: not measured.",
+    "baseline_to_beat": "07caf56, 400 challenge rows: spec-keyword 16.00%, full-corpus exact retrieval 26.25% (105/400), train-only default retrieval 19.25% (77/400), train-only exact retrieval 22.25% (89/400), majority 15.50%. Base model: not measured.",
     "trio": {
       "a_base_eval": {
-        "challenge_set": "/workspace/mt-run/out/high_roi_private/vespera_support/challenge.jsonl",
+        "challenge_set": "/workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/challenge.jsonl",
         "prompt_setup": "two passes: zero-shot, and with support_policy_v2.yaml pasted in the prompt",
         "command": "none: no eval-only CLI path",
-        "route": "Proposed HF Jobs base evaluation of the pinned base revision on the challenge rows (zero-shot, plus spec-in-prompt where specified). No standalone base-only evaluation CLI exists; an inference job still needs to be prepared and separately approved by William. Save {id: prediction} and score on saved predictions with scoring/score_challenge.py. Estimated ceiling $1.05 on HF Jobs (l4x1, 30 min); small cost requiring William's approval. Offline scoring itself does not run a model.",
+        "route": "Queue command scores saved predictions offline only. A paid HF Jobs inference run still needs to be prepared and approved by William. Use the strict authoritative scorer for funding decisions.",
         "offline_cost": "estimated ceiling $1.05 on HF Jobs (l4x1, 30 min); small cost requiring William's approval",
         "role": "go/no-go: fund (b) only if (a) misses the pass line",
-        "pass_line": "base with spec in prompt reaches joint accuracy >= 0.90 with 0 missed critical -> do not fund (b); otherwise (b) is eligible",
+        "pass_line": "If either base pass reaches >=360/400 with complete predictions, 0 missed critical and <=5% false escalations, do not fund (b); otherwise (b) and (c) are eligible for separate approval.",
         "offline_cost_usd": 1.05,
-        "pricing_command": "uv run train jobs plan --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --json",
+        "pricing_command": "uv run train jobs plan --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --json",
         "requires_approval": true,
         "pricing_basis": "Offline train jobs plan timeout estimate. The planner only plans training jobs; this command is for cost estimation only and must not be submitted as an evaluation.",
-        "public_price_equivalent_usd": 0.4
+        "public_price_equivalent_usd": 0.4,
+        "scoring_command": "uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task support-escalation --dataset out/high_roi_private/vespera_support/challenge.jsonl --model meta-llama/Llama-3.2-3B-Instruct --predictions <base_predictions.json> --json",
+        "scoring_command_cwd": "/workspace/mt-jobs/pinned-07caf56",
+        "authoritative_scoring_command": "uv run --offline python trial/20261230/jobs/scoring/score_challenge.py --task support-private --challenge /workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/challenge.jsonl --predictions <predictions.json> --json"
       },
       "b_new_data_finetune": {
-        "command": "uv run train jobs run --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID --idempotency-key datarun-vespera-support-quick-new-20261230-01",
+        "command": "uv run train jobs run --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID_B --idempotency-key datarun-vespera-support-quick-new-20261230-01",
         "offline_cost_usd": 1.05,
         "time": "<= 30 min timeout",
         "condition": "only if (a) misses"
       },
       "c_old_data_ablation": {
-        "command": "uv run finetune run support --model llama --tier quick   (interactive approval; trains recipes/support-escalation/data.jsonl)",
+        "command": "uv run train jobs run --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-jobs/repo/recipes/support-escalation/data.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID_C --idempotency-key datarun-vespera-support-quick-old-20261230-01",
         "offline_cost_usd": 1.05,
         "purpose": "same base/seed/preset on the old pack; separates new-data gain from fine-tuning itself",
         "pass_line": "(b) >= (a best) and >= (c) + 10 pts on the 400-row challenge; 0 missed critical; false security escalations <= 5%"
       }
     },
     "idempotency_key": {
+      "base_eval_proposed": "datarun-vespera-support-quick-base-20261230-01",
       "new_arm": "datarun-vespera-support-quick-new-20261230-01",
       "old_arm": "datarun-vespera-support-quick-old-20261230-01"
     },
-    "observed_plan_id": "fa76c8d3dd8aafb97c1c816b2ce044031225697bda15e45278ee4004ef5042fd (Feldy offline plan at PR #1 f1e2ac2; re-plan before launch)",
+    "observed_plan_id": "fa76c8d3dd8aafb97c1c816b2ce044031225697bda15e45278ee4004ef5042fd (Feldy offline plan at PR #1 07caf56; re-plan before launch)",
     "risk": "Old pack puts its policy in the prompt, so (c) measures transfer from a different policy. Quick cannot verify a gain; label exploratory.",
     "quote": "William runs quote",
     "needs_v131": false,
     "funding_status": "PROMOTED for review; no paid step approved",
-    "nzchiefy_flag": "Passes PR #1 f1e2ac2 quality report and NZChiefy's 452cb30 re-audit; NEW-A resolved on challenge. Feldy rerun: spec-keyword 64/400 (16%).",
+    "nzchiefy_flag": "Passes PR #1 07caf56 strict quality report and NZChiefy's 452cb30 re-audit; data unchanged through 07caf56. Feldy rerun: spec-keyword 64/400 (16%). QUEUE-001 resolved for offline scoring.",
     "tier_recommendation": "recommended single pick",
     "retrieval_baseline_current": {
       "n": 400,
-      "accuracy": 0.24,
-      "source": "Feldy rerun at f1e2ac2; exact retrieval over 2000 training rows"
+      "full_corpus_exact": 105,
+      "full_corpus_default": 101,
+      "train_only_default": 77,
+      "train_only_exact": 89,
+      "source": "Feldy rerun at 07caf56"
     },
     "gold_gate": {
       "decision": "PROMOTED",
       "family": "vespera_support",
       "both_pass": true,
       "quality_report": "PASS",
-      "quality_report_source": "PR #1 f1e2ac2, trial/20261230/quality_report.json",
+      "quality_report_source": "PR #1 07caf56, trial/20261230/quality_report.json",
       "nzchiefy_verdict": "PASS (NEW-A resolved on challenge)",
       "blocker_ids": [],
-      "reason": "Passes PR #1 f1e2ac2 quality report and NZChiefy's 452cb30 re-audit; NEW-A resolved on challenge. Feldy rerun: spec-keyword 64/400 (16%).",
-      "audit_source": "NZChiefy PR #2 17cce3b, AUDIT_REPORT.md 05:51 PT at PR #1 452cb30"
+      "reason": "Passes PR #1 07caf56 strict quality report and NZChiefy's 452cb30 re-audit; data unchanged through 07caf56. Feldy rerun: spec-keyword 64/400 (16%). QUEUE-001 resolved for offline scoring.",
+      "audit_source": "NZChiefy PR #2 b5fd7d1, AUDIT_REPORT.md; data audited at 452cb30, scoring rechecked at 07caf56"
     },
     "offline_validation": {
       "b": {
         "exit": 0,
-        "command": "uv run train jobs plan --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --json",
+        "command": "uv run train jobs plan --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --json",
         "cost": 1.05,
         "train_rows": 64,
         "eval_rows": 32,
         "model": "meta-llama/Llama-3.2-3B-Instruct",
         "checkout": "PR #3 / main"
       },
-      "c_proxy": {
+      "c": {
         "exit": 0,
-        "command": "uv run train jobs plan --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset recipes/support-escalation/data.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --json",
+        "command": "uv run train jobs plan --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-jobs/repo/recipes/support-escalation/data.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --json",
         "cost": 1.05,
         "train_rows": 64,
         "eval_rows": 32,
@@ -132,9 +139,11 @@
     "caveat": "Keyword baselines solve about 98% of the combined train/eval data (2216/2250 = 98.5%) and 99.8% of training rows alone. Expect fast training convergence; it does not show generalization to the paraphrased challenge set.",
     "recommended_single_pick": true,
     "pass_lines": {
-      "a_base_eval": "base with spec in prompt reaches joint accuracy >= 0.90 with 0 missed critical -> do not fund (b); otherwise (b) is eligible",
+      "a_base_eval": "If either base pass reaches >=360/400 with complete predictions, 0 missed critical and <=5% false escalations, do not fund (b); otherwise (b) and (c) are eligible for separate approval.",
       "b_vs_c": "(b) >= (a best) and >= (c) + 10 pts on the 400-row challenge; 0 missed critical; false security escalations <= 5%"
-    }
+    },
+    "review_card": "trial/20261230/jobs/review-cards/P1.md",
+    "scorer_workaround": "07caf56 base_eval treats booleans and numbers as equal. Use strict score_challenge.py and decide_trio.py for needs_human and sla_hours; strict result controls."
   },
   {
     "id": "G6-vespera-support-qwen3-4b",

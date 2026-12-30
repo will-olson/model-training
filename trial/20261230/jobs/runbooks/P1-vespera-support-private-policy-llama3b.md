@@ -1,38 +1,40 @@
 # Runbook: P1-vespera-support-private-policy-llama3b
 
-**PROMOTED for review; recommended single pick.** Passes PR #1 f1e2ac2 quality report and NZChiefy's 452cb30 re-audit; NEW-A resolved on challenge. Feldy rerun: spec-keyword 64/400 (16%). Each paid step still needs William's approval.
+Authoritative review card: [../review-cards/P1.md](../review-cards/P1.md). Use strict scoring for all decisions; PR #1 07caf56 queue scorer treats booleans and numbers as equal.
+
+**PROMOTED for review; recommended single pick.** Passes PR #1 07caf56 strict quality report and NZChiefy's 452cb30 re-audit; data unchanged through 07caf56. Feldy rerun: spec-keyword 64/400 (16%). QUEUE-001 resolved for offline scoring. Each paid step still needs William's approval.
 
 Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 
 ## Data
 
-- New arm: `/workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl` (sha256 4bd292517f9bcf90ca5bde892d65bc6dbb9fd7a42eb0b0d5ddbfc88d2fab22fe; 64 train / 32 eval (size-matched))
-- Challenge: `/workspace/mt-run/out/high_roi_private/vespera_support/challenge.jsonl` (sha256 397584bc5f3b0a208e2139f9934f3318c2ff9559f886e9d23e189b74cc697ef1)
-- Rule spec: `/workspace/mt-run/generators/rule_specs/support_policy_v2.yaml`
+- New arm: `/workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/quick_matched.jsonl` (sha256 4bd292517f9bcf90ca5bde892d65bc6dbb9fd7a42eb0b0d5ddbfc88d2fab22fe; 64 train / 32 eval (size-matched))
+- Challenge: `/workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/challenge.jsonl` (sha256 397584bc5f3b0a208e2139f9934f3318c2ff9559f886e9d23e189b74cc697ef1)
+- Rule spec: `/workspace/mt-jobs/pinned-07caf56/generators/rule_specs/support_policy_v2.yaml`
 - Old arm: `recipes/support-escalation/data.jsonl (64/32)`
 - Base: meta-llama/Llama-3.2-3B-Instruct (license accepted by William); preset `llama-support-escalation-quick`
 
 ## Step (a): base eval, go/no-go
 
-1. Check data: `sha256sum /workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl /workspace/mt-run/out/high_roi_private/vespera_support/challenge.jsonl` and compare with the hashes above.
-2. No repo command runs a base-only eval on a challenge set. Proposed route: William approves a small HF Jobs inference run of the pinned base on the challenge rows, twice: zero-shot, and with the rule spec pasted into the prompt. Cost: estimated ceiling $1.05 on HF Jobs (l4x1, 30 min); small cost requiring William's approval. Offline pricing command, for cost estimation only (it plans training; do not submit it as an evaluation): `uv run train jobs plan --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --json`. Save predictions as {id: prediction} JSON.
+1. Check data: `sha256sum /workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/quick_matched.jsonl /workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/challenge.jsonl` and compare with the hashes above.
+2. PR #1 07caf56 generators/base_eval.py scores saved predictions offline, but no repo command generates base-model predictions. Proposed route: William approves a small HF Jobs inference run of the pinned base on the challenge rows, twice: zero-shot, and with the rule spec pasted into the prompt. Cost: estimated ceiling $1.05 on HF Jobs (l4x1, 30 min); small cost requiring William's approval. Offline pricing command, for cost estimation only (it plans training; do not submit it as an evaluation): `uv run train jobs plan --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --json`. Save predictions as {id: prediction} JSON.
 3. Score each pass:
-   `cd /workspace/mt-jobs/repo && uv run --offline python /workspace/mt-jobs/scoring/score_challenge.py --task support-private --challenge /workspace/mt-run/out/high_roi_private/vespera_support/challenge.jsonl --predictions <base_preds.json>`
-4. Decision: base with spec in prompt reaches joint accuracy >= 0.90 with 0 missed critical -> do not fund (b); otherwise (b) is eligible.
+   `cd /workspace/mt-jobs/repo && uv run --offline python /workspace/mt-jobs/scoring/score_challenge.py --task support-private --challenge /workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/challenge.jsonl --predictions <base_preds.json>`
+4. Decision: If either base pass reaches >=360/400 with complete predictions, 0 missed critical and <=5% false escalations, do not fund (b); otherwise (b) and (c) are eligible for separate approval.
    - If zero-shot passes: stop, no fine-tune.
-   - If only the spec-in-prompt pass passes: fine-tune is optional and only an economic choice; William decides.
+   - If only the spec-in-prompt pass passes: stop and use prompting. A serving-cost-only fine-tune needs a new proposal.
    - If both miss: go to (b) and (c), after William approves.
 
 ## Step (b): new-data fine-tune (paid, only if (a) misses and William approves)
 
-1. Plan: `uv run train jobs plan --preset llama-support-escalation-quick --dataset /workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl --json`. Record plan_id. Offline ceiling $1.05, <= 30 min timeout.
+1. Plan: `uv run train jobs plan --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --json`. Record plan_id. Offline ceiling $1.05, <= 30 min timeout.
 2. William runs quote.
-3. Run: `uv run train jobs run --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-run/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID --idempotency-key datarun-vespera-support-quick-new-20261230-01`
+3. Run: `uv run train jobs run --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-jobs/pinned-07caf56/out/high_roi_private/vespera_support/quick_matched.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID --idempotency-key datarun-vespera-support-quick-new-20261230-01`
    Idempotency key: `datarun-vespera-support-quick-new-20261230-01`
 
 ## Step (c): old-data ablation (paid, same approval)
 
-- `uv run finetune run support --model llama --tier quick   (interactive approval; trains recipes/support-escalation/data.jsonl)`
+- `uv run train jobs run --recipe support-escalation --budget 5.0 --preset llama-support-escalation-quick --dataset /workspace/mt-jobs/repo/recipes/support-escalation/data.jsonl --model llama --seed 42 --method lora --backend peft --metric json --epochs 2 --minutes 30 --flavor l4x1 --paid --plan-id PLAN_ID_C --idempotency-key datarun-vespera-support-quick-old-20261230-01`
   Idempotency key: `datarun-vespera-support-quick-old-20261230-01`; offline ceiling $1.05.
 
 ## What to watch
@@ -55,7 +57,7 @@ Draft by Feldy. Nothing paid has been run. Paid steps need William's approval.
 - Cost above the offline ceiling or budget: stop and report.
 - Results are exploratory: train jobs runs are not eligible for finetune verify.
 
-Note: current data matches PR #1 f1e2ac2; verify hashes before running.
+Note: current data matches PR #1 07caf56; verify hashes before running.
 
 ## Combined offline decision
 Run from /workspace/mt-jobs/repo:
