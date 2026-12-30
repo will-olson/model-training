@@ -1,4 +1,65 @@
-## Re-audit 66bbd7f (`N5 | KR1.3`)
+## Re-audit bd3a9eb (`N5 | KR1.3`)
+
+**Target:** `bd3a9eb8dde554d0af42bd5077b0c230eee6c64a` (parent `9fc7370`), audited in a separate clean export. This section records changes since `66bbd7f`.
+
+**P1: SHIP-OK for Q1 alone**, using `fa7bfa0`. **Full run: DO NOT SHIP.** No hold can be lifted.
+
+### HOLD-REGRESSION
+
+| Item | Status | Evidence |
+|---|---|---|
+| 1. Queue and manifests record holds | **No regression** | Q2–Q5 and all seven manifests remain HOLD. |
+| 2. Enforcement and tests | **Behavior unchanged; test gaps not fixed** | `generators.jobs_plan`, `train jobs plan`, and the no-`--paid` preview of `train jobs run` refused all seven held families, including Q2–Q5. Q1 still planned. The gate and quality report fail all seven. |
+| 3. Quality report | **No regression** | Committed and regenerated reports mark the seven as FAIL and the other 13 as PASS. |
+| 4. Pinned P1 snapshot | **No regression** | Every queue entry still pins P1 to `fa7bfa0`. |
+
+Neither test gap is fixed; no tests or training-service code changed. `test_hold_enforcement.py` again had **5 passed and 1 failed**: the CLI test calls `uv run`, which cannot start in this offline environment. There is still no `train jobs run` test.
+
+### Per-family results
+
+| Family | Changed since `66bbd7f` | Targets changed | Previous conflict shortcut | Fresh component shortcut | Label agreement, challenge | Leakage | Hand review | Audit verdict |
+|---|---|---|---:|---:|---:|---|---|---|
+| `kestrel_reconcile` | no | no | 300/300 | 300/300 = **100%** (unchanged check) | 300/300 previous | previous 0 | unchanged | **FAIL — remains HOLD** |
+| `vespera_doc_to_json` | no | no | 300/300 | 300/300 = **100%** (unchanged check) | 300/300 previous | previous 0 | unchanged | **FAIL — remains HOLD** |
+| `vespera_tools` | no | no | 300/300 | 300/300 = **100%** (unchanged check) | 300/300 previous | previous 0 | unchanged | **FAIL — remains HOLD** |
+| `purchase_orders` | challenge, anchors | no | 0/60 | **60/60 = 100%** | 60/60 under component-first convention | 0 / 0 / 0 | 10/10 under the same convention; ambiguous | **FAIL — NEW-B; remains HOLD** |
+| `payroll_stubs` | challenge, anchors | no | 0/60 | **60/60 = 100%** | 60/60 under component-first convention | 0 / 0 / 0 | 10/10 under the same convention; ambiguous | **FAIL — NEW-B; remains HOLD** |
+| `insurance_claims` | challenge, anchors | no | 0/60 | **60/60 = 100%** | 60/60 under component-first convention | 0 / 0 / 0 | 10/10 under the same convention; ambiguous | **FAIL — NEW-B; remains HOLD** |
+| `medical_billing` | challenge, anchors | no | 0/60 | **60/60 = 100%** | 60/60 under component-first convention | 0 / 0 / 0 | 10/10 under the same convention; ambiguous | **FAIL — NEW-B; remains HOLD** |
+| `purchase_orders` | no | no | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `payroll_stubs` | no | no | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `insurance_claims` | no | no | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `medical_billing` | no | no | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `vespera_support` | no | no | — | — | previous result | previous result | — | **PASS — SHIP-OK for P1 alone** |
+| `support_escalation` | no | no | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `shipping_manifests` | no | no | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `reconciliation_messy` | no | no | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `tool_router` | no | no | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `lecture_advisor` | no | no | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `api_snippets` | no | no | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `sql_challenge` | no | no | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `mm_invoices` | no | no | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `mm_bank_statements` | no | no | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `mm_contracts_clauses` | no | no | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `mm_quarterly_reports` | no | no | — | — | previous result | previous result | — | **PASS — eligible independently** |
+| `mm_messy_tables` | no | no | — | — | previous result | previous result | — | **PASS — eligible independently** |
+
+### Changed document data
+
+- Purchase orders, payroll stubs, insurance claims, and medical billing changed **all 60 challenge prompts and all 60 anchor prompts** each. All targets and training data are unchanged.
+- Purchase orders now print a merchandise amount $123.45 above the line-item sum. Payroll prints wages $111.00 above the amount calculated from hours and rate. Insurance repeats the first line item. Medical billing prints `$1.00` for each line's insurer amount. The prompt sentences that previously said which values to ignore were removed.
+- The new shortcut in `generators/audit_independent/component_baselines_bd3a9eb.py` recomputes purchase subtotals from quantities and unit prices, payroll gross from hours and rate with 1.5× overtime, insurance from unique item IDs, and medical insurer amounts as allowed minus copay. It scores **60/60 challenges and 60/60 anchors** in each family. The target is still derivable from the prompt.
+- **Resolution rules worsened.** Previously the prompts themselves stated how to resolve these conflicts. Now none of the 240 challenge prompts states a resolution rule. No rule spec or dataset card changed, so the preference for components over printed summaries is **undeclared**. Training data was unchanged and does not show the new conflicts. The numeric checks agree on 540 train_eval + 60 challenge + 60 anchors per family, but only if the component-first convention is assumed.
+- Seeded review (`20261230`) covered 10 challenge rows per changed family. All 40 follow that assumed convention, and every one is ambiguous without a declared rule.
+- Leakage is zero exact prompts, exact pairs, and near duplicates across 2,640 rows. All 63 indexed locked/eval files are unchanged. Exact retrieval is 0/60 for each changed family.
+
+### Q1 and snapshots
+
+Q1 remains byte-identical to `fa7bfa0` and `/workspace/mt-jobs/pinned-fa7bfa0`. All queue entries record data snapshot `9fc7370`. All 20 queue hashes match the actual files, current manifests, and `9fc7370`. The snapshot metadata missing from the held manifests at `66bbd7f` has been restored.
+
+---
+
+## Historical: Re-audit 66bbd7f (`N5 | KR1.3`)
 
 **Target:** `66bbd7fa401e9d38a540dc15dc8fdd3fc35b8e73` (parent `bca4c4d`), audited in a separate clean export. PR #1 later moved to `4e95fd2`, which only records `66bbd7f` as the data snapshot and changes no dataset rows.
 
