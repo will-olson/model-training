@@ -2,3 +2,5 @@
 
 - 100% synthetic seeded payroll_stubs PDFs + pdftotext extraction JSONL + Parquet/CSV index.
 - Synthetic payroll earnings statements.
+- **Rule Spec:** `generators/rule_specs/multimodal_document_totals_v1.yaml` (SHA-256 `aa695b914f777ced...`)
+- **Precedence:** the printed $1.00 summary is superseded when it disagrees with the line items or component fields. Totals come from those components. This rule is declared in the versioned spec, not only in the prompt.

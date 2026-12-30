@@ -103,3 +103,10 @@
 - Four document challenges now contain conflicting component evidence and no stated resolution sentence. Local conflict-pattern shortcut: 0/60 each. Holds remain pending auditor recheck.
 - Kestrel, doc-to-json, and tools remain HOLD at 100%.
 - P1/Q1 is the only launchable job, waiting on William's paid GO for the ~$1.05 base eval.
+
+## 2026-12-30 07:28 PT — hold tests, spec precedence, tools alias join
+
+- Hold tests call the train CLI in-process and cover unpaid train jobs run preview.
+- Spec-lint PASS. Kestrel spec declares quoted controlling advice overrides a later Advice: line. Document totals spec declares the printed $1.00 summary is superseded.
+- vespera_tools challenge uses alias resolution through an account directory. Local conflict-pattern shortcut 200/300 = 66.7%. Independent agreement 100%. HOLD remains.
+- kestrel_reconcile and vespera_doc_to_json remain 100% on the conflict-pattern shortcut and remain HOLD.

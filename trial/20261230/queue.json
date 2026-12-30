@@ -97,7 +97,7 @@
     "why_finetune": "Region-residency read routing, natural-language hot/cold audit thresholds, negated reads, disguised mutation refusals; nn_ngram_3=0.40%, account_id spec aligned (BLOCKER-004 fixed).",
     "feldy_alignment": "Feldy top pick: Vespera tools on Nemotron",
     "dataset_quick_sha256": "fb43618ebeec40eeeb2a0044e40f84ca2e59a5d6452e484b35da90946763584f",
-    "challenge_sha256": "0da44bbee5efaeb2ab372e89dbf0b3e2f703d74aed98b5fa8f2f98b2011781af",
+    "challenge_sha256": "594ed8ad52475bb5a379ebfc0ea57a74feb899228db2101b11c0a50530ba122a",
     "gold_gate_status": "HOLD: NZChiefy 820a144 re-audit failed the family on a reconstructed strong baseline. Local reconstructed baseline is now below 70%, pending re-audit.",
     "offline_plan_verified": true,
     "hardware": "a100-large",

@@ -62,17 +62,35 @@ def test_quality_report_marks_held_families_fail() -> None:
         assert "manifest_hold" in line, line
 
 
+def _invoke_train(args: list[str]):
+    from typer.testing import CliRunner
+    from model_training.cli.main import app
+    return CliRunner().invoke(app, args)
+
+
 def test_train_jobs_plan_cli_refuses_hold() -> None:
-    import subprocess
-    root = Path(__file__).resolve().parents[2]
-    held = subprocess.run(
-        ["uv", "run", "train", "jobs", "plan", "--preset", "mistral-reconciliation-messy-quick", "--dataset", "out/high_roi_private/kestrel_reconcile/quick_matched.jsonl", "--json"],
-        cwd=root, capture_output=True, text=True,
-    )
-    assert held.returncode != 0
-    assert "HOLD" in (held.stdout + held.stderr)
-    ready = subprocess.run(
-        ["uv", "run", "train", "jobs", "plan", "--preset", "llama-support-escalation-quick", "--dataset", "out/high_roi_private/vespera_support/quick_matched.jsonl", "--json"],
-        cwd=root, capture_output=True, text=True,
-    )
-    assert ready.returncode == 0
+    held = _invoke_train([
+        "jobs", "plan", "--preset", "mistral-reconciliation-messy-quick",
+        "--dataset", "out/high_roi_private/kestrel_reconcile/quick_matched.jsonl", "--json",
+    ])
+    assert held.exit_code != 0
+    assert "HOLD" in (held.stdout + held.stderr + str(held.exception or ""))
+    ready = _invoke_train([
+        "jobs", "plan", "--preset", "llama-support-escalation-quick",
+        "--dataset", "out/high_roi_private/vespera_support/quick_matched.jsonl", "--json",
+    ])
+    assert ready.exit_code == 0, ready.stdout + ready.stderr
+
+
+def test_train_jobs_run_preview_refuses_hold() -> None:
+    held = _invoke_train([
+        "jobs", "run", "--preset", "mistral-reconciliation-messy-quick",
+        "--dataset", "out/high_roi_private/kestrel_reconcile/quick_matched.jsonl", "--json",
+    ])
+    assert held.exit_code != 0
+    assert "HOLD" in (held.stdout + held.stderr + str(held.exception or ""))
+    ready = _invoke_train([
+        "jobs", "run", "--preset", "llama-support-escalation-quick",
+        "--dataset", "out/high_roi_private/vespera_support/quick_matched.jsonl", "--json",
+    ])
+    assert ready.exit_code == 0, ready.stdout + ready.stderr

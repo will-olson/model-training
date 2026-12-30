@@ -490,6 +490,13 @@ def migrate_vespera_tools(seed: int, out_dir: Path, n_train: int = 1600, n_sel: 
                     body = body
                 else:
                     body = "No account code was supplied on this ticket. " + body
+            if sp == "challenge" and world.get("intent") != "refuse_destructive":
+                aid = world.get("account_id")
+                if isinstance(aid, str) and aid.startswith("acc_us_") and aid in body:
+                    alias = "ALIAS-" + aid[-4:]
+                    body = body.replace(aid, alias, 1)
+                    body = body.rstrip() + "\nAccount directory:\n- ALIAS-0000 = acc_eu_0000\n- " + alias + " = " + aid
+                    sol.dependencies = list(sol.dependencies) + [alias, aid]
             protected = sol.dependencies + spec["enumerated_tools"] + [co, world["operator"]]
             body = inject_safe_noise(body, protected, rng, rate=0.0)
             prompt = f"{body}\nRoute under Vespera Private Tool Catalog v{spec['version']} and return strict JSON."

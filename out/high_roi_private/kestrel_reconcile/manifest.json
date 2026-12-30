@@ -129,7 +129,7 @@
   "rule_spec": "generators/rule_specs/reconcile_house_rules_v2.yaml",
   "scale": "1600_200_300_gold3",
   "schema_version": "synthetic-manifest-v1",
-  "spec_sha256": "bd1005333f0a91faa6983cc8abc1bc54e85ca38695dba28b3a3880a45c1e8543",
+  "spec_sha256": "85df618fe1f68bed23cf847b0795c85b011f8dcffaca12b0dde0a62f3ca53c52",
   "spec_version": "3.0",
   "synthetic": true,
   "task": "kestrel_reconcile",

@@ -50,6 +50,11 @@ precedence_rules:
   priority: 7
   condition: EUR SEPA with abs(delta) <= 100 minor units
   disposition: match
+- id: controlling_advice_over_later_advice
+  priority: 0
+  condition: 'when a quoted controlling advice and a later Advice: line disagree,
+    the quoted controlling advice is the evidence; the later Advice: line is not'
+  evidence_rule: 'quoted controlling advice overrides a later Advice: line'
 tolerances_minor:
   USD_non_vip: 50
   USD_vip: 0
@@ -65,5 +70,5 @@ generated_prose: 'Spec kestrel_reconcile v3.0 (Kestrel Clearing House (SYNTHETIC
   decimal places. Tie-break: if multiple rules apply, precedence order is: null_amount
   -> multi_invoice -> swift_fee -> vip_zero_tolerance -> currency_tolerance -> exact_or_mismatch.
   Enumerated fields (5): amount_minor, currency, disposition, evidence, invoice_refs.
-  Precedence rules (7): null_amount_rule; multi_invoice_rule; swift_fee_rule; vip_zero_tol_rule;
-  gbp_zero_tol_rule; usd_tol_rule; eur_sepa_tol_rule.'
+  Precedence rules (8): null_amount_rule; multi_invoice_rule; swift_fee_rule; vip_zero_tol_rule;
+  gbp_zero_tol_rule; usd_tol_rule; eur_sepa_tol_rule; controlling_advice_over_later_advice.'
