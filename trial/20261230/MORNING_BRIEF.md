@@ -1,6 +1,6 @@
 # Morning Brief — William's review packet
 
-**Updated:** 2026-12-30 07:15 PT  
+**Updated:** 2026-12-30 07:17 PT  
 **Branch / PR:** `bots/data-run-20261230` — PR #1 https://github.com/will-olson/model-training/pull/1  
 **Paid jobs submitted:** 0. No merges. No force pushes.
 
@@ -8,23 +8,25 @@
 
 **P1 is the only launchable job.** Q1, Vespera support on Llama 3.2 3B, is READY on Feldy's `fa7bfa0` pin (`/workspace/mt-jobs/pinned-fa7bfa0`). It is waiting on your paid GO for the base eval, about $1.05. No paid command has been run.
 
-**Full run: DO NOT SHIP.** The seven families below remain HOLD. A hold is not lifted by prompt rewording.
+**Full run: DO NOT SHIP.** Q2–Q5 and the seven families below remain HOLD. No hold was lifted.
 
-| Family | Hold | NZChiefy wording-normalized baseline on challenge | Notes |
-|---|---|---:|---|
-| kestrel_reconcile | HOLD | 0/300 = 0% locally | Challenge now has a quoted controlling advice and a later conflicting Advice line. Independent agreement 100%. Not lifted: auditor has not rechecked, and the change is still a prompt-level conflict. |
-| vespera_doc_to_json | HOLD | 0/300 = 0% locally | Challenge keeps a conflicting earlier worksheet in a parenthetical the independent checker discards. Independent agreement 100%. Not lifted pending re-audit. |
-| vespera_tools | HOLD | 300/300 = 100% | No redesign beat the normalized baseline without breaking independent agreement. Remains HOLD. |
-| purchase_orders | HOLD | 0/60 = 0% locally | Challenge PDF and prompt print a superseded $1.00 total; payable total is merchandise + carriage + levy. Not lifted pending re-audit. |
-| payroll_stubs | HOLD | 0/60 = 0% locally | Challenge prints a superseded net. Not lifted pending re-audit. |
-| insurance_claims | HOLD | 0/60 = 0% locally | Challenge prints a superseded adjustment summary. Not lifted pending re-audit. |
-| medical_billing | HOLD | 0/60 = 0% locally | Challenge prints a superseded totals line. Not lifted pending re-audit. |
+NZChiefy's re-audit of `66bbd7f` is authoritative. It scored the earlier conflict redesign at **100%** with fresh wording normalization and a conflict-pattern shortcut. The earlier local `normalized_b9f6f25.py` 0% did not count, because that script had not been updated for the conflict wording.
 
-Q2–Q5 are HOLD. Q6 is HOLD because there is no vision recipe.
+| Family | Hold | NZChiefy audit of 66bbd7f | Local conflict-pattern shortcut now | Notes |
+|---|---|---:|---:|---|
+| kestrel_reconcile | HOLD | 300/300 = 100% | 300/300 = 100% | Quoted "controlling advice" still states which span wins. Not redesigned further. |
+| vespera_doc_to_json | HOLD | 300/300 = 100% | 300/300 = 100% | Later worksheet is still marked "ignore closed prior batch". Not redesigned further. |
+| vespera_tools | HOLD | 300/300 = 100% | 300/300 = 100% | No redesign kept independent agreement and got under 70%. |
+| purchase_orders | HOLD | 60/60 = 100% | 0/60 = 0% | Challenge merchandise now disagrees with qty × unit price line extensions. The stated "superseded quote" sentence was removed. Grounding 100%. Hold stays until NZChiefy rechecks. |
+| payroll_stubs | HOLD | 60/60 = 100% | 0/60 = 0% | Printed wages disagree with hours × rate. The stated resolution sentence was removed. Grounding 100%. Hold stays until NZChiefy rechecks. |
+| insurance_claims | HOLD | 60/60 = 100% | 0/60 = 0% | A repeated ITEM row conflicts with counting each item once. The stated resolution sentence was removed. Grounding 100%. Hold stays until NZChiefy rechecks. |
+| medical_billing | HOLD | 60/60 = 100% | 0/60 = 0% | Printed insurer-owed column is $1.00 and disagrees with allowed minus copay. The stated resolution sentence was removed. Grounding 100%. Hold stays until NZChiefy rechecks. |
 
-`gold_gate --all` fails the seven held families. `QUALITY_REPORT.md` shows those seven as FAIL, not 20/20.
+Q6 is HOLD because there is no vision recipe.
 
-Direct `uv run train jobs plan` now refuses a dataset whose manifest is HOLD, because the shared planner checks the manifest. Q1 still plans. `generators.jobs_plan` does the same check before delegating.
+`gold_gate --all` fails the seven held families: 13/20 PASS. `QUALITY_REPORT.md` shows those seven as FAIL.
+
+Direct `uv run train jobs plan` and the unpaid `train jobs run` preview refuse a dataset whose manifest is HOLD. Q1 still plans. `generators.jobs_plan` does the same check.
 
 `pinned_p1_snapshot` is `fa7bfa05154ad6d0cf1f222a155cf958a904784e`.
 

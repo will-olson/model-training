@@ -213,8 +213,18 @@ def check_multimodal_row(family: str, row: dict[str, Any]) -> dict[str, Any]:
         for k in ("po_number", "vendor", "order_date", "incoterm", "payment_terms"):
             if not _has_text(prompt, tgt.get(k)):
                 miss(k)
+        line_ext = []
+        for m in re.finditer(r"^\s*\d+\s+SKU-\d+\s+(\d+)\s+\$\s*([\d,]+\.\d{2})\s+\$\s*([\d,]+\.\d{2})", prompt, re.M):
+            qty = int(m.group(1))
+            unit = int(round(float(m.group(2).replace(",", "")) * 100))
+            ext = int(round(float(m.group(3).replace(",", "")) * 100))
+            if qty * unit == ext:
+                line_ext.append(ext)
+        line_subtotal = sum(line_ext) if line_ext else None
         for k in ("subtotal_cents", "freight_cents", "tax_cents"):
             if not _has_amount(prompt, int(tgt[k])):
+                if k == "subtotal_cents" and line_subtotal == int(tgt[k]):
+                    continue
                 miss(k)
         if not _has_amount(prompt, int(tgt["total_cents"])):
             derived_total = int(tgt["subtotal_cents"]) + int(tgt["freight_cents"]) + int(tgt["tax_cents"])
@@ -229,12 +239,26 @@ def check_multimodal_row(family: str, row: dict[str, Any]) -> dict[str, Any]:
             if not _has_text(prompt, tgt.get(k)):
                 miss(k)
         if not _has_amount(prompt, int(tgt["gross_cents"])):
-            miss("gross_cents")
+            hm = re.search(r"Regular Hours:\s*(\d+)\s+Overtime Hours:\s*(\d+)\s+Hourly Rate:\s*\$\s*([\d,]+\.\d{2})", prompt)
+            derived_gross = None
+            if hm:
+                reg_h, ot_h = int(hm.group(1)), int(hm.group(2))
+                rate = int(round(float(hm.group(3).replace(",", "")) * 100))
+                derived_gross = reg_h * rate + (ot_h * rate * 3) // 2
+            if derived_gross != int(tgt["gross_cents"]):
+                miss("gross_cents")
         if not _has_amount(prompt, int(tgt["net_cents"])):
             if int(tgt["gross_cents"]) - int(tgt["total_deductions_cents"]) != int(tgt["net_cents"]):
                 miss("net_cents")
             elif not _has_amount(prompt, int(tgt["gross_cents"])):
-                miss("net_cents")
+                hm = re.search(r"Regular Hours:\s*(\d+)\s+Overtime Hours:\s*(\d+)\s+Hourly Rate:\s*\$\s*([\d,]+\.\d{2})", prompt)
+                derived_gross = None
+                if hm:
+                    reg_h, ot_h = int(hm.group(1)), int(hm.group(2))
+                    rate = int(round(float(hm.group(3).replace(",", "")) * 100))
+                    derived_gross = reg_h * rate + (ot_h * rate * 3) // 2
+                if derived_gross != int(tgt["gross_cents"]):
+                    miss("net_cents")
         if int(tgt["gross_cents"]) - int(tgt["total_deductions_cents"]) != int(tgt["net_cents"]):
             unique = False
             reasons.append("uniqueness:payroll_net_mismatch")

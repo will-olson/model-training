@@ -180,7 +180,7 @@
     "why_finetune": "Multi-page PDF extraction with integer-cent deductible & coverage cap math (uses real qwen-small-doc-to-json-quick preset).",
     "feldy_alignment": "Wave 3 Multimodal Document Mountain showcase",
     "dataset_quick_sha256": "00bf825efd0e97c9fd5aeac684d215dc5869e6b201206e808986897f34bc97db",
-    "challenge_sha256": "fc5e431903b11cc647c05eb930d7df1ddcecb10889441e754d8b61849b779c9f",
+    "challenge_sha256": "8ba162b32251c50eef5a9cb7a600bdd82c18b41451a0f768a34471297970f288",
     "gold_gate_status": "HOLD: NZChiefy 820a144 re-audit failed the family on a reconstructed strong baseline. Local reconstructed baseline is now below 70%, pending re-audit.",
     "offline_plan_verified": true,
     "hardware": "l4x1",

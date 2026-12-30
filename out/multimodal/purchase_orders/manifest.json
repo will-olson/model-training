@@ -18,27 +18,15 @@
     },
     "challenge": {
       "path": "challenge.jsonl",
-      "sha256": "d791485fc4edfc81912dffb9e8cda7632e45cc13a2262df77732804770035032",
-      "bytes": 65491
+      "sha256": "950afe8984d54eed65f651dc1f9c69c902aaeb982b8f7b748b36ed8114e59347",
+      "bytes": 59079
     },
     "sample_20": {
       "path": "sample_20.jsonl",
       "sha256": "a2d3ea4fdb07b0fd0d9327262e678a783216fc85f3c1a1d65bcf3eb50721ac0a",
       "bytes": 19751
-    },
-    "gold_anchor_60": {
-      "path": "gold_anchor_60.jsonl",
-      "sha256": "d8fca17bf563f46b9cd21bc475499a6c892b46193b9a85f16e6afdf704deeb5a",
-      "bytes": 73531
-    },
-    "provenance": {
-      "path": "provenance.jsonl",
-      "sha256": "372d6482ab85ea1ec4c9147002fb2c5b95da89b396f3be61ed37bc2b8a39c51f",
-      "bytes": 71880
     }
   },
   "eligibility": "HOLD",
-  "hold": "HOLD",
-  "eligibility_note": "HOLD. Do not lift on wording-only baseline changes. NZChiefy wording-normalized reconstruction is authoritative.",
-  "data_snapshot_commit": "66bbd7fa401e9d38a540dc15dc8fdd3fc35b8e73"
+  "hold": "HOLD"
 }

@@ -97,14 +97,15 @@ def _gen_po_one(args: tuple) -> dict[str, Any]:
     for li, (sku, qty, uc, ext) in enumerate(lines, 1):
         c.drawString(50, y, f"{li:2d}     {sku}   {qty:3d}    ${uc/100:9.2f}    ${ext/100:10.2f}"); y -= 14
     if omit_total:
-        y -= 10; c.drawString(50, y, f"Merchandise: ${subtotal_cents/100:.2f}   Carriage: ${freight_cents/100:.2f}   Levy: ${tax_cents/100:.2f}")
+        # Conflicting printed merchandise: line extensions remain internally consistent.
+        printed_merch = subtotal_cents + 12345
+        y -= 10; c.drawString(50, y, f"Merchandise: ${printed_merch/100:.2f}   Carriage: ${freight_cents/100:.2f}   Levy: ${tax_cents/100:.2f}")
     else:
         y -= 10; c.drawString(50, y, f"Subtotal: ${subtotal_cents/100:.2f}   Freight: ${freight_cents/100:.2f}   Tax: ${tax_cents/100:.2f}")
     if not omit_total:
         y -= 16; c.setFont("Helvetica-Bold", 11); c.drawString(50, y, f"TOTAL DUE: ${total_cents/100:.2f}")
     else:
         y -= 16; c.setFont("Helvetica", 9); c.drawString(50, y, "TOTAL DUE: $1.00")
-        y -= 12; c.drawString(50, y, "The printed total is a superseded quote; payable total is merchandise plus carriage plus levy.")
     c.save()
     png_path = None
     if render_png:
@@ -133,7 +134,8 @@ def _gen_payroll_one(args: tuple) -> dict[str, Any]:
     c.setFont("Helvetica", 10)
     c.drawString(50, 728, f"Employee ID: {emp_id}    Department: {dept}    Pay Date: {pay_date}")
     c.drawString(50, 710, f"Regular Hours: {reg_h}   Overtime Hours: {ot_h}   Hourly Rate: ${rate/100:.2f}")
-    c.drawString(50, 686, f"{"Wages" if omit_total else "Gross Pay"}:      ${gross/100:10.2f}")
+    printed_gross = gross + 11100 if omit_total else gross
+    c.drawString(50, 686, f"{"Wages" if omit_total else "Gross Pay"}:      ${printed_gross/100:10.2f}")
     c.drawString(50, 670, f"Federal Tax:   -${fed/100:10.2f}")
     c.drawString(50, 654, f"State Tax:     -${state/100:10.2f}")
     c.drawString(50, 638, f"FICA (7.65%):  -${fica/100:10.2f}")
@@ -142,7 +144,6 @@ def _gen_payroll_one(args: tuple) -> dict[str, Any]:
         c.setFont("Helvetica-Bold", 11); c.drawString(50, 598, f"NET PAY:        ${net/100:10.2f}")
     else:
         c.setFont("Helvetica", 9); c.drawString(50, 598, "NET PAY: $1.00")
-        c.drawString(50, 584, "The printed net is a superseded quote. Net pay is wages minus the listed deductions.")
     c.save()
     png_path = None
     if render_png:
@@ -165,6 +166,9 @@ def _gen_claim_one(args: tuple) -> dict[str, Any]:
         claimed += amt
         if cov: approved += amt
         tbl.append([f"ITEM-{k+1:02d}", f"{loss_type} line {k+1}", f"${amt/100:,.2f}", ("INCLUDED" if omit_total else "COVERED") if cov else ("NOT INCLUDED" if omit_total else "EXCLUDED")])
+    if omit_total and len(tbl) > 2:
+        # Repeat the first item. The repeated row is the same item, not a second charge.
+        tbl.append(list(tbl[1]))
     payable = min(cap, max(0, approved - ded))
     pdf_path = out_dir / "pdfs" / f"{claim_id}.pdf"
     doc = SimpleDocTemplate(str(pdf_path), pagesize=letter)
@@ -175,7 +179,7 @@ def _gen_claim_one(args: tuple) -> dict[str, Any]:
     if not omit_total:
         story += [Spacer(1, 420), Paragraph("<b>Page 2 — Adjustment Summary</b>", st["Heading3"]), Paragraph(f"Total Claimed: ${claimed/100:,.2f} | Covered: ${approved/100:,.2f} | Net Payable: ${payable/100:,.2f}", st["Normal"])]
     else:
-        story += [Spacer(1, 12), Paragraph("Total Claimed: $1.00 | Covered: $1.00 | Net Payable: $1.00", st["Normal"]), Paragraph("The adjustment summary is a superseded quote. Claimed and covered come from the line items; payable is covered minus deductible, capped.", st["Normal"])]
+        story += [Spacer(1, 12), Paragraph("Total Claimed: $1.00 | Covered: $1.00 | Net Payable: $1.00", st["Normal"])]
     doc.build(story)
     png_path = None
     if render_png:
@@ -233,14 +237,14 @@ def _gen_medbill_one(args: tuple) -> dict[str, Any]:
     y = 696; c.setFont("Helvetica-Bold", 9); c.drawString(50, y, "Synthetic Code     Billed        Allowed       Patient Copay   Insurer Owed"); y -= 15; c.setFont("Helvetica", 9)
     for code, b, a, cp in lines:
         label = f"{code} svc" if omit_total else f"{code:14s}"
-        c.drawString(50, y, f"{label}  ${b/100:9.2f}    ${a/100:9.2f}    ${cp/100:9.2f}      ${(a-cp)/100:9.2f}"); y -= 14
+        owed = 100 if omit_total else (a - cp)
+        c.drawString(50, y, f"{label}  ${b/100:9.2f}    ${a/100:9.2f}    ${cp/100:9.2f}      ${owed/100:9.2f}"); y -= 14
     if not omit_total:
         y -= 12; c.setFont("Helvetica-Bold", 10)
         c.drawString(50, y, f"TOTALS — Billed: ${billed_t/100:.2f} | Allowed: ${allowed_t/100:.2f} | Copay: ${copay_t/100:.2f} | Insurer Owed: ${insurer_owed/100:.2f}")
     else:
         y -= 12; c.setFont("Helvetica", 9)
         c.drawString(50, y, "TOTALS — Billed: $1.00 | Allowed: $1.00 | Copay: $1.00 | Insurer Owed: $1.00")
-        y -= 12; c.drawString(50, y, "The totals line is a superseded quote. Sum the service lines.")
     c.save()
     png_path = None
     if render_png:

@@ -95,3 +95,11 @@
 
 - Direct train jobs plan refuses HOLD manifests. Hold tests cover gate helper, quality report, wrapper, and CLI.
 - Conflict redesign locally drops NZChiefy normalized challenge baselines to 0% for kestrel, doc-to-json, and four document families. vespera_tools remains 100%. All seven stay HOLD pending auditor review.
+
+## 2026-12-30 07:17 PT — conflict redesign, holds remain
+
+- HOLD enforcement is in 66bbd7f and 4e95fd2. Direct train jobs plan refuses HOLD.
+- NZChiefy re-audit of 66bbd7f scored the prior conflict prompts at 100%.
+- Four document challenges now contain conflicting component evidence and no stated resolution sentence. Local conflict-pattern shortcut: 0/60 each. Holds remain pending auditor recheck.
+- Kestrel, doc-to-json, and tools remain HOLD at 100%.
+- P1/Q1 is the only launchable job, waiting on William's paid GO for the ~$1.05 base eval.

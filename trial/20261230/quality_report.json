@@ -1,5 +1,5 @@
 {
-  "generated_at_pt": "2026-12-30 07:06 PT",
+  "generated_at_pt": "2026-12-30 07:16 PT",
   "spec_lint": {
     "all_ok": true,
     "specs": {
@@ -260,12 +260,12 @@
       "shortcut_ok": true,
       "shortcuts": {
         "regex_template_baseline": 0.0,
-        "nn_ngram_3_retrieval": 0.465,
+        "nn_ngram_3_retrieval": 0.4675,
         "baselines_py_rule": 0.0,
         "majority_baseline": 0.155,
         "empty_baseline": 0.0
       },
-      "max_shortcut": 0.465,
+      "max_shortcut": 0.4675,
       "has_provenance": true,
       "has_gold_anchor": true,
       "gold_anchor_rows": 60,
@@ -801,7 +801,7 @@
         "empty_baseline": 0.0
       },
       "max_shortcut": 0.0,
-      "has_provenance": true,
+      "has_provenance": false,
       "has_gold_anchor": true,
       "gold_anchor_rows": 60,
       "independent_train_eval": {
@@ -858,7 +858,7 @@
         "empty_baseline": 0.0
       },
       "max_shortcut": 0.0,
-      "has_provenance": true,
+      "has_provenance": false,
       "has_gold_anchor": true,
       "gold_anchor_rows": 60,
       "independent_train_eval": {
@@ -915,7 +915,7 @@
         "empty_baseline": 0.0
       },
       "max_shortcut": 0.0,
-      "has_provenance": true,
+      "has_provenance": false,
       "has_gold_anchor": true,
       "gold_anchor_rows": 60,
       "independent_train_eval": {
@@ -1030,7 +1030,7 @@
         "empty_baseline": 0.0
       },
       "max_shortcut": 0.0,
-      "has_provenance": true,
+      "has_provenance": false,
       "has_gold_anchor": true,
       "gold_anchor_rows": 60,
       "independent_train_eval": {
