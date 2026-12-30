@@ -67,8 +67,9 @@ def _make_scanned_look(src_png: Path, dst_png: Path, dst_pdf: Path, seed: int) -
 def _split_for(idx: int, total: int) -> str:
     return "train" if idx < int(total * 0.80) else ("eval" if idx < int(total * 0.90) else "challenge")
 
-def _gen_po_one(args: tuple[int, int, str, bool]) -> dict[str, Any]:
-    idx, seed, out_dir_s, render_png = args
+def _gen_po_one(args: tuple) -> dict[str, Any]:
+    idx, seed, out_dir_s, render_png = args[:4]
+    omit_total = bool(args[4]) if len(args) > 4 else False
     out_dir = Path(out_dir_s)
     rng = seeded_rng(seed, "purchase_order", idx)
     po_num = f"PO-2026-{100000 + idx}"
@@ -96,7 +97,9 @@ def _gen_po_one(args: tuple[int, int, str, bool]) -> dict[str, Any]:
     for li, (sku, qty, uc, ext) in enumerate(lines, 1):
         c.drawString(50, y, f"{li:2d}     {sku}   {qty:3d}    ${uc/100:9.2f}    ${ext/100:10.2f}"); y -= 14
     y -= 10; c.drawString(50, y, f"Subtotal: ${subtotal_cents/100:.2f}   Freight: ${freight_cents/100:.2f}   Tax: ${tax_cents/100:.2f}")
-    y -= 16; c.setFont("Helvetica-Bold", 11); c.drawString(50, y, f"TOTAL DUE: ${total_cents/100:.2f}"); c.save()
+    if not omit_total:
+        y -= 16; c.setFont("Helvetica-Bold", 11); c.drawString(50, y, f"TOTAL DUE: ${total_cents/100:.2f}")
+    c.save()
     png_path = None
     if render_png:
         pngs = _pdf_to_png(pdf_path, out_dir / "pngs" / po_num)
@@ -104,8 +107,9 @@ def _gen_po_one(args: tuple[int, int, str, bool]) -> dict[str, Any]:
     target = {"doc_type": "purchase_order", "po_number": po_num, "vendor": vendor, "order_date": order_date, "incoterm": incoterm, "payment_terms": terms, "line_count": n_lines, "subtotal_cents": subtotal_cents, "freight_cents": freight_cents, "tax_cents": tax_cents, "total_cents": total_cents}
     return {"id": f"po-{idx:05d}", "pdf": str(pdf_path.relative_to(ROOT)), "png": png_path, "text": _pdf_text(pdf_path), "target": target}
 
-def _gen_payroll_one(args: tuple[int, int, str, bool]) -> dict[str, Any]:
-    idx, seed, out_dir_s, render_png = args
+def _gen_payroll_one(args: tuple) -> dict[str, Any]:
+    idx, seed, out_dir_s, render_png = args[:4]
+    omit_total = bool(args[4]) if len(args) > 4 else False
     out_dir = Path(out_dir_s)
     rng = seeded_rng(seed, "payroll_stub", idx)
     stub_id, emp_id, dept = f"PAY-2026-{200000 + idx}", f"EMP-{10000 + idx}", rng.choice(DEPARTMENTS)
@@ -128,7 +132,9 @@ def _gen_payroll_one(args: tuple[int, int, str, bool]) -> dict[str, Any]:
     c.drawString(50, 654, f"State Tax:     -${state/100:10.2f}")
     c.drawString(50, 638, f"FICA (7.65%):  -${fica/100:10.2f}")
     c.drawString(50, 622, f"Health Plan:   -${health/100:10.2f}")
-    c.setFont("Helvetica-Bold", 11); c.drawString(50, 598, f"NET PAY:        ${net/100:10.2f}"); c.save()
+    if not omit_total:
+        c.setFont("Helvetica-Bold", 11); c.drawString(50, 598, f"NET PAY:        ${net/100:10.2f}")
+    c.save()
     png_path = None
     if render_png:
         pngs = _pdf_to_png(pdf_path, out_dir / "pngs" / stub_id)
@@ -136,8 +142,9 @@ def _gen_payroll_one(args: tuple[int, int, str, bool]) -> dict[str, Any]:
     target = {"doc_type": "payroll_stub", "stub_id": stub_id, "employee_id": emp_id, "department": dept, "pay_date": pay_date, "gross_cents": gross, "total_deductions_cents": fed + state + fica + health, "net_cents": net}
     return {"id": f"pay-{idx:05d}", "pdf": str(pdf_path.relative_to(ROOT)), "png": png_path, "text": _pdf_text(pdf_path), "target": target}
 
-def _gen_claim_one(args: tuple[int, int, str, bool]) -> dict[str, Any]:
-    idx, seed, out_dir_s, render_png = args
+def _gen_claim_one(args: tuple) -> dict[str, Any]:
+    idx, seed, out_dir_s, render_png = args[:4]
+    omit_total = bool(args[4]) if len(args) > 4 else False
     out_dir = Path(out_dir_s)
     rng = seeded_rng(seed, "insurance_claim", idx)
     claim_id, policy_id, loss_type = f"CLM-2026-{300000 + idx}", f"POL-{rng.randint(100000,999999)}", rng.choice(LOSS_TYPES)
@@ -155,7 +162,10 @@ def _gen_claim_one(args: tuple[int, int, str, bool]) -> dict[str, Any]:
     st = getSampleStyleSheet()
     t = Table(tbl, colWidths=[70, 230, 90, 90])
     t.setStyle(TableStyle([("BACKGROUND", (0,0), (-1,0), colors.lightgrey), ("GRID", (0,0), (-1,-1), 0.5, colors.grey), ("FONTSIZE", (0,0), (-1,-1), 9)]))
-    doc.build([Paragraph(f"<b>INSURANCE CLAIM ADJUSTMENT — {claim_id} [SYNTHETIC]</b>", st["Heading2"]), Paragraph(f"Policy: {policy_id} | Loss: {loss_type} | Date: {loss_date} | Deductible: ${ded/100:,.2f} | Cap: ${cap/100:,.2f}", st["Normal"]), Spacer(1, 10), t, Spacer(1, 420), Paragraph("<b>Page 2 — Adjustment Summary</b>", st["Heading3"]), Paragraph(f"Total Claimed: ${claimed/100:,.2f} | Covered: ${approved/100:,.2f} | Net Payable: ${payable/100:,.2f}", st["Normal"])])
+    story = [Paragraph(f"<b>INSURANCE CLAIM ADJUSTMENT — {claim_id} [SYNTHETIC]</b>", st["Heading2"]), Paragraph(f"Policy: {policy_id} | Loss: {loss_type} | Date: {loss_date} | Deductible: ${ded/100:,.2f} | Cap: ${cap/100:,.2f}", st["Normal"]), Spacer(1, 10), t]
+    if not omit_total:
+        story += [Spacer(1, 420), Paragraph("<b>Page 2 — Adjustment Summary</b>", st["Heading3"]), Paragraph(f"Total Claimed: ${claimed/100:,.2f} | Covered: ${approved/100:,.2f} | Net Payable: ${payable/100:,.2f}", st["Normal"])]
+    doc.build(story)
     png_path = None
     if render_png:
         pngs = _pdf_to_png(pdf_path, out_dir / "pngs" / claim_id)
@@ -163,8 +173,8 @@ def _gen_claim_one(args: tuple[int, int, str, bool]) -> dict[str, Any]:
     target = {"doc_type": "insurance_claim", "claim_id": claim_id, "policy_id": policy_id, "loss_type": loss_type, "claimed_cents": claimed, "covered_cents": approved, "deductible_cents": ded, "payable_cents": payable}
     return {"id": f"clm-{idx:05d}", "pdf": str(pdf_path.relative_to(ROOT)), "png": png_path, "text": _pdf_text(pdf_path), "target": target}
 
-def _gen_manifest_one(args: tuple[int, int, str, bool]) -> dict[str, Any]:
-    idx, seed, out_dir_s, render_png = args
+def _gen_manifest_one(args: tuple) -> dict[str, Any]:
+    idx, seed, out_dir_s, render_png = args[:4]
     out_dir = Path(out_dir_s)
     rng = seeded_rng(seed, "shipping_manifest", idx)
     bol_id = f"BOL-2026-{400000 + idx}"
@@ -192,8 +202,9 @@ def _gen_manifest_one(args: tuple[int, int, str, bool]) -> dict[str, Any]:
     target = {"doc_type": "shipping_manifest", "bol_id": bol_id, "vessel": vessel, "container_count": n_rows, "total_weight_kg": total_kg, "total_customs_cents": total_val, "hazmat_count": hz_cnt}
     return {"id": f"bol-{idx:05d}", "pdf": str(pdf_path.relative_to(ROOT)), "png": png_path, "text": _pdf_text(pdf_path), "target": target}
 
-def _gen_medbill_one(args: tuple[int, int, str, bool]) -> dict[str, Any]:
-    idx, seed, out_dir_s, render_png = args
+def _gen_medbill_one(args: tuple) -> dict[str, Any]:
+    idx, seed, out_dir_s, render_png = args[:4]
+    omit_total = bool(args[4]) if len(args) > 4 else False
     out_dir = Path(out_dir_s)
     rng = seeded_rng(seed, "medical_billing", idx)
     eob_id, acct, prov = f"SYN-EOB-{500000 + idx}", f"SYN-PAT-{rng.randint(100000,999999)}", f"SYN-NPI-{rng.randint(1000000,9999999)}"
@@ -211,8 +222,10 @@ def _gen_medbill_one(args: tuple[int, int, str, bool]) -> dict[str, Any]:
     y = 696; c.setFont("Helvetica-Bold", 9); c.drawString(50, y, "Synthetic Code     Billed        Allowed       Patient Copay   Insurer Owed"); y -= 15; c.setFont("Helvetica", 9)
     for code, b, a, cp in lines:
         c.drawString(50, y, f"{code:14s}  ${b/100:9.2f}    ${a/100:9.2f}    ${cp/100:9.2f}      ${(a-cp)/100:9.2f}"); y -= 14
-    y -= 12; c.setFont("Helvetica-Bold", 10)
-    c.drawString(50, y, f"TOTALS — Billed: ${billed_t/100:.2f} | Allowed: ${allowed_t/100:.2f} | Copay: ${copay_t/100:.2f} | Insurer Owed: ${insurer_owed/100:.2f}"); c.save()
+    if not omit_total:
+        y -= 12; c.setFont("Helvetica-Bold", 10)
+        c.drawString(50, y, f"TOTALS — Billed: ${billed_t/100:.2f} | Allowed: ${allowed_t/100:.2f} | Copay: ${copay_t/100:.2f} | Insurer Owed: ${insurer_owed/100:.2f}")
+    c.save()
     png_path = None
     if render_png:
         pngs = _pdf_to_png(pdf_path, out_dir / "pngs" / eob_id)
@@ -240,6 +253,20 @@ def _challenge_surface(name: str, text: str) -> str:
     }
     for a, b in repls.get(name, []):
         text = text.replace(a, b)
+    drop = {
+        "purchase_orders": ("Amount payable:",),
+        "payroll_stubs": ("Take-home:",),
+        "insurance_claims": ("Sum requested:",),
+        "medical_billing": ("TOTALS",),
+    }
+    prefixes = drop.get(name, ())
+    if prefixes:
+        kept = []
+        for line in text.splitlines():
+            if any(token in line for token in prefixes):
+                continue
+            kept.append(line)
+        text = "\n".join(kept)
     return text
 
 def _write_family_outputs(name: str, items: list[dict[str, Any]], out_dir: Path, seed: int, notes: str) -> dict[str, Any]:
@@ -285,7 +312,7 @@ def main() -> None:
     with concurrent.futures.ProcessPoolExecutor(max_workers=8) as ex:
         for name, fn, notes in specs:
             out_dir = ensure_dir(mm_root / name); ensure_dir(out_dir / "pdfs"); ensure_dir(out_dir / "pngs")
-            items = list(ex.map(fn, [(i, args.seed, str(out_dir), i < 60) for i in range(args.per_family)], chunksize=12))
+            items = list(ex.map(fn, [(i, args.seed, str(out_dir), i < 60, name != "shipping_manifests" and _split_for(i, args.per_family) == "challenge") for i in range(args.per_family)], chunksize=12))
             summary.append(_write_family_outputs(name, items, out_dir, args.seed, notes))
             for it in items[: args.vlm_scans // len(specs)]: scan_pool.append((it["pdf"], it["target"]))
         vlm_dir = ensure_dir(ROOT / "out" / "vlm_staging"); ensure_dir(vlm_dir / "images"); ensure_dir(vlm_dir / "scanned_pdfs"); ensure_dir(vlm_dir / "_tmp")

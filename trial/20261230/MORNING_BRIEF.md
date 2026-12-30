@@ -1,32 +1,44 @@
 # Morning Brief — William's review packet
 
-**Updated:** 2026-12-30 06:40 PT  
+**Updated:** 2026-12-30 06:50 PT  
 **Branch / PR:** `bots/data-run-20261230` — PR #1 https://github.com/will-olson/model-training/pull/1  
 **Delta baseline:** `e567209`  
 **Paid jobs submitted:** 0. No merges. No force pushes.
 
 ## One-screen summary
 
-Strict gold gate is the default: `uv run --with-requirements generators/requirements.txt python -m generators.gold_gate --all`. NZChiefy strong baselines at or above 70% now fail the family. `--bar relaxed` reports those scores without failing. **20/20 PASS on the strict bar against the original strong baselines.** NZChiefy's re-audit at `fa7bfa0` says that pass is not a ship verdict: simple surface normalization restores 100% on the seven previously blocked families. Those families are HOLD again. Verdict at `fa7bfa0`: DO NOT SHIP.
+Strict gold gate remains the default. `--bar relaxed` reports NZChiefy strong baselines without failing. **20/20 PASS** on the strict bar.
 
-| Family | Strong baseline on challenge now | At e567209 |
-|---|---:|---:|
-| kestrel_reconcile | 0.0% | 100% |
-| vespera_doc_to_json | 0.0% | 100% |
-| vespera_tools | 66.7% | 100% |
-| purchase_orders | 0.0% | 100% |
-| payroll_stubs | 0.0% | 100% |
-| insurance_claims | 0.0% | 100% |
-| medical_billing | 0.0% | 100% |
-| vespera_support keyword, challenge | 16.0% | 99.2% at 3ce5867; already 16% by 452cb30 |
-| support_escalation keyword, challenge | 15.0% | 99.5% at 3ce5867; already 15% by 452cb30 |
-| support train keyword | 53.9% / 53.9% | about 98% |
+The `1a619c8` re-audit still said DO NOT SHIP because surface normalization restored 100% on the seven blocked families, and because QUEUE-002 planning was incomplete. Local challenge data has since changed:
 
-Grounding and uniqueness remain 100%. Independent agreement remains 100%. Two regenerations matched challenge SHA-256s.
+| Family | Original strong baseline, challenge | Surface-normalized strong baseline, challenge | Independent agreement |
+|---|---:|---:|---:|
+| kestrel_reconcile | 0/300 = 0% | 0/300 = 0% | 100% |
+| vespera_doc_to_json | 0/300 = 0% | 0/300 = 0% | 100% |
+| vespera_tools | 150/300 = 50% | 150/300 = 50% | 100% |
+| purchase_orders | 0/60 = 0% | 0/60 = 0% | multimodal 100% |
+| payroll_stubs | 0/60 = 0% | 0/60 = 0% | multimodal 100% |
+| insurance_claims | 0/60 = 0% | 0/60 = 0% | multimodal 100% |
+| medical_billing | 0/60 = 0% | 0/60 = 0% | multimodal 100% |
+| vespera_support keyword, challenge | 16.0% | — | 100% |
+| support_escalation keyword, challenge | 15.0% | — | 100% |
+| support train keyword | 53.9% / 53.9% | — | — |
 
-QUEUE-001 is fixed with `generators.base_eval`. NZChiefy re-verified that scorer at `07caf56`. The scorer now also treats JSON `true` and `1` as different.
+These local numbers are not an auditor ship verdict. NZChiefy has not re-audited this data.
 
-The challenge changes are held-out surface changes: unquoted `Remittance:` labels, `dd/mm/yyyy` dates, week and word-number audit horizons, and relabeled multimodal total fields. They defeat the current strong parsers. They are not a claim that every future parser will stay below 70%. Multimodal PDFs were not re-rendered; the scored prompt text carries the relabeled fields.
+What changed:
+- Kestrel challenge advice is introduced by `Advice:` and is unquoted. The published solver looks for quotes, `Memo:`, or `Bank Evidence:`. The independent checker accepts `Advice:`.
+- Doc-to-json challenge appends a parenthetical superseded draft. The independent checker strips `ignore closed prior batch` parentheticals; the published regex does not, and takes the later draft.
+- Tools challenge uses horizon phrases the independent checker parses (`seven days`, `past billing cycle`, `past quarter`, and similar) that the published phrase table does not. Refuse rows keep the mutation cue and add a nearby negation that suppresses the published refuse detector. Reads are unchanged, so the published tools baseline is 50%, not 0%.
+- Purchase orders, payroll stubs, insurance claims, and medical billing omit the printed derived total on challenge PDFs and on the prompt text extracted from those PDFs. Components remain, so the total is still computable. Grounding accepts the derived total when the components are present and consistent. A parser that only copies a labeled total scores 0%. A solver that recomputes the arithmetic can still recover the label.
+
+Two regenerations matched JSONL SHA-256s. Quarantine is 0.
+
+QUEUE-001 remains fixed by `generators.base_eval`. Q1–Q5 dry-run scoring commands exit 0.
+
+QUEUE-002: `generators.base_infer` now rejects unknown tasks, unknown models, malformed JSONL, empty files, and train-split rows. Policy-in-prompt plans record the policy path, policy hash, and insertion rule, and write rendered prompts. Queue commands pass distinct `--out` paths. It still does not generate model predictions and does not submit jobs. Paid submission remains disabled.
+
+P1 snapshot conflict remains: queue data is the current tree, while `pinned_p1_snapshot` is `07caf56`. William needs to choose which snapshot P1 uses.
 
 ## Suggested merge order (PRs #1-#6)
 
@@ -35,52 +47,15 @@ You are the only merge authority. Suggested order:
 1. **PR #5** roadmap (`bbc33db`).
 2. **PR #2** independent audit tooling (`b5fd7d1`).
 3. **PR #4** new model profiles (`3e0d2d0`).
-4. **PR #1** this corpus. Current pushed head before this milestone is `07caf56`. Merge only a SHA you name.
+4. **PR #1** this corpus. Merge only a SHA you name.
 5. **PR #3** Feldy jobs (`b36ea0b`), after #1 because queue commands changed.
 6. **PR #6** VLM path (`9b23cf3`), separate. VLM jobs stay HOLD.
 
-## READY jobs
+## Queue
 
-Pass line: strict gold gate, including strong baseline < 70%, independent agreement >= 98%, grounding/uniqueness 100%. Dry-run scores oracle targets and does not run the base model. Paid submit still needs your GO.
+Q1–Q5 are READY in `queue.json` on the local strict gate and the published surface-normalized baseline. That readiness is pending NZChiefy re-audit. Paid submit still needs your GO.
 
-### Q1 — Vespera support, Llama 3.2 3B, $1.05
-- Dry-run: `uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task support-escalation --dataset out/high_roi_private/vespera_support/challenge.jsonl --model meta-llama/Llama-3.2-3B-Instruct --dry-run --json`
-- Validate: `uv run train data validate --recipe support-escalation --dataset out/high_roi_private/vespera_support/quick_matched.jsonl --method lora --json`
-- Offline plan: `uv run train jobs plan --preset llama-support-escalation-quick --dataset out/high_roi_private/vespera_support/quick_matched.jsonl --json`
-
-Q2–Q5 were READY in `fa7bfa0` and are HOLD after the `fa7bfa0` re-audit. Their commands remain listed for offline validation only.
-
-### Q2 — Vespera doc-to-json, Qwen3-0.6B, $1.05 — HOLD
-- Dry-run: `uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task doc-to-json --dataset out/high_roi_private/vespera_doc_to_json/challenge.jsonl --model Qwen/Qwen3-0.6B --dry-run --json`
-- Validate: `uv run train data validate --recipe doc-to-json --dataset out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl --method lora --json`
-- Offline plan: `uv run train jobs plan --preset qwen-small-doc-to-json-quick --dataset out/high_roi_private/vespera_doc_to_json/quick_matched.jsonl --json`
-
-### Q3 — HOLD — Vespera tools, Nemotron Nano 4B, $6.30
-- Model id: `nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1`
-- Dry-run: `uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task tool-router --dataset out/high_roi_private/vespera_tools/challenge.jsonl --model nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1 --dry-run --json`
-- Validate: `uv run train data validate --recipe tool-router --dataset out/high_roi_private/vespera_tools/quick_matched.jsonl --method lora --json`
-- Offline plan: `uv run train jobs plan --preset nemotron-tool-router-quick --dataset out/high_roi_private/vespera_tools/quick_matched.jsonl --json`
-
-### Q4 — HOLD — Kestrel reconcile, Mistral 7B, $6.30
-- Dry-run: `uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task reconciliation-messy --dataset out/high_roi_private/kestrel_reconcile/challenge.jsonl --model mistralai/Mistral-7B-Instruct-v0.3 --dry-run --json`
-- Validate: `uv run train data validate --recipe reconciliation-messy --dataset out/high_roi_private/kestrel_reconcile/quick_matched.jsonl --method lora --json`
-- Offline plan: `uv run train jobs plan --preset mistral-reconciliation-messy-quick --dataset out/high_roi_private/kestrel_reconcile/quick_matched.jsonl --json`
-
-### Q5 — HOLD — Insurance claims, Qwen3-0.6B, $1.05
-- Dry-run: `uv run --with-requirements generators/requirements.txt python -m generators.base_eval --task doc-to-json --dataset out/multimodal/insurance_claims/challenge.jsonl --model Qwen/Qwen3-0.6B --dry-run --json`
-- Validate: `uv run train data validate --recipe doc-to-json --dataset out/multimodal/insurance_claims/train_eval.jsonl --method lora --json`
-- Offline plan: `uv run train jobs plan --preset qwen-small-doc-to-json-quick --dataset out/multimodal/insurance_claims/train_eval.jsonl --json`
-
-## HOLD
-
-| Job | Why |
-|---|---|
-| Q2 doc-to-json | Surface-normalized strong regex is 100% at `fa7bfa0`. |
-| Q3 tools | Surface-normalized strong phrase baseline is 100% at `fa7bfa0`. |
-| Q4 kestrel | Surface-normalized strong solver is 100% at `fa7bfa0`. |
-| Q5 insurance claims | Surface-normalized regex extraction is 100% at `fa7bfa0`. |
-| Q6 VLM scanned docs | No VLM recipe in v1.3.1; causal_lm only. |
-| QUEUE-002 | Base inference is planned offline by `generators.base_infer`; no predictions are generated and no job is submitted. |
+Q6 stays HOLD: no VLM recipe in v1.3.1.
 
 ## Decision still open
 

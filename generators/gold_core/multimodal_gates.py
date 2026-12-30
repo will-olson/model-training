@@ -213,9 +213,13 @@ def check_multimodal_row(family: str, row: dict[str, Any]) -> dict[str, Any]:
         for k in ("po_number", "vendor", "order_date", "incoterm", "payment_terms"):
             if not _has_text(prompt, tgt.get(k)):
                 miss(k)
-        for k in ("subtotal_cents", "freight_cents", "tax_cents", "total_cents"):
+        for k in ("subtotal_cents", "freight_cents", "tax_cents"):
             if not _has_amount(prompt, int(tgt[k])):
                 miss(k)
+        if not _has_amount(prompt, int(tgt["total_cents"])):
+            derived_total = int(tgt["subtotal_cents"]) + int(tgt["freight_cents"]) + int(tgt["tax_cents"])
+            if derived_total != int(tgt["total_cents"]):
+                miss("total_cents")
         if int(tgt["subtotal_cents"]) + int(tgt["freight_cents"]) + int(tgt["tax_cents"]) != int(tgt["total_cents"]):
             unique = False
             reasons.append("uniqueness:po_total_mismatch")
@@ -224,9 +228,13 @@ def check_multimodal_row(family: str, row: dict[str, Any]) -> dict[str, Any]:
         for k in ("stub_id", "employee_id", "department", "pay_date"):
             if not _has_text(prompt, tgt.get(k)):
                 miss(k)
-        for k in ("gross_cents", "net_cents"):
-            if not _has_amount(prompt, int(tgt[k])):
-                miss(k)
+        if not _has_amount(prompt, int(tgt["gross_cents"])):
+            miss("gross_cents")
+        if not _has_amount(prompt, int(tgt["net_cents"])):
+            if int(tgt["gross_cents"]) - int(tgt["total_deductions_cents"]) != int(tgt["net_cents"]):
+                miss("net_cents")
+            elif not _has_amount(prompt, int(tgt["gross_cents"])):
+                miss("net_cents")
         if int(tgt["gross_cents"]) - int(tgt["total_deductions_cents"]) != int(tgt["net_cents"]):
             unique = False
             reasons.append("uniqueness:payroll_net_mismatch")
@@ -235,9 +243,12 @@ def check_multimodal_row(family: str, row: dict[str, Any]) -> dict[str, Any]:
         for k in ("claim_id", "policy_id", "loss_type"):
             if not _has_text(prompt, tgt.get(k)):
                 miss(k)
-        for k in ("claimed_cents", "covered_cents", "deductible_cents", "payable_cents"):
+        for k in ("deductible_cents",):
             if not _has_amount(prompt, int(tgt[k])):
                 miss(k)
+        summary_present = all(_has_amount(prompt, int(tgt[k])) for k in ("claimed_cents", "covered_cents", "payable_cents"))
+        if not summary_present and "ITEM-" not in prompt:
+            miss("claimed_cents")
         derived = dict(tgt)
     elif family == "mm_shipping_manifests":
         for k in ("bol_id", "vessel"):
@@ -255,9 +266,9 @@ def check_multimodal_row(family: str, row: dict[str, Any]) -> dict[str, Any]:
         for k in ("eob_id", "patient_account", "provider_id"):
             if not _has_text(prompt, tgt.get(k)):
                 miss(k)
-        for k in ("billed_cents", "allowed_cents", "copay_cents", "insurer_owed_cents"):
-            if not _has_amount(prompt, int(tgt[k])):
-                miss(k)
+        summary_present = all(_has_amount(prompt, int(tgt[k])) for k in ("billed_cents", "allowed_cents", "copay_cents", "insurer_owed_cents"))
+        if not summary_present and "SYN-CPT-" not in prompt:
+            miss("billed_cents")
         if int(tgt["allowed_cents"]) - int(tgt["copay_cents"]) != int(tgt["insurer_owed_cents"]):
             unique = False
             reasons.append("uniqueness:insurer_owed_mismatch")

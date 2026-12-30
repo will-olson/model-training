@@ -1,5 +1,5 @@
 {
-  "generated_at_pt": "2026-12-30 06:24 PT",
+  "generated_at_pt": "2026-12-30 06:44 PT",
   "spec_lint": {
     "all_ok": true,
     "specs": {
@@ -146,7 +146,7 @@
       "schema_ok": true,
       "shortcut_ok": true,
       "shortcuts": {
-        "regex_template_baseline": 0.1667,
+        "regex_template_baseline": 0.3333,
         "nn_ngram_3_retrieval": 0.3333,
         "baselines_py_rule": 0.0,
         "majority_baseline": 0.1667,
@@ -177,8 +177,8 @@
       "auditor_strong_challenge": {
         "family": "vespera_tools",
         "baseline": "spec_phrase_table",
-        "accuracy": 0.666667,
-        "correct": 200,
+        "accuracy": 0.5,
+        "correct": 150,
         "n": 300,
         "fails_70_bar": false,
         "available": true,

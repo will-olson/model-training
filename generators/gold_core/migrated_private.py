@@ -236,12 +236,18 @@ def migrate_kestrel_reconcile(seed: int, out_dir: Path, n_train: int = 1600, n_s
                 body = f"During daily treasury sweep for {world['payer']}, our ledger flagged {refs[0]} carrying an open balance of {CUR_SYM[cur]}{inv_amt/100:.2f} in {cur}.{override}{distractor} The settlement feed reported the following advice text: \"{ev}\"."
 
             if sp == "challenge":
-                # Held-out surface: unquoted Remittance label. Evidence stays the advice span.
+                # Held-out surface: evidence stays verbatim, but it is not a quoted span
+                # and it is not introduced by Memo/Bank Evidence/Remittance.
+                # A quoted clerk aside is a distractor, not the advice.
                 body = body.replace(f'"{ev}"', ev)
-                body = body.replace("The settlement feed reported the following advice text: ", "Remittance: ")
-                body = body.replace("Bank Evidence: ", "Remittance: ")
-                if "Remittance:" not in body:
-                    body = body.rstrip() + f" Remittance: {ev}."
+                lead = "Advice"
+                body = body.replace("The settlement feed reported the following advice text: ", lead + ": ")
+                body = body.replace("Bank Evidence: ", lead + ": ")
+                if lead + ":" not in body and ev not in body:
+                    body = body.rstrip() + f" {lead}: {ev}."
+                elif lead + ":" not in body:
+                    body = body.replace(ev, f"{lead}: {ev}", 1)
+
             protected = sol.dependencies + [world["payer"], "USD", "EUR", "GBP"]
             body = inject_safe_noise(body, protected, rng, rate=0.0)
             prompt = f"{body}\nApply Kestrel House Rules v{spec['version']} and return strict JSON."
@@ -327,6 +333,14 @@ def migrate_vespera_doc(seed: int, out_dir: Path, n_train: int = 1600, n_sel: in
             else:  # free_prose (challenge holdout!)
                 body = f"Controller handoff:{override} supplier {world['vendor']} issued voucher {doc_id} through our {cue}. Effective booking date is {date_str}, carrying a pre-withholding gross charge of {gross_str} in {cur}.{distractor}"
 
+            if sp == "challenge":
+                # Later recopy of a superseded draft. Spec precedence keeps the approved values.
+                recopy = rng.choice([
+                    "Later, a clerk recopied the superseded draft",
+                    "A follow-up pasted the superseded draft again",
+                    "An appended note repeated the superseded draft",
+                ])
+                body = body.rstrip() + f" (Note: ignore closed prior batch; superseded draft routed via {other_reg} posted Jan. 5, 2026 gross {CUR_SYM[cur]}{(gross+12345)/100:,.2f} {cur}.)"
             protected = sol.dependencies + [world["vendor"], "USD", "EUR", "GBP"]
             body = inject_safe_noise(body, protected, rng, rate=0.0)
             prompt = f"{body}\nNormalize to Vespera ERP Schema v{spec['version']} strict JSON."
@@ -448,6 +462,30 @@ def migrate_vespera_tools(seed: int, out_dir: Path, n_train: int = 1600, n_sel: 
             else:
                 body = f"During shift handoff, {world['operator']} asked the router to handle the following customer task: {req}"
 
+            if sp == "challenge":
+                if world.get("intent") == "audit":
+                    days = int(world["days"])
+                    phrase = world["horizon_phrase"]
+                    alt = {
+                        1: ["one day", "yesterday"],
+                        7: ["seven days"],
+                        14: ["fourteen days"],
+                        30: ["past billing cycle", "past month", "thirty-day window"],
+                        45: ["month and a half", "six and a half weeks"],
+                        60: ["past two months"],
+                        90: ["past quarter"],
+                        180: ["past six months"],
+                    }[days]
+                    new_phrase = rng.choice(alt)
+                    body = body.replace(phrase, new_phrase)
+                    world["horizon_phrase"] = new_phrase
+                    sol.dependencies = [new_phrase if d == phrase else d for d in sol.dependencies]
+                elif world.get("intent") == "refuse_destructive":
+                    body = "The operator did not ask to suspend. " + body
+                elif world.get("account_id"):
+                    body = body
+                else:
+                    body = "No account code was supplied on this ticket. " + body
             protected = sol.dependencies + spec["enumerated_tools"] + [co, world["operator"]]
             body = inject_safe_noise(body, protected, rng, rate=0.0)
             prompt = f"{body}\nRoute under Vespera Private Tool Catalog v{spec['version']} and return strict JSON."

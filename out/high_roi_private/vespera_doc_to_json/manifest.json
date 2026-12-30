@@ -14,14 +14,14 @@
   },
   "files": {
     "challenge": {
-      "bytes": 166135,
+      "bytes": 199780,
       "path": "challenge.jsonl",
-      "sha256": "d43f6914bba5a3557bc949fe0091d5159db0ec35fd199e9718d9db420a8d2d67"
+      "sha256": "3dbdd2f197276f61eafcf987c9169a619b33893b3ca8f7ee3b9f27df5a9da16f"
     },
     "gold_anchor_60": {
-      "bytes": 53773,
+      "bytes": 60504,
       "path": "gold_anchor_60.jsonl",
-      "sha256": "7d4aa38d9dbde36e9341f859557e7d0695200443249d76893a4becd0584b8ba7"
+      "sha256": "8e10076113b150a992256f67820fb1236e88245264b39ae10a16128d9bae84f6"
     },
     "pilot_matched": {
       "bytes": 667869,
@@ -44,9 +44,9 @@
       "sha256": "939286cef90fce70e350a4fec34b78a48f2d8e703c787ef898493daf3b7c3d31"
     },
     "sample_20": {
-      "bytes": 10297,
+      "bytes": 11418,
       "path": "sample_20.jsonl",
-      "sha256": "b5d39b5effbb2d97a4a9e59e0b5603238f1c19e1d3103a8213be8308e0ec4988"
+      "sha256": "490a23efe2c90c946820cd8f9e38792df0709b9eca3807588626548ff686c5d3"
     },
     "train_eval": {
       "bytes": 883485,
@@ -54,21 +54,21 @@
       "sha256": "e089aaae39936df8ed953af2ad32789038855d2db2b128b16a326d91b61a85d3"
     }
   },
-  "generator_git_sha": "fa7bfa05154ad6d0cf1f222a155cf958a904784e",
+  "generator_git_sha": "1a619c8de7215eee56e7dba71a41f72113f58ea5",
   "generator_version": "gold-core-3.0.0",
   "gold_anchor_stats": {
     "anchor_count": 60,
     "anchor_file": "gold_anchor_60.jsonl",
-    "anchor_sha256": "7d4aa38d9dbde36e9341f859557e7d0695200443249d76893a4becd0584b8ba7",
+    "anchor_sha256": "8e10076113b150a992256f67820fb1236e88245264b39ae10a16128d9bae84f6",
     "anchor_stats": {
       "count": 60,
       "difficulty_counts": {
         "easy": 30,
         "medium": 30
       },
-      "len_mean": 274.1,
-      "len_p50": 275,
-      "len_p90": 319,
+      "len_mean": 385.4,
+      "len_p50": 386,
+      "len_p90": 428,
       "rule_counts": {
         "APAC_FY_Q1": 4,
         "APAC_FY_Q2": 4,
@@ -94,9 +94,9 @@
         "hard": 100,
         "medium": 100
       },
-      "len_mean": 317.2,
-      "len_p50": 299,
-      "len_p90": 420,
+      "len_mean": 428.3,
+      "len_p50": 413,
+      "len_p90": 530,
       "rule_counts": {
         "APAC_FY_Q1": 23,
         "APAC_FY_Q2": 20,
@@ -158,5 +158,6 @@
   "spec_version": "3.0",
   "synthetic": true,
   "task": "vespera_doc_to_json",
-  "data_snapshot_commit": "fa7bfa05154ad6d0cf1f222a155cf958a904784e"
+  "eligibility": "eligible_pending_reaudit",
+  "eligibility_note": "Local surface-normalized strong baseline is below 70% on challenge. Not an auditor ship verdict."
 }

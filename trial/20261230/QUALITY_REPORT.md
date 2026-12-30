@@ -1,6 +1,6 @@
 # Gold-Standard Quality Report (`python -m generators.gold_gate`)
 
-**Updated:** 2026-12-30 06:24 PT  
+**Updated:** 2026-12-30 06:44 PT  
 **Spec Lint:** PASS (4 specs checked)  
 **Bar:** strict  
 **Hard gates:** schema valid; every shortcut baseline < 70% on challenge; independent re-derivation agreement >= 98% on train_eval and challenge (NZChiefy `audit_independent.api` when registered, otherwise multimodal grounding/uniqueness re-derivation); gold anchor >= 50 rows. Default bar is strict: NZChiefy strong spec/regex baselines at or above 70% on challenge fail the family. Pass --bar relaxed to report those scores without failing. William has not yet chosen between strict and relaxed. Caveat: NZChiefy's support checkers (`vespera_support`, `support_escalation`) only verify that the target tuple is in the policy enum; they do not re-read the prompt. Prompt-to-label consistency for those families is checked against provenance `rule_id`.
@@ -9,7 +9,7 @@
 |---|---|---|---:|---|---|---:|---:|---:|---:|---|---:|---|---|
 | `kestrel_reconcile` | text | 1600/200/300 | 0 | OK | OK | 0.0% | 0.0% | 0.0% | 0.0% | 100.0%/100.0% | 60 | spec_solver: 0.0% <70% | **PASS** |
 | `vespera_doc_to_json` | text | 1600/200/300 | 0 | OK | OK | 0.0% | 0.0% | 0.0% | 0.0% | 100.0%/100.0% | 60 | spec_regex: 0.0% <70% | **PASS** |
-| `vespera_tools` | text | 1600/200/300 | 0 | OK | OK | 16.7% | 33.3% | 0.0% | 16.7% | 100.0%/100.0% | 60 | spec_phrase_table: 66.7% <70% | **PASS** |
+| `vespera_tools` | text | 1600/200/300 | 0 | OK | OK | 33.3% | 33.3% | 0.0% | 16.7% | 100.0%/100.0% | 60 | spec_phrase_table: 50.0% <70% | **PASS** |
 | `vespera_support` | text | 2000/250/400 | 0 | OK | OK | 0.0% | 56.8% | 0.0% | 15.5% | 100.0%/100.0% | 60 | spec_keyword: 16.0% <70% | **PASS** |
 | `support_escalation` | text | 2000/250/400 | 0 | OK | OK | 0.0% | 46.5% | 0.0% | 15.5% | 100.0%/100.0% | 60 | spec_keyword: 15.0% <70% | **PASS** |
 | `reconciliation_messy` | text | 5000/400/500 | 0 | OK | OK | 0.0% | 0.0% | 0.0% | 0.0% | 100.0%/100.0% | 60 | n/a | **PASS** |

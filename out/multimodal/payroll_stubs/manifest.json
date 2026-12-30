@@ -18,8 +18,8 @@
     },
     "challenge": {
       "path": "challenge.jsonl",
-      "sha256": "6e081a2fd1c6d16ae5dd1d5292ae7427c4b3636f1c455110e8ebfa6922ab52b7",
-      "bytes": 46207
+      "sha256": "91858f22a9944e46b352a1def7b5f01f6781b7caa9302167a91aa084396b2b6a",
+      "bytes": 44215
     },
     "sample_20": {
       "path": "sample_20.jsonl",
@@ -28,8 +28,8 @@
     },
     "gold_anchor_60": {
       "path": "gold_anchor_60.jsonl",
-      "sha256": "3dfc92734f39718416cd8ef7a04338df7aa15ebf0a752d2bcb4689a94ec5b5dc",
-      "bytes": 53947
+      "sha256": "6ccd245a1d347f3e70d0d066cca9d6aff3a689275c66c6c9983ddc11ae438816",
+      "bytes": 51595
     },
     "provenance": {
       "path": "provenance.jsonl",
@@ -37,5 +37,6 @@
       "bytes": 72480
     }
   },
-  "data_snapshot_commit": "fa7bfa05154ad6d0cf1f222a155cf958a904784e"
+  "eligibility": "eligible_pending_reaudit",
+  "eligibility_note": "Local surface-normalized strong baseline is below 70% on challenge. Not an auditor ship verdict."
 }

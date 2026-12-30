@@ -69,3 +69,11 @@
 - Strict gate 20/20 PASS. Queue Q1-Q5 READY, Q6 HOLD. Determinism matched across two regenerations.
 
 - 06:40 PT: NZChiefy fa7bfa0 re-audit: original strong baselines below 70%, but surface-normalized baselines 100% on seven families. Q2-Q5 returned to HOLD. Added generators.base_infer offline planner for QUEUE-002, with zero-shot and policy-in-prompt dry-runs. Recorded data snapshot commit and full dataset hashes.
+
+## 2026-12-30 06:50 PT — N2, N3 | KR1.1, KR1.3, KR4.1
+
+- Challenge difficulty now changes structure, not only aliases. Surface-normalized strong baselines on challenge: kestrel 0%, doc 0%, tools 50%, purchase orders 0%, payroll 0%, insurance 0%, medical 0%.
+- Challenge PDFs for the four document families omit the derived total and match the prompt text.
+- Strict gold gate 20/20. Independent agreement 100%. Quarantine 0. Two regenerations matched JSONL hashes.
+- base_infer validates task, model, and challenge rows; policy-in-prompt records policy hash and rendered prompts; queue plans use distinct --out paths. No predictions generated, no paid submit.
+- Q1-Q5 marked READY locally, pending NZChiefy re-audit. Q6 HOLD.
