@@ -4,7 +4,7 @@
 
 For example, a sales team can teach NVIDIA Nemotron to turn a follow-up email into a CRM `log_note`. A support team can train Meta Llama to return one of its queue names. An engineer can train Mistral to turn “Invoice A1000 total USD 10.00” into `{"invoice":"A1000","total_cents":1000}`. The report shows which examples improved and which broke, so you can decide whether to keep the adapter.
 
-## Launch a training job · v1.2
+## Launch a training job · v1.3
 
 ```bash
 uv run finetune
@@ -17,8 +17,28 @@ Choose a job, inspect a real example, review a live quote and explicitly approve
 | `sql` | Meta Llama 3.2 3B Instruct | Generate a read-only query that returns the expected result on test fixtures |
 | `tools` | NVIDIA Nemotron Nano 4B | Call a permitted tool, clarify missing information or refuse a write |
 | `clauses` | Mistral 7B Instruct v0.3 | Extract verbatim contract language and recognize when it is absent |
+| `support` | Meta Llama 3.2 3B Instruct | Route a ticket and escalation under a supplied company policy |
+| `reconcile` | Mistral 7B Instruct v0.3 | Extract grounded payment evidence for deterministic review |
+| `sdk` | Mistral 7B Instruct v0.3 | Build a Python request function that passes mock-contract tests |
+| `lecture-advisor` | Mistral 7B Instruct v0.3 (default) | Correct false premises, explain plainly, quote the lecture verbatim and cite course/lecture |
 
-**Quick** checks delivery and scores 32 examples. **Pilot** requires a local model readiness check before spending. After training, run `uv run finetune verify RUN_ID` to compare against a selected base prompt on 200 locked cases. Record actual costs and measured benefits with `uv run finetune value RUN_ID`. Only qualifying Pilot results unlock projections.
+**Quick** checks delivery and scores 32 examples. **Pilot** requires a local model readiness check before spending. After training, run `uv run finetune verify RUN_ID` to compare against a selected base prompt on locked cases. Record actual costs and measured benefits with `uv run finetune value RUN_ID`. Only qualifying Pilot results unlock projections.
+
+### Lecture advisor and model choice
+
+```bash
+uv run finetune show lecture-advisor --model mistral
+uv run finetune run lecture-advisor --model mistral --tier quick
+uv run finetune run lecture-advisor --model mistral \
+  --init-adapter will-olson/mt-clause-extract-461826afde --tier quick
+uv run finetune evaluate lecture-advisor --model ergo
+```
+
+`lecture-advisor` reads a real lecture excerpt, corrects false premises, returns a verbatim quote, and cites the course/lecture. The default Mistral path trains a private LoRA adapter in your Hugging Face account using the env/dotenv/HF-cache token. `--init-adapter` warm-starts from your existing private clause-extraction adapter; `specialize` remains the no-training replay path.
+
+Ergo is offered for `sdk` and `lecture-advisor` as an **evaluation-only** frontier comparator. Download a pack, run it externally, and import predictions. No training quote or local weight download is offered. Inkling remains evaluation-only as well.
+
+The lecture corpus gate verifies the pinned source, 615 cards, frozen manifest, exact quote offsets, correction spans, and derived rows before quoting or training. Results remain **AI-drafted, not human-verified** until the 150 locked cards are reviewed. Lecture data is CC BY-NC-SA 4.0.
 
 [Commands, pricing assumptions, verification rules and ROI examples](codex/finetune/README.md) · [Implementation and validation record](codex/finetune/validation.md)
 

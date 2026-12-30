@@ -90,16 +90,31 @@ def train(model, tok, rows, config: dict, out: str | Path) -> dict:
         )
         examples = list(zip(examples, rejected))
 
-    adapted = get_peft_model(
-        model,
-        LoraConfig(
-            r=int(config.get("lora_r", 8)),
-            lora_alpha=int(config.get("lora_alpha", 16)),
-            lora_dropout=0 if method == "dpo" else 0.05,
-            target_modules=config.get("target_modules", ["q_proj", "v_proj"]),
-            task_type="CAUSAL_LM",
-        ),
-    )
+    init_adapter = config.get("init_adapter")
+    if init_adapter:
+        from peft import PeftModel
+
+        source = init_adapter.get("local_path") or init_adapter.get("repo")
+        if not source:
+            raise ValueError("Warm-start requires a source adapter path or repo.")
+        adapted = PeftModel.from_pretrained(
+            model,
+            source,
+            revision=init_adapter.get("revision"),
+            is_trainable=True,
+        )
+        print(f"Warm-started from {source}", flush=True)
+    else:
+        adapted = get_peft_model(
+            model,
+            LoraConfig(
+                r=int(config.get("lora_r", 8)),
+                lora_alpha=int(config.get("lora_alpha", 16)),
+                lora_dropout=0 if method == "dpo" else 0.05,
+                target_modules=config.get("target_modules", ["q_proj", "v_proj"]),
+                task_type="CAUSAL_LM",
+            ),
+        )
     opt = torch.optim.AdamW(
         [p for p in adapted.parameters() if p.requires_grad],
         lr=float(config.get("lr", 0.0002)),

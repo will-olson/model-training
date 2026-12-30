@@ -10,6 +10,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from model_training.catalog import LoraOverride
 from model_training.eval import canonical, digest
 
+Decision = Literal["passed", "rejected", "inconclusive"]
+
 
 class Gate(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -18,7 +20,7 @@ class Gate(BaseModel):
     max_regression: float = Field(default=1, ge=0, le=1)
     min_rows: int = Field(default=30, ge=1)
 
-    def assess(self, report):
+    def assess(self, report) -> Decision:
         if report.n >= self.min_rows and (
             report.candidate < self.minimum_score
             or report.gain < self.minimum_gain
@@ -77,6 +79,23 @@ class Experiment(BaseModel):
         ]
 
 
+def _cohort_fingerprint(report, run, raw=None):
+    """Scientific identity of a run: metric, eval IDs, data, base, template, decoding, worker, grader."""
+    manifest = (run.config.get("manifest") if run else None) or (raw or {}).get("manifest") or {}
+    settings = manifest.get("settings") or {}
+    # Model identity is intentionally excluded: ranking different models on one
+    # evaluation cohort is the point. Template/decoding/worker/grader must match.
+    return (
+        report.metric,
+        tuple(sorted(report.by_id)),
+        (run.config.get("data_sha256") if run else None) or (raw or {}).get("data_sha256"),
+        settings.get("template"),
+        settings.get("limit"),
+        manifest.get("worker_sha256"),
+        (raw or {}).get("grader_sha256"),
+    )
+
+
 def compare(svc, identifiers, gate=None):
     gate = gate or Gate()
     results = []
@@ -84,14 +103,13 @@ def compare(svc, identifiers, gate=None):
     for identifier in identifiers:
         report = svc.load_report(identifier)
         run = svc.store.get(identifier) if not Path(identifier).is_file() else None
-        data_hash = run.config.get("data_sha256") if run else json.loads(Path(identifier).read_text()).get("data_sha256")
-        fingerprint = (
-            report.metric,
-            tuple(sorted(report.by_id)),
-            data_hash,
-        )
+        raw = None if run else json.loads(Path(identifier).read_text())
+        fingerprint = _cohort_fingerprint(report, run, raw)
         if cohort is not None and cohort != fingerprint:
-            raise ValueError("Comparison requires the same metric, dataset and held-out IDs")
+            raise ValueError(
+                "Comparison requires the same metric, dataset, held-out IDs, "
+                "template, decoding, worker and grader"
+            )
         cohort = fingerprint
         results.append(
             dict(
@@ -168,7 +186,7 @@ def sweep(svc, spec, *, paid=False, approval=None):
         completed.append(run.run_id)
         result["ranking"] = compare(svc, completed, spec.gate)
         (directory / f"step-{index}.json").write_text(json.dumps(result["ranking"], indent=2))
-        accepted = [r for r in result["ranking"] if r["decision"] == "accepted"]
+        accepted = [r for r in result["ranking"] if r["decision"] == "passed"]
         result["selected"] = accepted[0]["run"] if accepted else None
         if accepted and spec.stop_on_accept:
             break

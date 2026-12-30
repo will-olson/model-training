@@ -8,28 +8,16 @@ from pathlib import Path
 from model_training.cli.specialize.replay import preflight, worker_session
 from model_training.cli.specialize.results import review
 from model_training.cli.specialize.views import say
-from model_training.eval import (
-    canonical,
-    digest,
-    task_graders,
-    task_locked,
-    task_selection,
-)
+from model_training.eval import canonical, digest, task_graders, task_locked, task_selection
 
 from .catalog import identify
+from .evaluators import for_task
 from .storage import directory, fingerprint, read, write
 
 
 def frozen(svc, task, expected):
-    pack = svc.registry.recipe_dir(task.recipe)
-    prepared = task_locked.prepare(pack, task.pin)
-    rows = task_locked._rows((pack / "pilot.jsonl").read_bytes())
-    if (
-        digest(("\n".join(map(canonical, rows)) + "\n").encode()) != expected
-        or not prepared["pilot_evidence_valid"]
-    ):
-        raise ValueError("Pilot dataset or eligibility differs from the pinned pack.")
-    return pack, prepared, [r for r in rows if r["split"] == "eval"]
+    adapter = for_task(task)
+    return adapter.prepare(svc, task, expected)
 
 
 def check_machine(svc, plan, confirm):
@@ -46,7 +34,7 @@ def check_machine(svc, plan, confirm):
         (folder / "report.json").write_text(json.dumps(config))
         say(preflight(folder))
         say(
-            "Pilot requires 720 local generations after training. This first check loads the pinned base and generates one token."
+            "Pilot requires local generations after training. This first check loads the pinned base and generates one token."
         )
         if not confirm("Run local readiness check?"):
             return False
@@ -57,7 +45,8 @@ def check_machine(svc, plan, confirm):
 
 
 def contract(task, manifest, plan_id):
-    return {
+    adapter = for_task(task)
+    base = {
         "version": 1,
         "plan": plan_id,
         "pack": task.pin,
@@ -70,10 +59,11 @@ def contract(task, manifest, plan_id):
         "training_worker": manifest["worker_sha256"],
         "template": manifest["settings"]["template"],
         "prompts": {"default": "", "explicit": "\n" + task.instruction},
-        "grader": digest(Path(task_graders.__file__).read_bytes()),
-        "selection_code": digest(Path(task_selection.__file__).read_bytes()),
-        "gate": digest(Path(task_locked.__file__).read_bytes()),
     }
+    base.update(adapter.contract_extras(task))
+    if manifest.get("init_adapter"):
+        base["init_adapter"] = manifest["init_adapter"]
+    return base
 
 
 def bound(svc, record):
@@ -113,53 +103,13 @@ def saved(svc, record):
     return result["summary"]
 
 
-def assess(prepared, outputs, selection):
-    before, after = outputs["base"], outputs["adapter"]
-    result = task_locked.score(prepared, before, after, selection)
-    flags = {}
-    groups = {}
-    for row in prepared["rows"]:
-        key = row["id"]
-        target = json.loads(row["target"])
-        group = "queries"
-        if "quotes" in target:
-            group = "present" if target["quotes"] else "absent"
-        elif "action" in target:
-            group = target["action"]
-        pair = [
-            int(
-                task_graders.grade(
-                    prepared["task"],
-                    text[key],
-                    row["target"],
-                    prepared["metadata"][key]["context"],
-                )
-            )
-            for text in (before, after)
-        ]
-        flags[key] = pair
-        stats = groups.setdefault(group, {"n": 0, "before": 0, "after": 0})
-        stats["n"] += 1
-        stats["before"] += pair[0]
-        stats["after"] += pair[1]
-    result.update(
-        groups=groups,
-        improved=list(flags.values()).count([0, 1]),
-        regressed=list(flags.values()).count([1, 0]),
-        prompt=selection["selected"],
-        prompt_scores=selection["scores"],
-    )
-    if "absent" in groups:
-        result["always_empty"] = groups["absent"]["n"] / result["n"]
-        if result["decision"] == "passed" and (
-            result["candidate"] <= result["always_empty"]
-            or groups["present"]["after"] <= groups["present"]["before"]
-        ):
-            result.update(
-                decision="rejected",
-                reason="No advantage over empty extraction or no gain on present clauses.",
-            )
-    return result, flags
+def assess(prepared, outputs, selection, task=None):
+    if task is not None:
+        return for_task(task).score(prepared, outputs, selection, task=task)
+    # Backward-compatible direct locked-pack state: (pack, prepared, rows).
+    from .evaluators import locked
+
+    return locked.score((None, prepared, None), outputs, selection)
 
 
 def verify(svc, record, confirm):
@@ -169,45 +119,46 @@ def verify(svc, record, confirm):
     if previous:
         say("Showing the original local verification. No new inference.")
         return previous
-    pack, prepared, rows = frozen(svc, task, approved["data"])
-    adapter = Path(reviewed["folder"])
-    say(preflight(adapter))
-    marker = svc.store.runs_dir / ("locked-" + task.pin)
+    adapter = for_task(task)
+    prepared = frozen(svc, task, approved["data"])
+    adapter_dir = Path(reviewed["folder"])
+    say(preflight(adapter_dir))
+    marker = svc.store.runs_dir / ("locked-" + (task.pin or task.recipe))
     if marker.exists():
         say(
             "This local registry has already exposed the locked set. This rerun is exploratory only."
         )
-    if not confirm("Run 720 local generations and save predictions privately?"):
+    rows = adapter.locked_rows(prepared)
+    if not confirm(f"Run {len(rows) * 2 + len(adapter.selection_rows(prepared))} local generations and save predictions privately?"):
         return None
     started = time.monotonic()
     prompts = {
-        k: {r["id"]: r["prompt"] + suffix for r in rows}
+        k: {r["id"]: r["prompt"] + suffix for r in adapter.selection_rows(prepared)}
         for k, suffix in approved["prompts"].items()
     }
     token, _ = svc.auth.resolve_token()
-    with worker_session(adapter, token=token) as send:
+    with worker_session(adapter_dir, token=token) as send:
         calibration = send({"selection": prompts})
-        selection = task_selection.select(pack, task.pin, calibration["outputs"])
+        selection = adapter.select_with_task(task, prepared, calibration["outputs"])
         selected = selection["selected"]
-        say(f"Selected {selected} on {selection['n']} separate examples.")
+        say(f"Selected {selected} on {len(adapter.selection_rows(prepared))} separate examples.")
         frozen_inputs = {
             "contract": approved,
             "selection": selection,
             "report_sha256": digest(Path(record.report_path).read_bytes()),
             "worker": calibration["worker_sha256"],
-            "locked_ids": fingerprint(sorted(r["id"] for r in prepared["rows"])),
+            "locked_ids": fingerprint(sorted(r["id"] for r in rows)),
         }
         write(folder / "selection.json", frozen_inputs)
         locked = {
             r["id"]: r["prompt"] + approved["prompts"][selected]
-            for r in prepared["rows"]
+            for r in rows
         }
         reply = send({"base": locked})
     if reply["worker_sha256"] != frozen_inputs["worker"]:
         raise ValueError("Changed worker during verification.")
-    summary, flags = assess(prepared, reply["outputs"], selection)
-    summary["distinct_references"] = len({row["target"] for row in prepared["rows"]})
-    # The first local exposure is recorded across runs using the same frozen pack.
+    summary, flags = adapter.score(prepared, reply["outputs"], selection, task=task)
+    summary["distinct_references"] = len({row["target"] for row in rows})
     try:
         marker.touch(mode=0o600, exist_ok=False)
         summary["exploratory"] = False
@@ -235,11 +186,12 @@ def examples(svc, record, outcome, limit):
         raise ValueError(f"Run uv run finetune verify {record.run_id} first.")
     task, folder, approved = bound(svc, record)
     evidence = read(folder / "verification.json")
-    _, prepared, _ = frozen(svc, task, approved["data"])
+    adapter = for_task(task)
+    prepared = frozen(svc, task, approved["data"])
     generated = evidence["replay"]["outputs"]
     selected = approved["prompts"][evidence["selection"]["selected"]]
     matches = []
-    for row in prepared["rows"]:
+    for row in adapter.locked_rows(prepared):
         key = row["id"]
         before, after = evidence["flags"][key]
         change = (

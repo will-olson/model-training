@@ -28,8 +28,14 @@ TERMINAL_STAGES = {
     "ERROR",
     "DELETED",
     "FAILED",
+    "FAILED_BEFORE_SUBMIT",
     "TIMEOUT",
 }
+
+# Stages that never reached a remote job and are safe to retry with the same key.
+RETRYABLE_STAGES = {"FAILED_BEFORE_SUBMIT"}
+# A remote call may have succeeded; reconcile before any retry.
+UNCERTAIN_STAGES = {"SUBMISSION_UNCERTAIN", "SUBMITTING"}
 
 # Indicative fallback rates for offline dry-run previews only (never used for paid admission)
 FALLBACK_PER_MINUTE_USD: dict[str, float] = {
@@ -190,7 +196,9 @@ class HFJobsProvider:
                 or manifest["worker_sha256"] != cfg["worker_sha256"]
                 or manifest["quote"] != quote.model_dump()):
             raise ValueError("Plan inputs changed before staging")
-        existing = self.store.reserve(idempotency_key, settings["plan_id"])
+        existing = self.store.reserve(
+            idempotency_key, settings["plan_id"], allow_retry_failed=True
+        )
         if existing:
             return existing
         now = int(time.time())
@@ -232,6 +240,32 @@ class HFJobsProvider:
             record.config = cfg
             if not re.fullmatch("[0-9a-f]{40}", cfg["data_revision"] or ""):
                 raise ValueError("Missing dataset commit revision")
+            # Warm-start adapters must be available to the remote worker. Local
+            # exports are staged into this run's private model repo; Hub sources
+            # are pinned by revision and downloaded with the job token.
+            init_adapter = cfg.get("init_adapter")
+            if init_adapter:
+                local_path = init_adapter.get("local_path")
+                if local_path:
+                    folder = Path(local_path)
+                    for name in ("adapter_config.json", "adapter_model.safetensors"):
+                        if not (folder / name).is_file():
+                            raise ValueError(f"Warm-start adapter missing {name}")
+                        api.upload_file(
+                            path_or_fileobj=str(folder / name),
+                            path_in_repo=f"init_adapter/{name}",
+                            repo_id=output_repo,
+                            repo_type="model",
+                        )
+                    init_adapter = {
+                        **init_adapter,
+                        "repo": output_repo,
+                        "revision": api.repo_info(output_repo, repo_type="model").sha,
+                        "local_path": None,
+                    }
+                    cfg["init_adapter"] = init_adapter
+                elif not init_adapter.get("repo"):
+                    raise ValueError("Warm-start adapter source is missing.")
             # Staging can take minutes. Recheck the approved price and both destinations.
             if self.quote(api, flavor, minutes, budget, strict=True) != quote:
                 raise ValueError("Hardware price changed during staging. Review a fresh plan.")
@@ -239,7 +273,7 @@ class HFJobsProvider:
                 if api.repo_info(output_repo, repo_type=kind).private is not True:
                     raise ValueError(f"Expected private {kind} repository before launch")
         except Exception:
-            record.stage = "FAILED"
+            record.stage = "FAILED_BEFORE_SUBMIT"
             self.store.upsert(record)
             raise
 
@@ -257,17 +291,23 @@ class HFJobsProvider:
             record.stage = "submitting"
             self.store.upsert(record)
 
-            job = api.run_uv_job(
-                str(script_path),
-                python="3.12",
-                labels={"plan": settings["plan_id"], "run": run_id},
-                flavor=flavor,
-                attempts=1,
-                timeout=f"{minutes}m",
-                env={"AP_CONFIG": canonical(cfg)},
-                secrets={"HF_TOKEN": token},
-                volumes=[volume],
-            )
+            try:
+                job = api.run_uv_job(
+                    str(script_path),
+                    python="3.12",
+                    labels={"plan": settings["plan_id"], "run": run_id},
+                    flavor=flavor,
+                    attempts=1,
+                    timeout=f"{minutes}m",
+                    env={"AP_CONFIG": canonical(cfg)},
+                    secrets={"HF_TOKEN": token},
+                    volumes=[volume],
+                )
+            except Exception:
+                # The provider may have accepted the job. Never replay blindly.
+                record.stage = "SUBMISSION_UNCERTAIN"
+                self.store.upsert(record)
+                raise
 
         record.stage = "submitted"
         record.job_id = job.id
@@ -358,13 +398,19 @@ class HFJobsProvider:
     def sync_remote_jobs(self, api: HfApi) -> list[RunRecord]:
         """Recover a lost submission response only on an unambiguous label match."""
         for rec in self.store.list(limit=200):
-            if rec.stage.upper() in TERMINAL_STAGES or rec.config.get("provider") == "local":
+            stage = rec.stage.upper()
+            if stage in TERMINAL_STAGES and stage not in UNCERTAIN_STAGES:
+                continue
+            if rec.config.get("provider") == "local":
                 continue
             try:
-                if not rec.job_id and rec.stage == "submitting" and rec.config.get("plan_id"):
+                if not rec.job_id and stage in {"SUBMITTING", "SUBMISSION_UNCERTAIN"} and rec.config.get("plan_id"):
                     matches = list(api.list_jobs(labels={"plan": rec.config["plan_id"], "run": rec.run_id}))
                     if len(matches) == 1:
                         rec.job_id = matches[0].id
+                        rec.stage = "submitted"
+                    elif len(matches) > 1:
+                        raise RuntimeError(f"Ambiguous remote jobs for {rec.run_id}")
                 if rec.job_id:
                     self.refresh_status(api, rec)
             except Exception as exc:

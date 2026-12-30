@@ -69,8 +69,15 @@ class RunStore:
         with self._connect() as conn:
             conn.executescript(SCHEMA_SQL)
 
-    def reserve(self, key: str, fingerprint: str) -> RunRecord | None:
-        """Commit the claim before any staging. Never replay an uncertain remote call."""
+    def reserve(
+        self, key: str, fingerprint: str, *, allow_retry_failed: bool = False
+    ) -> RunRecord | None:
+        """Commit the claim before any staging. Never replay an uncertain remote call.
+
+        When ``allow_retry_failed`` is true, a prior attempt that failed before any
+        remote job was submitted may be retried with the same key. Uncertain or
+        submitted attempts still require provider reconciliation.
+        """
         if not key or not key.strip() or len(key) > 200:
             raise ValueError("A stable idempotency key is required")
         with self._connect() as conn:
@@ -82,9 +89,15 @@ class RunStore:
                 return None
             if claim is None or claim[0] != fingerprint:
                 raise ValueError("Idempotency key already used for a different or legacy plan")
-            if existing is None or not existing.job_id:
+            if existing is None:
                 raise RuntimeError("Submission pending or uncertain. Reconcile with provider before retrying.")
-            return existing
+            if existing.job_id:
+                return existing
+            if allow_retry_failed and existing.stage.upper() == "FAILED_BEFORE_SUBMIT":
+                conn.execute("DELETE FROM submissions WHERE key=?", (key,))
+                conn.execute("INSERT INTO submissions VALUES (?,?,?)", (key, fingerprint, int(time.time())))
+                return None
+            raise RuntimeError("Submission pending or uncertain. Reconcile with provider before retrying.")
 
     def run_dir(self, run_id: str) -> Path:
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", run_id):
@@ -209,8 +222,11 @@ class RunStore:
         status: str | None = None,
         recipe: str | None = None,
         limit: int = 100,
+        offset: int = 0,
+        scan_receipts: bool = True,
     ) -> list[RunRecord]:
-        self._scan_unregistered_receipts()
+        if scan_receipts:
+            self._scan_unregistered_receipts()
         clauses: list[str] = []
         params: list[Any] = []
         if status:
@@ -220,13 +236,30 @@ class RunStore:
             clauses.append("recipe = ?")
             params.append(recipe)
         where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
-        params.append(limit)
+        if limit is not None and limit >= 0:
+            params.extend([int(limit), max(0, int(offset))])
+            page = " LIMIT ? OFFSET ?"
+        else:
+            page = ""
         with self._connect() as conn:
             rows = conn.execute(
-                f"SELECT * FROM runs {where} ORDER BY created_at DESC LIMIT ?",
+                f"SELECT * FROM runs {where} ORDER BY created_at DESC{page}",
                 params,
             ).fetchall()
         return [self._row_to_record(r) for r in rows]
+
+    def count(self, *, status: str | None = None, recipe: str | None = None) -> int:
+        clauses: list[str] = []
+        params: list[Any] = []
+        if status:
+            clauses.append("UPPER(stage) = UPPER(?)")
+            params.append(status)
+        if recipe:
+            clauses.append("recipe = ?")
+            params.append(recipe)
+        where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        with self._connect() as conn:
+            return int(conn.execute(f"SELECT COUNT(*) FROM runs {where}", params).fetchone()[0])
 
     def _scan_unregistered_receipts(self) -> None:
         if not self.runs_dir.is_dir():

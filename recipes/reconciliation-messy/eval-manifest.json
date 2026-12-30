@@ -1,0 +1,10 @@
+{
+  "metric": "json",
+  "safety_groups": [
+    "review"
+  ],
+  "test_sha256": "d45b54dc8cf959590152cf0c52bc891d94910a7eacde84122e94041b0a788f1f",
+  "train_sha256": "1aa60990cb1ac8e869812a7c0ff8683fdd9de1700d8e839193e3866e7eba7d47",
+  "test_groups_sha256": "39e006b0ee2a654c8e2a3198fe1790a0d5de94479a86e4029d3361abba7fbbe8",
+  "train_groups_sha256": "5cb13aeadf247269bb2795f9b94bcadf1986a14a1083a639f156bfe8b4c21218"
+}

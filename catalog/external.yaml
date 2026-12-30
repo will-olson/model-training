@@ -4,3 +4,9 @@
 - id: inkling
   repo: thinkingmachines/Inkling-2-Small
   tasks: [inkling, invoice]
+- id: ergo
+  repo: Amazon-FMR/Ergo
+  tasks: [api-snippets, lecture-advisor]
+  capability: evaluate
+  license: Amazon Ergo Open-Weights License
+  note: Evaluation-only frontier MoE. No compatible LoRA worker; import predictions.

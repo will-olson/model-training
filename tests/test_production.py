@@ -103,6 +103,26 @@ def test_course_admission(live):
     compile(_build_standalone_course_controller(), "course", "exec")
 
 
+def test_sweep_stops_on_passed_gate(live, monkeypatch):
+    svc, api = live
+    spec = Experiment(
+        recipe_key="qwen",
+        budget_usd=5,
+        candidates=[{"model_id": "qwen-small"}, {"model_id": "qwen"}],
+        stop_on_accept=True,
+    )
+    preview = sweep(svc, spec)
+    monkeypatch.setattr(
+        "model_training.experiments.compare",
+        lambda svc, runs, gate: [
+            {"run": runs[-1], "score": 0.9, "decision": "passed"},
+        ],
+    )
+    result = sweep(svc, spec, paid=True, approval=preview["approval"])
+    assert result["selected"] is not None
+    assert len(api.submitted_jobs) == 1
+
+
 def test_sweep_and_cached_export(live):
     svc, api = live
     spec = Experiment(
@@ -128,6 +148,8 @@ def test_catalog_plans(live):
     svc, _ = live
     for task in svc.capabilities()["tasks"]:
         for model in svc.capabilities()["models"]:
+            if not model.get("methods"):
+                continue  # evaluation-only models cannot be planned for training
             assert svc.plan_job(recipe_key=task, model_id=model["id"]).model_repo == model["repo"]
 
 

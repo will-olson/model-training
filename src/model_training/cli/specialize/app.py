@@ -87,6 +87,22 @@ def runs(as_json: bool = typer.Option(False, "--json")):
 
 
 @app.command()
+def capabilities(as_json: bool = typer.Option(False, "--json")):
+    """Show the shared task/model catalog, including evaluation-only models."""
+    payload = get_service().finetune_catalog()
+    if as_json:
+        emit("capabilities", payload)
+        return
+    for task in payload["tasks"]:
+        say(f"{task['key']}: {task['title']}")
+        for offer in task["offers"]:
+            say(
+                f"  {offer['model']} · {offer['tier']} · {offer['capability']}"
+                + (f" · {offer['reason']}" if offer["reason"] else "")
+            )
+
+
+@app.command()
 def result(run_id: str, as_json: bool = typer.Option(False, "--json")):
     """Verify an exported run and summarize the paired scores."""
 

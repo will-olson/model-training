@@ -1,0 +1,8 @@
+id: ergo
+repo: Amazon-FMR/Ergo
+# Evaluation-only frontier model. Not trainable by the current LoRA worker.
+# 1.1T-parameter MoE; MXFP4 ~626 GB, BF16 ~2.22 TB.
+architecture: causal_lm
+template: chat
+methods: []
+gated: false

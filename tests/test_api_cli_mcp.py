@@ -99,6 +99,22 @@ def test_fastapi_endpoints_security_and_sse(tmp_path: Path, monkeypatch):
     # Built-in sample report
     assert client.get("/api/v1/eval/example-report").status_code == 200
 
+    # FineTune v1.3.1 shared catalog and evaluation-only routes
+    catalog = client.get("/api/v1/finetune/catalog").json()
+    assert catalog["version"] == "1.3.1"
+    assert {t["key"] for t in catalog["tasks"]} == {
+        "sql", "tools", "clauses", "support", "reconcile", "sdk", "lecture-advisor"
+    }
+    ergo = [
+        o for t in catalog["tasks"] for o in t["offers"] if o["model"] == "ergo"
+    ]
+    assert ergo and all(o["capability"] == "evaluate" for o in ergo)
+    assert all(o["preset"] is None for o in ergo)
+    info = client.get("/api/v1/finetune/evaluate/lecture-advisor/ergo").json()
+    assert info["capability"] == "evaluate"
+    assert info["repo"] == "Amazon-FMR/Ergo"
+    assert client.get("/api/v1/finetune/evaluate/sql/ergo").status_code == 404
+
 
 def test_cli_json_contracts(tmp_path: Path, monkeypatch):
     monkeypatch.delenv("HF_TOKEN", raising=False)
@@ -150,6 +166,21 @@ def test_cli_json_contracts(tmp_path: Path, monkeypatch):
     assert r_score.exit_code == 0
     assert "gain" in json.loads(r_score.stdout)
 
+    r_finetune = runner.invoke(cli_app, ["finetune", "--json"])
+    assert r_finetune.exit_code == 0
+    payload = json.loads(r_finetune.stdout)
+    assert {t["key"] for t in payload["tasks"]} == {
+        "sql", "tools", "clauses", "support", "reconcile", "sdk", "lecture-advisor"
+    }
+
+    r_filtered = runner.invoke(
+        cli_app, ["finetune", "--task", "lecture-advisor", "--capability", "evaluate", "--json"]
+    )
+    assert r_filtered.exit_code == 0
+    filtered = json.loads(r_filtered.stdout)
+    assert len(filtered["tasks"]) == 1
+    assert {o["model"] for o in filtered["tasks"][0]["offers"]} == {"ergo", "inkling"}
+
 
 def test_mcp_server_tools(tmp_path: Path, monkeypatch):
     monkeypatch.delenv("HF_TOKEN", raising=False)
@@ -175,5 +206,16 @@ def test_mcp_server_tools(tmp_path: Path, monkeypatch):
         "job_evidence",
         "score_predictions",
         "run_smoke",
+        "finetune_catalog",
+        "evaluate_external",
     }
     assert expected <= tool_names
+
+    catalog = mcp._tool_manager.get_tool("finetune_catalog").fn()
+    assert catalog["version"] == "1.3.1"
+    ergo = [
+        o for t in catalog["tasks"] for o in t["offers"] if o["model"] == "ergo"
+    ]
+    assert ergo and all(o["capability"] == "evaluate" for o in ergo)
+    external = mcp._tool_manager.get_tool("evaluate_external").fn("lecture-advisor", "ergo")
+    assert external["capability"] == "evaluate"

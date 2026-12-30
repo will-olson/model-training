@@ -25,7 +25,7 @@ from model_training.service import TrainingService
 
 class SetTokenRequest(BaseModel):
     token: str = Field(..., min_length=1)
-    persist: PersistMode = "env"
+    persist: PersistMode = "memory"
     verify: bool = True
 
 
@@ -55,6 +55,7 @@ class PlanJobRequest(BaseModel):
     trackio_project: str | None = None
     slug: str | None = None
     sha: str | None = None
+    init_adapter: str | None = None
 
 
 class RunJobRequest(PlanJobRequest):
@@ -151,6 +152,34 @@ def build_router(svc: TrainingService) -> APIRouter:
     def catalog():
         return svc.capabilities()
 
+    @router.get("/finetune/catalog")
+    def finetune_catalog():
+        """Shared task/model/capability contract for all experiences."""
+        return svc.finetune_catalog()
+
+    @router.get("/finetune/evaluate/{task}/{model}")
+    def finetune_evaluate(task: str, model: str):
+        """Describe an evaluation-only external/frontier model path."""
+        from model_training.cli.finetune.catalog import EXTERNAL_OFFERS, task_for
+
+        try:
+            spec = task_for(task)
+        except ValueError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        if model not in EXTERNAL_OFFERS or task not in ("sdk", "lecture-advisor"):
+            raise HTTPException(404, "Unknown evaluation-only task/model.")
+        info = EXTERNAL_OFFERS[model]
+        return {
+            "task": spec.key,
+            "model": model,
+            "capability": "evaluate",
+            "repo": info["repo"],
+            "license": info["license"],
+            "reason": info["reason"],
+            "pack": f"/api/v1/guided/{model}/{spec.recipe}/pack",
+            "instructions": "Download the pack, run the external model, then import predictions.json.",
+        }
+
     @router.get("/recipes")
     def list_recipes(trainable_only: bool = False):
         return [r.model_dump(mode="json") for r in svc.list_recipes(trainable_only=trainable_only)]
@@ -224,6 +253,10 @@ def build_router(svc: TrainingService) -> APIRouter:
                 through=body.through,
                 rows_override=rows_override,
             )
+            if body.init_adapter:
+                from model_training.cli.finetune.warmstart import resolve_init_adapter
+
+                plan = resolve_init_adapter(svc, plan, body.init_adapter)
             return plan.model_dump(mode="json")
         except (KeyError, ValueError) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -263,8 +296,17 @@ def build_router(svc: TrainingService) -> APIRouter:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @router.get("/jobs")
-    def list_jobs(sync: bool = False, status: str | None = None, recipe: str | None = None, limit: int = 100):
-        runs = svc.list_runs(sync=sync, status=status, recipe=recipe, limit=min(limit, 500))
+    def list_jobs(
+        sync: bool = False,
+        status: str | None = None,
+        recipe: str | None = None,
+        limit: int = 100,
+        offset: int = 0,
+    ):
+        page = max(1, min(limit, 500))
+        runs = svc.list_runs(
+            sync=sync, status=status, recipe=recipe, limit=page, offset=max(0, offset)
+        )
         from model_training.experiments import Gate
         results = []
         for run in runs:

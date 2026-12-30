@@ -48,6 +48,16 @@ uv run train jobs export <run_id> --json
 uv run train eval score nemotron examples/after.json --baseline examples/before.json --json
 uv run train smoke --json
 
+# FineTune v1.3 seven-task catalog (CLI/UI/API/MCP share one contract)
+uv run finetune list --json
+uv run finetune show lecture-advisor --model mistral --json
+uv run finetune quote lecture-advisor --model mistral --tier quick --json
+uv run finetune evaluate lecture-advisor --model ergo --json
+
+# Warm-start lecture-advisor from a compatible private LoRA adapter
+uv run finetune run lecture-advisor --model mistral \
+  --init-adapter will-olson/mt-clause-extract-461826afde --tier quick
+
 # Stanford lecture jobs (AI-drafted until locked cards are reviewed)
 uv run train stanford import --json
 uv run train stanford build --json

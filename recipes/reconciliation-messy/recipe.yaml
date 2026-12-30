@@ -1,0 +1,33 @@
+key: reconciliation-messy
+name: Reconciliation evidence extraction
+domain: Finance
+task: Extract grounded payment evidence and flag exceptions for human review.
+default_model: mistral
+logo: task.svg
+metric: json
+goal: Grounded extraction plus deterministic totals; ambiguity requires review.
+note: Versioned messy-evidence pack. No money movement or ledger writes.
+generation_limit: 256
+presets:
+  - id: mistral-reconciliation-messy-quick
+    model_id: mistral
+    name: Reconciliation evidence · Mistral · Quick
+    summary: Extract payment evidence from messy remittance notes.
+    tier: quick
+    template: chat
+    dataset: data.jsonl
+    flavor: a100-large
+    minutes: 45
+    epochs: 2
+    budget_usd: 12.0
+  - id: mistral-reconciliation-messy-pilot
+    model_id: mistral
+    name: Reconciliation evidence · Mistral · Pilot
+    summary: Extract payment evidence from messy remittance notes.
+    tier: pilot
+    template: chat
+    dataset: pilot.jsonl
+    flavor: a100-large
+    minutes: 240
+    epochs: 2
+    budget_usd: 65.0

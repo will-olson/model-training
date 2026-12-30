@@ -8,7 +8,7 @@ from model_training.core.auth import redact_secrets
 from model_training.service import get_service
 
 from . import launch, views
-from .catalog import TASKS, cards, describe, task_for
+from .catalog import TASKS, cards, describe, offers_for, task_for
 from .value import history, value
 from .verify import examples, verify
 
@@ -137,7 +137,7 @@ def monitor(svc, key):
         completed(svc, key)
 
 
-def start(svc, task, tier, budget, *, from_menu=False):
+def start(svc, task, tier, budget, *, model=None, from_menu=False, init_adapter=None):
     if not launch.tty():
         raise PermissionError(
             "Paid launches require a terminal. Use finetune quote instead."
@@ -145,39 +145,61 @@ def start(svc, task, tier, budget, *, from_menu=False):
     if tier == "pilot":
         say("Checking Pilot data and locked manifest…")
     if not from_menu or tier == "pilot":
-        views.preview(describe(svc, task, tier))
+        views.preview(describe(svc, task, tier, model=model))
     say("Checking model access and live pricing…")
-    record = launch.launch(svc, task, tier, budget)
+    record = launch.launch(svc, task, tier, budget, model=model, init_adapter=init_adapter)
     if record:
         monitor(svc, record.run_id)
     else:
         say("No job submitted.")
 
 
+def choose_model(svc, task, tier):
+    """Show model choices for a task and return the selected model id."""
+    offers = offers_for(svc, task, tier)
+    if len(offers) == 1:
+        return offers[0].model
+    say("\nMODELS")
+    for i, offer in enumerate(offers, 1):
+        badge = "train" if offer.capability == "train" else offer.capability
+        say(f"{i}  {offer.model} · {offer.lab} · {badge}")
+        if offer.reason:
+            say(f"   {offer.reason}")
+    choice = ask("Model number · Enter default")
+    if not choice:
+        return task.model
+    if choice.isdecimal() and 1 <= int(choice) <= len(offers):
+        return offers[int(choice) - 1].model
+    return choice
+
+
 def browse(svc, task):
     index = 0
+    model = task.model
     while True:
-        card = describe(svc, task, index=index)
+        card = describe(svc, task, index=index, model=model)
         views.preview(card, full=False)
         say("\n1  Quick · validate delivery")
         say(
             f"2  Pilot · ~{views.money(card['pilot_estimate'])} offline · 200 locked cases"
         )
-        say("E  Another example   D  Details   B  Back   Q  Quit")
+        say("M  Model   E  Another example   D  Details   B  Back   Q  Quit")
         action = ask("Preview")
         if action == "b":
             return
         if action == "q":
             raise typer.Exit()
+        if action == "m":
+            model = choose_model(svc, task, "quick")
         if action == "d":
             views.preview(card)
-            views.preview(describe(svc, task, "pilot"))
+            views.preview(describe(svc, task, "pilot", model=model))
         if action == "e":
             index += 1
         if action in ("1", "2"):
-            start(
-                svc, task, "quick" if action == "1" else "pilot", None, from_menu=True
-            )
+            tier = "quick" if action == "1" else "pilot"
+            model = choose_model(svc, task, tier)
+            start(svc, task, tier, None, model=model, from_menu=True)
             return
 
 
@@ -224,7 +246,7 @@ def menu():
             elif choice:
                 task = (
                     TASKS[int(choice) - 1]
-                    if choice in ("1", "2", "3")
+                    if choice.isdecimal() and 1 <= int(choice) <= len(TASKS)
                     else task_for(choice)
                 )
                 browse(svc, task)
@@ -249,16 +271,21 @@ def home(ctx: typer.Context):
 
 @app.command("list")
 def list_tasks(as_json: bool = typer.Option(False, "--json")):
-    """Browse all three tasks offline."""
+    """Browse all seven tasks offline."""
     dispatch("list", lambda: cards(get_service()), as_json, views.catalog)
 
 
 @app.command()
-def show(task: str, tier: str = "quick", as_json: bool = typer.Option(False, "--json")):
+def show(
+    task: str,
+    tier: str = "quick",
+    model: str | None = None,
+    as_json: bool = typer.Option(False, "--json"),
+):
     """Show a real training example, grading and offline estimate."""
     dispatch(
         "show",
-        lambda: describe(get_service(), task_for(task), tier),
+        lambda: describe(get_service(), task_for(task), tier, model=model),
         as_json,
         views.preview,
     )
@@ -269,12 +296,13 @@ def quote(
     task: str,
     tier: str = "quick",
     budget: float | None = None,
+    model: str | None = None,
     as_json: bool = typer.Option(False, "--json"),
 ):
     """Get live timeout pricing without submitting a job."""
 
     def operation():
-        plan = launch.quote(get_service(), task_for(task), tier, budget, not as_json)
+        plan = launch.quote(get_service(), task_for(task), tier, budget, not as_json, model=model)
         return (
             plan.model_dump(exclude={"cli_command", "paid_cli_command", "warnings"})
             if as_json
@@ -285,9 +313,51 @@ def quote(
 
 
 @app.command("run")
-def train(task: str, tier: str = "quick", budget: float | None = None):
+def train(
+    task: str,
+    tier: str = "quick",
+    budget: float | None = None,
+    model: str | None = None,
+    init_adapter: str | None = None,
+):
     """Review and explicitly approve a single paid job."""
-    dispatch("run", lambda: start(get_service(), task_for(task), tier, budget))
+    dispatch(
+        "run",
+        lambda: start(
+            get_service(), task_for(task), tier, budget, model=model, init_adapter=init_adapter
+        ),
+    )
+
+
+@app.command()
+def evaluate(
+    task: str,
+    model: str = "ergo",
+    tier: str = "quick",
+    as_json: bool = typer.Option(False, "--json"),
+):
+    """Prepare an evaluation-only pack for an external/frontier model."""
+    from .catalog import EXTERNAL_OFFERS
+
+    def operation():
+        spec = task_for(task)
+        if model not in EXTERNAL_OFFERS:
+            raise ValueError("Evaluation-only models: " + ", ".join(EXTERNAL_OFFERS) + ".")
+        if task not in ("sdk", "lecture-advisor"):
+            raise ValueError("Ergo/Inkling evaluation is available for sdk and lecture-advisor.")
+        info = EXTERNAL_OFFERS[model]
+        return {
+            "task": spec.key,
+            "model": model,
+            "capability": "evaluate",
+            "repo": info["repo"],
+            "license": info["license"],
+            "reason": info["reason"],
+            "pack": f"/api/v1/guided/{model}/{spec.recipe}/pack",
+            "instructions": "Download the pack, run the external model, then import predictions.json.",
+        }
+
+    dispatch("evaluate", operation, as_json)
 
 
 @app.command()
@@ -379,6 +449,21 @@ def paired_examples(
         lambda: examples(svc, launch.local(svc, run_id), outcome, limit),
         as_json,
         views.examples,
+    )
+
+
+@app.command()
+def rollup(
+    task: str | None = None,
+    as_json: bool = typer.Option(False, "--json"),
+):
+    """Aggregate all attempts, costs and benefits for a task."""
+    from .value import task_rollup
+
+    dispatch(
+        "rollup",
+        lambda: task_rollup(get_service(), task),
+        as_json,
     )
 
 

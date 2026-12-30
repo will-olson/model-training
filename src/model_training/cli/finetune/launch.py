@@ -76,21 +76,45 @@ def access(svc, interactive=True):
     return status.username
 
 
-def quote(svc, task, tier, budget, interactive=True):
-    card = describe(svc, task, tier)
+def quote(svc, task, tier, budget, interactive=True, *, model=None, init_adapter=None):
+    card = describe(svc, task, tier, model=model)
+    if card.get("capability") == "evaluate":
+        raise PermissionError(
+            f"{card['model']} is evaluation-only. Use `finetune evaluate {task.key} --model {card['model']}`."
+        )
     if budget is not None and (
         not math.isfinite(budget) or not 0 < budget <= card["budget"]
     ):
         raise ValueError(f"Budget must be positive and at most USD {card['budget']}.")
-    if tier == "pilot":
+    if tier == "pilot" and task.evaluator == "locked":
         frozen(svc, task, card["data_sha256"])
+    if task.evaluator == "grounded":
+        from .corpus import check as corpus_check
+
+        corpus = corpus_check(svc, task)
+        expected_hash = (
+            corpus["quick_rows_sha256"] if tier == "quick" else corpus["pilot_rows_sha256"]
+        )
+        if expected_hash != card["data_sha256"]:
+            raise PermissionError(
+                "Lecture-advisor rows differ from the frozen corpus. "
+                "Run `uv run train stanford build --json`."
+            )
     owner = access(svc, interactive)
     try:
-        plan = svc.plan_job(preset_id=card["preset"], budget_usd=budget)
+        plan = svc.plan_job(
+            preset_id=card["preset"],
+            budget_usd=budget,
+            model_id=card["model"],
+        )
     except ValueError as exc:
         raise PermissionError(
             f"{exc} Check https://huggingface.co/{card['repo']}"
         ) from None
+    if init_adapter:
+        from model_training.cli.finetune.warmstart import resolve_init_adapter
+
+        plan = resolve_init_adapter(svc, plan, init_adapter)
     problems = plan_ready(plan, card["preset"])
     if (
         plan.manifest.get("owner") != owner
@@ -121,12 +145,12 @@ def display_quote(plan):
     say(f"Plan    {plan.plan_id}")
 
 
-def launch(svc, task, tier, budget):
+def launch(svc, task, tier, budget, *, model=None, init_adapter=None):
     if not tty():
         raise PermissionError(
             "Paid launches require a terminal. Use finetune quote instead."
         )
-    plan = quote(svc, task, tier, budget)
+    plan = quote(svc, task, tier, budget, model=model, init_adapter=init_adapter)
     display_quote(plan)
     prior = svc.store.find_by_idempotency_key(plan.plan_id)
     if prior:
@@ -140,7 +164,7 @@ def launch(svc, task, tier, budget):
         return None
     if not confirm("Submit this paid training job?"):
         return None
-    fresh = quote(svc, task, tier, budget)
+    fresh = quote(svc, task, tier, budget, model=model, init_adapter=init_adapter)
     if (
         fresh.plan_id != plan.plan_id
         or fresh.manifest != plan.manifest
@@ -158,6 +182,7 @@ def launch(svc, task, tier, budget):
                 budget_usd=budget,
                 plan_id=plan.plan_id,
                 idempotency_key=plan.plan_id,
+                init_adapter=init_adapter,
                 paid=True,
             )
     except PROVIDER_ERRORS:

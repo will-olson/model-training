@@ -151,27 +151,26 @@ class AuthManager:
             os.environ["HF_TOKEN"] = cleaned
         elif persist == "hf":
             self._memory_token = None
-            _write_dotenv_token(self.env_file, cleaned)
-            os.environ["HF_TOKEN"] = cleaned
-            try:
-                from huggingface_hub.utils import HfFolder
+            from huggingface_hub import login
 
-                HfFolder.save_token(cleaned)
-            except Exception:
-                # Fallback if HfFolder API changes in future huggingface_hub releases
-                from huggingface_hub import login
-
-                login(token=cleaned, add_to_git_credential=False)
+            login(token=cleaned, add_to_git_credential=False)
         else:
             raise ValueError(f"Unsupported persist mode: {persist}")
 
         return self.check_status(recipes=recipes or [])
 
     def clear_token(self) -> None:
+        """Clear memory, environment, .env, and the Hugging Face cached token."""
         self._memory_token = None
         os.environ.pop("HF_TOKEN", None)
         if self.env_file.is_file():
             _write_dotenv_token(self.env_file, None)
+        try:
+            from huggingface_hub import logout
+
+            logout()
+        except Exception:
+            pass
 
     def check_status(
         self,
@@ -265,5 +264,5 @@ def persist_to_source(persist: PersistMode) -> TokenSource:
     if persist == "memory":
         return "memory"
     if persist == "hf":
-        return "dotenv"
+        return "hf_cache"
     return "dotenv"

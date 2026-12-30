@@ -33,8 +33,26 @@ def create_mcp_server(service: TrainingService | None = None) -> FastMCP:
         model: str | None = None,
         workflow: str | None = None,
         size: str | None = None,
+        task: str | None = None,
+        capability: str | None = None,
     ) -> list[dict[str, Any]]:
-        """List recipes and matching presets; size matches explicitly declared tiers."""
+        """List recipes and matching presets; size matches explicitly declared tiers.
+
+        task/capability filter the shared FineTune v1.3 catalog.
+        """
+        if task or capability:
+            payload = svc.finetune_catalog()
+            tasks = []
+            for item in payload["tasks"]:
+                if task and item["key"] != task:
+                    continue
+                offers = [
+                    o for o in item["offers"]
+                    if not capability or o["capability"] == capability
+                ]
+                if offers:
+                    tasks.append({**item, "offers": offers})
+            return tasks
         from model_training.guided import filtered_recipes
         return [r.model_dump(mode="json") for r in filtered_recipes(
             svc, trainable_only=trainable_only, model=model, workflow=workflow, size=size
@@ -59,6 +77,30 @@ def create_mcp_server(service: TrainingService | None = None) -> FastMCP:
     def catalog():
         """Discover models, tasks, strategies and supported combinations."""
         return svc.capabilities()
+
+    @mcp.tool()
+    def finetune_catalog() -> dict[str, Any]:
+        """Read-only seven-task catalog with model capabilities and evaluation-only routes."""
+        return svc.finetune_catalog()
+
+    @mcp.tool()
+    def evaluate_external(task: str, model: str) -> dict[str, Any]:
+        """Describe an evaluation-only model pack. Never submits paid compute."""
+        from model_training.cli.finetune.catalog import EXTERNAL_OFFERS, task_for
+
+        spec = task_for(task)
+        if model not in EXTERNAL_OFFERS or task not in ("sdk", "lecture-advisor"):
+            raise ValueError("Unknown evaluation-only task/model.")
+        info = EXTERNAL_OFFERS[model]
+        return {
+            "task": spec.key,
+            "model": model,
+            "capability": "evaluate",
+            "repo": info["repo"],
+            "license": info["license"],
+            "reason": info["reason"],
+            "pack": f"/api/v1/guided/{model}/{spec.recipe}/pack",
+        }
 
     @mcp.tool()
     def plan_job(

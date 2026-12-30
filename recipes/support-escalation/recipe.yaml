@@ -1,0 +1,33 @@
+key: support-escalation
+name: Support escalation
+domain: Customer support
+task: Choose a queue and escalation under a supplied company policy.
+default_model: llama
+logo: task.svg
+metric: json
+goal: Joint queue and escalation correctness with critical-miss safety gates.
+note: Family-disjoint synthetic data. Quick checks wiring; Pilot uses the locked family split.
+generation_limit: 128
+presets:
+  - id: llama-support-escalation-quick
+    model_id: llama
+    name: Support escalation · Llama 3.2 3B · Quick
+    summary: Route and escalate support tickets under a supplied policy.
+    tier: quick
+    template: chat
+    dataset: data.jsonl
+    flavor: l4x1
+    minutes: 30
+    epochs: 2
+    budget_usd: 5.0
+  - id: llama-support-escalation-pilot
+    model_id: llama
+    name: Support escalation · Llama 3.2 3B · Pilot
+    summary: Route and escalate support tickets under a supplied policy.
+    tier: pilot
+    template: chat
+    dataset: pilot.jsonl
+    flavor: l4x1
+    minutes: 180
+    epochs: 2
+    budget_usd: 25.0

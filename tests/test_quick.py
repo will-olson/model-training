@@ -112,4 +112,4 @@ def test_drift_during_upload(quick, drift):
             preset_id=plan.preset_id, plan_id=plan.plan_id, paid=True, idempotency_key=plan.plan_id
         )
     assert not api.submitted_jobs
-    assert svc.list_runs()[0].stage == "FAILED"
+    assert svc.list_runs()[0].stage == "FAILED_BEFORE_SUBMIT"

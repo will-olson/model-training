@@ -102,6 +102,12 @@ export async function stanford() {
           <select id="sf-model"></select>
           <label for="sf-job">Job</label>
           <select id="sf-job"></select>
+          <label for="sf-init">Initialize from</label>
+          <select id="sf-init">
+            <option value="">Mistral base</option>
+            <option value="will-olson/mt-clause-extract-461826afde">My clause-extraction adapter</option>
+          </select>
+          <p id="sf-corpus" role="status" aria-live="polite"></p>
           <p id="sf-plan" role="status" aria-live="polite">Choose a job to see the quote.</p>
           <button type="button" class="sf-button sf-button-primary" id="sf-train" disabled>Review paid run</button>
         </div>
@@ -404,8 +410,20 @@ export async function stanford() {
         return option;
       }));
       fillJobs();
+      await loadCorpus();
     } catch (error) {
       message.textContent = `Training menu unavailable: ${error.message}`;
+    }
+  }
+  async function loadCorpus() {
+    const box = $("#sf-corpus");
+    try {
+      const status = await studio("/stanford/status");
+      const cards = status.cards || {};
+      const sources = status.sources || {};
+      box.textContent = `Corpus: ${sources.detail || "unknown"} · Cards: ${cards.detail || "unknown"} · AI-drafted until 150 locked cards are reviewed · CC BY-NC-SA 4.0`;
+    } catch (error) {
+      box.textContent = `Corpus readiness unavailable: ${error.message}`;
     }
   }
   function fillJobs() {
@@ -431,9 +449,18 @@ export async function stanford() {
     }
     planBox.textContent = "Checking plan…";
     try {
-      trainPlan = await studio("/jobs/plan", { model_id: model, preset_id: job, seed: 42 });
+      const init = $("#sf-init").value;
+      trainPlan = await studio("/jobs/plan", {
+        model_id: model,
+        preset_id: job,
+        seed: 42,
+        ...(init ? { init_adapter: init } : {}),
+      });
       const quote = trainPlan.quote || {};
-      planBox.textContent = `${trainPlan.model_repo} · ${trainPlan.flavor} · ${trainPlan.minutes} min · max $${quote.estimated_max_usd ?? "unavailable"} · ${trainPlan.train_rows} train / ${trainPlan.eval_rows} eval. AI-drafted, not human-verified.`;
+      const lineage = trainPlan.manifest?.init_adapter
+        ? ` · warm start ${trainPlan.manifest.init_adapter.repo || trainPlan.manifest.init_adapter.run_id}`
+        : "";
+      planBox.textContent = `${trainPlan.model_repo} · ${trainPlan.flavor} · ${trainPlan.minutes} min · max $${quote.estimated_max_usd ?? "unavailable"} · ${trainPlan.train_rows} train / ${trainPlan.eval_rows} eval${lineage}. AI-drafted, not human-verified.`;
       button.disabled = false;
       button.textContent = "Review paid run";
       button.onclick = () => {
@@ -474,6 +501,7 @@ export async function stanford() {
   });
   $("#sf-model").addEventListener("change", fillJobs);
   $("#sf-job").addEventListener("change", previewTrain);
+  $("#sf-init").addEventListener("change", previewTrain);
   tabs.find(tab => tab.id === "sf-tab-train").addEventListener("click", loadTrain);
 
   await loadStatus();

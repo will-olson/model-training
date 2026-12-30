@@ -26,7 +26,7 @@ export const api = {
   scoreExternal: (model, task, body) => request(`/guided/${encodeURIComponent(model)}/${encodeURIComponent(task)}/score`,
     {method: "POST", body: JSON.stringify(body)}),
   authStatus: (compact = false) => request("/auth/status?compact=" + compact),
-  setToken: (token, persist = "env", verify = true, compact = false) =>
+  setToken: (token, persist = "memory", verify = true, compact = false) =>
     request("/auth/token?compact=" + compact, {
       method: "POST",
       body: JSON.stringify({ token, persist, verify }),
@@ -34,6 +34,8 @@ export const api = {
   clearToken: () => request("/auth/token", { method: "DELETE" }),
 
   catalog: () => request("/catalog"),
+  finetuneCatalog: () => request("/finetune/catalog"),
+  finetuneEvaluate: (task, model) => request(`/finetune/evaluate/${encodeURIComponent(task)}/${encodeURIComponent(model)}`),
   listRecipes: () => request("/recipes"),
   getSamples: (key, limit = 50) => request(`/recipes/${encodeURIComponent(key)}/samples?limit=${limit}`),
 

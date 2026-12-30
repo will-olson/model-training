@@ -101,7 +101,10 @@ def menu(svc, collection="general"):
             estimate = svc.provider.quote(
                 None, preset.flavor, preset.minutes, Decimal(str(preset.budget_usd))
             )
-            samples = svc.registry.load_sample_rows(task.key, limit=10)
+            try:
+                samples = svc.registry.load_sample_rows(task.key, limit=10)
+            except (FileNotFoundError, OSError):
+                continue
             first = next((row for row in samples if row["split"] == "train"), None)
             pilot = None
             if (svc.registry.recipe_dir(task.key) / "pilot.json").exists():

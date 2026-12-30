@@ -1117,6 +1117,38 @@ def catalog_command():
     _emit(_svc().capabilities(), True)
 
 
+@app.command("finetune")
+def finetune_catalog_command(
+    task: str | None = typer.Option(None, "--task", help="Filter by task key."),
+    capability: str | None = typer.Option(None, "--capability", help="train, evaluate, or import."),
+    as_json: bool = typer.Option(False, "--json"),
+):
+    """Print the seven-task FineTune catalog with model capabilities."""
+    payload = _svc().finetune_catalog()
+    if task or capability:
+        tasks = []
+        for item in payload["tasks"]:
+            if task and item["key"] != task:
+                continue
+            offers = [
+                o for o in item["offers"]
+                if not capability or o["capability"] == capability
+            ]
+            if offers:
+                tasks.append({**item, "offers": offers})
+        payload = {**payload, "tasks": tasks}
+    if as_json:
+        _emit(payload, True)
+        return
+    for item in payload["tasks"]:
+        typer.echo(f"{item['key']}: {item['title']}")
+        for offer in item["offers"]:
+            typer.echo(
+                f"  {offer['model']} · {offer['tier']} · {offer['capability']}"
+                + (f" · {offer['reason']}" if offer["reason"] else "")
+            )
+
+
 stanford_app = typer.Typer(
     help=(
         "Import Stanford lectures, build gold cards, check datasets and review locked cards.\n\n"

@@ -102,6 +102,50 @@ def value(svc, record, **changes):
     )
 
 
+def task_rollup(svc, task_key=None):
+    """Aggregate all attempts for a task/version, including failed jobs.
+
+    Actual invoices stay separate from estimates; unknown amounts stay None.
+    """
+    items = []
+    for record in svc.list_runs(limit=-1):
+        try:
+            task, tier = identify(record)
+        except ValueError:
+            continue
+        if task_key and task.key != task_key:
+            continue
+        inputs = ledger(svc, record)
+        items.append({
+            "run_id": record.run_id,
+            "task": task.key,
+            "model": record.model_repo,
+            "tier": tier,
+            "stage": record.stage,
+            "quote_usd": record.estimated_max_compute_usd,
+            "billed_usd": inputs.get("billed"),
+            "other_cost_usd": inputs.get("other_cost"),
+            "realized_usd": inputs.get("realized"),
+            "investment_usd": calculate(inputs, None)["investment_usd"],
+            "init_adapter": record.config.get("manifest", {}).get("init_adapter"),
+        })
+    known = [r for r in items if r["investment_usd"] is not None]
+    return {
+        "task": task_key,
+        "attempts": len(items),
+        "completed": sum(r["stage"] == "COMPLETED" for r in items),
+        "failed": sum(
+            r["stage"] not in {"COMPLETED", "submitted", "staging", "submitting"}
+            for r in items
+        ),
+        "investment_usd": round(sum(r["investment_usd"] for r in known), 6) if known else None,
+        "realized_usd": round(
+            sum(r["realized_usd"] for r in known if r["realized_usd"] is not None), 6
+        ) if any(r["realized_usd"] is not None for r in known) else None,
+        "runs": items,
+    }
+
+
 def history(svc, sync=False):
     items = []
     for record in svc.list_runs(sync=sync, limit=-1):

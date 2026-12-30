@@ -44,7 +44,7 @@ def test_external_pack_roundtrip(guided_service):
     svc, api = guided_service
     client = TestClient(create_app(svc))
     models = client.get("/api/v1/guided").json()
-    assert {m["id"] for m in models if m["external"]} == {"inkling", "inkling-mini"}
+    assert {m["id"] for m in models if m["external"]} == {"inkling", "inkling-mini", "ergo"}
     for task in ("inkling", "invoice"):
         url = "/api/v1/guided/inkling-mini/" + task
         archive = zipfile.ZipFile(io.BytesIO(client.get(url + "/pack").content))

@@ -224,6 +224,39 @@ class TrainingService:
             "tasks": [s.key for s in self.registry.list(trainable_only=True)],
         }
 
+    def finetune_catalog(self) -> dict[str, Any]:
+        """Shared task/model/capability contract for CLI, UI, API and MCP."""
+        from model_training.cli.finetune.catalog import TASKS, offers_for
+
+        tasks = []
+        for task in TASKS:
+            offers = []
+            for offer in offers_for(self, task):
+                offers.append({
+                    "model": offer.model,
+                    "tier": offer.tier,
+                    "preset": offer.preset or None,
+                    "capability": offer.capability,
+                    "lab": offer.lab,
+                    "hardware": offer.hardware,
+                    "minutes": offer.minutes,
+                    "budget": offer.budget,
+                    "available": offer.available,
+                    "reason": offer.reason,
+                })
+            tasks.append({
+                "key": task.key,
+                "title": task.title,
+                "recipe": task.recipe,
+                "metric": task.metric,
+                "collection": task.collection,
+                "evaluator": task.evaluator,
+                "license": task.license,
+                "note": task.note,
+                "offers": offers,
+            })
+        return {"version": "1.3.1", "tasks": tasks}
+
     def plan_job(
         self,
         *,
@@ -458,6 +491,7 @@ class TrainingService:
         slug: str | None = None,
         sha: str | None = None,
         rows_override: list[dict[str, Any]] | None = None,
+        init_adapter: str | None = None,
     ) -> RunRecord:
         if not paid:
             raise PermissionError(
@@ -485,6 +519,10 @@ class TrainingService:
             slug=slug,
             trackio_project=trackio_project,
         )
+        if init_adapter:
+            from model_training.cli.finetune.warmstart import resolve_init_adapter
+
+            plan = resolve_init_adapter(self, plan, init_adapter)
         if not plan.quote.live or not plan.quote.within_budget:
             raise ValueError("Missing live quote or estimate exceeds admission budget")
         if plan_id != plan.plan_id:
@@ -548,13 +586,14 @@ class TrainingService:
         status: str | None = None,
         recipe: str | None = None,
         limit: int = 100,
+        offset: int = 0,
     ) -> list[RunRecord]:
         if sync:
             token, _ = self.auth.resolve_token()
             if token:
                 api = self.auth.get_api(token)
                 self.provider.sync_remote_jobs(api)
-        return self.store.list(status=status, recipe=recipe, limit=limit)
+        return self.store.list(status=status, recipe=recipe, limit=limit, offset=offset)
 
     def get_run(self, identifier: str, *, refresh: bool = True) -> RunRecord:
         record = self.store.get(identifier)

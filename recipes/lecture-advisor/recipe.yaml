@@ -17,6 +17,30 @@ note: AI-drafted, not human-verified. Answers may use up to 256 tokens. Adapters
   labelled non-commercial.
 generation_limit: 256
 presets:
+- id: mistral-lecture-advisor-quick
+  model_id: mistral
+  name: "Lecture advisor · Mistral 7B Instruct · Quick"
+  summary: AI-drafted lecture-backed rows; not human-verified. Non-commercial source
+    licence.
+  tier: quick
+  template: chat
+  dataset: data.jsonl
+  flavor: a100-large
+  minutes: 45
+  budget_usd: 12.0
+  epochs: 2
+- id: mistral-lecture-advisor-pilot
+  model_id: mistral
+  name: "Lecture advisor · Mistral 7B Instruct · Pilot"
+  summary: AI-drafted lecture-backed rows; not human-verified. Non-commercial source
+    licence.
+  tier: pilot
+  template: chat
+  dataset: pilot.jsonl
+  flavor: a100-large
+  minutes: 180
+  budget_usd: 30.0
+  epochs: 2
 - id: qwen-lecture-advisor-quick
   model_id: qwen
   name: "Lecture advisor \xB7 Qwen3-1.7B \xB7 Quick"

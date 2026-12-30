@@ -353,6 +353,15 @@ export async function quick() {
       job = model.jobs[0];
       if (auth.authenticated) watch(id);
       else { active = id; fields.hidden = true; status("Reconnect to resume tracking " + id); }
-    } else await selectModel(params.get("job"));
+    } else {
+      // Support task-first deep links: ?mode=quick&task=lecture-advisor&model=mistral
+      const taskKey = params.get("task");
+      let jobKey = params.get("job");
+      if (taskKey && !jobKey) {
+        const candidate = models.flatMap(m => m.jobs).find(j => j.recipe === taskKey);
+        if (candidate) jobKey = candidate.id;
+      }
+      await selectModel(jobKey);
+    }
   } catch (e) { error.textContent = e.message; }
 }

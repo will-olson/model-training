@@ -8,13 +8,15 @@ def money(amount):
 
 
 def catalog(cards):
-    say("\nFINETUNE   /   1.2")
+    say("\nFINETUNE   /   1.3")
     say("What do you want the model to get right?\n")
     for i, c in enumerate(cards, 1):
         say(f"{i}   {c['title']}")
         if c["available"]:
-            gate = " · access required" if c["gated"] else ""
-            say(f"    {c['lab']} · ~{money(c['estimate'])}{gate}")
+            gate = " · access required" if c.get("gated") else ""
+            capability = c.get("capability", "train")
+            badge = "" if capability == "train" else f" · {capability} only"
+            say(f"    {c['lab']} · ~{money(c.get('estimate'))}{gate}{badge}")
         else:
             say("    Unavailable · " + c["reason"])
         say()
@@ -22,19 +24,28 @@ def catalog(cards):
 
 
 def preview(card, full=True):
-    say(f"\n{card['title']}   /   {card['lab']}")
+    capability = card.get("capability", "train")
+    say(f"\n{card['title']}   /   {card['lab']}   [{capability}]")
+    if card.get("model"):
+        say(f"Model   {card['model']} · {card.get('repo', '')}")
     example = card["example"]
-    say("\nTraining example")
-    say(example["prompt"])
-    say("Expected   " + example["target"])
+    if example.get("prompt"):
+        say("\nTraining example")
+        say(example["prompt"])
+        say("Expected   " + example["target"])
     say("\n" + card["rubric"])
-    say(f"{card['tier'].upper()} · {card['train']} train · {card['eval']} checks")
-    say(
-        f"~{money(card['estimate'])} offline · {card['hardware']} · {card['timeout_minutes']} min limit"
-    )
+    if capability == "train":
+        say(f"{card['tier'].upper()} · {card['train']} train · {card['eval']} checks")
+        say(
+            f"~{money(card['estimate'])} offline · {card['hardware']} · {card['timeout_minutes']} min limit"
+        )
+    else:
+        say(card.get("reason", "Evaluation only · no training job."))
     if full:
-        say(card["repo"])
-        say(card["source"])
+        say(card.get("repo", ""))
+        say(card.get("source", ""))
+        if card.get("license"):
+            say("License · " + card["license"])
 
 
 def verification(v):
@@ -52,8 +63,12 @@ def verification(v):
         f"95% grouped interval   {100 * v['interval'][0]:+.1f} to {100 * v['interval'][1]:+.1f} pp"
     )
     say(f"{v['improved']} improved · {v['regressed']} regressed")
-    for name, g in v["groups"].items():
-        say(f"  {name}   {g['before']} → {g['after']} of {g['n']}")
+    groups = v["groups"]
+    if isinstance(groups, dict):
+        groups = [dict(name=k, **val) for k, val in groups.items()]
+    for g in groups:
+        label = g.get("name") or g.get("group_sha256", "group")
+        say(f"  {label}   {g['before']:.1%} → {g['after']:.1%} of {g['n']}")
     say(f"{v['distinct_references']} distinct reference answers across {v['n']} cases")
     if "always_empty" in v:
         say(f"Empty-answer baseline {v['always_empty']:.1%}")

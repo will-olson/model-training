@@ -54,8 +54,11 @@ def test_browse_offline(system, monkeypatch):
     svc, hub = system
     monkeypatch.setattr(svc.auth, "resolve_token", lambda: pytest.fail("token lookup"))
     catalog = json.loads(invoke("list", "--json"))["data"]
-    assert [c["task"] for c in catalog] == ["sql", "tools", "clauses"]
-    assert [c["estimate"] for c in catalog] == [1.05, 6.3, 6.3]
+    assert [c["task"] for c in catalog] == [
+        "sql", "tools", "clauses", "support", "reconcile", "sdk", "lecture-advisor"
+    ]
+    assert [c["estimate"] for c in catalog[:3]] == [1.05, 6.3, 6.3]
+    assert all("capability" in c for c in catalog)
     assert "Expected" in invoke("show", "clauses")
     for width in (40, 60, 80, 120):
         monkeypatch.setenv("COLUMNS", str(width))
@@ -159,9 +162,19 @@ def test_pilot(system, monkeypatch, task):
             calls.append(batch)
             if not batch:
                 return {"device": "cpu", "dtype": "float32"}
-            rows = read_rows(task.recipe, "pilot" if "selection" in batch else "locked")
-            targets = {r["id"]: r["target"] for r in rows if r["split"] == "eval"}
-            prompts = {r["id"]: r["prompt"] for r in rows if r["split"] == "eval"}
+            if task.evaluator == "grounded":
+                from model_training.cli.finetune.evaluators import grounded
+                prepared = grounded.prepare(svc, task, svc.store.get(key).config["data_sha256"])
+                rows = grounded.selection_rows(prepared) if "selection" in batch else grounded.locked_rows(prepared)
+            elif task.evaluator == "portfolio":
+                from model_training.cli.finetune.evaluators import portfolio_adapter
+                prepared = portfolio_adapter.prepare(svc, task, svc.store.get(key).config["data_sha256"])
+                rows = portfolio_adapter.selection_rows(prepared) if "selection" in batch else portfolio_adapter.locked_rows(prepared)
+            else:
+                rows = read_rows(task.recipe, "pilot" if "selection" in batch else "locked")
+                rows = [r for r in rows if r["split"] == "eval"]
+            targets = {r["id"]: r["target"] for r in rows}
+            prompts = {r["id"]: r["prompt"] for r in rows}
             if "selection" in batch:
                 assert batch["selection"]["default"] == prompts
                 partial = {
@@ -181,18 +194,22 @@ def test_pilot(system, monkeypatch, task):
     monkeypatch.setattr(verify, "worker_session", session)
     invoke("run", task.key, "--tier", "pilot", stdin="y\ny\nb\n")
     key = svc.list_runs()[0].run_id
-    assert "PASSED" in invoke("verify", key, stdin="y\n")
+    verified = invoke("verify", key, stdin="y\n")
+    if task.evaluator == "portfolio_code":
+        assert "INCONCLUSIVE" in verified
+    else:
+        assert "PASSED" in verified
     assert len(calls) == 3
     assert "original local verification" in invoke("verify", key)
     assert len(calls) == 3
     sample = json.loads(invoke("examples", key, "--filter", "improved", "--json"))[
         "data"
     ]
-    assert sample["total"] == 200 and len(sample["examples"]) == 3
+    assert sample["total"] in (200, 450) and len(sample["examples"]) == 3
     assert sample["examples"][0]["adapter"] == sample["examples"][0]["reference"]
     assert sample["examples"][0]["baseline"] == "{}"
     result = json.loads(invoke("result", key, "--json"))["data"]["verification"]
-    assert result["n"] == 200 and result["prompt"] == "explicit"
+    assert result["n"] in (200, 450) and result["prompt"] == "explicit"
     if task.key == "clauses":
         assert result["safety"]["not_found"]["n"] == 147
     data = json.loads(
@@ -208,10 +225,16 @@ def test_pilot(system, monkeypatch, task):
             "--json",
         )
     )["data"]
-    assert data["forecast"]["net_usd"] == 90
+    if task.evaluator != "portfolio_code":
+        assert data["forecast"]["net_usd"] == 90
     path = svc.store.run_dir(key) / "finetune" / "verification.json"
     assert path.stat().st_mode & 0o077 == 0
-    path.write_text(path.read_text().replace("passed", "altered"))
+    tampered = path.read_text()
+    if "passed" in tampered:
+        tampered = tampered.replace("passed", "altered")
+    else:
+        tampered = tampered.replace("inconclusive", "altered")
+    path.write_text(tampered)
     invoke("result", key, code=5)
 
 

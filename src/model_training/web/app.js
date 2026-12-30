@@ -1262,7 +1262,7 @@ async function init() {
   initTheme();
   const requested = new URLSearchParams(location.search).get("mode");
   const selected = requested || localStorage.getItem("mt-mode") || "quick";
-  const mode = ["quick", "stanford", "studio"].includes(selected) ? selected : "quick";
+  const mode = ["quick", "stanford", "studio", "evaluate"].includes(selected) ? selected : "quick";
   localStorage.setItem("mt-mode", mode);
   document.documentElement.dataset.mode = mode;
   document.querySelector(`.mode-nav [data-mode="${mode}"]`).setAttribute("aria-current", "page");
@@ -1275,10 +1275,16 @@ async function init() {
     const {stanford} = await import("./stanford.js");
     return stanford();
   }
-  if (mode === "quick") {
+if (mode === "quick") {
     document.body.classList.add("quick-mode");
     const {quick} = await import("./quick.js");
     return quick();
+  }
+  if (mode === "evaluate") {
+  if (mode === "evaluate") {
+    document.body.classList.add("evaluate-mode");
+    const {evaluate} = await import("./evaluate.js");
+    return evaluate();
   }
   $("#mode-link").href = "?mode=quick";
   $("#mode-link").textContent = "Quick mode";
