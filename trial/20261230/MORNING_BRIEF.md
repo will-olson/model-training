@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-30 07:27 PT  
 **Branch / PR:** `bots/data-run-20261230` — PR #1 https://github.com/will-olson/model-training/pull/1  
-**Head:** `00f7420`  
+**Head:** `6632f0e`  
 **Paid jobs submitted:** 0. No merges. No force pushes.
 
 ## One-screen summary
@@ -51,3 +51,24 @@ You are the only merge authority. Suggested order:
 ## Decision still open
 
 Strict remains the default strong-baseline bar. `--bar relaxed` is report-only.
+
+## Policy-judgment candidates
+
+The seven held families stay HOLD and remain labeled eval-only structured-extraction families. They were not reworded again.
+
+Three new families use the support pattern: labels come from interacting policy clauses applied to free-text situations, and gold agreement uses hidden world state.
+
+| Family | Gold gate | Hidden-state agreement | Keyword | Retrieval | Wording-normalized | Status |
+|---|---|---:|---:|---:|---:|---|
+| kestrel_refund_adjudication | PASS | 100% | 42.7% | 35.3% | 52.0% | pending NZChiefy, not READY |
+| vespera_access_approval | PASS | 100% | 54.7% | 30.3% | 54.7% | pending NZChiefy, not READY |
+| insurance_claim_triage | PASS | 100% | 45.3% | 18.0% | 45.3% | pending NZChiefy, not READY |
+| vespera_support_v2 | PASS | 100% | 25.3% spec keyword | 25.0% | 25.0% normalized retrieval | pending NZChiefy, not READY |
+
+`vespera_support` P1 retrieval on the gate suite is 56.8%. The v2 challenge retrieval is 25.0%. Pinned P1 hashes are unchanged: quick `be4649ca97e1`, pilot `493e5694b2cf`, full `705012c2e69d`, challenge `397584bc5f3b`.
+
+Caveat: a lookup built from the generator's challenge phrase bank, then the spec solver, scores 300/300 on each of the three new families. That is disclosed for NZChiefy. It is the same kind of closed paraphrase set that support uses. These families are not queued as READY.
+
+**P1 is still the only READY job.**
+
+Milestone SHAs: policy-judgment families `9d577a4`; support v2 `6632f0e`.

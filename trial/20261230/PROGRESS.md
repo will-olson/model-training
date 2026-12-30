@@ -128,3 +128,15 @@
 - Seven held families stay HOLD and are labeled eval-only structured-extraction.
 - Kestrel spec bumped to 3.1. Prompt text was not regenerated.
 - P1 support files unchanged.
+
+## 2026-12-30 policy-judgment candidates
+
+- Stopped rewording the seven held families. They stay HOLD and eval-only structured-extraction.
+- Kestrel spec is 3.1.
+- Added kestrel_refund_adjudication, vespera_access_approval, and insurance_claim_triage.
+- Added vespera_support_v2 beside pinned P1 files.
+- New families are pending NZChiefy and are not READY.
+- Policy-judgment families: `9d577a4`.
+- Support v2 beside pinned P1: `6632f0e`.
+- P1 hashes unchanged.
+
