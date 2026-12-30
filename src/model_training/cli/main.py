@@ -26,6 +26,7 @@ app = typer.Typer(
         "non-interactive `--json` automation for Claude Code, Codex, Antigravity, and Cursor.\n\n"
         "Examples:\n"
         "  uv run train ui\n"
+        "  uv run train test\n"
         "  uv run train smoke --json\n"
         "  uv run train recipes list --json\n"
         "  uv run train jobs plan --preset qwen-lora-quick --json\n"
@@ -177,6 +178,28 @@ def cmd_demo(as_json: bool = typer.Option(False, "--json")):
         demo(RecipeRegistry(), as_json, _emit)
     except (OSError, ValueError, KeyError) as exc:
         _fail(str(exc), as_json=as_json)
+
+
+@app.command("test")
+def cmd_test() -> None:
+    """Preview three Quick jobs, approve one paid run, and inspect verified evidence."""
+    from model_training.cli.recommended import run
+    from model_training.core.auth import redact_secrets
+    try:
+        run(_svc())
+    except (typer.Abort, KeyboardInterrupt, EOFError):
+        typer.echo("\nDetached. Remote jobs continue until canceled.")
+    except ValueError as exc:
+        _fail(
+            str(exc),
+            hint=(
+                "uv run train demo --json\n  uv run train jobs plan --preset orchestrator-tool-router-quick --json"
+                if "interactive terminal" in str(exc)
+                else None
+            ),
+        )
+    except Exception as exc:
+        _fail(redact_secrets(str(exc)), hint="If submission was interrupted, check train jobs list --sync before retrying.")
 
 
 @app.command("quick")

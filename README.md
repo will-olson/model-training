@@ -40,10 +40,13 @@ Choose either path. Both default to `qwen-small-intent`. You need [Hugging Face 
 **Terminal** — Run `uv run train` in a terminal for the numbered menu, or pick one command below. The hidden prompt keeps the token in this process. Use `--connect` to override an existing credential.
 
 ```bash
+uv run train test                              # recorded example, then one Quick job at a time
 uv run train quick                             # live quote only
 uv run train quick --paid                      # quote, confirm, train, wait, export and score
 uv run train quick --preset mistral-invoice --dataset invoices.jsonl --budget 8 --paid
 ```
+
+`uv run train test` starts with a free recorded CPU result. Put `HF_TOKEN` in the gitignored `.env` file and the launch command validates that token automatically, so a live quote does not need a pasted token. Choose one of three Quick jobs, review a live quote, and approve at most one paid run. Closing the terminal leaves a remote job running. Resume with `uv run train test`, then `r`. Cancel separately with `uv run train jobs cancel RUN_ID --yes`.
 
 **With a chat agent** — Configure `HF_TOKEN` through the agent environment's secret settings or use `uv run train auth set --persist env` privately in your terminal for a saved local credential. Keep tokens out of chat, command arguments, screenshots and Git. A Quick UI session token stays in the server process and cannot authenticate a separate CLI process.
 
