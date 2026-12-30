@@ -99,13 +99,14 @@ def test_non_tty_fails_closed_without_prompt_or_submit(guided, monkeypatch):
     assert not api.created_repos and not api.submitted_jobs
 
 
-def test_offline_home_shows_verified_replay_without_token_or_spend(guided):
+def test_offline_home_lists_jobs_without_token_or_spend(guided):
     svc, api = guided
-    result = invoke(["test"], "\nq\n")
+    result = invoke(["test"], "q\n")
     assert result.exit_code == 0, result.output
-    assert "0/32" in result.output and "23/32" in result.output and "20/32" in result.output
-    assert "Hugging Face: not connected" in result.output
-    assert "Recorded example unavailable" not in result.output
+    assert "What changed after fine-tuning?" not in result.output
+    assert "Recorded CPU example" not in result.output
+    assert "0/32" not in result.output
+    assert "Not connected" in result.output
     assert "orchestrator-tool-router-pilot" not in result.output
     assert "Route tool requests" in result.output
     assert "Check payments" in result.output
@@ -120,27 +121,27 @@ def test_launch_validates_dotenv_token_without_prompt(guided):
     svc.auth.env_file.write_text(f"HF_TOKEN={secret}\n", encoding="utf-8")
     result = invoke(["test"], "1\n\n\nq\n")
     assert result.exit_code == 0, result.output
-    assert "Hugging Face: connected as tester from dotenv" in result.output
+    assert "Connected as tester from .env" in result.output
     assert "Hugging Face token" not in result.output
     assert secret not in result.output
-    assert "Review one paid job" in result.output
+    assert "Review paid job" in result.output
     assert "No job submitted" in result.output
     assert not api.submitted_jobs
 
 
-def test_replay_failure_never_fabricates_scores(guided, monkeypatch):
-    monkeypatch.setattr(recommended, "replay", lambda *_args, **_kwargs: (_ for _ in ()).throw(ValueError("changed")))
+def test_home_does_not_show_unrelated_recorded_demo(guided):
     result = invoke(["test"], "q\n")
     assert result.exit_code == 0, result.output
-    assert "Recorded example unavailable" in result.output
-    assert "23/32" not in result.output
+    assert "What changed after fine-tuning?" not in result.output
+    assert "volume-down" not in result.output
+    assert "Qwen3 0.6B" not in result.output
     assert "Route tool requests" in result.output
 
 
 def test_direct_selection_back_help_and_invalid_input(guided):
     result = invoke(["test"], "9\n?\n2\nb\n3\nb\nq\n")
     assert result.exit_code == 0, result.output
-    assert "Invalid selection" in result.output
+    assert "Enter 1, 2, or 3." in result.output
     assert "Check payments" in result.output
     assert "Generate read-only SQL" in result.output
     assert "mismatch" in result.output.casefold() or "invoice" in result.output.casefold()
@@ -278,13 +279,13 @@ def test_next_job_opens_preview_only(guided):
     assert result.exit_code == 0, result.output
     assert len(api.submitted_jobs) == 1
     assert "Check payments" in result.output
-    assert "Get live quote" in result.output
+    assert "Get a live quote" in result.output
 
 
 @pytest.mark.parametrize("outcome, needle", [
-    ("positive", "more correct"),
-    ("flat", "unchanged"),
-    ("negative", "fewer correct"),
+    ("positive", "More correct"),
+    ("flat", "Unchanged"),
+    ("negative", "Fewer correct"),
     ("ceiling", "Ceiling result"),
 ])
 def test_result_headlines_for_paired_outcomes(guided, outcome, needle):
@@ -309,7 +310,7 @@ def test_tampered_report_hides_scores(guided):
     Path(run.report_path).write_text("{}")
     result = invoke(["test"], "r\n1\nq\n")
     assert "evidence unavailable" in result.output
-    assert "more correct" not in result.output.split("evidence unavailable")[-1]
+    assert "More correct" not in result.output.split("evidence unavailable")[-1]
 
 
 def test_failed_export_recovery_and_detach(guided, monkeypatch):

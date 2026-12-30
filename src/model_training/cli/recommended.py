@@ -1,8 +1,8 @@
-"""Guided Quick tests: offline evidence, one job choice, one paid approval."""
+"""Guided Quick tests: one job choice, one paid approval, verified results."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field as dc_field
 from decimal import Decimal
 import json
 import math
@@ -17,7 +17,7 @@ from model_training.backends.hf_jobs import TERMINAL_STAGES
 from model_training.catalog import profiles
 from model_training.core.auth import redact_secrets
 from model_training.eval import load_rows
-from model_training.guided import evidence, replay
+from model_training.guided import evidence
 
 
 SHORTLIST = (
@@ -62,11 +62,7 @@ SHORTLIST = (
 POLL_SECONDS = 15
 LLAMA_REPO = "meta-llama/Llama-3.2-3B-Instruct"
 LLAMA_CONSENT = "https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct"
-NON_TTY_HINT = (
-    "This command needs an interactive terminal.\n"
-    "  uv run train demo --json\n"
-    "  uv run train jobs plan --preset orchestrator-tool-router-quick --json"
-)
+FLAVOR_LABELS = {"a100-large": "A100", "l4x1": "L4"}
 
 
 def is_terminal():
@@ -100,6 +96,41 @@ def pp(value):
     return f"{value * 100:+.1f}"
 
 
+def flavor_label(flavor):
+    return FLAVOR_LABELS.get(flavor, flavor)
+
+
+def rule():
+    echo("-" * min(width(), 56))
+
+
+def heading(title, subtitle=""):
+    echo()
+    echo(title)
+    if subtitle:
+        echo(subtitle)
+    rule()
+
+
+def field(label, value):
+    text = str(value)
+    prefix = f"  {label:<8}  "
+    if len(prefix) + len(text) <= width():
+        echo(prefix + text)
+        return
+    wrapped = textwrap.wrap(text, width=max(20, width() - len(prefix)))
+    echo(prefix + wrapped[0])
+    for line in wrapped[1:]:
+        echo(" " * len(prefix) + line)
+
+
+def actions(*pairs):
+    echo()
+    for key, label in pairs:
+        echo(f"  {key:<6}  {label}")
+    echo()
+
+
 @dataclass
 class Card:
     index: int
@@ -108,7 +139,7 @@ class Card:
     preset: object | None = None
     profile: object | None = None
     dataset: object | None = None
-    rows: list = field(default_factory=list)
+    rows: list = dc_field(default_factory=list)
     train_rows: int = 0
     eval_rows: int = 0
     estimate: float | None = None
@@ -122,10 +153,10 @@ class Card:
 
 @dataclass
 class Session:
-    attempted: list = field(default_factory=list)
-    skipped: list = field(default_factory=list)
-    blocked: list = field(default_factory=list)
-    completed: list = field(default_factory=list)
+    attempted: list = dc_field(default_factory=list)
+    skipped: list = dc_field(default_factory=list)
+    blocked: list = dc_field(default_factory=list)
+    completed: list = dc_field(default_factory=list)
 
 
 class Quit(Exception):
@@ -239,175 +270,94 @@ def unfinished_runs(svc):
     return runs
 
 
-def load_replay(svc):
-    try:
-        recorded = replay(svc.registry)
-        rows = load_rows(svc.registry.dataset_path("intent"), "exact")
-        return recorded, rows, None
-    except (OSError, ValueError, KeyError) as exc:
-        return None, None, str(exc)
+def connection_status(svc):
+    token, source = svc.auth.resolve_token()
+    if not token:
+        return {
+            "ok": False,
+            "line": "Not connected. Add HF_TOKEN to .env, or paste a token when asked for a live quote.",
+        }
+    status = svc.auth_status(compact=True)
+    if status.authenticated:
+        line = f"Connected as {status.username}"
+        if source == "dotenv":
+            line += " from .env"
+        if not status.jobs_available:
+            line += " · Jobs API unavailable"
+        return {"ok": True, "line": line}
+    warning = status.warnings[0] if status.warnings else "Token failed validation."
+    return {"ok": False, "line": f"Token failed validation. {warning}"}
 
 
-def flag_counts(trial):
-    flags = trial["by_id"]
-    n = len(flags)
-    before = sum(pair[0] for pair in flags.values())
-    after = sum(pair[1] for pair in flags.values())
-    return before, after, n
-
-
-def label_after(rows, flags, label):
-    matched = [row for row in rows if row["split"] == "eval" and row["target"] == label]
-    hits = sum(flags[row["id"]][1] for row in matched)
-    return hits, len(matched)
-
-
-def show_home(svc, cards, recorded, rows, replay_error, *, expanded=False):
-    echo("model-training                                      Quick tests")
-    echo()
+def show_home(svc, cards, connection):
+    heading("Quick tests", connection["line"])
     pending = unfinished_runs(svc)
     if pending:
-        echo(f"Resume {pending[0].run_id}")
+        echo(f"  Resume available: {pending[0].run_id}")
         echo()
-    echo("What changed after fine-tuning?")
-    if recorded is None:
-        echo("Recorded example unavailable")
-        if replay_error:
-            echo(wrap(replay_error))
-        echo("Diagnostic: uv run train demo --json")
-    elif pending and not expanded:
-        _, after, n = flag_counts(recorded["runs"][0])
-        echo(f"Recorded CPU example · {after}/{n} after tuning · Free")
-    else:
-        echo("Recorded CPU example · Qwen3 0.6B · Device commands · Free")
-        original, _, n = flag_counts(recorded["runs"][0])
-        echo(f"Original     {original}/{n} correct")
-        tuned_bits = []
-        for trial in recorded["runs"]:
-            _, after, n = flag_counts(trial)
-            tuned_bits.append(f"{after}/{n} correct (seed {trial['seed']})")
-        echo("Tuned       " + "    ".join(tuned_bits))
-        for note in replay_notes(recorded, rows):
-            echo(note)
-        echo(f"Same {n} synthetic examples · strict action codes · no new training")
-        if expanded:
-            echo()
-            echo(f"Strict {recorded.get('limit', 6)}-token evaluation on one shared test set.")
-            show_replay_cases(recorded, rows)
+    echo("Choose a job. Costs are timeout estimates, not a bill.")
     echo()
-    echo(f"{'Choose a job to preview':<52} Est. at timeout")
     for card in cards:
         if not card.available:
-            echo(f"{card.index}  {card.meta['title']:<24} unavailable")
-            echo(wrap(f"   {card.error}"))
+            echo(f"  {card.index}  {card.meta['title']}  ·  unavailable")
+            echo(wrap(f"     {card.error}"))
+            echo()
             continue
-        line = (
-            f"{card.index}  {card.meta['title']:<24} {card.meta['model_label']:<24} "
-            f"{money(card.estimate):>6}   {card.preset.minutes} min"
+        echo(f"  {card.index}  {card.meta['title']}")
+        echo(f"     {card.meta['model_label']}")
+        echo(
+            f"     About {money(card.estimate)}  ·  {flavor_label(card.preset.flavor)}"
+            f"  ·  {card.preset.minutes} min"
         )
-        if width() < 72:
-            echo(f"{card.index}  {card.meta['title']}")
-            echo(f"   {card.meta['model_label']}  {money(card.estimate)}  {card.preset.minutes} min")
-        else:
-            echo(line)
-    echo("   1  R&D only      3  Requires Meta access")
-    echo()
-    echo("Enter  Explore recorded example     r  My runs     q  Quit")
-
-
-def replay_notes(recorded, rows):
-    notes = []
-    if not rows:
-        return notes
-    seeds = recorded["runs"]
-    on_off_ok = True
-    down_miss = None
-    for trial in seeds:
-        on_hits, on_n = label_after(rows, trial["by_id"], "ON")
-        off_hits, off_n = label_after(rows, trial["by_id"], "OFF")
-        if on_hits != on_n or off_hits != off_n:
-            on_off_ok = False
-        if trial["seed"] == 43:
-            down_hits, down_n = label_after(rows, trial["by_id"], "DOWN")
-            down_miss = (down_n - down_hits, down_n)
-    if on_off_ok:
-        notes.append("Both learned ON/OFF.")
-    if down_miss and down_miss[0] == down_miss[1] and down_miss[1]:
-        notes.append(f"Seed 43 missed all {down_miss[1]} volume-down requests.")
-    elif down_miss and down_miss[0]:
-        notes.append(f"Seed 43 missed {down_miss[0]} of {down_miss[1]} volume-down requests.")
-    return notes
-
-
-def show_replay_cases(recorded, rows):
-    if not rows:
-        return
-    by_id = {row["id"]: row for row in rows if row["split"] == "eval"}
-    flags = recorded["runs"][0]["by_id"]
-    changed = next((key for key, pair in flags.items() if pair == [0, 1]), None)
-    failed = next((key for key, pair in recorded["runs"][1]["by_id"].items() if pair[1] == 0), None)
-    if changed and changed in by_id:
-        row = by_id[changed]
-        echo(f"Changed  {changed}  expected {row['target']}  before fail  after pass")
-        echo(wrap(row["prompt"]))
-    if failed and failed in by_id:
-        row = by_id[failed]
-        echo(f"Failure  {failed}  expected {row['target']}  seed 43 fail")
-        echo(wrap(row["prompt"]))
-        echo("Generated text is unavailable for this recorded example.")
+        echo(f"     {card.meta['use']}")
+        echo()
+    actions(("1-3", "Preview that job"), ("r", "Previous runs"), ("q", "Quit"), ("?", "Help"))
 
 
 def show_preview(card, *, details=False):
-    echo()
-    echo(f"{card.index} / 3   {card.meta['title']:<36} {card.meta['model_label']}")
-    echo(f"Goal    {card.meta['goal']}")
+    heading(f"Job {card.index} of 3  ·  {card.meta['title']}", card.meta["model_label"])
     example = card.example or {}
     prompt = example.get("prompt", "")
     target = example.get("target", "")
+    field("Goal", card.meta["goal"])
     if details:
-        echo("Input")
+        echo("  Example")
         echo(wrap(prompt))
-        echo("Target")
+        echo("  Target")
         echo(wrap(target))
     else:
         shown = excerpt(prompt)
         if card.meta["preset_id"] == "orchestrator-tool-router-quick" and "Look up account a1." in prompt:
             shown = "Look up account a1."
-        echo(f"Input   {shown}                         [training excerpt]")
-        echo(f"Target  {excerpt(target, 88)}")
-    echo(f"Score   {card.meta['score']}")
-    echo(f"Data    {card.train_rows} train / {card.eval_rows} evaluation · {card.meta['provenance']} · Quick")
-    echo(f"Cost    About {money(card.estimate)} offline · {card.preset.flavor} · {card.preset.minutes} min limit")
-    echo(f"Use     {card.meta['use']}")
-    echo("Keep    Private Hub adapter + dataset, local receipt and scored report")
-    echo()
-    echo("Enter  Get live quote     d  Details     b  Back     q  Quit")
+        field("Example", shown)
+        field("Target", excerpt(target, 88))
+    field("Score", card.meta["score"])
+    field("Data", f"{card.train_rows} train / {card.eval_rows} evaluation · {card.meta['provenance']}")
+    field(
+        "Cost",
+        f"About {money(card.estimate)}  ·  {flavor_label(card.preset.flavor)}  ·  {card.preset.minutes} min limit",
+    )
+    field("Use", card.meta["use"])
+    field("Keep", "Private adapter, dataset, receipt, and scored report")
+    actions(
+        ("Enter", "Get a live quote"),
+        ("d", "Show the full example"),
+        ("b", "Back"),
+        ("q", "Quit"),
+    )
 
 
 def validate_configured_token(svc, *, announce=True):
-    token, source = svc.auth.resolve_token()
-    if not token:
-        if announce:
-            echo("Hugging Face: not connected. Put HF_TOKEN in the gitignored .env file, or paste a token when asked for a live quote.")
-        return False
-    status = svc.auth_status(compact=True)
-    if status.authenticated:
-        if announce:
-            echo(f"Hugging Face: connected as {status.username} from {source}")
-            if not status.jobs_available:
-                echo("Jobs API is not available for this token.")
-        return True
+    status = connection_status(svc)
     if announce:
-        echo("Configured Hugging Face token failed validation. Check .env or paste a new token when asked for a live quote.")
-        for warning in status.warnings:
-            echo(wrap(warning))
-    return False
+        echo(status["line"])
+    return status["ok"]
 
 
 def ensure_token(svc):
     if validate_configured_token(svc, announce=False):
         return True
-    echo("Hugging Face token needed for a live quote. Input is hidden.")
+    echo("A Hugging Face token is needed for a live quote. Input is hidden.")
     try:
         entered = typer.prompt("Hugging Face token", hide_input=True).strip()
     except (typer.Abort, EOFError):
@@ -418,7 +368,7 @@ def ensure_token(svc):
         echo("Connection failed. Check your fine-grained token and permissions.")
         return False
     echo("Connected for this session.")
-    if confirm_yes("Save this token locally in .env for future sessions? [y/N]"):
+    if confirm_yes("Save this token in .env for future sessions? [y/N]"):
         svc.auth_set(entered, persist="env", verify=True, compact=True)
         echo("Token saved locally in .env.")
     else:
@@ -470,28 +420,29 @@ def plan_ready(plan, preset_id):
 
 def show_review(plan, card):
     revision = str(plan.manifest.get("revision") or "")
-    echo()
-    echo(f"Review one paid job                              @{plan.manifest.get('owner')}")
-    echo(f"{plan.model_repo} @ {revision[:12]}                  {plan.preset_id}")
-    echo(f"{plan.flavor} · {plan.minutes} min limit · {plan.train_rows} train / {plan.eval_rows} test")
-    echo(f"Live compute estimate at timeout     USD {plan.quote.estimated_max_usd}")
-    echo(f"Admission budget                     USD {plan.budget_usd}")
-    echo("Actual billing may vary. This budget is not a provider billing cap.")
-    echo("Private Hub dataset and adapter · local export after completion")
-    echo(card.meta["use"])
+    heading("Review paid job", f"Account  {plan.manifest.get('owner')}")
+    field("Model", f"{plan.model_repo} @ {revision[:12]}")
+    field("Job", plan.preset_id)
+    field("Run", f"{flavor_label(plan.flavor)}  ·  {plan.minutes} min limit  ·  {plan.train_rows} train / {plan.eval_rows} test")
+    field("Quote", f"USD {plan.quote.estimated_max_usd} estimated at timeout")
+    field("Budget", f"USD {plan.budget_usd} admission check, not a billing cap")
+    field("Keep", "Private Hub dataset and adapter, then a local export")
+    field("Use", card.meta["use"])
     for warning in plan.warnings:
-        echo(wrap(warning))
+        echo(wrap(f"  Note: {warning}"))
     echo()
-    echo("Submit this paid job? [y/N]")
+    echo("Type y to submit this paid job. Any other answer cancels.")
+    echo()
 
 
 def fallback_commands(run_id):
-    echo(f"uv run train jobs status {run_id}")
-    echo(f"uv run train jobs logs {run_id} --follow")
-    echo(f"uv run train jobs export {run_id}")
-    echo(f"uv run train jobs evidence {run_id} --json")
-    echo(f"Cancel separately: uv run train jobs cancel {run_id} --yes")
-    echo("Resume later with uv run train test, then r")
+    echo("  Useful commands")
+    echo(f"    uv run train jobs status {run_id}")
+    echo(f"    uv run train jobs logs {run_id} --follow")
+    echo(f"    uv run train jobs export {run_id}")
+    echo(f"    uv run train jobs evidence {run_id} --json")
+    echo(f"    uv run train jobs cancel {run_id} --yes")
+    echo("  Resume later with uv run train test, then r")
 
 
 def latest_log(svc, run_id):
@@ -503,10 +454,10 @@ def latest_log(svc, run_id):
 
 
 def track_run(svc, run):
+    heading("Training", run.run_id)
+    field("Job", run.job_url or run.job_id or "pending")
+    echo("  Closing this terminal leaves the remote job running.")
     echo()
-    echo(f"Tracking {run.run_id}                            {run.job_url or run.job_id or ''}")
-    echo("Submitted > Queued > Running > Export > Verify")
-    echo("Closing this terminal leaves the remote job running.")
     fallback_commands(run.run_id)
     started = time.time()
     delay = POLL_SECONDS
@@ -528,10 +479,10 @@ def track_run(svc, run):
             continue
         elapsed = int(time.time() - started)
         checked = time.strftime("%H:%M:%S")
-        echo(f"{record.stage} · elapsed {elapsed // 60:02d}:{elapsed % 60:02d} wall time · last checked {checked}")
+        echo(f"  {record.stage}  ·  {elapsed // 60:02d}:{elapsed % 60:02d} elapsed  ·  checked {checked}")
         message = latest_log(svc, record.run_id)
         if message:
-            echo(f"Latest worker message    {message}")
+            echo(f"  Latest log  {message}")
         if record.stage.upper() in TERMINAL_STAGES:
             return record
         time.sleep(delay)
@@ -587,81 +538,83 @@ def show_result(svc, card, run, report):
     after = sum(pair[1] for pair in flags.values())
     delta = after - before
     if delta > 0:
-        headline = "more correct on this Quick set"
+        headline = "More correct on this Quick set"
     elif delta < 0:
-        headline = "fewer correct on this Quick set"
+        headline = "Fewer correct on this Quick set"
     else:
-        headline = "unchanged on this Quick set"
-    echo()
-    echo(f"{card.meta['title']:<48} {run.run_id}")
-    echo(headline)
-    echo(f"Before {before}/{n}    After {after}/{n}    {delta:+d}  ({pp(report['gain'])} pp)")
-    echo(f"{report['better']} improved · {report['tied']} tied · {report['worse']} regressed")
+        headline = "Unchanged on this Quick set"
+    heading(card.meta["title"], run.run_id)
+    echo(f"  {headline}")
+    field("Score", f"Before {before}/{n}    After {after}/{n}    {delta:+d}  ({pp(report['gain'])} pp)")
+    field("Rows", f"{report['better']} improved · {report['tied']} tied · {report['worse']} regressed")
     lo, hi = report["interval"]
-    echo(f"Paired 95% interval   {pp(lo)} to {pp(hi)} percentage points")
+    field("Interval", f"{pp(lo)} to {pp(hi)} percentage points")
     if lo <= 0 <= hi:
-        echo("No clear difference.")
+        echo("  No clear difference.")
     lookup = row_lookup(card)
     improved = next((key for key, pair in flags.items() if pair == [0, 1]), None)
     missed = next((key for key, pair in flags.items() if pair == [1, 0]), None)
     if missed is None:
         missed = next((key for key, pair in flags.items() if pair[1] == 0), None)
     if improved:
-        echo(case_line(lookup.get(improved), flags, improved))
+        echo("  " + case_line(lookup.get(improved), flags, improved))
     if missed:
-        echo(case_line(lookup.get(missed), flags, missed))
-        echo("Flags show pass or fail only. They do not reconstruct the model's wording.")
+        echo("  " + case_line(lookup.get(missed), flags, missed))
+        echo("  Flags show pass or fail only. They do not reconstruct the model's wording.")
     for line in subgroup_lines(card, flags):
-        echo(line)
-    echo(card.meta["inspect"])
+        echo("  " + line)
+    echo(wrap("  " + card.meta["inspect"]))
     if after == n:
-        echo("Ceiling result. More discriminating examples would be needed before expanding.")
+        echo("  Ceiling result. More discriminating examples would be needed before expanding.")
     safety_groups = {"clarify", "refuse", "mismatch", "insufficient"}
     if any("regressed" in line and line.split(":")[0] in safety_groups for line in subgroup_lines(card, flags)):
-        echo("Review the affected safety cases before expanding.")
+        echo("  Review the affected safety cases before expanding.")
     echo()
-    echo("Quick check · Limited evidence. Locked evaluation has not run.")
-    echo(f"Private adapter   {report['adapter_url']}")
-    echo(f"Local report      {run.report_path}")
-    echo()
-    echo("Enter  Inspect examples    a  Artifacts    n  Next job    q  Finish")
+    echo("  Quick check. Locked evaluation has not run.")
+    field("Adapter", report["adapter_url"])
+    field("Report", run.report_path)
+    actions(
+        ("Enter", "Inspect examples"),
+        ("a", "Show artifacts"),
+        ("n", "Preview the next job"),
+        ("q", "Finish"),
+    )
 
 
 def show_examples(card, report):
     flags = report["by_id"]
     lookup = row_lookup(card)
-    echo()
-    echo("Verified row outcomes. Generated text is shown only when present in the export.")
+    heading("Examples", "Verified row outcomes")
+    echo("  Generated text is shown only when present in the export.")
     shown = 0
     for row_id, pair in flags.items():
         row = lookup.get(row_id)
-        echo(case_line(row, flags, row_id))
+        echo("  " + case_line(row, flags, row_id))
         if row:
             echo(wrap(row["prompt"]))
         shown += 1
         if shown >= 8:
-            echo("Additional rows are in the local report.")
+            echo("  Additional rows are in the local report.")
             break
 
 
 def show_artifacts(card, run, report):
-    echo()
-    echo(f"Base revision     {report['manifest'].get('revision')}")
+    heading("Artifacts", run.run_id)
+    field("Base", report["manifest"].get("revision"))
     if report.get("adapter_revision"):
-        echo(f"Adapter commit    {report['adapter_revision']}")
-    echo(f"Private dataset   {report['dataset_url']}")
-    echo(f"Private adapter   {report['adapter_url']}")
-    echo(f"Local adapter     {run.adapter_path}")
-    echo(f"Receipt           {run.receipt_path}")
-    echo(f"Report            {run.report_path}")
-    echo(f"uv run train jobs evidence {run.run_id} --json")
-    echo("Inference loads this adapter with the matching base model revision.")
-    echo(card.meta["use"])
+        field("Adapter", report["adapter_revision"])
+    field("Dataset", report["dataset_url"])
+    field("Hub", report["adapter_url"])
+    field("Local", run.adapter_path)
+    field("Receipt", run.receipt_path)
+    field("Report", run.report_path)
+    echo(f"  uv run train jobs evidence {run.run_id} --json")
+    echo("  Inference loads this adapter with the matching base model revision.")
+    echo(wrap("  " + card.meta["use"]))
 
 
 def show_finish(session):
-    echo()
-    echo("Session summary")
+    heading("Session summary")
     for label, items in (
         ("Completed", session.completed),
         ("Attempted", session.attempted),
@@ -670,10 +623,10 @@ def show_finish(session):
     ):
         if not items:
             continue
-        echo(label)
+        echo(f"  {label}")
         for item in items:
-            echo(f"  {item}")
-    echo("Estimates are not actual spend. Pilot evaluation stays in a separate workflow.")
+            echo(f"    {item}")
+    echo("  Estimates are not actual spend.")
 
 
 def card_for_run(cards, run):
@@ -703,18 +656,18 @@ def export_and_show(svc, cards, session, run):
 
 
 def recover_run(svc, cards, session, run):
-    echo()
-    echo(f"{run.run_id} · {run.stage} · {run.preset_id}")
+    heading("Run", f"{run.run_id}  ·  {run.stage}")
+    field("Job", run.preset_id)
     if not run.job_id:
-        echo("Submission is uncertain. Reconcile provider labels before any retry.")
-        echo("uv run train jobs list --sync")
+        echo("  Submission is uncertain. Reconcile provider labels before any retry.")
+        echo("  uv run train jobs list --sync")
         if not ensure_token(svc):
             return
         svc.list_runs(sync=True)
         run = svc.get_run(run.run_id, refresh=True)
-        echo(f"After sync: {run.stage} · job {run.job_id or 'none'}")
+        echo(f"  After sync: {run.stage} · job {run.job_id or 'none'}")
         if not run.job_id:
-            echo("No unique provider job matched. No new key was generated.")
+            echo("  No unique provider job matched. No new key was generated.")
             return
     stage = run.stage.upper()
     if stage not in TERMINAL_STAGES:
@@ -738,14 +691,15 @@ def recover_run(svc, cards, session, run):
 
 def my_runs(svc, cards, session):
     runs = [run for run in svc.list_runs(limit=50) if run.preset_id in {item["preset_id"] for item in SHORTLIST}]
+    heading("Previous runs")
     if not runs:
-        echo("No approved Quick runs recorded.")
+        echo("  No Quick test runs recorded yet.")
         return
-    echo()
     for index, run in enumerate(runs, 1):
-        echo(f"{index}  {run.run_id} · {run.stage} · {run.preset_id}")
-    echo("b  Back     q  Quit")
-    answer = ask("Choose a run", help_text="Enter a run number, b to go back, or q to finish.")
+        echo(f"  {index}  {run.run_id}")
+        echo(f"     {run.stage}  ·  {run.preset_id}")
+    actions(("1+", "Open that run"), ("b", "Back"), ("q", "Quit"))
+    answer = ask("Run number", help_text="Enter a run number, b to go back, or q to finish.")
     if not answer.isdigit() or not 1 <= int(answer) <= len(runs):
         echo("Invalid selection.")
         return
@@ -813,28 +767,23 @@ def next_card(cards, current):
 def run(svc):
     if not is_terminal():
         raise ValueError("This command needs an interactive terminal.")
-    validate_configured_token(svc)
+    connection = connection_status(svc)
     cards = resolve_cards(svc)
     session = Session()
-    recorded, rows, replay_error = load_replay(svc)
     screen = "home"
     selected = None
     details = False
-    expanded = False
     result_state = None
     try:
         while True:
             try:
                 if screen == "home":
-                    show_home(svc, cards, recorded, rows, replay_error, expanded=expanded)
+                    show_home(svc, cards, connection)
                     answer = ask(
-                        "Choose a job",
-                        help_text="Enter 1, 2 or 3 to preview. Enter expands the recorded example. r opens My runs. q finishes.",
+                        "Job number",
+                        help_text="Enter 1, 2 or 3 to preview a job. r opens previous runs. q finishes.",
                     )
-                    expanded = False
-                    if answer == "":
-                        screen = "example"
-                    elif answer.casefold() == "r":
+                    if answer.casefold() == "r":
                         screen = "runs"
                     elif answer in {"1", "2", "3"}:
                         card = cards[int(answer) - 1]
@@ -845,19 +794,14 @@ def run(svc):
                         details = False
                         screen = "preview"
                     else:
-                        echo("Invalid selection.")
-                elif screen == "example":
-                    show_home(svc, cards, recorded, rows, replay_error, expanded=True)
-                    expanded = False
-                    screen = "home"
-                    ask("Enter to return", help_text="Enter returns home. q finishes.")
+                        echo("Enter 1, 2, or 3.")
                 elif screen == "runs":
                     my_runs(svc, cards, session)
                     screen = "home"
                 elif screen == "preview":
                     show_preview(selected, details=details)
                     answer = ask(
-                        "Preview",
+                        "Next",
                         help_text="Enter requests a live quote. d expands details. b returns home. q finishes.",
                     )
                     if answer == "":
@@ -866,11 +810,11 @@ def run(svc):
                     elif answer.casefold() == "d":
                         details = not details
                     else:
-                        echo("Invalid selection.")
+                        echo("Press Enter to get a live quote, d for details, b to go back, or q to quit.")
                 elif screen == "result":
                     card, exported, report = result_state
                     answer = ask(
-                        "Result",
+                        "Next",
                         help_text="Enter inspects examples. a shows artifacts. n opens the next preview. q finishes.",
                     )
                     if answer == "":
@@ -886,9 +830,9 @@ def run(svc):
                             details = False
                             screen = "preview"
                     else:
-                        echo("Invalid selection.")
+                        echo("Press Enter, a, n, or q.")
             except Back:
-                if screen in {"preview", "runs", "example", "result"}:
+                if screen in {"preview", "runs", "result"}:
                     screen = "home"
                     details = False
                 else:
