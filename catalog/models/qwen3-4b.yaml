@@ -1,0 +1,9 @@
+id: qwen3-4b
+repo: Qwen/Qwen3-4B
+gated: false
+architecture: causal_lm
+target_modules: [q_proj, k_proj, v_proj, o_proj]
+lora_r: 8
+lora_alpha: 16
+template: chat
+methods: [lora, qlora, dpo]
