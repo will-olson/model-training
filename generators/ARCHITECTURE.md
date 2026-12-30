@@ -46,3 +46,13 @@ uv run --with-requirements generators/requirements.txt python -m generators.gold
 uv run --with-requirements generators/requirements.txt python -m generators.gold_gate --all
 ```
 Writes `trial/20261230/QUALITY_REPORT.md` (and `.json`) with a PASS/FAIL table. `trial/20261230/queue.json` may only mark a job READY if its family PASSES `gold_gate`; all other jobs are marked `HOLD` with the exact failing gate reason.
+
+## 7. Why vespera_support passes the strict bar
+
+`vespera_support` passes because its labels come from many interacting policy clauses applied to free-text customer situations, not from a field the prompt states outright.
+
+The hidden world state selects an event, and `solve_vespera_support` maps that event through `support_policy_v2.yaml` to category, priority, queue, SLA, and human-review. The renderer then describes the situation in free text. Challenge wording is split-disjoint from train wording, so a keyword or nearest-neighbor retrieval shortcut often lands on the wrong clause. Security, VIP, federal, billing, sales, access, and bug clauses interact through priority and override rules. No single surface phrase is the label.
+
+The independent support checker only verifies that the target tuple is in the policy enum. Prompt-to-label consistency is checked against provenance `rule_id`, which records the hidden event the generator solved. That is why a support-style family can keep gold agreement without exposing the deciding state as a labeled field.
+
+The seven structured-extraction families are different. Their targets are re-derivable from the prompt, which the agreement and grounding gates require, and under the strict bar a fixed computation from the prompt must not produce them. They stay HOLD and are eval-only structured-extraction families.

@@ -129,12 +129,13 @@
   "rule_spec": "generators/rule_specs/reconcile_house_rules_v2.yaml",
   "scale": "1600_200_300_gold3",
   "schema_version": "synthetic-manifest-v1",
-  "spec_sha256": "85df618fe1f68bed23cf847b0795c85b011f8dcffaca12b0dde0a62f3ca53c52",
-  "spec_version": "3.0",
+  "spec_sha256": "db61b67ada9345df413dc6798abaf24543f50ee9237166769356a3db3a8ede4c",
+  "spec_version": "3.1",
   "synthetic": true,
   "task": "kestrel_reconcile",
   "eligibility": "HOLD",
   "hold": "HOLD",
   "eligibility_note": "HOLD. Do not lift on wording-only baseline changes. NZChiefy wording-normalized reconstruction is authoritative.",
-  "data_snapshot_commit": "87aba4baa86f10db6dfd968c83ebef699cd76535"
+  "data_snapshot_commit": "87aba4baa86f10db6dfd968c83ebef699cd76535",
+  "family_role": "eval-only structured-extraction"
 }

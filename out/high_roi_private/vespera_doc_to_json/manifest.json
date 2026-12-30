@@ -161,5 +161,6 @@
   "eligibility": "HOLD",
   "hold": "HOLD",
   "eligibility_note": "HOLD: prompt-only reconstruction remains authoritative; local normalized score does not lift the hold.",
-  "data_snapshot_commit": "87aba4baa86f10db6dfd968c83ebef699cd76535"
+  "data_snapshot_commit": "87aba4baa86f10db6dfd968c83ebef699cd76535",
+  "family_role": "eval-only structured-extraction"
 }

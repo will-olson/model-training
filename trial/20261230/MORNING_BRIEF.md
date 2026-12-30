@@ -9,6 +9,8 @@
 
 **P1 is the only launchable job.** Q1, Vespera support on Llama 3.2 3B, is READY on Feldy's `fa7bfa0` pin (`/workspace/mt-jobs/pinned-fa7bfa0`). It is waiting on your paid GO for the base eval, about $1.05. No paid command has been run.
 
+**Full run: DO NOT SHIP.** The seven held families are eval-only structured-extraction families. They stay HOLD. Their targets have to be re-derivable from the prompt, and under the strict bar a fixed computation from the prompt must not produce them.
+
 **Full run: DO NOT SHIP.** Q2–Q5 and the seven families below remain HOLD. No hold was lifted. Only NZChiefy's re-audit can lift a hold.
 
 NZChiefy's re-audit of `6a55490` confirms the test gaps and spec declarations are fixed, and that no targets changed. The earlier re-audit of `bd3a9eb` says a shortcut that recomputes from stated components counts against the strict 70% bar, and that targets must change so that computation cannot recover them. The four document targets are still those component totals, so they stay held even though the older conflict-pattern drop scores 0%.

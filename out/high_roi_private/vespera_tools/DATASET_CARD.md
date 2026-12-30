@@ -6,3 +6,4 @@
 - **Gold Anchor:** `gold_anchor_60.jsonl` (60 rows; TVD train-vs-anchor=0.0008, challenge-vs-anchor=0.0)
 
 - Migrated to Gold-Standard World->Solve->Render (fixes BLOCKER-004: account_id clarify field, 4 enumerated tools in spec, negated reads, natural-language horizons, disguised mutations).
+- **Role:** eval-only structured-extraction family. Remains HOLD.

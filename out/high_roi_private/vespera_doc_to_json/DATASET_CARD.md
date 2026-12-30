@@ -6,3 +6,4 @@
 - **Gold Anchor:** `gold_anchor_60.jsonl` (60 rows; TVD train-vs-anchor=0.0638, challenge-vs-anchor=0.0933)
 
 - Migrated to Gold-Standard World->Solve->Render (fixes BLOCKER-003: integer-floor rounding in spec + compositional surface-form holdout + distractors/overrides).
+- **Role:** eval-only structured-extraction family. Remains HOLD.

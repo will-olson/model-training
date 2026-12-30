@@ -1,4 +1,4 @@
-version: '3.0'
+version: '3.1'
 family: kestrel_reconcile
 recipe: reconciliation-messy
 company: Kestrel Clearing House (SYNTHETIC)
@@ -63,7 +63,7 @@ tolerances_minor:
 swift_fee_deltas_minor:
 - -1500
 - -2500
-generated_prose: 'Spec kestrel_reconcile v3.0 (Kestrel Clearing House (SYNTHETIC)).
+generated_prose: 'Spec kestrel_reconcile v3.1 (Kestrel Clearing House (SYNTHETIC)).
   Recipe: reconciliation-messy. Contract: reconciliation-messy (strict canonical JSON:
   amount_minor, currency, disposition, evidence, invoice_refs). Rounding: integer
   minor units (cents/pence); no floating-point rounding; amounts parsed exact to 2
