@@ -1,0 +1,49 @@
+version: '1.0'
+family: insurance_claim_triage
+recipe: support-escalation
+company: Synthetic Claims Desk (SYNTHETIC)
+contract: 'support-escalation (strict canonical JSON: category, priority, queue, sla_hours,
+  needs_human)'
+rounding_rule: notice days are exact integers from hidden world state
+tie_rule: 'precedence: inactive policy -> fraud with repeat claims -> severe injury
+  without report -> late notice -> fast track -> human review'
+enumerated_fields:
+- category
+- priority
+- queue
+- sla_hours
+- needs_human
+precedence_rules:
+- id: inactive_policy
+  priority: 1
+  condition: policy is not active
+  decision: deny
+- id: fraud_repeat
+  priority: 2
+  condition: fraud signal and prior claims >= 2
+  decision: investigate
+- id: severe_no_report
+  priority: 3
+  condition: severe injury and no police or incident report
+  decision: human_review
+- id: late_notice
+  priority: 4
+  condition: notice after 30 days and injury is not severe
+  decision: deny
+- id: fast_track
+  priority: 5
+  condition: minor or no injury, report present, policy active, notice within 30 days,
+    no fraud signal
+  decision: fast_track
+- id: default_review
+  priority: 6
+  condition: no earlier clause matched
+  decision: human_review
+generated_prose: 'Spec insurance_claim_triage v1.0 (Synthetic Claims Desk (SYNTHETIC)).
+  Recipe: support-escalation. Contract: support-escalation (strict canonical JSON:
+  category, priority, queue, sla_hours, needs_human). Rounding: notice days are exact
+  integers from hidden world state. Tie-break: precedence: inactive policy -> fraud
+  with repeat claims -> severe injury without report -> late notice -> fast track
+  -> human review. Enumerated fields (5): category, priority, queue, sla_hours, needs_human.
+  Precedence rules (6): inactive_policy; fraud_repeat; severe_no_report; late_notice;
+  fast_track; default_review.'

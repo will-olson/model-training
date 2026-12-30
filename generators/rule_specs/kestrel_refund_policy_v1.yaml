@@ -1,0 +1,61 @@
+version: '1.0'
+family: kestrel_refund_adjudication
+recipe: support-escalation
+company: Kestrel Clearing House (SYNTHETIC)
+contract: 'support-escalation (strict canonical JSON: category, priority, queue, sla_hours,
+  needs_human)'
+rounding_rule: days and amounts are exact integers from hidden world state
+tie_rule: 'precedence: already_refunded -> fraud -> duplicate -> not_received -> defective
+  -> changed_mind; high value turns an approval into manual review'
+enumerated_fields:
+- category
+- priority
+- queue
+- sla_hours
+- needs_human
+precedence_rules:
+- id: already_refunded
+  priority: 1
+  condition: the charge was already refunded
+  decision: deny
+- id: fraud_investigate
+  priority: 2
+  condition: fraud reason and not already refunded
+  decision: investigate
+- id: duplicate_repeat
+  priority: 3
+  condition: duplicate reason and prior refunds >= 2
+  decision: manual_review
+- id: duplicate_window
+  priority: 4
+  condition: duplicate reason, prior refunds < 2, days <= 60 for vip else 45
+  decision: approve
+- id: delivery_confirmed
+  priority: 5
+  condition: not received reason but merchant fulfilled delivery
+  decision: deny
+- id: not_received_open
+  priority: 6
+  condition: not received, not fulfilled, days <= 30
+  decision: approve
+- id: defective_window
+  priority: 7
+  condition: defective reason, days <= 90 for vip else 60
+  decision: approve
+- id: changed_mind_window
+  priority: 8
+  condition: changed mind, prior refunds == 0, days <= 30 for vip else 14
+  decision: approve
+- id: high_value_review
+  priority: 9
+  condition: an approval whose amount_minor >= 250000 becomes manual review
+  decision: manual_review
+generated_prose: 'Spec kestrel_refund_adjudication v1.0 (Kestrel Clearing House (SYNTHETIC)).
+  Recipe: support-escalation. Contract: support-escalation (strict canonical JSON:
+  category, priority, queue, sla_hours, needs_human). Rounding: days and amounts are
+  exact integers from hidden world state. Tie-break: precedence: already_refunded
+  -> fraud -> duplicate -> not_received -> defective -> changed_mind; high value turns
+  an approval into manual review. Enumerated fields (5): category, priority, queue,
+  sla_hours, needs_human. Precedence rules (9): already_refunded; fraud_investigate;
+  duplicate_repeat; duplicate_window; delivery_confirmed; not_received_open; defective_window;
+  changed_mind_window; high_value_review.'

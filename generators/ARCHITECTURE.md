@@ -56,3 +56,20 @@ The hidden world state selects an event, and `solve_vespera_support` maps that e
 The independent support checker only verifies that the target tuple is in the policy enum. Prompt-to-label consistency is checked against provenance `rule_id`, which records the hidden event the generator solved. That is why a support-style family can keep gold agreement without exposing the deciding state as a labeled field.
 
 The seven structured-extraction families are different. Their targets are re-derivable from the prompt, which the agreement and grounding gates require, and under the strict bar a fixed computation from the prompt must not produce them. They stay HOLD and are eval-only structured-extraction families.
+
+## 8. New policy-judgment candidates
+
+Three families follow the support pattern. Each label is solved from hidden world state through a private rule spec, and the prompt renders a free-text situation without naming the decision.
+
+- `kestrel_refund_adjudication`: `generators/rule_specs/kestrel_refund_policy_v1.yaml`
+- `vespera_access_approval`: `generators/rule_specs/vespera_access_policy_v1.yaml`
+- `insurance_claim_triage`: `generators/rule_specs/insurance_triage_policy_v1.yaml`
+
+Gold agreement for these families re-solves the hidden state in `hidden_state.jsonl`. The prompt does not expose that state as a labeled field.
+
+`vespera_support_v2` is written beside the pinned P1 `vespera_support` files. Its challenge split adds held-out compositional cases: a higher-priority clause plus an earlier lower-priority note. The P1 files are unchanged.
+
+These candidates are not READY. P1 remains the only READY job until NZChiefy clears a new family.
+
+Caveat: the challenge paraphrases are a closed set in the generator. A lookup built from that phrase bank, followed by the spec solver, recovers 300/300 on each new family. The keyword, retrieval, and wording-normalized baselines reported for review do not use that phrase bank. NZChiefy should decide whether the phrase-bank lookup counts as a wording-normalized baseline.
+

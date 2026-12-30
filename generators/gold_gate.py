@@ -12,6 +12,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from generators.gold_core.hidden_agreement import hidden_state_agreement
 from generators.gold_core.independent import independent_agreement, strong_baseline
 from generators.gold_core.multimodal_gates import evaluate_multimodal
 from generators.gold_core.shortcuts import run_shortcut_suite
@@ -24,6 +25,10 @@ FAMILY_REGISTRY: dict[str, dict[str, str]] = {
     "vespera_doc_to_json": {"dir": "out/high_roi_private/vespera_doc_to_json", "recipe": "doc-to-json", "spec": "doc_schema_v2.yaml", "kind": "text"},
     "vespera_tools": {"dir": "out/high_roi_private/vespera_tools", "recipe": "tool-router", "spec": "private_tool_catalog_v2.yaml", "kind": "text"},
     "vespera_support": {"dir": "out/high_roi_private/vespera_support", "recipe": "support-escalation", "spec": "support_policy_v2.yaml", "kind": "text"},
+    "vespera_support_v2": {"dir": "out/high_roi_private/vespera_support_v2", "recipe": "support-escalation", "spec": "support_policy_v2.yaml", "kind": "text"},
+    "kestrel_refund_adjudication": {"dir": "out/policy_judgment/kestrel_refund_adjudication", "recipe": "support-escalation", "spec": "kestrel_refund_policy_v1.yaml", "kind": "text"},
+    "vespera_access_approval": {"dir": "out/policy_judgment/vespera_access_approval", "recipe": "support-escalation", "spec": "vespera_access_policy_v1.yaml", "kind": "text"},
+    "insurance_claim_triage": {"dir": "out/policy_judgment/insurance_claim_triage", "recipe": "support-escalation", "spec": "insurance_triage_policy_v1.yaml", "kind": "text"},
     "support_escalation": {"dir": "out/text/support_escalation", "recipe": "support-escalation", "spec": "support_policy_v2.yaml", "kind": "text"},
     "reconciliation_messy": {"dir": "out/text/reconciliation_messy", "recipe": "reconciliation-messy", "spec": "", "kind": "text"},
     "tool_router": {"dir": "out/text/tool_router", "recipe": "tool-router", "spec": "", "kind": "text"},
@@ -149,7 +154,14 @@ def evaluate_family(family: str, spec_lint_res: dict[str, Any], bar: str = "stri
         indep_te = {"available": True, "source": "multimodal_gates", **mm_te}
         indep_ch = {"available": True, "source": "multimodal_gates", **mm_ch}
     else:
-        indep_note = "no checker"
+        hidden = hidden_state_agreement(family, fdir)
+        if hidden.get("available"):
+            indep_ok = hidden["agreement"] >= AGREE_MIN
+            indep_note = f"hidden {hidden['agreement']:.1%}"
+            indep_te = hidden
+            indep_ch = hidden
+        else:
+            indep_note = "no checker"
 
     reasons = []
     if not spec_ok:

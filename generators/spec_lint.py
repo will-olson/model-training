@@ -78,6 +78,9 @@ def lint_all(sync: bool = False) -> dict[str, Any]:
         SPEC_DIR / "private_tool_catalog_v2.yaml",
         SPEC_DIR / "support_policy_v2.yaml",
         SPEC_DIR / "multimodal_document_totals_v1.yaml",
+        SPEC_DIR / "insurance_triage_policy_v1.yaml",
+        SPEC_DIR / "vespera_access_policy_v1.yaml",
+        SPEC_DIR / "kestrel_refund_policy_v1.yaml",
     ]
     results = {}
     all_ok = True

@@ -1,0 +1,58 @@
+version: '1.0'
+family: vespera_access_approval
+recipe: support-escalation
+company: Vespera Internal Security (SYNTHETIC)
+contract: 'support-escalation (strict canonical JSON: category, priority, queue, sla_hours,
+  needs_human)'
+rounding_rule: access decisions are categorical outcomes of the matched policy clause
+tie_rule: 'precedence: terminated -> restricted non-employee -> restricted without
+  mfa -> missing manager approval -> missing training -> contractor without sponsor
+  -> emergency employee -> approve'
+enumerated_fields:
+- category
+- priority
+- queue
+- sla_hours
+- needs_human
+precedence_rules:
+- id: terminated_deny
+  priority: 1
+  condition: requester is terminated
+  decision: deny
+- id: restricted_non_employee
+  priority: 2
+  condition: restricted resource and employment is not employee
+  decision: deny
+- id: restricted_no_mfa
+  priority: 3
+  condition: restricted resource and mfa is not enrolled
+  decision: request_info
+- id: missing_manager
+  priority: 4
+  condition: confidential or restricted resource without manager approval
+  decision: request_info
+- id: missing_training
+  priority: 5
+  condition: confidential or restricted resource and training incomplete
+  decision: request_info
+- id: contractor_no_sponsor
+  priority: 6
+  condition: contractor requesting confidential resource without a sponsor
+  decision: deny
+- id: emergency_employee
+  priority: 7
+  condition: emergency, employee, mfa enrolled, and earlier deny clauses did not apply
+  decision: approve
+- id: default_approve
+  priority: 8
+  condition: no earlier clause matched
+  decision: approve
+generated_prose: 'Spec vespera_access_approval v1.0 (Vespera Internal Security (SYNTHETIC)).
+  Recipe: support-escalation. Contract: support-escalation (strict canonical JSON:
+  category, priority, queue, sla_hours, needs_human). Rounding: access decisions are
+  categorical outcomes of the matched policy clause. Tie-break: precedence: terminated
+  -> restricted non-employee -> restricted without mfa -> missing manager approval
+  -> missing training -> contractor without sponsor -> emergency employee -> approve.
+  Enumerated fields (5): category, priority, queue, sla_hours, needs_human. Precedence
+  rules (8): terminated_deny; restricted_non_employee; restricted_no_mfa; missing_manager;
+  missing_training; contractor_no_sponsor; emergency_employee; default_approve.'
