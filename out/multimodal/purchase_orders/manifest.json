@@ -29,7 +29,7 @@
   },
   "eligibility": "HOLD",
   "hold": "HOLD",
-  "data_snapshot_commit": "9fc73704b1da8ab93fd9767a797e345ad2e820ff",
+  "data_snapshot_commit": "87aba4baa86f10db6dfd968c83ebef699cd76535",
   "rule_spec": "generators/rule_specs/multimodal_document_totals_v1.yaml",
   "spec_sha256": "aa695b914f777cede47789a3948f4ac5411a72c2fbb5d249fc5c814f625b007f",
   "spec_version": "1.0"

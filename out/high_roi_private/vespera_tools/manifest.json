@@ -131,5 +131,6 @@
   "synthetic": true,
   "task": "vespera_tools",
   "eligibility": "HOLD",
-  "hold": "HOLD"
+  "hold": "HOLD",
+  "data_snapshot_commit": "87aba4baa86f10db6dfd968c83ebef699cd76535"
 }

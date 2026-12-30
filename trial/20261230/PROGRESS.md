@@ -110,3 +110,5 @@
 - Spec-lint PASS. Kestrel spec declares quoted controlling advice overrides a later Advice: line. Document totals spec declares the printed $1.00 summary is superseded.
 - vespera_tools challenge uses alias resolution through an account directory. Local conflict-pattern shortcut 200/300 = 66.7%. Independent agreement 100%. HOLD remains.
 - kestrel_reconcile and vespera_doc_to_json remain 100% on the conflict-pattern shortcut and remain HOLD.
+
+- Held-family data for NZChiefy re-audit: `87aba4b` (tools alias join; document families unchanged since `9fc7370`).
