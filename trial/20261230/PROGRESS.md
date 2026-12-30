@@ -140,3 +140,11 @@
 - Support v2 beside pinned P1: `6632f0e`.
 - P1 hashes unchanged.
 - Brief and progress update: `b115b20`.
+
+## 2026-12-30 disjoint phrase banks
+
+- `ced2c5b`: disjoint compositional surfaces for the three policy families and support v2.
+- Train-only lookup on challenge: refund 44.0%, access 54.7%, insurance 45.3%, support v2 50.0%, pinned P1 support 43.3%.
+- Oracle (generator access): refund 90.3%, access 100%, insurance 100%, support v2 74.5%, P1 support 100%.
+- Pinned P1 files unchanged. P1 challenge shares five symptom strings with the train hard-surface bank.
+- Candidates remain not READY. P1 remains the only READY job.

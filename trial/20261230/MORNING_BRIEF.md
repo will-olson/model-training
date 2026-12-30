@@ -1,8 +1,8 @@
 # Morning Brief — William's review packet
 
-**Updated:** 2026-12-30 07:40 PT  
+**Updated:** 2026-12-30 07:45 PT  
 **Branch / PR:** `bots/data-run-20261230` — PR #1 https://github.com/will-olson/model-training/pull/1  
-**Head:** `0d10cd3`  
+**Head:** `ced2c5b`  
 **Paid jobs submitted:** 0. No merges. No force pushes.
 
 ## One-screen summary
@@ -72,3 +72,25 @@ Caveat: a lookup built from the generator's challenge phrase bank, then the spec
 **P1 is still the only READY job.**
 
 Milestone SHAs: policy-judgment families `9d577a4`; support v2 `6632f0e`.
+
+## Disjoint phrase banks and lookup baselines
+
+Challenge surfaces for the three new families and `vespera_support_v2` now use paraphrase templates, slot fillers, distractor narratives, and personas that do not appear in train or selection. Each prompt is built from nested templates with at least five slots and at least ten options per slot. The only shared sentence across splits is the policy instruction line, which does not carry the label.
+
+`phrase_bank_lookup_train_only` builds a phrase bank only from train prompts and train targets, then predicts from matched train phrases or the train majority. The oracle lookup has generator access to every split bank and then runs the spec solver. The oracle is expected to be high and does not block.
+
+| Family | Keyword | Retrieval | Wording-normalized | Train-only lookup | Oracle (generator access) |
+|---|---:|---:|---:|---:|---:|
+| kestrel_refund_adjudication | 40.3% | 32.0% | 50.7% | 44.0% | 90.3% |
+| vespera_access_approval | 54.7% | 40.7% | 54.7% | 54.7% | 100% |
+| insurance_claim_triage | 45.3% | 36.0% | 45.3% | 45.3% | 100% |
+| vespera_support_v2 | 25.0% | 15.5% | 15.5% | 50.0% | 74.5% |
+| vespera_support (pinned P1) | 16.0% | 56.8% | 60.3% | 43.3% | 100% |
+
+Pinned P1 `vespera_support` was not edited. Its challenge split is not fully disjoint from train. Five challenge symptom strings also appear in the train hard-surface bank, and 109/400 challenge rows contain a train symptom string. The train-only lookup on P1 challenge is 43.3%, under 70%. That does not show a train-only phrase lookup memorizing the challenge labels, but the shared symptom strings mean P1 is not a fully closed split-disjoint phrase bank. A model could still benefit from those shared strings. The oracle with generator access scores 100% on P1 challenge.
+
+NZChiefy prompt checkers, run from the audit package, agree 100% on access, insurance, and support v2 challenge rows, and 47% on refund challenge rows. Gold agreement for these candidates uses hidden world state and is 100%. Local gold gate passes. They remain pending NZChiefy and not READY.
+
+**P1 is still the only READY job.**
+
+Data milestone: `ced2c5b`.
