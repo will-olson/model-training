@@ -81,6 +81,10 @@ def create_app(service: TrainingService | None = None) -> FastAPI:
     def serve_quick_js():
         return FileResponse(WEB_DIR / "quick.js", media_type="application/javascript")
 
+    @app.get("/evaluate.js", include_in_schema=False)
+    def serve_evaluate_js():
+        return FileResponse(WEB_DIR / "evaluate.js", media_type="application/javascript")
+
     @app.get("/app.js", include_in_schema=False)
     def serve_app_js():
         return FileResponse(WEB_DIR / "app.js", media_type="application/javascript")

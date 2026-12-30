@@ -288,6 +288,7 @@ def build_router(svc: TrainingService) -> APIRouter:
                 slug=body.slug,
                 sha=body.sha,
                 rows_override=rows_override,
+                init_adapter=body.init_adapter,
             )
             return rec.model_dump(mode="json")
         except PermissionError as exc:

@@ -29,6 +29,9 @@ def test_fastapi_endpoints_security_and_sse(tmp_path: Path, monkeypatch):
     assert client.get("/app.js").status_code == 200
     assert client.get("/stanford.js").status_code == 200
     assert client.get("/stanford.css").status_code == 200
+    assert client.get("/evaluate.js").status_code == 200
+    assert client.get("/quick.js").status_code == 200
+    assert client.get("/api.js").status_code == 200
     assert client.get("/assets/qwen-color.svg").status_code == 200
 
     # Loopback security guard rejects cross-origin mutation and foreign host

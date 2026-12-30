@@ -15,19 +15,24 @@ from model_training.eval import canonical, digest
 
 
 def _load_source(svc, source: str):
-    """Resolve a local run/export path or a Hub adapter repo into config + files."""
+    """Resolve a local run/export path or a Hub adapter repo into config + files.
+
+    Returns (config, folder, record, adapter_revision). ``adapter_revision`` is
+    the adapter repository commit, which is distinct from the base model
+    revision stored inside report.json.
+    """
     path = Path(source).expanduser()
     if path.is_dir():
         config_path = path / "report.json"
         if not config_path.is_file():
             raise ValueError("Local adapter export is missing report.json.")
         config = json.loads(config_path.read_text(encoding="utf-8"))
-        return config, path, None
+        return config, path, None, None
     record = svc.store.get(source)
     if record and record.adapter_path and Path(record.adapter_path).is_dir():
         folder = Path(record.adapter_path)
         config = json.loads((folder / "report.json").read_text(encoding="utf-8"))
-        return config, folder, record
+        return config, folder, record, record.config.get("adapter_revision")
     # Hub repo: fetch only the adapter config/report for validation.
     token, _ = svc.auth.resolve_token()
     if not token:
@@ -42,16 +47,18 @@ def _load_source(svc, source: str):
         folder = Path(
             hf_hub_download(source, "adapter_config.json", revision=info.sha, token=token)
         ).parent
-        hf_hub_download(source, "report.json", revision=info.sha, token=token)
+        for filename in ("adapter_model.safetensors", "report.json"):
+            hf_hub_download(source, filename, revision=info.sha, token=token)
+        adapter_revision = info.sha
     except Exception as exc:
         raise ValueError(f"Cannot read source adapter: {exc}") from None
     config = json.loads((folder / "report.json").read_text(encoding="utf-8"))
-    return config, folder, None
+    return config, folder, None, adapter_revision
 
 
 def resolve_init_adapter(svc, plan, source: str):
     """Validate a warm-start source and attach lineage to the plan manifest."""
-    config, folder, record = _load_source(svc, source)
+    config, folder, record, adapter_revision = _load_source(svc, source)
     base = config.get("model") or config.get("manifest", {}).get("model_repo")
     revision = config.get("revision") or config.get("manifest", {}).get("revision")
     if base != plan.model_repo:
@@ -72,7 +79,7 @@ def resolve_init_adapter(svc, plan, source: str):
     plan.manifest["init_adapter"] = {
         "repo": source if not Path(source).is_dir() else None,
         "run_id": record.run_id if record else None,
-        "revision": config.get("adapter_revision") or config.get("revision"),
+        "revision": adapter_revision or config.get("adapter_revision"),
         "sha256": adapter_sha,
         "base_model": base,
         "base_revision": revision,

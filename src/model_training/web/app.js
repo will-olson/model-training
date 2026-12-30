@@ -1281,7 +1281,6 @@ if (mode === "quick") {
     return quick();
   }
   if (mode === "evaluate") {
-  if (mode === "evaluate") {
     document.body.classList.add("evaluate-mode");
     const {evaluate} = await import("./evaluate.js");
     return evaluate();

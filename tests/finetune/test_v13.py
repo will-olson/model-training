@@ -155,6 +155,48 @@ def test_warmstart_attaches_lineage(system, tmp_path):
     assert updated.plan_id != original_plan_id
 
 
+def test_warmstart_hub_revision_is_adapter_not_base(system, monkeypatch):
+    """The adapter repo commit must be used for PeftModel, not the base revision."""
+    from model_training.cli.finetune import warmstart
+
+    svc, _ = system
+    plan = svc.plan_job(preset_id="mistral-lecture-advisor-quick")
+    adapter_sha = "b" * 40
+    base_sha = plan.manifest["revision"]
+    assert adapter_sha != base_sha
+
+    class Info:
+        private = True
+        sha = adapter_sha
+
+    class Api:
+        def repo_info(self, repo, repo_type="model"):
+            return Info()
+
+    monkeypatch.setattr(svc.auth, "resolve_token", lambda: ("hf_fake", "memory"))
+    monkeypatch.setattr(svc.auth, "get_api", lambda token: Api())
+
+    def fake_download(repo, filename, revision=None, token=None):
+        assert revision == adapter_sha
+        folder = Path(svc.store.runs_dir) / "hub-adapter"
+        folder.mkdir(parents=True, exist_ok=True)
+        target = folder / filename
+        if filename == "report.json":
+            target.write_text(json.dumps({
+                "model": plan.model_repo,
+                "revision": base_sha,
+                "manifest": {"settings": {"template": "chat"}},
+            }))
+        else:
+            target.write_text("{}")
+        return str(target)
+
+    monkeypatch.setattr("huggingface_hub.hf_hub_download", fake_download)
+    updated = warmstart.resolve_init_adapter(svc, plan, "will-olson/mt-clause-extract-461826afde")
+    assert updated.manifest["init_adapter"]["revision"] == adapter_sha
+    assert updated.manifest["init_adapter"]["base_revision"] == base_sha
+
+
 def test_finetune_catalog_api(system):
     svc, _ = system
     payload = svc.finetune_catalog()

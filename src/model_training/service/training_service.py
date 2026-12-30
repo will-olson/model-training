@@ -565,6 +565,9 @@ class TrainingService:
             "plan_id": plan_id,
             "manifest": plan.manifest,
         }
+        if plan.manifest.get("init_adapter"):
+            # The worker reads this top-level key to attach the warm-start adapter.
+            settings["init_adapter"] = plan.manifest["init_adapter"]
         return self.provider.submit_adapter(
             api,
             token,
