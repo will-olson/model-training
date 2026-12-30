@@ -9,9 +9,9 @@
 
 First-party gold gate `uv run --with-requirements generators/requirements.txt python -m generators.gold_gate --all` passes **20/20** families, including NZChiefy independent re-derivation at **100%** where a checker is registered, and multimodal grounding/uniqueness at **100%**.
 
-That PASS is not the same as NZChiefy's ship verdict. At `3ce5867` the auditor verdict is **DO NOT SHIP**, and the >=70% bar on strong spec-derived parsers stays in force until you decide otherwise.
+That PASS is not the same as NZChiefy's ship verdict. At `452cb30` the auditor verdict is **DO NOT SHIP**, and the >=70% bar on strong spec-derived parsers stays in force until you decide otherwise.
 
-On the current uncommitted data:
+On the current branch data:
 
 | Auditor item | At 3ce5867 | Now | Status |
 |---|---:|---:|---|
@@ -36,7 +36,7 @@ You are the only merge authority. Suggested order:
 1. **PR #5** roadmap (`bots/roadmap-20261230`, `bbc33db`) — planning doc, review first.
 2. **PR #2** independent audit tooling (`bots/audit-20261230`, `9f412f4`) — so the checker/baseline API is on main before judging data.
 3. **PR #4** new model profiles (`bots/models-growth-20261230`, `3e0d2d0`) — roadmap says merge #4 before new-model trios.
-4. **PR #1** this corpus (`bots/data-run-20261230`, currently pushed `3ce5867`; later milestone commits will move the SHA). Do not merge until you decide the spec-parser bar and name the exact SHA.
+4. **PR #1** this corpus (`bots/data-run-20261230`, currently pushed `5a1df42`). Do not merge until you decide the spec-parser bar and name the exact SHA.
 5. **PR #3** Feldy job candidates (`bots/jobs-20261230`, `342c12c`) — after #1, because the queue statuses changed.
 
 PR #6 (VLM path, `9b23cf3`) is outside #1-#5 and stays separate. VLM jobs remain HOLD.
