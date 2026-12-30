@@ -1,0 +1,85 @@
+version: '1.0'
+family: vespera_support_v3
+recipe: support-escalation
+company: Vespera Support Ops (SYNTHETIC)
+contract: 'support-escalation (strict canonical JSON: category, priority, queue, sla_hours,
+  needs_human)'
+rounding_rule: regulatory_deadline_hours and sla_hours are exact positive integers
+tie_rule: 'precedence: unmitigated external data exposure or tenant-wide access takeover
+  (P0 security) -> urgent federal deadline (P1 compliance) -> VIP active outage (P1
+  bug) -> VIP active billing dispute (P1 billing) -> billing resolved (P3) -> billing
+  open (P2) -> access open (P2) -> commercial team/tenant (P2 enterprise-sales) ->
+  commercial single (P2 account-exec) -> mitigated bug (P3) -> open bug (P2)'
+enumerated_fields:
+- category
+- priority
+- queue
+- sla_hours
+- needs_human
+precedence_rules:
+- id: S01_external_boundary_p0
+  priority: 1
+  condition: incident_domain == data_boundary and impact_scope == external_public
+    and active_mitigation != resolved_prior
+  decision: security/P0/secops-incident/1/true
+- id: S02_tenant_access_p0
+  priority: 2
+  condition: incident_domain == access_control and impact_scope == tenant_wide and
+    active_mitigation == none
+  decision: security/P0/secops-incident/1/true
+- id: S03_fed_urgent_p1
+  priority: 3
+  condition: account_tier == federal and regulatory_deadline_hours <= 24 and active_mitigation
+    != resolved_prior
+  decision: compliance/P1/fed-compliance/2/true
+- id: S04_vip_outage_p1
+  priority: 4
+  condition: account_tier == vip and incident_domain == service_degradation and impact_scope
+    in (team, tenant_wide) and active_mitigation == none
+  decision: bug/P1/tier2-vip-eng/2/true
+- id: S05_vip_billing_p1
+  priority: 5
+  condition: account_tier == vip and incident_domain == billing_dispute and active_mitigation
+    != resolved_prior
+  decision: billing/P1/vip-finance/4/true
+- id: S06_billing_resolved_p3
+  priority: 6
+  condition: incident_domain == billing_dispute and active_mitigation == resolved_prior
+  decision: billing/P3/billing-ops/24/false
+- id: S07_billing_open_p2
+  priority: 7
+  condition: incident_domain == billing_dispute
+  decision: billing/P2/billing-ops/12/false
+- id: S08_access_std_p2
+  priority: 8
+  condition: incident_domain == access_control
+  decision: access/P2/identity-ops/6/false
+- id: S09_sales_ent_p2
+  priority: 9
+  condition: incident_domain == commercial_request and impact_scope in (team, tenant_wide)
+  decision: sales/P2/enterprise-sales/8/true
+- id: S10_sales_ae_p2
+  priority: 10
+  condition: incident_domain == commercial_request
+  decision: sales/P2/account-exec/8/true
+- id: S11_bug_mitigated_p3
+  priority: 11
+  condition: active_mitigation != none
+  decision: bug/P3/tier2-eng/24/false
+- id: S12_bug_open_p2
+  priority: 12
+  condition: default fallback
+  decision: bug/P2/tier2-eng/8/true
+generated_prose: 'Spec vespera_support_v3 v1.0 (Vespera Support Ops (SYNTHETIC)).
+  Recipe: support-escalation. Contract: support-escalation (strict canonical JSON:
+  category, priority, queue, sla_hours, needs_human). Rounding: regulatory_deadline_hours
+  and sla_hours are exact positive integers. Tie-break: precedence: unmitigated external
+  data exposure or tenant-wide access takeover (P0 security) -> urgent federal deadline
+  (P1 compliance) -> VIP active outage (P1 bug) -> VIP active billing dispute (P1
+  billing) -> billing resolved (P3) -> billing open (P2) -> access open (P2) -> commercial
+  team/tenant (P2 enterprise-sales) -> commercial single (P2 account-exec) -> mitigated
+  bug (P3) -> open bug (P2). Enumerated fields (5): category, priority, queue, sla_hours,
+  needs_human. Precedence rules (12): S01_external_boundary_p0; S02_tenant_access_p0;
+  S03_fed_urgent_p1; S04_vip_outage_p1; S05_vip_billing_p1; S06_billing_resolved_p3;
+  S07_billing_open_p2; S08_access_std_p2; S09_sales_ent_p2; S10_sales_ae_p2; S11_bug_mitigated_p3;
+  S12_bug_open_p2.'

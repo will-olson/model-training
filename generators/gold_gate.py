@@ -26,6 +26,7 @@ FAMILY_REGISTRY: dict[str, dict[str, str]] = {
     "vespera_tools": {"dir": "out/high_roi_private/vespera_tools", "recipe": "tool-router", "spec": "private_tool_catalog_v2.yaml", "kind": "text"},
     "vespera_support": {"dir": "out/high_roi_private/vespera_support", "recipe": "support-escalation", "spec": "support_policy_v2.yaml", "kind": "text"},
     "vespera_support_v2": {"dir": "out/high_roi_private/vespera_support_v2", "recipe": "support-escalation", "spec": "support_policy_v2.yaml", "kind": "text"},
+    "vespera_support_v3": {"dir": "out/high_roi_private/vespera_support_v3", "recipe": "support-escalation", "spec": "support_policy_v3.yaml", "kind": "text"},
     "kestrel_refund_adjudication": {"dir": "out/policy_judgment/kestrel_refund_adjudication", "recipe": "support-escalation", "spec": "kestrel_refund_policy_v1.yaml", "kind": "text"},
     "vespera_access_approval": {"dir": "out/policy_judgment/vespera_access_approval", "recipe": "support-escalation", "spec": "vespera_access_policy_v1.yaml", "kind": "text"},
     "insurance_claim_triage": {"dir": "out/policy_judgment/insurance_claim_triage", "recipe": "support-escalation", "spec": "insurance_triage_policy_v1.yaml", "kind": "text"},
@@ -139,7 +140,7 @@ def evaluate_family(family: str, spec_lint_res: dict[str, Any], bar: str = "stri
 
     indep_te = independent_agreement(family, te)
     indep_ch = independent_agreement(family, ch)
-    if family in {"kestrel_refund_adjudication", "vespera_access_approval", "insurance_claim_triage", "vespera_support_v2"}:
+    if family in {"kestrel_refund_adjudication", "vespera_access_approval", "insurance_claim_triage", "vespera_support_v2", "vespera_support_v3"}:
         # Gold agreement for these families uses hidden world state, which the prompt does not expose.
         indep_te = {"available": False, "reason": "hidden-state family"}
         indep_ch = {"available": False, "reason": "hidden-state family"}

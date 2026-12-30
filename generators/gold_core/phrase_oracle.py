@@ -12,6 +12,7 @@ from generators.gold_core.migrated_support import SYMPTOMS_BY_SPLIT, TRAIN_HARD_
 from generators.gold_core.policy_baselines import _target, normalize_wording, train_only_lookup_accuracy
 from generators.gold_core.policy_families import solve_access, solve_insurance, solve_refund
 from generators.gold_core.support_v2 import solve_composition
+from generators.gold_core.support_v3 import V3_CORE, solve_support_v3
 from generators.gold_core.migrated_private import _load_spec
 
 NUM = {
@@ -149,6 +150,46 @@ def oracle_support(prompt: str, spec: dict[str, Any], splits: list[str], include
     return solve_composition(world, spec).target_json
 
 
+def oracle_support_v3(prompt: str) -> str:
+    text = normalize_wording(prompt)
+    def found(key: str) -> bool:
+        return any(_contains_any(text, bank[key]) for bank in V3_CORE.values())
+    tier = "standard"
+    for k in ("standard", "vip", "federal"):
+        if found(k):
+            tier = k
+    domain = "service_degradation"
+    for k in ("data_boundary", "access_control", "billing_dispute", "service_degradation", "commercial_request"):
+        if found(k):
+            domain = k
+    scope = "single_user"
+    for k in ("single_user", "team", "tenant_wide", "external_public"):
+        if found(k):
+            scope = k
+    mit = "none"
+    for k in ("none", "workaround_exists", "resolved_prior"):
+        if found(k):
+            mit = k
+    d_words = {"four": 4, "twelve": 12, "twenty-four": 24, "seventy-two": 72, "one hundred sixty-eight": 168}
+    deadline = 72
+    m = re.search(r"(?:remaining:|stands at|arrives in)\s+([a-z0-9-]+(?:\s+[a-z0-9-]+){0,3})\s+hours", text)
+    if m:
+        tok = m.group(1).strip()
+        if tok.isdigit():
+            deadline = int(tok)
+        elif tok in d_words:
+            deadline = d_words[tok]
+    world = {
+        "account_tier": tier,
+        "incident_domain": domain,
+        "impact_scope": scope,
+        "active_mitigation": mit,
+        "regulatory_deadline_hours": deadline,
+        "rendered_facts": [],
+    }
+    return solve_support_v3(world, {}).target_json
+
+
 def score_oracle(family: str, rows: list[dict[str, Any]]) -> float:
     spec, _ = _load_spec("support_policy_v2.yaml")
     ok = 0
@@ -159,6 +200,8 @@ def score_oracle(family: str, rows: list[dict[str, Any]]) -> float:
             pred = oracle_access(row["prompt"])
         elif family == "insurance_claim_triage":
             pred = oracle_insurance(row["prompt"])
+        elif family == "vespera_support_v3":
+            pred = oracle_support_v3(row["prompt"])
         elif family == "vespera_support_v2":
             pred = oracle_support(row["prompt"], spec, ["train", "selection", "challenge"], True)
         elif family == "vespera_support":

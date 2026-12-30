@@ -8,12 +8,14 @@ from typing import Any
 from generators.gold_core.migrated_private import _load_spec
 from generators.gold_core.policy_families import solve_access, solve_insurance, solve_refund
 from generators.gold_core.support_v2 import solve_composition
+from generators.gold_core.support_v3 import solve_support_v3
 
 SOLVERS = {
     "kestrel_refund_adjudication": ("kestrel_refund_policy_v1.yaml", solve_refund),
     "vespera_access_approval": ("vespera_access_policy_v1.yaml", solve_access),
     "insurance_claim_triage": ("insurance_triage_policy_v1.yaml", solve_insurance),
     "vespera_support_v2": ("support_policy_v2.yaml", solve_composition),
+    "vespera_support_v3": ("support_policy_v3.yaml", solve_support_v3),
 }
 
 

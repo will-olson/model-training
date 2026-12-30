@@ -41,8 +41,9 @@ def test_planner_hold_reason_for_repo_held_families() -> None:
     ]
     for path in held:
         assert hold_reason(path), path
-    ready = root / "out/high_roi_private/vespera_support/quick_matched.jsonl"
-    assert hold_reason(ready) is None
+    # P1/Q1 is also HOLD in queue.json under PHRASEBANK-P1 (READY = 0)
+    p1_held = root / "out/high_roi_private/vespera_support/quick_matched.jsonl"
+    assert hold_reason(p1_held), p1_held
 
 
 def test_quality_report_marks_held_families_fail() -> None:

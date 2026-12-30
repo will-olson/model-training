@@ -14,19 +14,19 @@
   },
   "files": {
     "challenge": {
-      "bytes": 350194,
+      "bytes": 351570,
       "path": "challenge.jsonl",
-      "sha256": "c78310238be75460ff4c38fc9b14dceb0f96bb6ff0b5effba0ad49763d43f94c"
+      "sha256": "32f980daaa4ad415a7928accd54782a1b789a54c0881915a515c2730ea3a9b53"
     },
     "gold_anchor_60": {
-      "bytes": 177038,
+      "bytes": 177673,
       "path": "gold_anchor_60.jsonl",
-      "sha256": "3a695699c96bf2d3410971ead541046f383c2d227756f158651f3d8180601161"
+      "sha256": "8dbafbc2d0d10aff4d782702f1cff383a4bc2809f36ccafad141265ab6920b94"
     },
     "pilot_matched": {
-      "bytes": 1305878,
+      "bytes": 1289657,
       "path": "pilot_matched.jsonl",
-      "sha256": "fbd0609fb14703ba2e00f876a697df8b3c5e8b5e4a2c295a5b1ae2a4a5f91ff4"
+      "sha256": "bcc51844c49b892342bc67bed1ad381e91914ae347134bc06409ab7b9585b34b"
     },
     "provenance": {
       "bytes": 1375957,
@@ -39,27 +39,27 @@
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "quick_matched": {
-      "bytes": 93621,
+      "bytes": 93303,
       "path": "quick_matched.jsonl",
-      "sha256": "39593064ff996aa3ec46cbe12d1d8228d43e82178f83b7eae8928804cf7bb0e1"
+      "sha256": "39ec655c3152927226641fa35396ce357d7b241d9518dcb299cbd29d3ede4fc8"
     },
     "sample_20": {
-      "bytes": 21287,
+      "bytes": 21189,
       "path": "sample_20.jsonl",
-      "sha256": "13754c67a641bd6f018c505449e2ad5a6b3b3f4da55ddfbe644bdf461196d950"
+      "sha256": "0b3466946457a6b695158fd1a1bbe27feff26a6ba3de37a8ec9ac1801159c692"
     },
     "train_eval": {
-      "bytes": 1727859,
+      "bytes": 1705749,
       "path": "train_eval.jsonl",
-      "sha256": "c7537c735729711f1595aff10c4438dedf9c42064896ce3fe0b3c417b967201d"
+      "sha256": "3563097dc5354e9d3441508f3575ede671943f05ad92291413a8e549d7b2b60a"
     }
   },
-  "generator_git_sha": "9d4cb3db6531756a086f3a97d35f89091b5c1ae0",
+  "generator_git_sha": "5f3b8e87ae645283b00b8ea12244d5fff5edde84",
   "generator_version": "gold-core-3.0.0",
   "gold_anchor_stats": {
     "anchor_count": 60,
     "anchor_file": "gold_anchor_60.jsonl",
-    "anchor_sha256": "3a695699c96bf2d3410971ead541046f383c2d227756f158651f3d8180601161",
+    "anchor_sha256": "8dbafbc2d0d10aff4d782702f1cff383a4bc2809f36ccafad141265ab6920b94",
     "anchor_stats": {
       "count": 60,
       "difficulty_counts": {
@@ -67,9 +67,9 @@
         "hard": 12,
         "medium": 24
       },
-      "len_mean": 963.1,
-      "len_p50": 960,
-      "len_p90": 990,
+      "len_mean": 970.5,
+      "len_p50": 970,
+      "len_p90": 1005,
       "rule_counts": {
         "default_review": 10,
         "fast_track": 10,
@@ -86,9 +86,9 @@
         "hard": 100,
         "medium": 100
       },
-      "len_mean": 966.6,
-      "len_p50": 967,
-      "len_p90": 994,
+      "len_mean": 971.2,
+      "len_p50": 971,
+      "len_p90": 1002,
       "rule_counts": {
         "default_review": 105,
         "fast_track": 46,
@@ -107,9 +107,9 @@
         "hard": 533,
         "medium": 533
       },
-      "len_mean": 755.6,
-      "len_p50": 755,
-      "len_p90": 780,
+      "len_mean": 738.3,
+      "len_p50": 738,
+      "len_p90": 759,
       "rule_counts": {
         "default_review": 514,
         "fast_track": 244,
