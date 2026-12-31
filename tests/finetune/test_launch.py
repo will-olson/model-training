@@ -50,6 +50,20 @@ def invoke(*args, stdin="", code=0):
     return out.output if code else out.stdout
 
 
+def stub_lecture_corpus(svc, task, monkeypatch):
+    """Exercise the launch flow independently of the separately imported corpus."""
+    if task.key != "lecture-advisor":
+        return
+    from model_training.cli.finetune import corpus
+    from model_training.cli.finetune.catalog import describe
+
+    hashes = {
+        f"{tier}_rows_sha256": describe(svc, task, tier)["data_sha256"]
+        for tier in ("quick", "pilot")
+    }
+    monkeypatch.setattr(corpus, "check", lambda *_args, **_kwargs: hashes)
+
+
 def test_browse_offline(system, monkeypatch):
     svc, hub = system
     monkeypatch.setattr(svc.auth, "resolve_token", lambda: pytest.fail("token lookup"))
@@ -69,8 +83,9 @@ def test_browse_offline(system, monkeypatch):
 
 
 @pytest.mark.parametrize("task", TASKS, ids=lambda task: task.key)
-def test_quick(system, task):
+def test_quick(system, task, monkeypatch):
     svc, hub = system
+    stub_lecture_corpus(svc, task, monkeypatch)
     plan = json.loads(invoke("quote", task.key, "--json"))["data"]
     assert plan["quote"]["live"] and not hub.created_repos
     out = invoke("run", task.key, stdin="y\nb\n")
@@ -136,6 +151,23 @@ def test_drift(system, monkeypatch):
     assert not hub.submitted_jobs
 
 
+def test_pilot_contract_drift_blocks_submission(system, monkeypatch):
+    _svc, hub = system
+    original = launch.contract
+    calls = []
+
+    def changing(*args):
+        result = original(*args)
+        calls.append(1)
+        result["test_manifest"] = len(calls)
+        return result
+
+    monkeypatch.setattr(launch, "contract", changing)
+    monkeypatch.setattr(launch, "check_machine", lambda *args: True)
+    assert "Plan changed" in invoke("run", "tools", "--tier", "pilot", stdin="y\n", code=3)
+    assert not hub.submitted_jobs
+
+
 def test_cancel_and_watch(system, monkeypatch):
     svc, hub = system
     hub.stage = "RUNNING"
@@ -154,6 +186,7 @@ def test_cancel_and_watch(system, monkeypatch):
 @pytest.mark.parametrize("task", TASKS, ids=lambda task: task.key)
 def test_pilot(system, monkeypatch, task):
     svc, _hub = system
+    stub_lecture_corpus(svc, task, monkeypatch)
     calls = []
 
     @contextmanager
@@ -195,7 +228,7 @@ def test_pilot(system, monkeypatch, task):
     invoke("run", task.key, "--tier", "pilot", stdin="y\ny\nb\n")
     key = svc.list_runs()[0].run_id
     verified = invoke("verify", key, stdin="y\n")
-    if task.evaluator == "portfolio_code":
+    if task.evaluator == "portfolio_code" or task.key in ("support", "reconcile-evidence"):
         assert "INCONCLUSIVE" in verified
     else:
         assert "PASSED" in verified
@@ -225,7 +258,7 @@ def test_pilot(system, monkeypatch, task):
             "--json",
         )
     )["data"]
-    if task.evaluator != "portfolio_code":
+    if task.evaluator != "portfolio_code" and task.key not in ("support", "reconcile-evidence"):
         assert data["forecast"]["net_usd"] == 90
     path = svc.store.run_dir(key) / "finetune" / "verification.json"
     assert path.stat().st_mode & 0o077 == 0

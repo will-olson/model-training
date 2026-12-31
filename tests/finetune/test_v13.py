@@ -79,7 +79,10 @@ def test_mistral_lecture_advisor_presets_exist(system):
 
 def test_corpus_gate_validates_real_rows(system):
     from model_training.cli.finetune.corpus import check
+    from model_training.cli.finetune.corpus import DEFAULT_OUTPUT
 
+    if not (DEFAULT_OUTPUT / "manifest.json").is_file():
+        pytest.skip("Optional integration: import the pinned Stanford corpus first")
     svc, _ = system
     info = check(svc, task_for("lecture-advisor"))
     assert info["cards"] == 615
@@ -87,6 +90,14 @@ def test_corpus_gate_validates_real_rows(system):
     assert info["license"] == "CC BY-NC-SA 4.0"
     assert info["quick_rows_sha256"]
     assert info["locked_rows_sha256"]
+
+
+def test_corpus_gate_fails_closed_when_import_missing(system, monkeypatch, tmp_path):
+    from model_training.cli.finetune import corpus
+
+    monkeypatch.setattr(corpus, "DEFAULT_OUTPUT", tmp_path / "missing")
+    with pytest.raises(ValueError, match="Lecture corpus is not ready"):
+        corpus.check(system[0], task_for("lecture-advisor"))
 
 
 def test_corpus_rows_have_real_quotes_and_citations(system):

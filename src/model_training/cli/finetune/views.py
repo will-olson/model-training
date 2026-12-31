@@ -92,6 +92,8 @@ def verification(v):
         say(f"Empty-answer baseline {v['always_empty']:.1%}")
     if v.get("legacy_unpinned_manifest"):
         say("Historical result · evaluation manifest was not pinned before training")
+    if v.get("selection_quality_warning") and v.get("reason") != v["selection_quality_warning"]:
+        say(v["selection_quality_warning"])
     if v["decision"] != "passed":
         say("No verified gain. Inspect errors before investing further.")
     elif not v["exploratory"]:
@@ -161,6 +163,8 @@ def investment(info):
     say(f"Reported net       {money(info['reported_net_usd'])}")
     if info["reported_roi_pct"] is not None:
         say(f"Reported ROI       {info['reported_roi_pct']:.1f}%")
+    if info["inputs"].get("realized") is not None and not info["benefit_context_complete"]:
+        say("Benefit context    Add --period-start, --period-end and --baseline")
     say(info["status"])
     if info["forecast"]:
         f = info["forecast"]

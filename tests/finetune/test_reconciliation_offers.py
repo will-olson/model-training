@@ -40,6 +40,25 @@ def test_evidence_pack_handles_non_object_prediction():
     assert result["reconcile_safety"]["false_matches"] == 0
 
 
+def test_support_handles_invalid_labels_and_counts_critical_escalation_separately():
+    target = {"queue": "security", "escalation": "security"}
+    row = {"id": "a", "target": json.dumps(target)}
+    outputs = {"adapter": {"a": json.dumps({"queue": [], "escalation": "security"})}}
+    result = apply(task_for("support"), [row], outputs, {"decision": "inconclusive"})
+    metrics = result["support_safety"]
+    assert metrics["critical_missed"] == 0
+    assert metrics["joint_correct"] == 0
+    assert metrics["field_macro_f1"]["escalation"] == 1
+
+
+def test_reconciliation_counts_actual_reviews_and_baseline():
+    row = {"id": "a", "target": json.dumps({"disposition": "review"})}
+    outputs = {"base": {"a": "{}"}, "adapter": {"a": row["target"]}}
+    result = apply(task_for("reconcile-evidence"), [row], outputs, {"decision": "passed"})
+    assert result["reconcile_safety"]["review_referrals"] == 1
+    assert result["reconcile_safety"]["baseline_correct"] == 0
+
+
 def test_pilot_quote_rejects_unverifiable_portfolio_before_auth(tmp_path, monkeypatch):
     import pytest
     from model_training.cli.finetune import launch
@@ -113,3 +132,14 @@ def test_saturated_selection_baseline_is_visible_on_exact_pilot_packs(tmp_path):
         assert card["retrieval_baseline"]["correct"] == 160
         assert card["retrieval_baseline"]["n"] == 160
     assert "retrieval_baseline" not in describe(svc, task_for("support"), "quick")
+
+
+def test_saturated_selection_cannot_promote_a_result(tmp_path):
+    from model_training.cli.finetune.verify import selection_quality
+
+    svc, _ = build_test_service(tmp_path)
+    card = describe(svc, task_for("support"), "pilot")
+    result = selection_quality({"decision": "passed"}, {"data": card["data_sha256"]})
+    assert result["decision"] == "inconclusive"
+    assert result["original_decision"] == "passed"
+    assert selection_quality({"decision": "rejected"}, {"data": card["data_sha256"]})["decision"] == "rejected"

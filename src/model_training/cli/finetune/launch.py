@@ -23,7 +23,7 @@ from model_training.cli.specialize.results import review
 from model_training.cli.specialize.views import say
 
 from .catalog import describe, identify
-from .storage import write
+from .storage import fingerprint, write
 from .verify import check_machine, contract, frozen, saved
 
 PROVIDER_ERRORS = (OSError, ValueError, KeyError, RuntimeError, HTTPError)
@@ -151,7 +151,10 @@ def launch(svc, task, tier, budget, *, model=None, init_adapter=None):
             "Paid launches require a terminal. Use finetune quote instead."
         )
     plan = quote(svc, task, tier, budget, model=model, init_adapter=init_adapter)
+    freeze = contract(task, plan.manifest, plan.plan_id) if tier == "pilot" else None
     display_quote(plan)
+    if freeze is not None:
+        say(f"Evaluation contract  {fingerprint(freeze)}")
     prior = svc.store.find_by_idempotency_key(plan.plan_id)
     if prior:
         if not prior.job_id:
@@ -169,10 +172,10 @@ def launch(svc, task, tier, budget, *, model=None, init_adapter=None):
         fresh.plan_id != plan.plan_id
         or fresh.manifest != plan.manifest
         or fresh.quote != plan.quote
+        or (freeze is not None and contract(task, fresh.manifest, fresh.plan_id) != freeze)
     ):
         raise PermissionError("Plan changed. Review a new quote. No job submitted.")
     if tier == "pilot":
-        freeze = contract(task, plan.manifest, plan.plan_id)
         write(svc.store.runs_dir / "finetune-plans" / (plan.plan_id + ".json"), freeze)
     say("Rechecking paid plan and staging private artifacts…")
     try:

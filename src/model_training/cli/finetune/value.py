@@ -2,12 +2,15 @@
 
 import math
 import time
+from datetime import date
 
 from model_training.cli.specialize.results import review
 
 from .catalog import identify
 from .storage import directory, read, write
 from .verify import saved
+
+COST_FIELDS = ("billed", "other_cost", "data_cost", "evaluation_cost", "review_cost", "serving_cost")
 
 
 def calculate(inputs, locked):
@@ -17,9 +20,10 @@ def calculate(inputs, locked):
         "reported_net_usd": None,
         "reported_roi_pct": None,
         "forecast": None,
+        "benefit_context_complete": all(inputs.get(k) for k in ("period_start", "period_end", "baseline")),
     }
     if "billed" in inputs:
-        cost = inputs["billed"] + inputs.get("other_cost", 0)
+        cost = sum(inputs.get(key, 0) for key in COST_FIELDS)
         result["investment_usd"] = round(cost, 6)
         if "realized" in inputs:
             net = inputs["realized"] - cost
@@ -75,6 +79,17 @@ def ledger(svc, record, **changes):
     inputs = dict(log[-1]["inputs"]) if log else {}
     changes = {k: v for k, v in changes.items() if v is not None}
     for key, value in changes.items():
+        if key in ("period_start", "period_end"):
+            try:
+                if date.fromisoformat(value).isoformat() != value:
+                    raise ValueError
+            except (TypeError, ValueError):
+                raise ValueError("Use ISO dates (YYYY-MM-DD) for the observation period.") from None
+            continue
+        if key == "baseline":
+            if not isinstance(value, str) or not value.strip() or len(value) > 500:
+                raise ValueError("Describe the operating baseline in 1–500 characters.")
+            continue
         if (
             not math.isfinite(value)
             or abs(value) > 1e12
@@ -83,6 +98,8 @@ def ledger(svc, record, **changes):
         ):
             raise ValueError("Use finite nonnegative amounts and positive volume.")
     inputs.update(changes)
+    if inputs.get("period_start") and inputs.get("period_end") and inputs["period_start"] > inputs["period_end"]:
+        raise ValueError("Observation period end must not precede its start.")
     if changes:
         log.append(
             {"run": record.run_id, "updated_at": int(time.time()), "inputs": inputs}
@@ -131,6 +148,18 @@ def task_rollup(svc, task_key=None):
             "init_adapter": record.config.get("manifest", {}).get("init_adapter"),
         })
     known = [r for r in items if r["investment_usd"] is not None]
+    versions = {}
+    for row in items:
+        key = (row["task"], row["data_sha256"])
+        group = versions.setdefault(key, {"task": key[0], "data_sha256": key[1],
+                                          "attempts": 0, "missing_bills": 0,
+                                          "known_investment_usd": 0.0})
+        group["attempts"] += 1
+        group["missing_bills"] += row["billed_usd"] is None
+        group["known_investment_usd"] += row["investment_usd"] or 0
+    for group in versions.values():
+        group["known_investment_usd"] = round(group["known_investment_usd"], 6)
+    realized = [r["realized_usd"] for r in items if r["realized_usd"] is not None]
     return {
         "task": task_key,
         "attempts": len(items),
@@ -139,10 +168,13 @@ def task_rollup(svc, task_key=None):
         "canceled": sum(r["stage"].upper() in {"CANCELED", "CANCELLED", "DELETED"} for r in items),
         "missing_bills": sum(r["billed_usd"] is None for r in items),
         "investment_usd": round(sum(r["investment_usd"] for r in known), 6) if known else None,
-        "realized_usd": round(
-            sum(r["realized_usd"] for r in known if r["realized_usd"] is not None), 6
-        ) if any(r["realized_usd"] is not None for r in known) else None,
+        # Amounts may describe the same operating period. Do not add them.
+        "realized_usd": realized[0] if len(realized) == 1 else None,
+        "reported_benefit_entries": len(realized),
         "runs": items,
+        "dataset_versions": list(versions.values()),
+        "investment_is_partial": len(known) != len(items),
+        "realized_warning": "Reported per-run benefits may overlap; do not sum overlapping periods.",
     }
 
 
@@ -177,10 +209,11 @@ def history(svc, sync=False):
         "runs": items,
         "reconciled_runs": len(reconciled),
         "reconciled_net_usd": round(
-            sum(r["realized_usd"] - r["investment_usd"] for r in reconciled), 6
+            reconciled[0]["realized_usd"] - reconciled[0]["investment_usd"], 6
         )
-        if reconciled
+        if len(reconciled) == 1
         else None,
+        "net_warning": "Per-run benefits can overlap; multiple entries are not aggregated.",
         "recorded_investment_usd": round(
             sum(r["investment_usd"] or 0 for r in items), 6
         ),

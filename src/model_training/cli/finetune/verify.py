@@ -122,6 +122,26 @@ def saved(svc, record):
         summary["original_decision"] = summary.get("decision")
         summary["decision"] = "inconclusive"
         summary["legacy_unpinned_manifest"] = True
+    return selection_quality(summary, approved)
+
+
+def selection_quality(summary, approved):
+    """Do not promote a run with a known saturated selection baseline."""
+    from .baselines import known_selection_retrieval
+
+    baseline = known_selection_retrieval(approved.get("data"))
+    if baseline and baseline["n"] and baseline["correct"] == baseline["n"]:
+        summary["selection_baseline"] = baseline
+        summary["selection_quality_warning"] = (
+            "A train-only retrieval baseline saturates the selection set; "
+            "use an independently prepared selection set before claiming a qualifying result."
+        )
+        if summary.get("decision") == "passed":
+            summary["original_decision"] = "passed"
+            if "reason" in summary:
+                summary["original_reason"] = summary["reason"]
+            summary["reason"] = summary["selection_quality_warning"]
+            summary["decision"] = "inconclusive"
     return summary
 
 
@@ -178,16 +198,21 @@ def verify(svc, record, confirm):
             r["id"]: r["prompt"] + approved["prompts"][selected]
             for r in rows
         }
+        # Reserve exposure atomically before sending any locked examples. An
+        # interrupted worker still consumed the set; concurrent runs cannot
+        # both claim a first-use result.
+        try:
+            marker.touch(mode=0o600, exist_ok=False)
+            exploratory = False
+        except FileExistsError:
+            exploratory = True
         reply = send({"base": locked})
     if reply["worker_sha256"] != frozen_inputs["worker"]:
         raise ValueError("Changed worker during verification.")
     summary, flags = adapter.score(prepared, reply["outputs"], selection, task=task)
+    summary = selection_quality(summary, approved)
     summary["distinct_references"] = len({row["target"] for row in rows})
-    try:
-        marker.touch(mode=0o600, exist_ok=False)
-        summary["exploratory"] = False
-    except FileExistsError:
-        summary["exploratory"] = True
+    summary["exploratory"] = exploratory
     summary["elapsed_seconds"] = round(time.monotonic() - started, 2)
     write(
         folder / "verification.json",
