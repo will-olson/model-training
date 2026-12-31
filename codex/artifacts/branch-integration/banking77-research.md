@@ -19,3 +19,11 @@ uv run python -m generators.audit_independent.retrieval_baseline /tmp/banking77-
 ```
 
 The script refuses an existing output file and checks the training source hash. The selection is based only on the public training partition and is not a locked benchmark. Do not reuse it as a pristine final test after inspecting results. Record the published test provenance and verify duplicates and rights independently before any future comparison.
+
+## Prompt-overlap diagnostic
+
+The portable `generators.audit_independent.split_overlap` check reported zero normalized exact prompt matches and 1/160 selection prompts with word-trigram Jaccard similarity at or above 0.70 to a training prompt. It reported 160/160 near matches on the bundled synthetic support Pilot, where every prompt includes a shared policy instruction. The two numbers are not directly comparable because the synthetic policy text inflates shared n-grams. Neither result proves semantic independence.
+
+```bash
+uv run python -m generators.audit_independent.split_overlap /tmp/banking77-selection.jsonl /tmp/banking77-selection.jsonl
+```
