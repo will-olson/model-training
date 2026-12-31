@@ -8,7 +8,7 @@ def money(amount):
 
 
 def catalog(cards):
-    say("\nFINETUNE   /   1.3")
+    say("\nFINETUNE   /   1.3.1")
     say("What do you want the model to get right?\n")
     for i, c in enumerate(cards, 1):
         say(f"{i}   {c['title']}")
@@ -86,7 +86,10 @@ def verification(v):
         groups = [dict(name=k, **val) for k, val in groups.items()]
     for g in groups:
         label = g.get("name") or g.get("group_sha256", "group")
-        say(f"  {label}   {g['before']:.1%} → {g['after']:.1%} of {g['n']}")
+        if v.get("task") == "lecture-advisor":
+            say(f"  {label}   {g['before']} → {g['after']} of {g['n']}")
+        else:
+            say(f"  {label}   {g['before']:.1%} → {g['after']:.1%} of {g['n']}")
     say(f"{v['distinct_references']} distinct reference answers across {v['n']} cases")
     if "always_empty" in v:
         say(f"Empty-answer baseline {v['always_empty']:.1%}")

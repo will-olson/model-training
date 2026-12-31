@@ -25,15 +25,17 @@ def validate_rows(
     *,
     method: str = "lora",
     single: bool = False,
+    allow_rehearsal: bool = False,
 ) -> list[dict[str, Any]]:
     ids: set[str] = set()
     prompts: set[str] = set()
 
+    allowed = ALLOWED_COLUMNS | {"history"} if allow_rehearsal else ALLOWED_COLUMNS
     for idx, row in enumerate(rows, 1):
         if (
             not isinstance(row, dict)
             or not REQUIRED_COLUMNS <= row.keys()
-            or set(row) - ALLOWED_COLUMNS
+            or set(row) - allowed
         ):
             raise ValueError(f"Check columns at row {idx} (required: id, split, prompt, target)")
         if not all(isinstance(v, str) and v.strip() for v in row.values()) or row["split"] not in (
@@ -55,7 +57,21 @@ def validate_rows(
         if len(encoded) > 32768 or SECRET_PATTERN.search(encoded):
             raise ValueError(f"Oversized row or possible secret at row {idx}")
         try:
-            if metric in TASK_METRICS:
+            if "history" in row:
+                # An explicitly enabled train-only schema. Never relax evaluation
+                # or the validator for regular grounded datasets.
+                turns = json.loads(row["history"])
+                if (metric != "grounded" or method != "lora" or row["split"] != "train"
+                        or set(row) != REQUIRED_COLUMNS | {"history"}
+                        or not re.fullmatch(r"aux-[a-f0-9]{64}", row["id"])
+                        or not isinstance(turns, list) or len(turns) % 2 or len(turns) > 12):
+                    raise ValueError("Invalid rehearsal example")
+                for i, turn in enumerate(turns):
+                    if (not isinstance(turn, dict) or set(turn) != {"role", "content"}
+                            or turn["role"] != ("user", "assistant")[i % 2]
+                            or not isinstance(turn["content"], str) or not turn["content"].strip()):
+                        raise ValueError("Invalid conversation")
+            elif metric in TASK_METRICS:
                 context = validated_context(metric, row["context"])
                 if metric == "grounded" and (
                     context["excerpt"] not in row["prompt"] or context["citation"] not in row["prompt"]
@@ -99,8 +115,8 @@ def iter_rows(path):
                     yield json.loads(line)
 
 
-def load_rows(path: str | Path, metric: str, *, method: str = "lora") -> list[dict[str, Any]]:
-    return validate_rows(list(iter_rows(path)), metric, method=method)
+def load_rows(path: str | Path, metric: str, *, method: str = "lora", allow_rehearsal: bool = False) -> list[dict[str, Any]]:
+    return validate_rows(list(iter_rows(path)), metric, method=method, allow_rehearsal=allow_rehearsal)
 
 
 def profile_rows(path, metric, method="lora", tokenizer=None, answer_limit=128):

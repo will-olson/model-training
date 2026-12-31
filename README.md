@@ -4,7 +4,7 @@
 
 For example, a sales team can teach NVIDIA Nemotron to turn a follow-up email into a CRM `log_note`. A support team can train Meta Llama to return one of its queue names. An engineer can train Mistral to turn “Invoice A1000 total USD 10.00” into `{"invoice":"A1000","total_cents":1000}`. The report shows which examples improved and which broke, so you can decide whether to keep the adapter.
 
-## Launch a training job · v1.3
+## Launch a training job · v1.3.1
 
 ```bash
 uv run finetune
@@ -26,6 +26,37 @@ Choose a job, inspect a real example, review a live quote and explicitly approve
 The current synthetic `support` Pilot selection set repeats 16 training ticket texts. Train-only retrieval also matches all 160 selection answers in both `support` and `reconcile-evidence`. These sets are useful for testing the workflow, but cannot receive a qualifying Pilot pass until their selection data is replaced. See the [bot work audit and five product priorities](codex/artifacts/grok-roadmap/README.md).
 
 **Quick** checks delivery and scores 32 examples. **Pilot** requires a local model readiness check before spending. After training, run `uv run finetune verify RUN_ID` to compare against a selected base prompt on locked cases. Record actual costs and measured benefits with `uv run finetune value RUN_ID`. Only qualifying Pilot results unlock projections.
+
+### Lecture advisor · test transfer before buying a longer run
+
+The three private adapters cover NVIDIA tool routing, Mistral clause extraction and Qwen lecture advising. Their Quick scores answer different questions. The Qwen adapter improved from 0 to 26 correct on 32 automated checks in 535 seconds. All 64 training rows came from one introductory programming course. Across the larger corpus, **all 615 missing-evidence examples share the same answer about a superconducting qubit**. Test a more realistic follow-up first.
+
+From the checkout that exported the Qwen adapter, preview three CS229 questions about deterministic simulation. Add `--local` to the last command for a prompted local comparison and private blinded review packet. On a fresh checkout, import the source with `uv run train stanford import --json` first. The prior run also requires its original local receipt and export.
+
+```bash
+uv run finetune study matrix
+uv run finetune study probe mt-lecture-advisor-4ecd53f5cd --course cs229
+```
+
+The new **study** commands support 27 follow-ups across nine courses and controlled comparisons using the existing Pilot launcher. Each Pilot uses 1,170 training rows, 225 selection checks and a separate 450-case locked evaluation. Compare each adapter with its own prompted base. Keep the same cases when changing model families. Start with a Qwen control and test a reviewed UltraChat mixture only if the follow-ups show a need.
+
+```bash
+uv run finetune study preflight --model qwen
+uv run finetune quote lecture-advisor --model qwen --tier pilot --seed 42 --budget 7
+```
+
+Preflight checks the actual tokenizer without loading weights. The quote spends nothing. The L4 Pilot has a 180-minute timeout and an offline $6.30 estimate. The example $7 admission threshold controls launch eligibility. Actual billing is separate. Paid launch requires a separate `finetune run`, local model readiness and explicit approval.
+
+| Optional training source | Intended test |
+| --- | --- |
+| `ultrachat` · OpenBMB | Explain a follow-up in context |
+| `openhermes` · Teknium | Follow technical instructions from one reviewed upstream |
+| `alpaca` · Stanford Tatsu Lab | Measure the effect of single-turn instruction rehearsal |
+| `infinity` · BAAI | Explore a labeled subset after gated access and schema checks |
+
+Use `uv run finetune study sources --json` for pins and constraints. Staging is opt-in. Review rights and individual examples before using `--mix`. Only training rows can change. Source citations and answer keys remain lecture-derived. The current research packs are noncommercial and AI-drafted. No multi-model teaching win has been established.
+
+[Research plan and call graph](codex/lecture-advisor/studies/README.md) · [Copy-paste commands for Qwen, Llama and public sources](codex/lecture-advisor/studies/commands.md) · [What was tested](codex/lecture-advisor/studies/validation.md)
 
 ### Lecture advisor and model choice
 

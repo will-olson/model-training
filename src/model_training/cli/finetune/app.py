@@ -9,7 +9,7 @@ from model_training.cli.specialize.views import say
 from model_training.core.auth import redact_secrets
 from model_training.service import get_service
 
-from . import launch, views
+from . import launch, views, study
 from .catalog import TASKS, cards, describe, offers_for, task_for
 from .value import history, value
 from .verify import examples, verify
@@ -71,6 +71,9 @@ def dispatch(name, operation, as_json=False, render=None):
         raise typer.Exit(code) from None
 
 
+study.register(app, dispatch)
+
+
 def ask(label="Choose"):
     return input(f"{label} > ").strip().lower()
 
@@ -128,9 +131,10 @@ def completed(svc, key):
         elif choice == "v" and data["tier"] == "pilot":
             views.verification(verify(svc, launch.local(svc, key), launch.confirm))
         elif choice == "p" and data["tier"] == "quick":
-            views.preview(describe(svc, task_for(data["task"]), "pilot"))
+            _, preset = svc.registry.find_preset(data["preset"])
+            views.preview(describe(svc, task_for(data["task"]), "pilot", model=preset.model_id))
             say(
-                f"Separate paid review · uv run finetune run {data['task']} --tier pilot"
+                f"Separate paid review · uv run finetune run {data['task']} --tier pilot --model {preset.model_id}"
             )
 
 
@@ -139,7 +143,7 @@ def monitor(svc, key):
         completed(svc, key)
 
 
-def start(svc, task, tier, budget, *, model=None, from_menu=False, init_adapter=None):
+def start(svc, task, tier, budget, *, model=None, from_menu=False, init_adapter=None, mix=None, seed=42):
     if not launch.tty():
         raise PermissionError(
             "Paid launches require a terminal. Use finetune quote instead."
@@ -149,7 +153,7 @@ def start(svc, task, tier, budget, *, model=None, from_menu=False, init_adapter=
     if not from_menu or tier == "pilot":
         views.preview(describe(svc, task, tier, model=model))
     say("Checking model access and live pricing…")
-    record = launch.launch(svc, task, tier, budget, model=model, init_adapter=init_adapter)
+    record = launch.launch(svc, task, tier, budget, model=model, init_adapter=init_adapter, mix=mix, seed=seed)
     if record:
         monitor(svc, record.run_id)
     else:
@@ -182,9 +186,8 @@ def browse(svc, task):
         card = describe(svc, task, index=index, model=model)
         views.preview(card, full=False)
         say("\n1  Quick · validate delivery")
-        say(
-            f"2  Pilot · ~{views.money(card['pilot_estimate'])} offline · 200 locked cases"
-        )
+        locked_count = 450 if task.key == "lecture-advisor" else 200
+        say(f"2  Pilot · ~{views.money(card['pilot_estimate'])} offline · {locked_count} locked cases")
         say("M  Model   E  Another example   D  Details   B  Back   Q  Quit")
         action = ask("Preview")
         if action == "b":
@@ -241,7 +244,7 @@ def menu():
                 return
             if choice == "?":
                 say(
-                    "Quick tests the workflow. Pilot compares the adapter against a selected base prompt on 200 unseen cases. Require +10 pp, positive lower interval and no safety-group regression. Record actual costs separately."
+                    "Quick tests the workflow. Pilot compares the adapter against a selected base prompt on locked cases. Lecture Pilots also need semantic review. Require +10 pp, positive lower interval and no safety-group regression. Record actual costs separately."
                 )
             elif choice == "r":
                 run_menu(svc)
@@ -299,12 +302,14 @@ def quote(
     tier: str = "quick",
     budget: float | None = None,
     model: str | None = None,
+    mix: str | None = None,
+    seed: int = 42,
     as_json: bool = typer.Option(False, "--json"),
 ):
     """Get live timeout pricing without submitting a job."""
 
     def operation():
-        plan = launch.quote(get_service(), task_for(task), tier, budget, not as_json, model=model)
+        plan = launch.quote(get_service(), task_for(task), tier, budget, not as_json, model=model, mix=mix, seed=seed)
         return (
             plan.model_dump(exclude={"cli_command", "paid_cli_command", "warnings"})
             if as_json
@@ -321,12 +326,14 @@ def train(
     budget: float | None = None,
     model: str | None = None,
     init_adapter: str | None = None,
+    mix: str | None = None,
+    seed: int = 42,
 ):
     """Review and explicitly approve a single paid job."""
     dispatch(
         "run",
         lambda: start(
-            get_service(), task_for(task), tier, budget, model=model, init_adapter=init_adapter
+            get_service(), task_for(task), tier, budget, model=model, init_adapter=init_adapter, mix=mix, seed=seed
         ),
     )
 

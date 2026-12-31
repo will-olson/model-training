@@ -108,6 +108,7 @@ class TrainingService:
         metric: MetricKind | None = None,
         method: MethodKind = "lora",
         rows_override: list[dict[str, Any]] | None = None,
+        allow_rehearsal: bool = False,
     ) -> ValidationResult:
         spec = self.registry.get(recipe_key)
         effective_metric: MetricKind = metric or spec.metric
@@ -118,7 +119,7 @@ class TrainingService:
         )
         try:
             if rows_override is not None:
-                rows = validate_rows(rows_override, effective_metric, method=method)
+                rows = validate_rows(rows_override, effective_metric, method=method, allow_rehearsal=allow_rehearsal)
             else:
                 rows = load_rows(resolved_path, effective_metric, method=method)
             if spec.mode == "trainable" and any("image" in row for row in rows):
@@ -276,6 +277,7 @@ class TrainingService:
         template_override: str | None = None,
         lora_override: dict[str, Any] | None = None,
         seed: int = 42,
+        lecture_mix: str | None = None,
         trackio_project: str | None = None,
         sha: str | None = None,
         slug: str | None = None,
@@ -304,6 +306,13 @@ class TrainingService:
         warnings: list[str] = []
 
         owner = api.whoami()["name"] if api else None
+        if lecture_mix is not None and (
+            spec.key != "lecture-advisor" or not params["preset"] or params["preset"].tier != "pilot"
+            or params["backend"] != "peft" or params["method"] != "lora" or params["metric"] != "grounded"
+            or dataset_path is not None or rows_override is not None or template_override is not None
+            or (model_id and model_id != params["preset"].model_id)
+        ):
+            raise ValueError("Rehearsal requires a stock lecture-advisor PEFT LoRA Pilot.")
         if params["kind"] == "course":
             if (seed != 42 or model_id or dataset_path or rows_override is not None or trackio_project
                     or template_override is not None or lora_override is not None):
@@ -411,8 +420,18 @@ class TrainingService:
         worker = bundle_worker(
             backend=params["backend"], method=params["method"], trackio=bool(trackio_project)
         )
+        if lecture_mix is not None:
+            from model_training.study.design import prepare_mix
+
+            options = prepare_mix(self, params["preset"].model_id, lecture_mix)
+            study = options["lecture_study"]
+            if study["model_revision"] != revision or settings["template"] != "chat":
+                raise ValueError("Model revision or template changed. Stage and review again.")
+            settings["lecture_study"] = study
+            rows_override = options["rows_override"]
         val = self.validate_dataset(
-            spec.key,
+            recipe_key=spec.key,
+            allow_rehearsal=lecture_mix is not None,
             dataset_path=dataset_path if dataset_path is not None else params["dataset_explicit"],
             metric=params["metric"],
             method=params["method"],
@@ -488,6 +507,7 @@ class TrainingService:
         template_override: str | None = None,
         lora_override: dict[str, Any] | None = None,
         seed: int = 42,
+        lecture_mix: str | None = None,
         paid: bool = False,
         idempotency_key: str | None = None,
         trackio_project: str | None = None,
@@ -501,7 +521,10 @@ class TrainingService:
                 "Paid Hugging Face compute requires explicit confirmation (`--paid` in CLI or paid=true in API)."
             )
 
+        if lecture_mix is not None and init_adapter:
+            raise ValueError("Rehearsal studies require a fresh base.")
         plan = self.plan_job(
+            lecture_mix=lecture_mix,
             recipe_key=recipe_key,
             preset_id=preset_id,
             dataset_path=dataset_path,
@@ -550,8 +573,17 @@ class TrainingService:
                 plan=plan,
             )
 
+        if lecture_mix is not None:
+            from model_training.study.design import archive, prepare_mix
+
+            study_model = plan.manifest["settings"]["model_id"]
+            options = prepare_mix(self, study_model, lecture_mix)
+            if options["lecture_study"] != plan.manifest["settings"]["lecture_study"]:
+                raise ValueError("Study changed before staging.")
+            archive(self, study_model, lecture_mix, options)
+            rows_override = options["rows_override"]
         rows = (
-            validate_rows(rows_override, plan.metric, method=plan.method)
+            validate_rows(rows_override, plan.metric, method=plan.method, allow_rehearsal=lecture_mix is not None)
             if rows_override is not None
             else load_rows(plan.dataset, plan.metric, method=plan.method)
         )

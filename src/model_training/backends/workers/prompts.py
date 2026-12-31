@@ -14,8 +14,10 @@ def configure_prompt(tok, config: dict) -> None:
     )
 
 
-def format_prompt(tok, prompt: str) -> str:
+def format_prompt(tok, prompt: str, history=None) -> str:
     if getattr(tok, "_training_template", "task") != "chat":
+        if history:
+            raise ValueError("Message history requires a chat template")
         return "### Task\n" + prompt + "\n### Answer\n"
     kwargs = {}
     if getattr(tok, "_training_qwen3_no_thinking", False):
@@ -24,7 +26,7 @@ def format_prompt(tok, prompt: str) -> str:
             raise ValueError("Qwen3 chat template must support enable_thinking=False")
         kwargs["enable_thinking"] = False
     return tok.apply_chat_template(
-        [{"role": "user", "content": prompt}],
+        (history or []) + [{"role": "user", "content": prompt}],
         tokenize=False,
         add_generation_prompt=True,
         **kwargs,
@@ -32,4 +34,15 @@ def format_prompt(tok, prompt: str) -> str:
 
 
 def encode_prompt(tok, prompt: str) -> list[int]:
+    if isinstance(prompt, dict):
+        return tok.encode(format_prompt(tok, prompt["prompt"], prompt["history"]), add_special_tokens=False)
     return tok.encode(format_prompt(tok, prompt), add_special_tokens=False)
+
+
+def training_tokens(tok, row):
+    """Match the native chat template. Supervise only the final answer and EOS."""
+    import json
+    history = json.loads(row["history"]) if "history" in row else None
+    head = tok.encode(format_prompt(tok, row["prompt"], history), add_special_tokens=False)
+    tail = tok.encode(row["target"], add_special_tokens=False) + [tok.eos_token_id]
+    return head, tail

@@ -90,18 +90,9 @@ considering a Pilot.
 
 ### Next controlled comparison
 
-Qwen now supplies a lecture-advisor baseline alongside private adapters from
-other model families. To surface differentiated responses and performance, the
-next experiment should hold the **same frozen lecture corpus**, train/evaluation
-split, prompt, supplied excerpt, generation settings, worker and evaluator
-constant while training Meta Llama with `llama-lecture-advisor-quick` (and
-optionally Liquid). Compare each base and adapter on the same cases, including
-quote exactness and relevance, citation, false-premise correction, abstention,
-teaching clarity, latency and measured cost.
+Use the [study runbook](studies/commands.md) to inspect the existing Qwen adapter on new student follow-ups. Its 64 training rows all came from CS106A. The larger pack repeats one answer across every abstention example. Treat the current Pilot as an exploratory control across nine courses. Use a reviewed single-source treatment on the same base to isolate the effect of changing the data, or a fresh Meta Llama Pilot on the same lecture-only pack to compare models.
 
-The existing three Quick scores cannot establish those differences. A Meta run
-needs its own live quote and explicit approval; the corpus, locked-set review
-and evaluation requirements above still apply.
+The [research plan](studies/README.md) covers phased investment, subject review, a protected final examination, retrieval and recall controls and release criteria. The [validation record](studies/validation.md) separates measured tokenizer and import results from future paid trials. No public instruction example supplies a Stanford citation or hidden reference.
 
 ## What each result means
 

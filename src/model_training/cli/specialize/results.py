@@ -25,11 +25,17 @@ def examples(svc, run, report):
         return {}
     encoded = ("\n".join(map(canonical, rows)) + "\n").encode()
     held = {row["id"]: row for row in rows if row["split"] == "eval"}
-    if (
-        digest(encoded) != report["data_sha256"]
-        or held.keys() != report["by_id"].keys()
-    ):
+    if held.keys() != report["by_id"].keys():
         return {}
+    if digest(encoded) != report["data_sha256"]:
+        # Mixed Pilots replace train rows only. Require the approved control
+        # hash AND the complete held-row hash before showing any reference.
+        study = report.get("manifest", {}).get("settings", {}).get("lecture_study")
+        if not study or spec.key != "lecture-advisor" or preset.tier != "pilot":
+            return {}
+        selection = "".join(canonical(row) + "\n" for row in held.values()).encode()
+        if digest(encoded) != study["pilot_sha256"] or digest(selection) != study["selection_sha256"]:
+            return {}
     return held
 
 

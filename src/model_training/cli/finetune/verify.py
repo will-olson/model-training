@@ -61,6 +61,8 @@ def contract(task, manifest, plan_id):
         "prompts": {"default": "", "explicit": "\n" + task.instruction},
     }
     base.update(adapter.contract_extras(task))
+    if study := manifest["settings"].get("lecture_study"):
+        base["lecture_study"] = study
     if manifest.get("init_adapter"):
         base["init_adapter"] = manifest["init_adapter"]
     return base
@@ -154,6 +156,21 @@ def assess(prepared, outputs, selection, task=None):
     return locked.score((None, prepared, None), outputs, selection)
 
 
+def evaluation_rows(svc, task, approved):
+    study = approved.get("lecture_study")
+    if not study:
+        return frozen(svc, task, approved["data"])
+    from model_training.study.design import data_hash
+
+    if task.key != "lecture-advisor":
+        raise ValueError("Invalid study task.")
+    prepared = frozen(svc, task, study["pilot_sha256"])
+    if (data_hash(prepared["rows"]) != study["locked_sha256"]
+            or data_hash(prepared["selection"]) != study["selection_sha256"]):
+        raise ValueError("Study evaluation set drift.")
+    return prepared
+
+
 def verify(svc, record, confirm):
     task, folder, approved = bound(svc, record)
     reviewed = review(svc, record.run_id)
@@ -164,7 +181,7 @@ def verify(svc, record, confirm):
     if task.evaluator in ("portfolio", "portfolio_code") and "evaluation_manifest_sha256" not in approved:
         raise ValueError("This older Pilot did not freeze its evaluation manifest before training; a qualifying verification is unavailable.")
     adapter = for_task(task)
-    prepared = frozen(svc, task, approved["data"])
+    prepared = evaluation_rows(svc, task, approved)
     adapter_dir = Path(reviewed["folder"])
     say(preflight(adapter_dir))
     marker = svc.store.runs_dir / ("locked-" + (task.pin or task.recipe))
@@ -173,7 +190,8 @@ def verify(svc, record, confirm):
             "This local registry has already exposed the locked set. This rerun is exploratory only."
         )
     rows = adapter.locked_rows(prepared)
-    if not confirm(f"Run {len(rows) * 2 + len(adapter.selection_rows(prepared))} local generations and save predictions privately?"):
+    count = len(rows) * 2 + len(adapter.selection_rows(prepared)) * len(approved["prompts"])
+    if not confirm(f"Run {count} local generations and save predictions privately?"):
         return None
     started = time.monotonic()
     prompts = {
@@ -238,7 +256,7 @@ def examples(svc, record, outcome, limit):
     task, folder, approved = bound(svc, record)
     evidence = read(folder / "verification.json")
     adapter = for_task(task)
-    prepared = frozen(svc, task, approved["data"])
+    prepared = evaluation_rows(svc, task, approved)
     generated = evidence["replay"]["outputs"]
     selected = approved["prompts"][evidence["selection"]["selected"]]
     matches = []

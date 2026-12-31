@@ -14,26 +14,37 @@ from pathlib import Path
 if __package__:
     from model_training.eval import digest, evaluate, load_rows, paired
     from model_training.backends.workers.lora_targets import validate_lora_targets
-    from model_training.backends.workers.prompts import configure_prompt, encode_prompt
+    from model_training.backends.workers.prompts import configure_prompt, encode_prompt, training_tokens
 
 
 def encode(tok, prompt: str) -> list[int]:
     return encode_prompt(tok, prompt)
 
 
-def batches(rows, tok, maxlen: int = 1024, answer_limit: int = 128):
+def batches(rows, tok, maxlen: int = 1024, answer_limit: int = 128, study=None):
     examples = []
+    totals, public = [0, 0], [0, 0]
+    public_rows = 0
     if tok.eos_token_id is None:
         raise ValueError("Tokenizer needs an EOS token")
     if not 1 <= answer_limit <= 256:
         raise ValueError("Answer token limit must be between 1 and 256")
     for row in rows:
-        head = encode(tok, row["prompt"])
-        tail = tok.encode(row["target"], add_special_tokens=False) + [tok.eos_token_id]
+        head, tail = training_tokens(tok, row)
         if not head or len(head) + len(tail) > maxlen or len(tail) > answer_limit:
             raise ValueError(f"Example exceeds context ({maxlen}) or answer ({answer_limit}) token limit")
         if row["split"] == "train":
             examples.append((head + tail, [-100] * len(head) + tail))
+            if study:
+                totals[0] += len(head) + len(tail)
+                totals[1] += len(tail)
+                if "history" in row:
+                    public_rows += 1
+                    public[0] += len(head) + len(tail)
+                    public[1] += len(tail)
+    if study and (totals != study["mixed_tokens"] or public != study["public_tokens"]
+                  or public_rows != study["examples"]):
+        raise ValueError("Worker token counts differ from the approved study")
     return examples
 
 
@@ -65,7 +76,7 @@ def train(model, tok, rows, config: dict, out: str | Path) -> dict:
     validate_lora_targets(model, config)
     model.requires_grad_(False)
     answer_limit = max(128, int(config.get("limit", 128)))
-    examples = batches(rows, tok, answer_limit=answer_limit)
+    examples = batches(rows, tok, answer_limit=answer_limit, study=config.get("lecture_study"))
     rng = random.Random(config.get("seed", 42))
     out_dir = Path(out)
     out_dir.mkdir(parents=True, exist_ok=False)
@@ -294,7 +305,8 @@ def remote() -> None:
     path = Path("/mnt/training/data.jsonl")
     if digest(path.read_bytes()) != config["data_sha256"]:
         raise ValueError("Training dataset checksum mismatch")
-    rows = load_rows(path, config["metric"], method=config.get("method", "lora"))
+    rows = load_rows(path, config["metric"], method=config.get("method", "lora"),
+                     allow_rehearsal=bool(config.get("lecture_study")))
     model, tok = base_model(config)
     out = Path("result")
     result = train(model, tok, rows, config, out)

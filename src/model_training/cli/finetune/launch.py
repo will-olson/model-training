@@ -76,7 +76,9 @@ def access(svc, interactive=True):
     return status.username
 
 
-def quote(svc, task, tier, budget, interactive=True, *, model=None, init_adapter=None):
+def quote(svc, task, tier, budget, interactive=True, *, model=None, init_adapter=None, mix=None, seed=42):
+    if mix is not None and (task.key != "lecture-advisor" or tier != "pilot" or init_adapter):
+        raise ValueError("--mix requires a fresh lecture-advisor Pilot.")
     card = describe(svc, task, tier, model=model)
     if card.get("capability") == "evaluate":
         raise PermissionError(
@@ -88,7 +90,7 @@ def quote(svc, task, tier, budget, interactive=True, *, model=None, init_adapter
         raise ValueError(f"Budget must be positive and at most USD {card['budget']}.")
     if tier == "pilot" and task.evaluator in ("locked", "portfolio", "portfolio_code"):
         frozen(svc, task, card["data_sha256"])
-    if task.evaluator == "grounded":
+    if task.evaluator == "grounded" and mix is None:
         from .corpus import check as corpus_check
 
         corpus = corpus_check(svc, task)
@@ -106,6 +108,8 @@ def quote(svc, task, tier, budget, interactive=True, *, model=None, init_adapter
             preset_id=card["preset"],
             budget_usd=budget,
             model_id=card["model"],
+            lecture_mix=mix,
+            seed=seed,
         )
     except ValueError as exc:
         raise PermissionError(
@@ -116,10 +120,13 @@ def quote(svc, task, tier, budget, interactive=True, *, model=None, init_adapter
 
         plan = resolve_init_adapter(svc, plan, init_adapter)
     problems = plan_ready(plan, card["preset"])
+    study = plan.manifest["settings"].get("lecture_study")
+    if mix is not None and (not study or study["spec"]["source"] != mix):
+        problems.append("Rehearsal source mismatch.")
     if (
         plan.manifest.get("owner") != owner
         or plan.model_repo != card["repo"]
-        or plan.data_sha256 != card["data_sha256"]
+        or (study["pilot_sha256"] if study else plan.data_sha256) != card["data_sha256"]
         or not re.fullmatch("[a-f0-9]{40}", plan.manifest.get("revision") or "")
     ):
         problems.append("Account, model or data drift. Check access and revision.")
@@ -132,7 +139,7 @@ def display_quote(plan):
     say(f"\nLIVE QUOTE   {plan.preset_id} · {plan.model_repo}")
     say(f"Private model + dataset · @{plan.manifest['owner']} / mt-{plan.recipe}-…")
     say(f"Revision   {plan.manifest['revision']}")
-    say(f"Training   {plan.train_rows} rows · {plan.eval_rows} evaluation")
+    say(f"Training   {plan.train_rows} rows · {plan.eval_rows} evaluation · {plan.epochs} epochs · seed {plan.manifest['settings']['seed']}")
     say(
         f"{plan.flavor} · ${plan.quote.unit_cost_usd * 60:.4f}/h · {plan.minutes} min timeout"
     )
@@ -140,17 +147,26 @@ def display_quote(plan):
         f"At timeout   ${plan.quote.estimated_max_usd:.6f} · admission budget ${plan.budget_usd:.2f}"
     )
     say("Estimate only. Actual charges and local evaluation costs are separate.")
+    if plan.recipe == "lecture-advisor" and plan.preset_id.endswith("-pilot"):
+        say("Draft diagnostic · repeated abstention template. Check natural follow-ups before scaling.")
+        say("Locked verification requires 1,350 local generations · CC BY-NC-SA 4.0")
+    if study := plan.manifest["settings"].get("lecture_study"):
+        spec = study["spec"]
+        say(f"Research mix · {study['examples']} substitutions from {spec['repo']} · {spec['upstream'] or 'train'}")
+        say(f"Tokens per epoch [all, supervised] · {study['control_tokens']} → {study['mixed_tokens']}")
+        say(f"Public tokens · {study['public_tokens']} · {spec['license']}")
+        say("CC BY-NC-SA lecture material · private noncommercial research only")
     say(f"Data    {plan.data_sha256}")
     say(f"Worker  {plan.manifest['worker_sha256']}")
     say(f"Plan    {plan.plan_id}")
 
 
-def launch(svc, task, tier, budget, *, model=None, init_adapter=None):
+def launch(svc, task, tier, budget, *, model=None, init_adapter=None, mix=None, seed=42):
     if not tty():
         raise PermissionError(
             "Paid launches require a terminal. Use finetune quote instead."
         )
-    plan = quote(svc, task, tier, budget, model=model, init_adapter=init_adapter)
+    plan = quote(svc, task, tier, budget, model=model, init_adapter=init_adapter, mix=mix, seed=seed)
     freeze = contract(task, plan.manifest, plan.plan_id) if tier == "pilot" else None
     display_quote(plan)
     if freeze is not None:
@@ -167,7 +183,7 @@ def launch(svc, task, tier, budget, *, model=None, init_adapter=None):
         return None
     if not confirm("Submit this paid training job?"):
         return None
-    fresh = quote(svc, task, tier, budget, model=model, init_adapter=init_adapter)
+    fresh = quote(svc, task, tier, budget, model=model, init_adapter=init_adapter, mix=mix, seed=seed)
     if (
         fresh.plan_id != plan.plan_id
         or fresh.manifest != plan.manifest
@@ -186,6 +202,8 @@ def launch(svc, task, tier, budget, *, model=None, init_adapter=None):
                 plan_id=plan.plan_id,
                 idempotency_key=plan.plan_id,
                 init_adapter=init_adapter,
+                lecture_mix=mix,
+                seed=seed,
                 paid=True,
             )
     except PROVIDER_ERRORS:
