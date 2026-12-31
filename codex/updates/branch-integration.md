@@ -52,3 +52,9 @@ Reproduce each with `uv run python -m generators.audit_independent.retrieval_bas
 A public BANKING77 training-only selection experiment produced a 62/160 exact train-only trigram retrieval score, compared with 160/160 on the bundled synthetic support selection. This is a promising source for further benchmark design, not model or business validation. The licensed source, attribution, hashes, deterministic split, limitations and reproduction instructions are recorded in `codex/artifacts/branch-integration/banking77-research.md`. The public test split was not downloaded or evaluated.
 
 The bot's offline eval-only JSON scorer was adapted as a research tool. It now refuses duplicate dataset IDs, duplicate prediction keys and unknown prediction IDs. Its model name is supplied by the operator and it does not establish prediction provenance. Its dry-run target-as-prediction mode checks scoring wiring only.
+
+## Regression and local hardware record
+
+The later full pytest run completed with 492 passed, 8 skipped and 2 failed. The failures were API/CLI catalog tests that still expected seven tasks after `reconcile-evidence` was added. Their expected task sets were updated in `fe86925`; `pytest --last-failed -q` then passed both. A separate post-fix set of 24 audit, data, SDK, snapshot and profile tests passed. The full suite was not rerun a third time after the test update and subsequent documentation changes. Schema checks, JavaScript syntax checks and a wheel build also passed earlier in this integration.
+
+The integration environment had no NVIDIA GPU and approximately 2.2 GiB free workspace disk when checked. No production-weight model loading, GPU training, VLM job or paid job was run here. The original bot VLM branch passed 11 focused tests after installing Pillow in an isolated environment, but model/provider behavior and image-byte binding remain unverified.
