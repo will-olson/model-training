@@ -41,3 +41,15 @@ def test_reconcile_legacy_prompt_remains_bound_to_original_contract(tmp_path, mo
     import pytest
     with pytest.raises(ValueError, match="contract changed"):
         verify.bound(svc, record)
+
+
+def test_retrieval_evidence_is_returned_only_for_the_audited_hash():
+    from model_training.cli.finetune.baselines import known_selection_retrieval
+
+    audited = "26bc0fcbb38391b356bc94e418b75ef526f4ee0e6be43d396a61def32ab00a0e"
+    report = known_selection_retrieval(audited)
+    assert report["correct"] == report["n"] == 160
+    assert report["train"] == 1200
+    report["correct"] = 0
+    assert known_selection_retrieval(audited)["correct"] == 160
+    assert known_selection_retrieval("0" * 64) is None

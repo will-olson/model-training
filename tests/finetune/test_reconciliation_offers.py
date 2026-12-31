@@ -104,3 +104,12 @@ def test_legacy_portfolio_result_stays_readable_but_cannot_claim_gain(tmp_path, 
     assert summary["decision"] == "inconclusive"
     assert summary["original_decision"] == "passed"
     assert summary["legacy_unpinned_manifest"] is True
+
+
+def test_saturated_selection_baseline_is_visible_on_exact_pilot_packs(tmp_path):
+    svc, _ = build_test_service(tmp_path)
+    for key in ("support", "reconcile-evidence"):
+        card = describe(svc, task_for(key), "pilot")
+        assert card["retrieval_baseline"]["correct"] == 160
+        assert card["retrieval_baseline"]["n"] == 160
+    assert "retrieval_baseline" not in describe(svc, task_for("support"), "quick")

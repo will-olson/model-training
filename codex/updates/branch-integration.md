@@ -40,3 +40,9 @@ Four Qwen profile shapes were adapted from `bots/models-growth-20261230` at `3e0
 | Qwen/Qwen2.5-Coder-7B-Instruct | `c03e6d358207e414f1eca0bb1891e29f1db0e242` | Qwen2ForCausalLM |
 
 These candidates remain unavailable for training until their tokenizer, templates, PEFT target modules, hardware requirements and actual training/export path are checked. The multimodal Muse Glimmer profile is not installed as a causal model. Check each model card and license at the revision used before any job.
+
+## Selection-set retrieval checks on current main packs
+
+An exact word-trigram nearest-neighbor baseline was run using only the training split as the retrieval corpus and the separate Pilot selection split for scoring. On `recipes/support-escalation/pilot.jsonl` (raw SHA-256 `b3d9c722e15769c550f9ea145b84bfe62562da5698194a9694e69ef74f016f73`), it matched the complete target on 160/160 selection rows. On `recipes/reconciliation-messy/pilot.jsonl` (raw SHA-256 `1aa60990cb1ac8e869812a7c0ff8683fdd9de1700d8e839193e3866e7eba7d47`), it also matched 160/160. These are selection results, not locked-test or customer-data results. They do not establish that the same retrieval approach generalizes to real tickets or remittances. The saturated selection sets cannot discriminate performance at the ceiling. The CLI displays these recorded results only when the canonical row hash matches the audited Pilot inputs.
+
+Reproduce each with `uv run python -m generators.audit_independent.retrieval_baseline recipes/TASK/pilot.jsonl recipes/TASK/pilot.jsonl --exact --train-only`, replacing TASK with `support-escalation` or `reconciliation-messy`. `api-snippets` obtained 0/160 exact matches under the same retrieval procedure, but its generated function names and resource identifiers vary per case. This does not establish coding difficulty or functional correctness.

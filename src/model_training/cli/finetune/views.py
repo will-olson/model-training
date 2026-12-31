@@ -50,6 +50,10 @@ def preview(card, full=True):
         say(f"Checks {baseline['scope']} · no base-model or locked-test evidence")
         if baseline.get("suppress_paid"):
             say("Rules meet the selection target · review the business case before training")
+    retrieval = card.get("retrieval_baseline")
+    if retrieval:
+        say(f"Selection retrieval   {retrieval['correct']}/{retrieval['n']} exact · {retrieval['baseline']}")
+        say("Selection set is saturated · use harder independent cases before funding a performance claim")
     if full:
         say(card.get("repo", ""))
         say(card.get("source", ""))

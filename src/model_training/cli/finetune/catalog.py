@@ -373,6 +373,9 @@ def describe(svc, task, tier="quick", index=0, model=None):
         from .baselines import baseline_report
 
         card["baseline"] = baseline_report(task, rows)
+    if tier == "pilot":
+        from .baselines import known_selection_retrieval
+        card["retrieval_baseline"] = known_selection_retrieval(validation.data_sha256)
     return card
 
 

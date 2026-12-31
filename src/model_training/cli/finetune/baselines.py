@@ -89,3 +89,20 @@ def baseline_report(task, rows, target_accuracy=0.95):
         else "Headroom remains over the deterministic baseline."
     )
     return result
+
+# Reproduced on the bundled Pilot selection rows with train-only exact
+# word-trigram nearest-neighbor retrieval. Keys are canonical row hashes.
+KNOWN_SELECTION_RETRIEVAL = {
+    "26bc0fcbb38391b356bc94e418b75ef526f4ee0e6be43d396a61def32ab00a0e": {
+        "baseline": "train-only exact trigram retrieval", "train": 1200, "n": 160, "correct": 160,
+    },
+    "114f8046f9eae1bc6592d236a887451917d5ff10537e7751b93b6cd439de1b74": {
+        "baseline": "train-only exact trigram retrieval", "train": 1200, "n": 160, "correct": 160,
+    },
+}
+
+
+def known_selection_retrieval(data_sha256):
+    """Return evidence attached to the audited canonical dataset rows."""
+    result = KNOWN_SELECTION_RETRIEVAL.get(data_sha256)
+    return dict(result) if result else None

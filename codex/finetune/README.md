@@ -92,3 +92,5 @@ The task preview displays the available selection-set rules checks for support a
 ### Remittance evidence research job
 
 The `reconcile` task compares structured invoice and payment records. The separately selectable `reconcile-evidence` task uses the existing synthetic `reconciliation-messy` pack and Mistral 7B to extract remittance evidence for human review. It scores the reference JSON, including its disposition, on synthetic cases. No money or ledger entries are changed. Preview with `uv run finetune show reconcile-evidence` and request a live quote with `uv run finetune quote reconcile-evidence`. A quote is not a paid launch. These demonstrations are not independently reviewed customer data.
+
+The current bundled support and remittance-evidence Pilot selection sets both scored 160/160 under train-only exact trigram retrieval. The Pilot previews show this finding when the audited dataset hash matches. These selection sets provide limited room to compare approaches, so use more independent examples before funding a performance claim. See [the integration notes](../updates/branch-integration.md) for the reproduction command and scope.
