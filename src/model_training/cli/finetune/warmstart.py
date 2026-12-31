@@ -58,6 +58,11 @@ def _load_source(svc, source: str):
 
 def resolve_init_adapter(svc, plan, source: str):
     """Validate a warm-start source and attach lineage to the plan manifest."""
+    if plan.manifest.get("settings", {}).get("architecture") == "vision_lm":
+        raise ValueError(
+            "Warm-start (init_adapter) is not supported for vision_lm models. "
+            "Remove the warm-start adapter or choose a causal_lm model."
+        )
     config, folder, record, adapter_revision = _load_source(svc, source)
     base = config.get("model") or config.get("manifest", {}).get("model_repo")
     revision = config.get("revision") or config.get("manifest", {}).get("revision")

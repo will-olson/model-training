@@ -40,9 +40,12 @@ def train_local(
             "The local CLI cannot select a preset template.",
             file=sys.stderr,
         )
-    rows = load_rows(svc.registry.dataset_path(recipe, method, dataset), task.metric, method=method)
-    if any("image" in row for row in rows):
+    dataset_file = svc.registry.dataset_path(recipe, method, dataset)
+    rows = load_rows(dataset_file, task.metric, method=method)
+    if profile.architecture != "vision_lm" and any("image" in row for row in rows):
         raise ValueError("Text-only worker cannot consume images")
+    if profile.architecture == "vision_lm":
+        settings["image_root"] = str(Path(dataset_file).resolve().parent)
     code = bundle_worker(backend=backend, method=method)
     data = ("\n".join(map(canonical, rows)) + "\n").encode()
     cfg = dict(

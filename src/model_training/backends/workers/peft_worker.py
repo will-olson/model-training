@@ -174,6 +174,178 @@ def train(model, tok, rows, config: dict, out: str | Path) -> dict:
     return result
 
 
+def is_vision(config: dict) -> bool:
+    return config.get("architecture") == "vision_lm"
+
+
+def image_root(config: dict, default: str | Path) -> Path:
+    return Path(config.get("image_root") or default)
+
+
+def check_vision_config(config: dict) -> None:
+    if config.get("init_adapter") is not None:
+        raise ValueError(
+            "Warm-start (init_adapter) is not supported for vision_lm models. "
+            "Remove the warm-start adapter or choose a causal_lm model."
+        )
+    try:
+        from PIL import Image  # noqa: F401
+    except ImportError as exc:
+        raise ValueError(
+            "Vision-language training needs Pillow, but PIL could not be imported. "
+            "Add Pillow to the training worker dependencies (requirements-train.txt), "
+            "or install it locally with: uv sync --extra images"
+        ) from exc
+
+
+def load_image(root: str | Path, row: dict):
+    """Open a row image stored relative to the dataset directory."""
+    try:
+        from PIL import Image
+    except ImportError as exc:
+        raise ValueError(
+            "Vision-language training needs Pillow, but PIL could not be imported. "
+            "Add Pillow to the training worker dependencies (requirements-train.txt), "
+            "or install it locally with: uv sync --extra images"
+        ) from exc
+    if "image" not in row:
+        raise ValueError(f"Vision-language rows need an image: {row['id']}")
+    path = Path(root) / row["image"]
+    if not path.is_file():
+        raise ValueError(f"Missing image for row {row['id']}: {row['image']}")
+    with Image.open(path) as image:
+        return image.convert("RGB")
+
+
+def vision_prompt(processor, prompt: str, config: dict) -> str:
+    content = [{"type": "image"}, {"type": "text", "text": prompt}]
+    if config.get("template", "task") == "chat":
+        return processor.apply_chat_template(
+            [{"role": "user", "content": content}], tokenize=False, add_generation_prompt=True
+        )
+    return "<image>\n### Task\n" + prompt + "\n### Answer\n"
+
+
+def vision_batches(rows, processor, config: dict, root, answer_limit: int = 128, maxlen: int = 4096):
+    tok = processor.tokenizer
+    if tok.eos_token_id is None:
+        raise ValueError("Tokenizer needs an EOS token")
+    examples = []
+    for row in rows:
+        if row["split"] != "train":
+            continue
+        image = load_image(root, row)
+        head = processor(text=[vision_prompt(processor, row["prompt"], config)], images=[image], return_tensors="pt")
+        tail = tok.encode(row["target"], add_special_tokens=False) + [tok.eos_token_id]
+        head_len = int(head["input_ids"].shape[1])
+        if not head_len or head_len + len(tail) > maxlen or len(tail) > answer_limit:
+            raise ValueError(f"Example exceeds context ({maxlen}) or answer ({answer_limit}) token limit")
+        full = processor(
+            text=[vision_prompt(processor, row["prompt"], config) + row["target"] + tok.eos_token],
+            images=[image],
+            return_tensors="pt",
+        )
+        ids = full["input_ids"][0].tolist()
+        if ids[:head_len] != head["input_ids"][0].tolist():
+            raise ValueError(f"Prompt tokens change when the answer is appended: {row['id']}")
+        labels = [-100] * head_len + ids[head_len:]
+        inputs = {k: v for k, v in full.items()}
+        examples.append((inputs, labels))
+    return examples
+
+
+def vision_generate(model, processor, prompt: str, image, config: dict, limit: int = 128) -> str:
+    import torch
+
+    inputs = processor(text=[vision_prompt(processor, prompt, config)], images=[image], return_tensors="pt")
+    inputs = {k: v.to(model.device) for k, v in inputs.items()}
+    n = int(inputs["input_ids"].shape[1])
+    model.eval()
+    with torch.inference_mode():
+        y = model.generate(
+            **inputs,
+            max_new_tokens=limit,
+            do_sample=False,
+            pad_token_id=processor.tokenizer.eos_token_id,
+        )
+    return processor.tokenizer.decode(y[0, n:], skip_special_tokens=True).strip()
+
+
+def train_vision(model, processor, rows, config: dict, out: str | Path, root) -> dict:
+    check_vision_config(config)
+    import peft
+    import torch
+    import transformers
+    from peft import LoraConfig, get_peft_model
+
+    if config.get("method", "lora") == "dpo":
+        raise ValueError("DPO is not supported for vision-language models")
+    validate_lora_targets(model, config)
+    model.requires_grad_(False)
+    answer_limit = max(128, int(config.get("limit", 128)))
+    examples = vision_batches(rows, processor, config, root, answer_limit=answer_limit)
+    rng = random.Random(config.get("seed", 42))
+    out_dir = Path(out)
+    out_dir.mkdir(parents=True, exist_ok=False)
+
+    def assess(net):
+        pred = {
+            r["id"]: vision_generate(
+                net, processor, r["prompt"], load_image(root, r), config, config.get("limit", 128)
+            )
+            for r in rows
+            if r["split"] == "eval"
+        }
+        return evaluate(rows, pred, config["metric"])
+
+    print("Measuring baseline", flush=True)
+    base = assess(model)
+    method = config.get("method", "lora")
+    if method == "qlora":
+        model = peft.prepare_model_for_kbit_training(model, use_gradient_checkpointing=False)
+    adapted = get_peft_model(
+        model,
+        LoraConfig(
+            r=int(config.get("lora_r", 8)),
+            lora_alpha=int(config.get("lora_alpha", 16)),
+            lora_dropout=0.05,
+            target_modules=config.get("target_modules", ["q_proj", "v_proj"]),
+            task_type="CAUSAL_LM",
+        ),
+    )
+    opt = torch.optim.AdamW([p for p in adapted.parameters() if p.requires_grad], lr=float(config.get("lr", 0.0002)))
+    losses: list[float] = []
+    for epoch in range(int(config["epochs"])):
+        adapted.train()
+        rng.shuffle(examples)
+        for inputs, labels in examples:
+            opt.zero_grad(set_to_none=True)
+            moved = {k: v.to(model.device) for k, v in inputs.items()}
+            y = torch.tensor([labels], device=model.device)
+            loss = adapted(**moved, labels=y, use_cache=False).loss
+            if not torch.isfinite(loss):
+                raise ValueError("Nonfinite loss encountered")
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(adapted.parameters(), 1.0)
+            opt.step()
+            losses.append(round(loss.item(), 5))
+
+    print("Measuring fine-tuned adapter", flush=True)
+    result = paired(base, assess(adapted))
+    result.update(
+        config,
+        loss=losses,
+        versions={"torch": torch.__version__, "peft": peft.__version__, "transformers": transformers.__version__},
+        seed=config.get("seed", 42),
+        train_rows=len(examples),
+    )
+    adapted.save_pretrained(str(out_dir), safe_serialization=True, save_embedding_layers=False)
+    result["artifacts"] = {name: digest((out_dir / name).read_bytes())
+                           for name in ("adapter_config.json", "adapter_model.safetensors")}
+    (out_dir / "report.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    return result
+
+
 def tiny():
     from tokenizers import Tokenizer, models, pre_tokenizers
     from transformers import PreTrainedTokenizerFast, Qwen3Config, Qwen3ForCausalLM
@@ -252,10 +424,25 @@ def smoke(path: str | Path) -> dict:
 
 
 def base_model(config: dict):
+    if is_vision(config):
+        check_vision_config(config)
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     opts: dict = {"revision": config["revision"], "trust_remote_code": False}
+    if is_vision(config):
+        from transformers import AutoModelForImageTextToText, AutoProcessor
+
+        processor = AutoProcessor.from_pretrained(config["model"], **opts)
+        configure_prompt(processor.tokenizer, config)
+        vision_opts = dict(opts)
+        if config.get("method") == "qlora":
+            raise ValueError("QLoRA is not supported for vision-language models yet")
+        model = AutoModelForImageTextToText.from_pretrained(
+            config["model"], **vision_opts, use_safetensors=True,
+            dtype=torch.bfloat16 if torch.cuda.is_available() else torch.float32,
+        )
+        return model.to("cuda" if torch.cuda.is_available() else "cpu"), processor
     tok = AutoTokenizer.from_pretrained(config["model"], **opts)
     configure_prompt(tok, config)
     if config.get("method") == "qlora":
@@ -297,7 +484,10 @@ def remote() -> None:
     rows = load_rows(path, config["metric"], method=config.get("method", "lora"))
     model, tok = base_model(config)
     out = Path("result")
-    result = train(model, tok, rows, config, out)
+    if is_vision(config):
+        result = train_vision(model, tok, rows, config, out, path.parent)
+    else:
+        result = train(model, tok, rows, config, out)
     api = HfApi()
     if not api.repo_info(config["output"]).private:
         raise RuntimeError("Private destination repository is required")
@@ -321,7 +511,10 @@ if __name__ == "__main__":
             raise ValueError("Training dataset checksum mismatch")
         rows = load_rows(path, config["metric"], method=config["method"])
         model, tok = base_model(config)
-        train(model, tok, rows, config, "result")
+        if is_vision(config):
+            train_vision(model, tok, rows, config, "result", image_root(config, path.parent))
+        else:
+            train(model, tok, rows, config, "result")
     elif len(sys.argv) > 1 and sys.argv[1] == "compare":
         from peft import PeftModel
 
