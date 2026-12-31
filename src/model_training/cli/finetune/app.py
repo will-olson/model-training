@@ -271,7 +271,7 @@ def home(ctx: typer.Context):
 
 @app.command("list")
 def list_tasks(as_json: bool = typer.Option(False, "--json")):
-    """Browse all seven tasks offline."""
+    """Browse available tasks offline."""
     dispatch("list", lambda: cards(get_service()), as_json, views.catalog)
 
 

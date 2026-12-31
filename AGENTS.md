@@ -48,7 +48,7 @@ uv run train jobs export <run_id> --json
 uv run train eval score nemotron examples/after.json --baseline examples/before.json --json
 uv run train smoke --json
 
-# FineTune v1.3 seven-task catalog (CLI/UI/API/MCP share one contract)
+# FineTune task catalog (CLI/UI/API/MCP share one contract)
 uv run finetune list --json
 uv run finetune show lecture-advisor --model mistral --json
 uv run finetune quote lecture-advisor --model mistral --tier quick --json

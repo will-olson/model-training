@@ -30,7 +30,7 @@ def test_seven_task_catalog_and_capabilities(system):
     svc, _ = system
     data = json.loads(invoke("list", "--json"))["data"]
     assert [c["task"] for c in data] == [
-        "sql", "tools", "clauses", "support", "reconcile", "sdk", "lecture-advisor"
+        "sql", "tools", "clauses", "support", "reconcile", "sdk", "lecture-advisor", "reconcile-evidence"
     ]
     assert all("capability" in c for c in data)
 
@@ -202,7 +202,7 @@ def test_finetune_catalog_api(system):
     payload = svc.finetune_catalog()
     assert payload["version"] == "1.3.1"
     keys = {t["key"] for t in payload["tasks"]}
-    assert keys == {"sql", "tools", "clauses", "support", "reconcile", "sdk", "lecture-advisor"}
+    assert keys == {"sql", "tools", "clauses", "support", "reconcile", "sdk", "lecture-advisor", "reconcile-evidence"}
     ergo = [
         o for t in payload["tasks"] for o in t["offers"]
         if o["model"] == "ergo"

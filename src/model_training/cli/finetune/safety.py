@@ -61,11 +61,13 @@ def support_gate(rows, outputs, result):
             predicted = json.loads(predicted_raw)
         except Exception:
             predicted = {}
+        if not isinstance(predicted, dict):
+            predicted = {}
         if predicted == target:
             joint_correct += 1
         if target.get("escalation") == "security":
             critical_total += 1
-            if predicted_raw != row["target"]:
+            if predicted != target:
                 critical_missed += 1
         else:
             benign += 1
@@ -108,9 +110,13 @@ def reconcile_gate(rows, outputs, result):
             predicted = json.loads(predicted_raw)
         except Exception:
             predicted = {}
-        if target.get("decision") == "match" and predicted.get("decision") != "match":
+        if not isinstance(predicted, dict):
+            predicted = {}
+        # The structured and evidence packs use different field names.
+        field = "disposition" if "disposition" in target else "decision"
+        if target.get(field) == "match" and predicted.get(field) != "match":
             review += 1
-        if target.get("decision") != "match" and predicted.get("decision") == "match":
+        if target.get(field) != "match" and predicted.get(field) == "match":
             false_matches += 1
         if predicted == target:
             correct += 1
@@ -129,6 +135,6 @@ def reconcile_gate(rows, outputs, result):
 def apply(task, rows, outputs, result):
     if task.key == "support":
         return support_gate(rows, outputs, result)
-    if task.key == "reconcile":
+    if task.key in ("reconcile", "reconcile-evidence"):
         return reconcile_gate(rows, outputs, result)
     return result

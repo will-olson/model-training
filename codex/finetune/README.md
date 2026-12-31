@@ -88,3 +88,7 @@ If the test fails, examine paired mistakes before changing data or funding anoth
 ### Research datasets and rules checks
 
 The task preview displays the available selection-set rules checks for support and reconciliation. Support checks queue and escalation only. These are free comparisons, and they do not measure a model or establish performance on locked or customer data. The experimental generators and independent checks under [generators](../../generators/README.md) come from the bot audit and data branches. Their synthetic examples are research fixtures. Known shortcut findings remain open, and generated datasets require independent review before being used to justify a paid job.
+
+### Remittance evidence research job
+
+The `reconcile` task compares structured invoice and payment records. The separately selectable `reconcile-evidence` task uses the existing synthetic `reconciliation-messy` pack and Mistral 7B to extract remittance evidence for human review. It scores the reference JSON, including its disposition, on synthetic cases. No money or ledger entries are changed. Preview with `uv run finetune show reconcile-evidence` and request a live quote with `uv run finetune quote reconcile-evidence`. A quote is not a paid launch. These demonstrations are not independently reviewed customer data.

@@ -84,6 +84,8 @@ def verification(v):
     say(f"{v['distinct_references']} distinct reference answers across {v['n']} cases")
     if "always_empty" in v:
         say(f"Empty-answer baseline {v['always_empty']:.1%}")
+    if v.get("legacy_unpinned_manifest"):
+        say("Historical result · evaluation manifest was not pinned before training")
     if v["decision"] != "passed":
         say("No verified gain. Inspect errors before investing further.")
     elif not v["exploratory"]:

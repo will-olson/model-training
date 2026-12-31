@@ -18,7 +18,8 @@ Choose a job, inspect a real example, review a live quote and explicitly approve
 | `tools` | NVIDIA Nemotron Nano 4B | Call a permitted tool, clarify missing information or refuse a write |
 | `clauses` | Mistral 7B Instruct v0.3 | Extract verbatim contract language and recognize when it is absent |
 | `support` | Meta Llama 3.2 3B Instruct | Route a ticket and escalation under a supplied company policy |
-| `reconcile` | Mistral 7B Instruct v0.3 | Extract grounded payment evidence for deterministic review |
+| `reconcile` | Mistral 7B Instruct v0.3 | Compare structured invoice and payment fields |
+| `reconcile-evidence` | Mistral 7B Instruct v0.3 | Extract remittance evidence and a review disposition on synthetic examples |
 | `sdk` | Mistral 7B Instruct v0.3 | Build a Python request function that passes mock-contract tests |
 | `lecture-advisor` | Mistral 7B Instruct v0.3 (default) | Correct false premises, explain plainly, quote the lecture verbatim and cite course/lecture |
 

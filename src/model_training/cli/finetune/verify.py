@@ -81,17 +81,23 @@ def bound(svc, record):
         )
     approved = read(path)
     expected = contract(task, record.config["manifest"], plan_id)
-    # Preserve verification of contracts frozen before the reconciliation
-    # selection prompt was corrected. Do not change any other approved field.
-    if task.key == "reconcile" and approved != expected:
-        legacy = dict(expected)
-        legacy["prompts"] = {
+    candidates = [expected]
+    # Before the reconciliation prompt correction, the explicit alternative
+    # described a different dataset. Retain that historic contract unchanged.
+    if task.key == "reconcile":
+        old_prompt = dict(expected)
+        old_prompt["prompts"] = {
             "default": "",
             "explicit": "\nExtract invoice references, amounts in minor units, currency and evidence spans. Ambiguity requires review.",
         }
-        if approved != legacy:
-            raise ValueError("The Pilot contract changed. Restore the approved version.")
-    elif approved != expected:
+        candidates.append(old_prompt)
+    # Older portfolio jobs did not bind their evaluation manifest at launch.
+    # They remain readable but cannot establish a prospective locked result.
+    if task.evaluator in ("portfolio", "portfolio_code"):
+        candidates.extend([{k: v for k, v in candidate.items()
+                            if k != "evaluation_manifest_sha256"}
+                           for candidate in list(candidates)])
+    if approved not in candidates:
         raise ValueError("The Pilot contract changed. Restore the approved version.")
     return task, folder, approved
 
@@ -100,7 +106,7 @@ def saved(svc, record):
     path = directory(svc, record) / "verification.json"
     if not path.exists():
         return None
-    _, _, approved = bound(svc, record)
+    task, _, approved = bound(svc, record)
     result = read(path)
     if result["contract"] != approved or result["report_sha256"] != digest(
         Path(record.report_path).read_bytes()
@@ -111,7 +117,12 @@ def saved(svc, record):
         for k in ("contract", "selection", "report_sha256", "worker", "locked_ids")
     }:
         raise ValueError("Verification differs from the frozen selection.")
-    return result["summary"]
+    summary = dict(result["summary"])
+    if task.evaluator in ("portfolio", "portfolio_code") and "evaluation_manifest_sha256" not in approved:
+        summary["original_decision"] = summary.get("decision")
+        summary["decision"] = "inconclusive"
+        summary["legacy_unpinned_manifest"] = True
+    return summary
 
 
 def assess(prepared, outputs, selection, task=None):
@@ -130,6 +141,8 @@ def verify(svc, record, confirm):
     if previous:
         say("Showing the original local verification. No new inference.")
         return previous
+    if task.evaluator in ("portfolio", "portfolio_code") and "evaluation_manifest_sha256" not in approved:
+        raise ValueError("This older Pilot did not freeze its evaluation manifest before training; a qualifying verification is unavailable.")
     adapter = for_task(task)
     prepared = frozen(svc, task, approved["data"])
     adapter_dir = Path(reviewed["folder"])

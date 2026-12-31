@@ -55,7 +55,7 @@ def test_browse_offline(system, monkeypatch):
     monkeypatch.setattr(svc.auth, "resolve_token", lambda: pytest.fail("token lookup"))
     catalog = json.loads(invoke("list", "--json"))["data"]
     assert [c["task"] for c in catalog] == [
-        "sql", "tools", "clauses", "support", "reconcile", "sdk", "lecture-advisor"
+        "sql", "tools", "clauses", "support", "reconcile", "sdk", "lecture-advisor", "reconcile-evidence"
     ]
     assert [c["estimate"] for c in catalog[:3]] == [1.05, 6.3, 6.3]
     assert all("capability" in c for c in catalog)

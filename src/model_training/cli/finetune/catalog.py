@@ -170,8 +170,6 @@ TASKS = (
         offers=(
             ModelOffer("mistral", "quick", "mistral-reconciliation-quick", lab="Mistral 7B Instruct", default=True),
             ModelOffer("mistral", "pilot", "mistral-reconciliation-pilot", lab="Mistral 7B Instruct", default=True),
-            ModelOffer("mistral", "quick", "mistral-reconciliation-messy-quick", lab="Mistral 7B Instruct"),
-            ModelOffer("mistral", "pilot", "mistral-reconciliation-messy-pilot", lab="Mistral 7B Instruct"),
         ),
     ),
     Task(
@@ -215,6 +213,24 @@ TASKS = (
             ModelOffer("liquid", "pilot", "liquid-lecture-advisor-pilot", lab="Liquid AI LFM2.5-1.2B"),
             ModelOffer("llama", "quick", "llama-lecture-advisor-quick", lab="Meta Llama 3.2 3B"),
             ModelOffer("llama", "pilot", "llama-lecture-advisor-pilot", lab="Meta Llama 3.2 3B"),
+        ),
+    ),
+    Task(
+        "reconcile-evidence",
+        "Extract remittance evidence for review",
+        "Mistral 7B Instruct",
+        "mistral",
+        "reconciliation-messy",
+        "json",
+        "",
+        "",
+        "Synthetic research cases. Match the full evidence JSON, including review decisions. No money moves.",
+        'Return JSON with invoice_refs, amount_minor, currency, evidence and disposition. Copy evidence verbatim and use review for ambiguity.',
+        evaluator="portfolio",
+        note="Synthetic examples; review representative cases before relying on scores.",
+        offers=(
+            ModelOffer("mistral", "quick", "mistral-reconciliation-messy-quick", lab="Mistral 7B Instruct"),
+            ModelOffer("mistral", "pilot", "mistral-reconciliation-messy-pilot", lab="Mistral 7B Instruct"),
         ),
     ),
 )

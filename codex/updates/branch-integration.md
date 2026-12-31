@@ -25,3 +25,18 @@ On the fetched `6afcb4b` baseline with the pinned Stanford corpus imported, the 
 The existing `finetune rollup` already covers task-level attempts and recorded costs, so a second bot-specific ledger was not introduced. Its status classification was corrected so running and scheduling jobs are not counted as failures. Rollup rows now include their dataset fingerprints, with canceled and unknown-bill counts.
 
 The bot VLM branch is not yet safe to promote. Its plan fingerprints the JSONL but not the image bytes, allowing image contents to change after quoting. Its image-staging path and mounted dataset behavior need model- and provider-level verification, and the branch does not add Pillow to the remote worker requirements. The original branch remains intact for a separate implementation and review.
+
+The `reconcile-evidence` task now exposes the existing messy remittance pack separately from `reconcile`, with distinct preset, dataset and verification prompt. Its safety gate reads the pack's `disposition` field and rejects observed false matches. The support safety gate now treats equivalent JSON objects consistently regardless of key order or whitespace. Portfolio Pilot quote checks now validate the evaluation pack before contacting the provider. New portfolio Pilot contracts now bind the evaluation manifest before training. Historical portfolio contracts remain readable, but results without the pre-training manifest pin are inconclusive and cannot support a qualifying new verification.
+
+## Model scout
+
+Four Qwen profile shapes were adapted from `bots/models-growth-20261230` at `3e0d2d0` with their training methods disabled until worker validation. A read-only Hub metadata check returned the following model revisions and Apache-2.0 license tags. These are observations, not immutable default revision pins or proof that the weights fit a particular GPU.
+
+| Repository | Observed revision | Architecture |
+|---|---|---|
+| Qwen/Qwen3-4B | `1cfa9a7208912126459214e8b04321603b3df60c` | Qwen3ForCausalLM |
+| Qwen/Qwen3-8B | `b968826d9c46dd6066d109eabc6255188de91218` | Qwen3ForCausalLM |
+| Qwen/Qwen3-14B | `40c069824f4251a91eefaf281ebe4c544efd3e18` | Qwen3ForCausalLM |
+| Qwen/Qwen2.5-Coder-7B-Instruct | `c03e6d358207e414f1eca0bb1891e29f1db0e242` | Qwen2ForCausalLM |
+
+These candidates remain unavailable for training until their tokenizer, templates, PEFT target modules, hardware requirements and actual training/export path are checked. The multimodal Muse Glimmer profile is not installed as a causal model. Check each model card and license at the revision used before any job.

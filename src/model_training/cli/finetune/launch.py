@@ -86,7 +86,7 @@ def quote(svc, task, tier, budget, interactive=True, *, model=None, init_adapter
         not math.isfinite(budget) or not 0 < budget <= card["budget"]
     ):
         raise ValueError(f"Budget must be positive and at most USD {card['budget']}.")
-    if tier == "pilot" and task.evaluator == "locked":
+    if tier == "pilot" and task.evaluator in ("locked", "portfolio", "portfolio_code"):
         frozen(svc, task, card["data_sha256"])
     if task.evaluator == "grounded":
         from .corpus import check as corpus_check

@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from model_training.eval import canonical, digest, evaluate, portfolio, portfolio_code
+from model_training.core.config import RESOURCE_ROOT
 
 
 def _paths(svc, task):
@@ -137,7 +138,11 @@ def score(prepared, outputs, selection, task=None):
 
 
 def contract_extras(task):
+    manifest = RESOURCE_ROOT / "recipes" / task.recipe / "eval-manifest.json"
+    if not manifest.is_file():
+        raise ValueError("Portfolio evaluation manifest is missing.")
     return {
+        "evaluation_manifest_sha256": digest(manifest.read_bytes()),
         "grader": digest(Path(portfolio.__file__).read_bytes()),
         "selection_code": digest(Path(portfolio.__file__).read_bytes()),
         "gate": digest(Path(portfolio.__file__).read_bytes()),
