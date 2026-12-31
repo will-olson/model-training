@@ -47,6 +47,62 @@ attribution and share-alike requirements. Obtain a separate rights assessment
 before commercial use. The transcript does not constitute a complete account
 of a professor's expertise or teaching.
 
+## Field validation · third private training run
+
+On 2026-12-30, `uv run finetune lecture` completed the third paid end-to-end
+training run in this sequence. It exercised the recent FineTune CLI work:
+direct Qwen launch, corpus and review warnings, live quoting, explicit paid
+confirmation, private staging, hosted monitoring, adapter delivery, paired
+base/adapter scoring, and the inspect-cases handoff. This validates the
+workflow, not teaching accuracy.
+
+| Run | Base and task | Private adapter | Quick paired result |
+| --- | --- | --- | --- |
+| 1 | NVIDIA Nemotron Orchestrator 8B · tool routing | [mt-tool-router-72c1e7350a](https://huggingface.co/will-olson/mt-tool-router-72c1e7350a) | 0/32 → 32/32 (+100.0 pp). Four request patterns repeat; no tools executed. |
+| 2 | Mistral 7B Instruct v0.3 · clause extraction | [mt-clause-extract-461826afde](https://huggingface.co/will-olson/mt-clause-extract-461826afde) | 0/32 → 28/32 (+87.5 pp). Present clauses improved 0 → 1/5; absent clauses 0 → 27/27. Always returning `[]` scores 27/32. |
+| 3 | Alibaba Qwen3 1.7B · lecture advisor | [mt-lecture-advisor-4ecd53f5cd](https://huggingface.co/will-olson/mt-lecture-advisor-4ecd53f5cd) | 0/32 → 26/32 (+81.2 pp), 26 improved, 0 regressed, 6 both-wrong. |
+
+These scores are **not a cross-model leaderboard**: the tasks, datasets and
+output contracts differ. Together they show that the same CLI can deliver and
+evaluate private LoRA adapters across NVIDIA, Mistral and Alibaba models. The
+[NVIDIA field test](../specialize/field-test.md) documents the repeated-row and
+zero-width-interval limitations of the first run.
+
+### Qwen run record
+
+| Item | Observation |
+| --- | --- |
+| Command / preset | `uv run finetune lecture` / `qwen-lecture-advisor-quick` |
+| Base revision | `Qwen/Qwen3-1.7B` at `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e` |
+| Data | 64 training and 32 diagnostic rows; data SHA-256 `9eb8244d6dd58733811b7bc26254b67f6002ef482ccf94cc000513bdc1665ca1` |
+| Worker / plan | `3482804c80e18577c3a674319de8dba836ec9de582ae597a402aad3e3c58fa78` / `5e82f1aaa25590b4fd52f7577e17d3e3720a90773984eac388eed31ecd3cbf27` |
+| Compute | L4x1, 30-minute timeout, 535 seconds elapsed |
+| Live timeout quote | $0.399990 at $0.8000/hour; an admission estimate, not the actual bill |
+| Paired diagnostic | 0/32 → 26/32; +81.2 pp; row-bootstrap 95% interval +68.8 to +93.8 pp |
+| Delivery | [Private adapter](https://huggingface.co/will-olson/mt-lecture-advisor-4ecd53f5cd) and [completed job](https://huggingface.co/jobs/will-olson/6b35ca4e96fdc27e8a62798a) |
+
+The zero base score belongs to this exact prompt and automated grader; it does
+not measure everything the base model can do. The 32 diagnostic rows are
+AI-drafted, no locked cards were approved (0/150), and the source-chunk flags
+still require case-level review. Quick did not run the locked evaluation or
+independent human semantic review. Inspect the six both-wrong rows before
+considering a Pilot.
+
+### Next controlled comparison
+
+Qwen now supplies a lecture-advisor baseline alongside private adapters from
+other model families. To surface differentiated responses and performance, the
+next experiment should hold the **same frozen lecture corpus**, train/evaluation
+split, prompt, supplied excerpt, generation settings, worker and evaluator
+constant while training Meta Llama with `llama-lecture-advisor-quick` (and
+optionally Liquid). Compare each base and adapter on the same cases, including
+quote exactness and relevance, citation, false-premise correction, abstention,
+teaching clarity, latency and measured cost.
+
+The existing three Quick scores cannot establish those differences. A Meta run
+needs its own live quote and explicit approval; the corpus, locked-set review
+and evaluation requirements above still apply.
+
 ## What each result means
 
 - Quick tests the training and artifact-delivery workflow. Its 32 examples are

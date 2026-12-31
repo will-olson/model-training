@@ -30,8 +30,12 @@ The current synthetic `support` Pilot selection set repeats 16 training ticket t
 ### Lecture advisor and model choice
 
 For the direct Qwen Quick flow, run `uv run finetune lecture`. It checks the
-corpus and presents a live quote before asking you to confirm. See the
-[lecture audit and evaluation guide](codex/lecture-advisor/README.md) for
+corpus and presents a live quote before asking you to confirm. The third
+end-to-end training run produced the [private Qwen3 1.7B lecture adapter](https://huggingface.co/will-olson/mt-lecture-advisor-4ecd53f5cd)
+and a 0/32 → 26/32 Quick diagnostic result; this is a workflow check, not
+teaching-accuracy evidence. See the
+[three-run validation record](codex/lecture-advisor/README.md#field-validation--third-private-training-run)
+and [lecture audit and evaluation guide](codex/lecture-advisor/README.md) for
 the source checks, human-review status and current benchmark limitations.
 
 ```bash
