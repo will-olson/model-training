@@ -1,6 +1,6 @@
 {
   "main_baseline": "6afcb4b",
-  "integration_head": "d6df1286be435e53eb75cffc6fab5fccd6a38b0c",
+  "integration_head": "efa37ff8fa996daabc629fdd9751a6a256f4ce74",
   "note": "Byte identity and disposition inventory. Differing paths are not a line-by-line semantic audit.",
   "counts": {
     "deferred-research": 59,
