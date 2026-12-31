@@ -25,3 +25,5 @@ uv run python codex/scripts/reproduce_bot_data.py vespera-support --out /tmp/ves
 ```
 
 The `support-escalation`, `vespera-doc` and `vespera-tools` families also reproduced the recorded train, challenge, Quick and Pilot hashes with Faker 37.1.0. `kestrel` reproduces the recorded row hashes using the archived v3.0 spec at source commit `87aba4b`. The later source manifest states v3.1, so the source metadata should not be read as the specification used to generate those rows. A matching dataset remains held until the audit findings are resolved.
+
+`uv run python -m generators.base_eval --help` describes an offline scorer for externally supplied JSON predictions on eval-only files. It does not run a model or verify the supplied model identifier or prediction provenance. The `--dry-run` option scores targets against themselves only to test the scoring pipeline. Do not treat that result as model performance. Duplicate dataset IDs, duplicate prediction keys and unknown prediction IDs are rejected.

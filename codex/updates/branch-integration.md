@@ -50,3 +50,5 @@ Reproduce each with `uv run python -m generators.audit_independent.retrieval_bas
 ## Public support benchmark investigation
 
 A public BANKING77 training-only selection experiment produced a 62/160 exact train-only trigram retrieval score, compared with 160/160 on the bundled synthetic support selection. This is a promising source for further benchmark design, not model or business validation. The licensed source, attribution, hashes, deterministic split, limitations and reproduction instructions are recorded in `codex/artifacts/branch-integration/banking77-research.md`. The public test split was not downloaded or evaluated.
+
+The bot's offline eval-only JSON scorer was adapted as a research tool. It now refuses duplicate dataset IDs, duplicate prediction keys and unknown prediction IDs. Its model name is supplied by the operator and it does not establish prediction provenance. Its dry-run target-as-prediction mode checks scoring wiring only.
