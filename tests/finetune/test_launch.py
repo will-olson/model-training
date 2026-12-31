@@ -139,6 +139,15 @@ def test_declines(system, monkeypatch):
     assert not hub.submitted_jobs and not hub.created_repos
 
 
+def test_qwen_lecture_shortcut_previews_and_declines(system, monkeypatch):
+    svc, hub = system
+    from model_training.cli.finetune.catalog import task_for
+    stub_lecture_corpus(svc, task_for("lecture-advisor"), monkeypatch)
+    out = invoke("lecture", stdin="n\n")
+    assert "Qwen3 1.7B" in out and "LIVE QUOTE" in out
+    assert "No job submitted" in out and not hub.submitted_jobs
+
+
 def test_drift(system, monkeypatch):
     _svc, hub = system
 
@@ -220,7 +229,8 @@ def test_pilot(system, monkeypatch, task):
                     k: v + "\n" + task.instruction for k, v in prompts.items()
                 }
                 outputs = {"base": dict.fromkeys(targets, "{}"), "adapter": targets}
-            return {"outputs": outputs, "worker_sha256": "unique"}
+            worker = verify.bound(svc, svc.store.get(key))[2].get("inference_worker", "unique")
+            return {"outputs": outputs, "worker_sha256": worker}
 
         yield send
 
@@ -228,7 +238,7 @@ def test_pilot(system, monkeypatch, task):
     invoke("run", task.key, "--tier", "pilot", stdin="y\ny\nb\n")
     key = svc.list_runs()[0].run_id
     verified = invoke("verify", key, stdin="y\n")
-    if task.evaluator == "portfolio_code" or task.key in ("support", "reconcile-evidence"):
+    if task.evaluator in ("portfolio_code", "grounded") or task.key in ("support", "reconcile-evidence"):
         assert "INCONCLUSIVE" in verified
     else:
         assert "PASSED" in verified
@@ -258,7 +268,7 @@ def test_pilot(system, monkeypatch, task):
             "--json",
         )
     )["data"]
-    if task.evaluator != "portfolio_code" and task.key not in ("support", "reconcile-evidence"):
+    if task.evaluator not in ("portfolio_code", "grounded") and task.key not in ("support", "reconcile-evidence"):
         assert data["forecast"]["net_usd"] == 90
     path = svc.store.run_dir(key) / "finetune" / "verification.json"
     assert path.stat().st_mode & 0o077 == 0

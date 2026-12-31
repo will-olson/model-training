@@ -1,6 +1,8 @@
 """Fine-tuning launcher. No network access on entry or task browsing."""
 
 import typer
+import json
+from pathlib import Path
 
 from model_training.cli.specialize.app import emit, inspect_cases
 from model_training.cli.specialize.views import say
@@ -327,6 +329,102 @@ def train(
             get_service(), task_for(task), tier, budget, model=model, init_adapter=init_adapter
         ),
     )
+
+
+@app.command("lecture")
+def lecture_quick():
+    """Open Qwen lecture-advisor Quick, review the live quote and confirm."""
+    from .corpus import check
+    say("LECTURE ADVISOR · Qwen3 1.7B · Quick")
+    say("64 training / 32 diagnostic cases · L4 · 30-minute timeout")
+    say("AI-drafted cards · CC BY-NC-SA 4.0 · non-commercial source")
+    say("Quick tests the workflow; it does not establish teaching accuracy.")
+    def operation():
+        svc, task = get_service(), task_for("lecture-advisor")
+        info = check(svc, task)
+        if "locked_reviewed" in info:
+            say(f"Locked card approvals · {info['locked_reviewed']}/{info['card_splits']['locked']}")
+            say(f"Source chunk flags · {info['source_flags']['quarantine_flags_by_card']}")
+            say("Flags apply to source chunks; inspect affected cards before using their labels.")
+        start(svc, task, "quick", None, model="qwen")
+    dispatch("lecture", operation)
+
+
+@app.command("lecture-audit")
+def lecture_audit(as_json: bool = typer.Option(False, "--json")):
+    """Validate pinned source, excerpt provenance, splits and review status offline."""
+    from .corpus import check
+    def operation():
+        return check(get_service(), task_for("lecture-advisor"))
+    def render(report):
+        say(f"Pinned corpus · {report['corpus_lectures']} lectures · {report['corpus_chunks']} chunks")
+        say(f"Source-bound cards · {report['source_bound_cards']}/{report['cards']}")
+        say(f"Locked approvals · {report['locked_reviewed']}/{report['card_splits']['locked']}")
+        overlap = report["cross_split_excerpt_overlap"]
+        say(f"Cross-split excerpt overlap · {overlap['exact_pairs']} exact · {overlap['near_pairs']} near pairs")
+        say(f"Source chunk quarantine flags by card · {report['source_flags']['quarantine_flags_by_card']}")
+        say("AI-drafted until reviewed · CC BY-NC-SA 4.0 · non-commercial")
+        for warning in report["limitations"]:
+            say(warning)
+    dispatch("lecture-audit", operation, as_json, render)
+
+
+@app.command("lecture-scorecard")
+def lecture_scorecard(path: Path, as_json: bool = typer.Option(False, "--json")):
+    """Summarize paired, manually reviewed lecture annotations from a JSON file."""
+    from model_training.stanford.scorecard import scorecard
+    def operation():
+        return scorecard(json.loads(path.read_text(encoding="utf-8")))
+    def render(result):
+        say(f"{result['regime']} · {result['cases']} cases · {result['lectures']} lectures")
+        for name, item in result["dimensions"].items():
+            say(f"{name} · {item['base_correct']}/{item['paired']} → {item['adapter_correct']}/{item['paired']} · {item['regressed']} regressions")
+        say(result["note"])
+    dispatch("lecture-scorecard", operation, as_json, render)
+
+
+@app.command("lecture-review-pack")
+def lecture_review_pack(run_id: str):
+    """Create a private blinded packet and separate answer key for a Pilot."""
+    import secrets
+    from .catalog import identify
+    from .storage import directory, write
+    from model_training.eval import digest
+    from model_training.stanford.review_packet import blind
+
+    def operation():
+        svc = get_service()
+        record = launch.local(svc, run_id)
+        task, tier = identify(record)
+        if task.key != "lecture-advisor" or tier != "pilot":
+            raise ValueError("A verified lecture-advisor Pilot is required.")
+        cases = examples(svc, record, "all", 100000)["examples"]
+        evidence = directory(svc, record) / "verification.json"
+        packet, key = blind(cases, run_id=record.run_id, evidence_sha256=digest(evidence.read_bytes()))
+        folder = directory(svc, record) / "review-packets" / secrets.token_hex(12)
+        folder.mkdir(mode=0o700, parents=True, exist_ok=False)
+        write(folder / "packet.json", packet)
+        write(folder / "key.json", key)
+        say(f"Private blinded packet · {folder / 'packet.json'}")
+        say(f"Keep the answer key private · {folder / 'key.json'}")
+        say("Reference cards may be AI-drafted. Review source support independently.")
+    dispatch("lecture-review-pack", operation)
+
+
+@app.command("lecture-review-score")
+def lecture_review_score(folder: Path, annotations: Path, as_json: bool = typer.Option(False, "--json")):
+    """Unblind manually scored A/B responses and summarize paired judgments."""
+    from .storage import read
+    from model_training.stanford.review_packet import summarize
+    def operation():
+        return summarize(read(folder / "packet.json"), read(folder / "key.json"),
+                         json.loads(annotations.read_text(encoding="utf-8")))
+    def render(result):
+        say(f"Reviewed {result['reviewed_cases']}/{result['packet_cases']} cases")
+        for name, item in result["dimensions"].items():
+            say(f"{name} · {item['base_correct']}/{item['paired']} → {item['adapter_correct']}/{item['paired']}")
+        say(result["note"])
+    dispatch("lecture-review-score", operation, as_json, render)
 
 
 @app.command()

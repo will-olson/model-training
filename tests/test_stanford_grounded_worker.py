@@ -49,6 +49,14 @@ def test_advisor_lexical_checks_do_not_claim_semantic_correctness():
     assert grade("lecture-grounded", false_answer, target, ctx)
 
 
+def test_not_covered_requires_reference_abstention():
+    ctx = context("advisor")
+    target = json.dumps({"answer": "The excerpt does not say.", "quote": "", "citation": CITATION})
+    invented = json.dumps({"answer": "The answer is 42.", "quote": "", "citation": CITATION})
+    assert grade("lecture-grounded", target, target, ctx)
+    assert not grade("lecture-grounded", invented, target, ctx)
+
+
 def test_dataset_requires_exact_grounding_in_prompt():
     row = {"id": "test", "split": "eval", "prompt": f"Source {CITATION}: {EXCERPT}",
            "target": value(), "context": json.dumps(context())}

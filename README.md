@@ -29,6 +29,11 @@ The current synthetic `support` Pilot selection set repeats 16 training ticket t
 
 ### Lecture advisor and model choice
 
+For the direct Qwen Quick flow, run `uv run finetune lecture`. It checks the
+corpus and presents a live quote before asking you to confirm. See the
+[lecture audit and evaluation guide](codex/lecture-advisor/README.md) for
+the source checks, human-review status and current benchmark limitations.
+
 ```bash
 uv run finetune show lecture-advisor --model mistral
 uv run finetune run lecture-advisor --model mistral --tier quick

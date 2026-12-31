@@ -308,6 +308,11 @@ def grade(task: str, prediction: str, target: str, context: dict | None = None) 
             if kind == "check" and ((expected["verdict"] == "not_covered") != (not expected["quote"])):
                 return False
             if not expected["quote"]:
+                # An empty quote alone does not establish abstention. Exact
+                # reference matching is conservative and may reject valid
+                # paraphrases; semantic review is still required.
+                if kind == "advisor":
+                    return not actual["quote"] and actual["answer"].strip() == expected["answer"].strip()
                 return not actual["quote"]
             return (8 <= len(expected["quote"]) <= 1024 and expected["quote"] in excerpt
                     and 8 <= len(actual["quote"]) <= 1024 and actual["quote"] in excerpt)

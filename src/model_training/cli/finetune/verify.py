@@ -183,6 +183,8 @@ def verify(svc, record, confirm):
     token, _ = svc.auth.resolve_token()
     with worker_session(adapter_dir, token=token) as send:
         calibration = send({"selection": prompts})
+        if approved.get("inference_worker") and calibration["worker_sha256"] != approved["inference_worker"]:
+            raise ValueError("Inference worker differs from the pre-training contract.")
         selection = adapter.select_with_task(task, prepared, calibration["outputs"])
         selected = selection["selected"]
         say(f"Selected {selected} on {len(adapter.selection_rows(prepared))} separate examples.")
