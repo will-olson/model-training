@@ -1,6 +1,6 @@
 # Bot branch reconciliation
 
-This document records the integration decision for each source at the audited snapshot. The original branches and their complete histories remain available. `inventory.json` is a byte-level inventory taken at integration commit `e6daef1`. Its pending entries are not a completed per-file semantic review.
+This document records the integration decision for each source at the audited snapshot. The original branches and their complete histories remain available. `inventory.json` records file-level dispositions at the integration commit stated in that file. Byte identity and category assignment are not a completed line-by-line semantic review. Run `python codex/scripts/branch_inventory.py` to refresh the inventory from the pinned source commits.
 
 | Branch | Source head | Disposition and remaining work |
 |---|---|---|

@@ -18,7 +18,7 @@ The shared service now refuses 19 exact raw training-file hashes recorded as hel
 
 The SDK evaluator previously replaced its functional safety results with zero placeholders in one configured path. That path now remains inconclusive until functional baseline selection is implemented, and no AST-derived per-row flags are presented as functional results.
 
-On the fetched `6afcb4b` baseline with the pinned Stanford corpus imported, the repository test suite completed with 474 passed and 8 skipped before the additional snapshot and SDK guard changes. The subsequently added focused checks passed separately. The audit and spec-pin checks are now included in `codex/scripts/verify.sh`. The file inventory at `codex/artifacts/branch-integration/inventory.json` is a byte comparison, not a completed semantic review. It records 293 source-branch paths, including 237 not yet integrated, 12 needing comparison, and 44 identical at integration commit `e6daef1`.
+On the fetched `6afcb4b` baseline with the pinned Stanford corpus imported, the repository test suite completed with 474 passed and 8 skipped before the additional snapshot and SDK guard changes. The subsequently added focused checks passed separately. The audit and spec-pin checks are now included in `codex/scripts/verify.sh`. The file inventory at `codex/artifacts/branch-integration/inventory.json` records a disposition for 293 source-branch paths. Its byte comparison is not a line-by-line semantic review. The pinned source trees retain historical material and deferred research.
 
 ## Job and VLM review
 
