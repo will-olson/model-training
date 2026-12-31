@@ -23,6 +23,8 @@ Choose a job, inspect a real example, review a live quote and explicitly approve
 | `sdk` | Mistral 7B Instruct v0.3 | Generate Python request code. Functional Pilot proof remains unavailable. |
 | `lecture-advisor` | Mistral 7B Instruct v0.3 (default) | Correct false premises, explain plainly, quote the lecture verbatim and cite course/lecture |
 
+The current synthetic `support` Pilot selection set repeats 16 training ticket texts. Train-only retrieval also matches all 160 selection answers in both `support` and `reconcile-evidence`. These sets are useful for testing the workflow, but need more independent cases to assess incremental value. See the [audit notes](codex/updates/branch-integration.md#support-ticket-text-overlap).
+
 **Quick** checks delivery and scores 32 examples. **Pilot** requires a local model readiness check before spending. After training, run `uv run finetune verify RUN_ID` to compare against a selected base prompt on locked cases. Record actual costs and measured benefits with `uv run finetune value RUN_ID`. Only qualifying Pilot results unlock projections.
 
 ### Lecture advisor and model choice
