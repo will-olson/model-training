@@ -17,3 +17,11 @@ Inspect generator arguments before using other outputs. Dataset rows and model p
 Verify the audit checkers' declared specification pins with `uv run python -m generators.audit_independent.spec_pins`. The audit's Kestrel checker is pinned to the historical v2 specification under `rule_specs/historical/`. The current file at `rule_specs/reconcile_house_rules_v2.yaml` has different bytes. Digest agreement does not establish that checker logic implements a spec faithfully.
 
 The source audit marked specific generated snapshots as held. The shared training service checks the recorded snapshot identities described in `codex/updates/branch-integration.md`. The identity checks have explicit coverage limits and do not establish that modified or unseen datasets are safe or useful.
+
+To reproduce the held bot support snapshot without writing to the repository, choose a new output directory. Install `generators/requirements.txt` first.
+
+```bash
+uv run python codex/scripts/reproduce_bot_data.py vespera-support --out /tmp/vespera-support-research
+```
+
+The `support-escalation`, `vespera-doc` and `vespera-tools` families also reproduced the recorded train, challenge, Quick and Pilot hashes with Faker 37.1.0. `kestrel` remains available for investigation, but its generated files did not match the source manifest in the integration check. A matching dataset remains held until the audit findings are resolved.
