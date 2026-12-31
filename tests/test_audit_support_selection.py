@@ -29,3 +29,11 @@ def test_refuses_unrecognized_format_and_duplicate_ids():
     rows[1] = row("a", "eval", "hello", {})
     with pytest.raises(ValueError, match="duplicate"):
         audit(rows)
+
+
+def test_nonobject_rows_and_targets_are_rejected():
+    with pytest.raises(ValueError, match="JSON object for each row"):
+        audit(["not a row"])
+    rows = [row("a", "train", "hello", []), row("b", "eval", "hello", {})]
+    with pytest.raises(ValueError, match="Invalid JSON target"):
+        audit(rows)

@@ -17,6 +17,8 @@ def audit(rows):
     groups = {"train": [], "eval": []}
     seen = set()
     for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("Expected a JSON object for each row")
         if row.get("split") not in groups:
             raise ValueError("Expected only train and eval rows")
         if not isinstance(row.get("id"), str) or row["id"] in seen:
@@ -29,7 +31,10 @@ def audit(rows):
         if not match:
             raise ValueError("Unexpected ticket format; no result produced")
         try:
-            target = json.dumps(json.loads(row["target"]), sort_keys=True, separators=(",", ":"))
+            parsed_target = json.loads(row["target"])
+            if not isinstance(parsed_target, dict):
+                raise ValueError("Support target must be a JSON object")
+            target = json.dumps(parsed_target, sort_keys=True, separators=(",", ":"))
         except (KeyError, TypeError, ValueError) as exc:
             raise ValueError("Invalid JSON target") from exc
         ticket = " ".join(match.group(1).casefold().split())
