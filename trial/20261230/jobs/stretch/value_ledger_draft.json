@@ -1,0 +1,859 @@
+{
+  "schema_source": "src/model_training/cli/finetune/value.py (calculate: investment = billed + other_cost; reported_net = realized - investment; forecast only after non-exploratory locked 'passed')",
+  "draft": true,
+  "applied": false,
+  "entries": [
+    {
+      "candidate_id": "P1-vespera-support-private-policy-llama3b",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 1.05,
+        "c_old_arm": 1.05,
+        "pair": 2.1,
+        "a_base_eval": 1.05,
+        "total_including_base_eval": 3.15
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0101,
+        "large_prompted_usd_per_1k_calls": 0.3238,
+        "payback_days": 0.67,
+        "payback_days_including_base_eval": 1.0
+      },
+      "data_hashes": {
+        "sha256": "4bd292517f9bcf90ca5bde892d65bc6dbb9fd7a42eb0b0d5ddbfc88d2fab22fe",
+        "challenge_sha256": "397584bc5f3b0a208e2139f9934f3318c2ff9559f886e9d23e189b74cc697ef1",
+        "manifest_sha256": "df55778960027d5098fc9e0824c80931672e2c22f11d163faf52f00394a49a00"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 100.41,
+        "1000": 10.04,
+        "10000": 1.0,
+        "50000": 0.2
+      },
+      "break_even_30_days_calls_per_day": 335,
+      "audit_flag": "PHRASEBANK-P1: NZChiefy withdrew P1's SHIP-OK. Feldy reproduced train-only fuzzy phrase lookup plus spec at fa7bfa0: vespera_support 361/400 (90.25%), above the 70% limit.",
+      "gold_gate": "HOLD"
+    },
+    {
+      "candidate_id": "G6-vespera-support-qwen3-4b",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 1.05,
+        "c_old_arm": 1.05,
+        "pair": 2.1,
+        "a_base_eval": 1.05,
+        "total_including_base_eval": 3.15
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0202,
+        "large_prompted_usd_per_1k_calls": 0.3238,
+        "payback_days": 0.69,
+        "payback_days_including_base_eval": 1.04
+      },
+      "data_hashes": {
+        "sha256": "4bd292517f9bcf90ca5bde892d65bc6dbb9fd7a42eb0b0d5ddbfc88d2fab22fe",
+        "challenge_sha256": "397584bc5f3b0a208e2139f9934f3318c2ff9559f886e9d23e189b74cc697ef1",
+        "manifest_sha256": "df55778960027d5098fc9e0824c80931672e2c22f11d163faf52f00394a49a00"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 103.75,
+        "1000": 10.38,
+        "10000": 1.04,
+        "50000": 0.21
+      },
+      "break_even_30_days_calls_per_day": 346,
+      "audit_flag": "PHRASEBANK-P1: G6 uses vespera_support, where fa7bfa0 train-only fuzzy phrase lookup plus spec scores 361/400 (90.25%). Its recorded older 07caf56 data scores 276/400 (69.00%); held pending NZChiefy clearance.",
+      "gold_gate": "HOLD"
+    },
+    {
+      "candidate_id": "G1-vespera-support-qwen3-8b",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 1.05,
+        "c_old_arm": 1.05,
+        "pair": 2.1,
+        "a_base_eval": 1.05,
+        "total_including_base_eval": 3.15
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0202,
+        "large_prompted_usd_per_1k_calls": 0.3238,
+        "payback_days": 0.69,
+        "payback_days_including_base_eval": 1.04
+      },
+      "data_hashes": {
+        "sha256": "4bd292517f9bcf90ca5bde892d65bc6dbb9fd7a42eb0b0d5ddbfc88d2fab22fe",
+        "challenge_sha256": "397584bc5f3b0a208e2139f9934f3318c2ff9559f886e9d23e189b74cc697ef1",
+        "manifest_sha256": "df55778960027d5098fc9e0824c80931672e2c22f11d163faf52f00394a49a00"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 103.75,
+        "1000": 10.38,
+        "10000": 1.04,
+        "50000": 0.21
+      },
+      "break_even_30_days_calls_per_day": 346,
+      "audit_flag": "PHRASEBANK-P1: G1 uses vespera_support, where fa7bfa0 train-only fuzzy phrase lookup plus spec scores 361/400 (90.25%). Its recorded older 07caf56 data scores 276/400 (69.00%); held pending NZChiefy clearance.",
+      "gold_gate": "HOLD"
+    },
+    {
+      "candidate_id": "C3-lecture-advisor-llama3b-quick-newdata",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 1.05,
+        "c_old_arm": 1.05,
+        "pair": 2.1,
+        "a_base_eval": 0.525,
+        "total_including_base_eval": 2.625
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0243,
+        "large_prompted_usd_per_1k_calls": 0.1795,
+        "payback_days": 1.35,
+        "payback_days_including_base_eval": 1.69
+      },
+      "data_hashes": {
+        "sha256": "96a52273c76da685ea9bf28a4e60ae04f6133c30748a08025b6a3c5fb2ebf105",
+        "challenge_sha256": "130450f404203db1a12e6182802ec310f8ba33b67e76696d7b731d21066241cb",
+        "manifest_sha256": "5d122efba268eb24e3f18e1ae3ff99360931e43a6b45078934621f31938fe2e2"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 169.03,
+        "1000": 16.9,
+        "10000": 1.69,
+        "50000": 0.34
+      },
+      "break_even_30_days_calls_per_day": 564,
+      "audit_flag": null,
+      "gold_gate": "HOLD"
+    },
+    {
+      "candidate_id": "C6-docs-invoices-doc-to-json-qwen06b-quick",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 1.05,
+        "c_old_arm": 1.05,
+        "pair": 2.1,
+        "a_base_eval": 0.525,
+        "total_including_base_eval": 2.625
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0353,
+        "large_prompted_usd_per_1k_calls": 0.1698,
+        "payback_days": 1.56,
+        "payback_days_including_base_eval": 1.95
+      },
+      "data_hashes": {
+        "sha256": "1bc2b5fcf03ff85a9dcea6ab672cc67ff9b70cb9403bc705952e74beb069bd0a",
+        "challenge_sha256": "8a145e7d0dba87b711cf055976cb95d5840d4713de62b23fe078526212fbf554",
+        "manifest_sha256": "8b22e7a9c04282debf1651122ef72a89f7310cc750bb7ae5a278ea7d88d10b3c"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 195.17,
+        "1000": 19.52,
+        "10000": 1.95,
+        "50000": 0.39
+      },
+      "break_even_30_days_calls_per_day": 651,
+      "audit_flag": null,
+      "gold_gate": "HOLD"
+    },
+    {
+      "candidate_id": "C5-reconcile-messy-mistral-quick-newdata",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 6.3,
+        "c_old_arm": 6.3,
+        "pair": 12.6,
+        "a_base_eval": 0.525,
+        "total_including_base_eval": 13.125
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0313,
+        "large_prompted_usd_per_1k_calls": 0.0956,
+        "payback_days": 19.6,
+        "payback_days_including_base_eval": 20.41
+      },
+      "data_hashes": {
+        "sha256": "c14881e8fbe1d2b2e1cedac5c0e4659e1c73d6e9f800c9162bfaa1ff3e9c6746",
+        "challenge_sha256": "64596f635d656d2edf929c05ca8355440d55e0abf6f4163d3a4cd33b4ae8eb73",
+        "manifest_sha256": "856dd6bf0e783a97a5a5985c3805effa5f4fa070cbc2571610f42814e7785294"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 2041.21,
+        "1000": 204.12,
+        "10000": 20.41,
+        "50000": 4.08
+      },
+      "break_even_30_days_calls_per_day": 6805,
+      "audit_flag": null,
+      "gold_gate": "HOLD"
+    },
+    {
+      "candidate_id": "C9-clauses-contracts-mistral-quick",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 6.3,
+        "c_old_arm": 6.3,
+        "pair": 12.6,
+        "a_base_eval": 0.525,
+        "total_including_base_eval": 13.125
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0459,
+        "large_prompted_usd_per_1k_calls": 0.1127,
+        "payback_days": 18.83,
+        "payback_days_including_base_eval": 19.62
+      },
+      "data_hashes": {
+        "sha256": "696cf49394e5771010d53afb68ab82fb44edc67aae6411107c84735fe666836d",
+        "challenge_sha256": "403305ccc6bb73f6cef09bc21b4a0ec00d20c8b5f49e4c9e707b82920a09c7e2",
+        "manifest_sha256": "430e6d5a2e5b7b4139b2efcc2c02c6f9e62941eb51de8a48ad9804cafca7e7b1"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 1961.88,
+        "1000": 196.19,
+        "10000": 19.62,
+        "50000": 3.92
+      },
+      "break_even_30_days_calls_per_day": 6540,
+      "audit_flag": null,
+      "gold_gate": "HOLD"
+    },
+    {
+      "candidate_id": "C1-support-llama3b-quick-newdata",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 1.05,
+        "c_old_arm": 1.05,
+        "pair": 2.1,
+        "a_base_eval": 1.05,
+        "total_including_base_eval": 3.15
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0101,
+        "large_prompted_usd_per_1k_calls": 0.3238,
+        "payback_days": 0.67,
+        "payback_days_including_base_eval": 1.0
+      },
+      "data_hashes": {
+        "sha256": "25a260d3c016c97b0016ec2b5686d9ddd3cb02321de5877d06a9c41d9e51ced8",
+        "challenge_sha256": "fd93839891ee1ff3c552b990cef2a4fbc89c80e41eea476a510bdb606867797d",
+        "manifest_sha256": "c8abb279a6d94e7c4d4ca2f15a16ed2fc97b32ac0beb51ffb3450926ae31611a"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 100.41,
+        "1000": 10.04,
+        "10000": 1.0,
+        "50000": 0.2
+      },
+      "break_even_30_days_calls_per_day": 335,
+      "audit_flag": "PHRASEBANK-P1: support_escalation train-only fuzzy phrase lookup plus spec scores 354/400 (88.50%) at fa7bfa0 and 282/400 (70.50%) on C1's recorded older 07caf56 data, both at or above 70%.",
+      "gold_gate": "HOLD"
+    },
+    {
+      "candidate_id": "G3-sdk-code-qwen25-coder-7b",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 1.05,
+        "c_old_arm": 1.05,
+        "pair": 2.1,
+        "a_base_eval": 0.525,
+        "total_including_base_eval": 2.625
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.033,
+        "large_prompted_usd_per_1k_calls": 0.1395,
+        "payback_days": 1.97,
+        "payback_days_including_base_eval": 2.46
+      },
+      "data_hashes": {
+        "sha256": "fd24d3ce6221e7daa56ea83598bcac197e7d7ec254e7b0f2b165a4e502a0af11",
+        "challenge_sha256": "6e7d6aee3cb13e5fbcc976e342e9bbd3b14e15d55053c98f4503cc70c2444ff7",
+        "manifest_sha256": "1b248b6bc8e485b5292817ac7df41b54daaef0d5fe0851ba3b6897ab19aff529"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 246.48,
+        "1000": 24.65,
+        "10000": 2.46,
+        "50000": 0.49
+      },
+      "break_even_30_days_calls_per_day": 822,
+      "audit_flag": null,
+      "gold_gate": "HOLD"
+    },
+    {
+      "candidate_id": "C10-sdk-mistral-newdata",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 6.3,
+        "c_old_arm": 6.3,
+        "pair": 12.6,
+        "a_base_eval": 0.525,
+        "total_including_base_eval": 13.125
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.033,
+        "large_prompted_usd_per_1k_calls": 0.1393,
+        "payback_days": 11.84,
+        "payback_days_including_base_eval": 12.34
+      },
+      "data_hashes": {
+        "sha256": "fd24d3ce6221e7daa56ea83598bcac197e7d7ec254e7b0f2b165a4e502a0af11",
+        "challenge_sha256": "6e7d6aee3cb13e5fbcc976e342e9bbd3b14e15d55053c98f4503cc70c2444ff7",
+        "manifest_sha256": "1b248b6bc8e485b5292817ac7df41b54daaef0d5fe0851ba3b6897ab19aff529"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 1233.55,
+        "1000": 123.36,
+        "10000": 12.34,
+        "50000": 2.47
+      },
+      "break_even_30_days_calls_per_day": 4112,
+      "audit_flag": null,
+      "gold_gate": "HOLD"
+    },
+    {
+      "candidate_id": "C8-sql-llama3b-quick-baseline",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": null,
+        "c_old_arm": 1.05,
+        "pair": null,
+        "a_base_eval": 0.525,
+        "total_including_base_eval": 1.575
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0129,
+        "large_prompted_usd_per_1k_calls": 0.0822,
+        "payback_days": 1.52,
+        "payback_days_including_base_eval": 2.27
+      },
+      "data_hashes": {
+        "challenge_sha256": "d32633bbf7e50ffd603c4a8afb7c52dd7fda171e6eec351586ac335b3141253e",
+        "manifest_sha256": "b95c25284f8ab92c2f7fc4a4775e34f81a7eed74fdc76fc24d2afe5575f249d5"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 227.27,
+        "1000": 22.73,
+        "10000": 2.27,
+        "50000": 0.45
+      },
+      "break_even_30_days_calls_per_day": 758,
+      "audit_flag": null,
+      "gold_gate": "HOLD"
+    },
+    {
+      "candidate_id": "C4-lecture-advisor-mistral-warmstart-clauses",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 6.3,
+        "c_old_arm": 6.3,
+        "pair": 12.6,
+        "a_base_eval": 0.525,
+        "total_including_base_eval": 13.125
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0486,
+        "large_prompted_usd_per_1k_calls": 0.1795,
+        "payback_days": 9.62,
+        "payback_days_including_base_eval": 10.02
+      },
+      "data_hashes": {},
+      "payback_days_by_assumed_volume": {
+        "100": 1001.91,
+        "1000": 100.19,
+        "10000": 10.02,
+        "50000": 2.0
+      },
+      "break_even_30_days_calls_per_day": 3340,
+      "audit_flag": null,
+      "gold_gate": "HOLD"
+    },
+    {
+      "candidate_id": "Q5-multimodal-claims-doc-to-json-qwen06b",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 1.05,
+        "c_old_arm": 1.05,
+        "pair": 2.1,
+        "a_base_eval": 0.525,
+        "total_including_base_eval": 2.625
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0313,
+        "large_prompted_usd_per_1k_calls": 0.1694,
+        "payback_days": 1.52,
+        "payback_days_including_base_eval": 1.9
+      },
+      "data_hashes": {
+        "sha256": "00bf825efd0e97c9fd5aeac684d215dc5869e6b201206e808986897f34bc97db",
+        "challenge_sha256": "adc880fc0aa13cb98a0632c4c225fa85a0ae9ad6e054bc96cc86b33a6399d507",
+        "manifest_sha256": "519bec684cedbbfadd3fe5e4d83402e19c34601ad9b3b3b501c2b96c51a515b6"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 190.08,
+        "1000": 19.01,
+        "10000": 1.9,
+        "50000": 0.38
+      },
+      "break_even_30_days_calls_per_day": 634,
+      "audit_flag": "NZChiefy NEW-B remains open: a deterministic prompt-only parser solves 60/60 challenge rows at f1e2ac2. The 70% spec-parser bar is pending William's decision and remains in force until then.",
+      "gold_gate": "HOLD"
+    },
+    {
+      "candidate_id": "P2-vespera-doc-private-schema-qwen06b",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 1.05,
+        "c_old_arm": 1.05,
+        "pair": 2.1,
+        "a_base_eval": 1.05,
+        "total_including_base_eval": 3.15
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0109,
+        "large_prompted_usd_per_1k_calls": 0.2236,
+        "payback_days": 0.99,
+        "payback_days_including_base_eval": 1.48
+      },
+      "data_hashes": {
+        "sha256": "939286cef90fce70e350a4fec34b78a48f2d8e703c787ef898493daf3b7c3d31",
+        "challenge_sha256": "46434fad2246c3b78d22d8f3de2b203db45d83a1ced4c58a935cac42dc20a402",
+        "manifest_sha256": "5e634c88e676f6f3cbb981236fea0d2e1ab04cabfcb3064ae994cb4b9a74c846"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 148.1,
+        "1000": 14.81,
+        "10000": 1.48,
+        "50000": 0.3
+      },
+      "break_even_30_days_calls_per_day": 494,
+      "audit_flag": "NZChiefy BLOCKER-003 remains open: a deterministic prompt-only parser solves 300/300 challenge rows at f1e2ac2. The 70% spec-parser bar is pending William's decision and remains in force until then.",
+      "gold_gate": "HOLD"
+    },
+    {
+      "candidate_id": "G2-doc-to-json-qwen3-4b",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 1.05,
+        "c_old_arm": 1.05,
+        "pair": 2.1,
+        "a_base_eval": 1.05,
+        "total_including_base_eval": 3.15
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0219,
+        "large_prompted_usd_per_1k_calls": 0.2236,
+        "payback_days": 1.04,
+        "payback_days_including_base_eval": 1.56
+      },
+      "data_hashes": {
+        "sha256": "939286cef90fce70e350a4fec34b78a48f2d8e703c787ef898493daf3b7c3d31",
+        "challenge_sha256": "46434fad2246c3b78d22d8f3de2b203db45d83a1ced4c58a935cac42dc20a402",
+        "manifest_sha256": "5e634c88e676f6f3cbb981236fea0d2e1ab04cabfcb3064ae994cb4b9a74c846"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 156.17,
+        "1000": 15.62,
+        "10000": 1.56,
+        "50000": 0.31
+      },
+      "break_even_30_days_calls_per_day": 521,
+      "audit_flag": "NZChiefy BLOCKER-003 remains open: a deterministic prompt-only parser solves 300/300 challenge rows at f1e2ac2. The 70% spec-parser bar is pending William's decision and remains in force until then. Alternative model; requires PR #4.",
+      "gold_gate": "HOLD"
+    },
+    {
+      "candidate_id": "P3-kestrel-reconcile-house-rules-mistral",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 6.3,
+        "c_old_arm": 6.3,
+        "pair": 12.6,
+        "a_base_eval": 1.05,
+        "total_including_base_eval": 13.65
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.0245,
+        "large_prompted_usd_per_1k_calls": 0.3056,
+        "payback_days": 4.48,
+        "payback_days_including_base_eval": 4.86
+      },
+      "data_hashes": {
+        "sha256": "80dc6c6e97b46db99afd3545551f6d047dbb23f9563259467c229f9b8f4376d0",
+        "challenge_sha256": "a95ed644b3c51f8f5b94718fed0c9803ee3d2c13edb870401716237d847a44fd",
+        "manifest_sha256": "50929b9248ca19497e58bcc17563037450189d9e62b17351fb0ce87c1f168631"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 485.59,
+        "1000": 48.56,
+        "10000": 4.86,
+        "50000": 0.97
+      },
+      "break_even_30_days_calls_per_day": 1619,
+      "audit_flag": "NZChiefy BLOCKER-002 remains open: a deterministic prompt-only parser solves 300/300 challenge rows at f1e2ac2. The 70% spec-parser bar is pending William's decision and remains in force until then.",
+      "gold_gate": "HOLD"
+    },
+    {
+      "candidate_id": "P4-vespera-tools-private-catalog-nemotron4b",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 6.3,
+        "c_old_arm": 6.3,
+        "pair": 12.6,
+        "a_base_eval": 1.05,
+        "total_including_base_eval": 13.65
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.016,
+        "large_prompted_usd_per_1k_calls": 0.2395,
+        "payback_days": 5.64,
+        "payback_days_including_base_eval": 6.11
+      },
+      "data_hashes": {
+        "sha256": "fb43618ebeec40eeeb2a0044e40f84ca2e59a5d6452e484b35da90946763584f",
+        "challenge_sha256": "35d1fc51ee425688b1f182bcd463d31d6ab2fc643b39d7b34802e5ecffd6c3c7",
+        "manifest_sha256": "34bef08581bcb4c4f019b7fef98a4455c22b73145b65385c0d0c9154419671d4"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 610.74,
+        "1000": 61.07,
+        "10000": 6.11,
+        "50000": 1.22
+      },
+      "break_even_30_days_calls_per_day": 2036,
+      "audit_flag": "NZChiefy BLOCKER-004 remains open: a deterministic prompt-only parser solves 300/300 challenge rows at f1e2ac2. The 70% spec-parser bar is pending William's decision and remains in force until then. The earlier anchor-count defect is fixed: 60 anchor rows.",
+      "gold_gate": "HOLD"
+    },
+    {
+      "candidate_id": "G4-workflow-qwen3-8b-14b",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": 1.05,
+        "c_old_arm": 1.05,
+        "pair": 2.1,
+        "a_base_eval": 1.05,
+        "total_including_base_eval": 3.15
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": 10000,
+      "serving_estimate": {
+        "small_finetuned_usd_per_1k_calls": 0.016,
+        "large_prompted_usd_per_1k_calls": 0.2395,
+        "payback_days": 0.94,
+        "payback_days_including_base_eval": 1.41
+      },
+      "data_hashes": {
+        "sha256": "fb43618ebeec40eeeb2a0044e40f84ca2e59a5d6452e484b35da90946763584f",
+        "challenge_sha256": "35d1fc51ee425688b1f182bcd463d31d6ab2fc643b39d7b34802e5ecffd6c3c7",
+        "manifest_sha256": "34bef08581bcb4c4f019b7fef98a4455c22b73145b65385c0d0c9154419671d4"
+      },
+      "payback_days_by_assumed_volume": {
+        "100": 140.94,
+        "1000": 14.09,
+        "10000": 1.41,
+        "50000": 0.28
+      },
+      "break_even_30_days_calls_per_day": 470,
+      "audit_flag": "NZChiefy BLOCKER-004 remains open: a deterministic prompt-only parser solves 300/300 challenge rows at f1e2ac2. The 70% spec-parser bar is pending William's decision and remains in force until then. The earlier anchor-count defect is fixed: 60 anchor rows. Alternative model; requires PR #4.",
+      "gold_gate": "HOLD"
+    },
+    {
+      "candidate_id": "M1-muse-glimmer-workflows-base-eval",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": "unknown",
+        "c_old_arm": null,
+        "pair": null,
+        "a_base_eval": 4.2
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": null,
+      "serving_estimate": {},
+      "data_hashes": {
+        "manifest_sha256": "36d27cead5533ea569c49ca1224e936296aa58b675876e39e9f07c7d61777b6e"
+      },
+      "audit_flag": null,
+      "gold_gate": "HOLD"
+    },
+    {
+      "candidate_id": "M2-muse-glimmer-page-image-base-eval",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": "unknown",
+        "c_old_arm": null,
+        "pair": null,
+        "a_base_eval": 4.2
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": null,
+      "serving_estimate": {},
+      "data_hashes": {},
+      "audit_flag": null,
+      "gold_gate": "HOLD"
+    },
+    {
+      "candidate_id": "G5-vlm-charts-gemma4-e4b",
+      "run_id": null,
+      "note": "Draft only. Not applied to any repo or registry. run_id stays null until a real run exists.",
+      "ledger_inputs": {
+        "billed": null,
+        "other_cost": null,
+        "realized": null,
+        "volume": null,
+        "per_correct": null,
+        "extra_per_case": null
+      },
+      "offline_estimate_not_a_bill_usd": {
+        "b_new_arm": "unknown",
+        "c_old_arm": null,
+        "pair": null,
+        "a_base_eval": 0.525
+      },
+      "qualifying_locked_pass": false,
+      "expected_status_until_locked_pass": "No qualifying held-out gain",
+      "assumed_daily_volume_for_estimates": null,
+      "serving_estimate": {},
+      "data_hashes": {
+        "challenge_sha256": "8a9f43944ebe1fb1584cf0fae6fbe769cadf2d099eb1daf3471cc2e79c386e1d",
+        "manifest_sha256": "51ee8f1f7b9256d3054e504cd8607ec759bd3c00eaab5e091ed7c3a6453d746f"
+      },
+      "audit_flag": null,
+      "gold_gate": "HOLD"
+    }
+  ]
+}
