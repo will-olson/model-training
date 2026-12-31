@@ -106,7 +106,7 @@ def test_fastapi_endpoints_security_and_sse(tmp_path: Path, monkeypatch):
     catalog = client.get("/api/v1/finetune/catalog").json()
     assert catalog["version"] == "1.3.1"
     assert {t["key"] for t in catalog["tasks"]} == {
-        "sql", "tools", "clauses", "support", "reconcile", "sdk", "lecture-advisor"
+        "sql", "tools", "clauses", "support", "reconcile", "sdk", "lecture-advisor", "reconcile-evidence"
     }
     ergo = [
         o for t in catalog["tasks"] for o in t["offers"] if o["model"] == "ergo"
@@ -173,7 +173,7 @@ def test_cli_json_contracts(tmp_path: Path, monkeypatch):
     assert r_finetune.exit_code == 0
     payload = json.loads(r_finetune.stdout)
     assert {t["key"] for t in payload["tasks"]} == {
-        "sql", "tools", "clauses", "support", "reconcile", "sdk", "lecture-advisor"
+        "sql", "tools", "clauses", "support", "reconcile", "sdk", "lecture-advisor", "reconcile-evidence"
     }
 
     r_filtered = runner.invoke(

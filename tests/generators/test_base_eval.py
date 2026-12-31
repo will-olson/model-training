@@ -69,3 +69,16 @@ def test_duplicate_rows_and_unknown_ids_fail():
         score_rows(rows, {"a": "{}"})
     with pytest.raises(ValueError, match="unknown IDs"):
         score_rows(rows[:1], {"a": "{}", "b": "{}"})
+
+
+def test_duplicate_prediction_keys_and_unknown_ids_fail(tmp_path, capsys):
+    ds = tmp_path / "challenge.jsonl"
+    _write_challenge(ds)
+    preds = tmp_path / "predictions.json"
+    args = ["--task", "support-escalation", "--dataset", str(ds), "--model", "unverified", "--predictions", str(preds), "--json"]
+    preds.write_text('{"a":"x","a":"y"}')
+    assert main(args) == 2
+    assert "Duplicate JSON keys" in json.loads(capsys.readouterr().out)["error"]
+    preds.write_text('{"unknown":"x"}')
+    assert main(args) == 2
+    assert "unknown IDs" in json.loads(capsys.readouterr().out)["error"]
