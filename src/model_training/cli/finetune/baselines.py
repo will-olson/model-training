@@ -95,6 +95,7 @@ def baseline_report(task, rows, target_accuracy=0.95):
 KNOWN_SELECTION_RETRIEVAL = {
     "26bc0fcbb38391b356bc94e418b75ef526f4ee0e6be43d396a61def32ab00a0e": {
         "baseline": "train-only exact trigram retrieval", "train": 1200, "n": 160, "correct": 160,
+        "unique_ticket_texts": 16, "selection_ticket_overlap": 160,
     },
     "114f8046f9eae1bc6592d236a887451917d5ff10537e7751b93b6cd439de1b74": {
         "baseline": "train-only exact trigram retrieval", "train": 1200, "n": 160, "correct": 160,

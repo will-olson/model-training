@@ -53,3 +53,11 @@ def test_retrieval_evidence_is_returned_only_for_the_audited_hash():
     report["correct"] = 0
     assert known_selection_retrieval(audited)["correct"] == 160
     assert known_selection_retrieval("0" * 64) is None
+
+
+def test_known_support_selection_evidence_records_repeated_ticket_texts():
+    from model_training.cli.finetune.baselines import known_selection_retrieval
+
+    report = known_selection_retrieval("26bc0fcbb38391b356bc94e418b75ef526f4ee0e6be43d396a61def32ab00a0e")
+    assert report["unique_ticket_texts"] == 16
+    assert report["selection_ticket_overlap"] == 160

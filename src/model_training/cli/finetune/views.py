@@ -53,6 +53,8 @@ def preview(card, full=True):
     retrieval = card.get("retrieval_baseline")
     if retrieval:
         say(f"Selection retrieval   {retrieval['correct']}/{retrieval['n']} exact · {retrieval['baseline']}")
+        if "selection_ticket_overlap" in retrieval:
+            say(f"Repeated ticket texts   {retrieval['selection_ticket_overlap']}/{retrieval['n']} selection rows overlap {retrieval['unique_ticket_texts']} training texts")
         say("Selection set is saturated · use harder independent cases before funding a performance claim")
     if full:
         say(card.get("repo", ""))
