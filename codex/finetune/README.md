@@ -1,4 +1,4 @@
-# FineTune 1.2 · launch, verify, account for the investment
+# FineTune · launch, verify, account for the investment
 
 Run `uv run finetune` from this checkout. Start without a token and choose a task by number or key. **For two independent lab trials, try Meta SQL and Mistral clauses.** The examples are public or synthetic and the adapter and staged dataset are private. Check terms before using any data or weights commercially.
 
@@ -7,6 +7,11 @@ Run `uv run finetune` from this checkout. Start without a token and choose a tas
 | sql | [Meta Llama 3.2 3B Instruct](https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct) | $1.05 / $6.30 | Query results match on bounded fixtures. Accept Meta terms for the connected account. |
 | tools | [NVIDIA Llama 3.1 Nemotron Nano 4B v1.1](https://huggingface.co/nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1) | $6.30 / $33.60 | Exact JSON tool and arguments, clarification or refusal. No API calls execute. |
 | clauses | [Mistral 7B Instruct v0.3](https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.3) | $6.30 / $33.60 | Exact quote list in a contract excerpt, including absent language. No legal conclusions. |
+| support | Meta Llama 3.2 3B Instruct | $1.05 / $6.30 | Synthetic queue, escalation and reason-code JSON. Meta access required. |
+| reconcile | Mistral 7B Instruct v0.3 | $6.30 / $33.60 | Synthetic structured invoice and payment comparisons. No payments execute. |
+| reconcile-evidence | Mistral 7B Instruct v0.3 | $6.30 / $33.60 | Synthetic remittance-evidence JSON and review disposition. No payments execute. |
+| sdk | Mistral 7B Instruct v0.3 | $6.30 / $33.60 | Synthetic Python request builders. Functional Pilot verification remains inconclusive until isolated functional baseline selection is supported. |
+| lecture-advisor | Mistral 7B Instruct v0.3 by default | See live quote | Lecture-backed answers and citations. Source corpus and rights require review before use. |
 
 Figures are fallback rates at the time of implementation. Check the live quote each time. The [SQL pack](../../recipes/sql-query/README.md) derives from b-mc2/sql-create-context. The [contract pack](../../recipes/clause-extract/README.md) uses CUAD-derived data. Follow the attribution and rights notes in the packs. The [tool pack](../../recipes/tool-router/recipe.yaml) uses generated templates with only four distinct locked target strings. For tools especially, check transfer with fresh cases using [Specialize](../specialize/usage.md).
 

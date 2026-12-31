@@ -20,7 +20,7 @@ Choose a job, inspect a real example, review a live quote and explicitly approve
 | `support` | Meta Llama 3.2 3B Instruct | Route a ticket and escalation under a supplied company policy |
 | `reconcile` | Mistral 7B Instruct v0.3 | Compare structured invoice and payment fields |
 | `reconcile-evidence` | Mistral 7B Instruct v0.3 | Extract remittance evidence and a review disposition on synthetic examples |
-| `sdk` | Mistral 7B Instruct v0.3 | Build a Python request function that passes mock-contract tests |
+| `sdk` | Mistral 7B Instruct v0.3 | Generate Python request code. Functional Pilot proof remains unavailable. |
 | `lecture-advisor` | Mistral 7B Instruct v0.3 (default) | Correct false premises, explain plainly, quote the lecture verbatim and cite course/lecture |
 
 **Quick** checks delivery and scores 32 examples. **Pilot** requires a local model readiness check before spending. After training, run `uv run finetune verify RUN_ID` to compare against a selected base prompt on locked cases. Record actual costs and measured benefits with `uv run finetune value RUN_ID`. Only qualifying Pilot results unlock projections.

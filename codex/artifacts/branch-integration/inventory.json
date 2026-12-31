@@ -1,11 +1,11 @@
 {
   "main_baseline": "6afcb4b",
-  "integration_head": "efa37ff8fa996daabc629fdd9751a6a256f4ce74",
+  "integration_head": "fe869251ccd34e45f05fb212bc2714d99de140da",
   "note": "Byte identity and disposition inventory. Differing paths are not a line-by-line semantic audit.",
   "counts": {
-    "deferred-research": 59,
+    "deferred-research": 57,
     "integrated-identical": 47,
-    "integrated-or-overlapping": 12,
+    "integrated-or-overlapping": 14,
     "retained-on-source": 168,
     "deferred-vision": 7
   },
@@ -465,9 +465,9 @@
       "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
       "path": "generators/base_eval.py",
       "source_blob": "4a0d55bdec116844fa2d2986aaa5c068545465b0",
-      "integration_blob": null,
-      "disposition": "deferred-research",
-      "reason": "Not promoted; requires portable inputs, dependency checks and task-specific validation."
+      "integration_blob": "bbe6f458ceed1655bc34a54d8b2cd9f43fdf5be9",
+      "disposition": "integrated-or-overlapping",
+      "reason": "Current tree has different content at this path; see branch review for adaptations and remaining checks."
     },
     {
       "branch": "data-run",
@@ -1914,9 +1914,9 @@
       "source_commit": "4c8e8e29c628d09eb09d9920cb6b4d3a7e65afdc",
       "path": "tests/generators/test_base_eval.py",
       "source_blob": "56b8232eabe9be3c52fef7221441d735a85bd15c",
-      "integration_blob": null,
-      "disposition": "deferred-research",
-      "reason": "Not promoted; requires portable inputs, dependency checks and task-specific validation."
+      "integration_blob": "aac8292ab84a6dc63303756eeb8d36ac951e20ce",
+      "disposition": "integrated-or-overlapping",
+      "reason": "Current tree has different content at this path; see branch review for adaptations and remaining checks."
     },
     {
       "branch": "data-run",
