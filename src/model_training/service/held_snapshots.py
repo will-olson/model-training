@@ -24,7 +24,10 @@ RAW_HELD = {'00bf825efd0e97c9fd5aeac684d215dc5869e6b201206e808986897f34bc97db': 
  'f61dd261513dd618c2285e8aff1307be4180481aff5a881146903b03a1626b40': 'out/multimodal/medical_billing/train_eval.jsonl',
  'fb43618ebeec40eeeb2a0044e40f84ca2e59a5d6452e484b35da90946763584f': 'out/high_roi_private/vespera_tools/quick_matched.jsonl'}
 
-CANONICAL_HELD = {'13840e4cacb066d438e4706f9eb345fa7258a3b4e92a1138afaa77ba074fbd2b': 'tools/train_eval',
+CANONICAL_HELD = {
+ "19f99381db78bb08e5d95a5fd8978711f7015370dbc63f0932510a01b8fb12f7": "kestrel/train_eval",
+ "cd0ca77f3b532bc6194a69f99669544b2e9fcb08dd69fd823c7cb6ef7d056194": "kestrel/quick_matched",
+ "11b1e4548aeaa4eaf790d10921df77cdebf779294d6af9423696d79a58f21b1b": "kestrel/pilot_matched",'13840e4cacb066d438e4706f9eb345fa7258a3b4e92a1138afaa77ba074fbd2b': 'tools/train_eval',
  '20507769dbd19bc1a83ff1845a9d7af6eb415457e2f3efe1917e3ccabca9583a': 'tools/pilot_matched',
  '294b35b9cfbba1329149789110d0ed7c7d9227dd6a9a43022361da4eb027e646': 'support/train_eval',
  '39e124a4012b64567d166f25e5bdf81dbe29c24f928c2a33e15a3afd4e50754e': 'vespera/quick_matched',

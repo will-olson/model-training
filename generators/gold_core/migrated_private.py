@@ -158,8 +158,12 @@ def solve_kestrel_reconcile(world: dict[str, Any], spec: dict[str, Any]) -> Solv
     return SolveResult(target_obj=target, dependencies=deps, uniqueness_ok=True, rule_id=rule_id)
 
 
-def migrate_kestrel_reconcile(seed: int, out_dir: Path, n_train: int = 1600, n_sel: int = 200, n_ch: int = 300) -> dict[str, Any]:
-    spec, s_sha = _load_spec("reconcile_house_rules_v2.yaml")
+def migrate_kestrel_reconcile(seed: int, out_dir: Path, n_train: int = 1600, n_sel: int = 200, n_ch: int = 300, *, spec_path: Path | None = None) -> dict[str, Any]:
+    if spec_path is None:
+        spec, s_sha = _load_spec("reconcile_house_rules_v2.yaml")
+    else:
+        spec = yaml.safe_load(spec_path.read_text(encoding="utf-8"))
+        s_sha = spec_sha256(spec_path)
     splits = [("train", n_train, "train"), ("selection", n_sel, "eval"), ("challenge", n_ch, "eval")]
     cases = ("usd_tol_match", "vip_zero_tol_mismatch", "eur_sepa_tol_match", "gbp_zero_tol_mismatch", "swift_fee_review", "multi_inv_review", "null_amt_review")
     surfaces_by_split = {
@@ -263,7 +267,8 @@ def migrate_kestrel_reconcile(seed: int, out_dir: Path, n_train: int = 1600, n_s
     te, ch, prov, quar, acc = run_per_row_gates(cands, lambda w: solve_kestrel_reconcile(w, spec), spec["version"], s_sha, seed)
     return _save_family(
         out_dir, "kestrel_reconcile", "reconciliation-messy", seed,
-        "generators/rule_specs/reconcile_house_rules_v2.yaml", spec["version"], s_sha,
+        (str(spec_path) if spec_path is not None else "generators/rule_specs/reconcile_house_rules_v2.yaml"),
+        spec["version"], s_sha,
         te, ch, prov, quar, acc,
         ["Migrated to Gold-Standard World->Solve->Render (fixes BLOCKER-002: 100% grounded amounts + compositional surface-form holdout + distractors/overrides)."],
     )

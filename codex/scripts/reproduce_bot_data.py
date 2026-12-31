@@ -24,9 +24,11 @@ def main():
         result = migrate_support_family("vespera_support", args.out, 20261230)
     elif args.family == "support-escalation":
         result = migrate_support_family("support_escalation", args.out, 20261247)
+    elif args.family == "kestrel":
+        historical = Path(__file__).resolve().parents[2] / "generators/rule_specs/historical/reconcile_house_rules_v3_0.yaml"
+        result = migrate_kestrel_reconcile(20261230, args.out, spec_path=historical)
     else:
-        generator = {"vespera-doc": migrate_vespera_doc, "vespera-tools": migrate_vespera_tools,
-                     "kestrel": migrate_kestrel_reconcile}[args.family]
+        generator = {"vespera-doc": migrate_vespera_doc, "vespera-tools": migrate_vespera_tools}[args.family]
         result = generator(20261230, args.out)
     print(json.dumps(result, indent=2))
 

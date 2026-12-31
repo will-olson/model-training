@@ -570,4 +570,9 @@ CHECKER_REGISTRY: Dict[str, Callable[[Dict[str, Any]], CheckResult]] = {
 def rederive(family: str, row: Dict[str, Any]) -> CheckResult:
     if family not in CHECKER_REGISTRY:
         raise KeyError(f"Unknown family {family!r}. Registered: {sorted(CHECKER_REGISTRY)}")
+    pinned_family = "vespera_support" if family == "support_escalation" else family
+    if pinned_family in SPEC_PINS:
+        from generators.audit_independent.spec_pins import check_spec_pins
+        if not check_spec_pins()[pinned_family]["matches"]:
+            raise ValueError(f"Historical specification pin mismatch for {family}.")
     return CHECKER_REGISTRY[family](row)

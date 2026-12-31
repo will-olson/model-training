@@ -24,4 +24,4 @@ To reproduce the held bot support snapshot without writing to the repository, ch
 uv run python codex/scripts/reproduce_bot_data.py vespera-support --out /tmp/vespera-support-research
 ```
 
-The `support-escalation`, `vespera-doc` and `vespera-tools` families also reproduced the recorded train, challenge, Quick and Pilot hashes with Faker 37.1.0. `kestrel` remains available for investigation, but its generated files did not match the source manifest in the integration check. A matching dataset remains held until the audit findings are resolved.
+The `support-escalation`, `vespera-doc` and `vespera-tools` families also reproduced the recorded train, challenge, Quick and Pilot hashes with Faker 37.1.0. `kestrel` reproduces the recorded row hashes using the archived v3.0 spec at source commit `87aba4b`. The later source manifest states v3.1, so the source metadata should not be read as the specification used to generate those rows. A matching dataset remains held until the audit findings are resolved.

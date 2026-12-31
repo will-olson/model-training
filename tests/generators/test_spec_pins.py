@@ -35,3 +35,12 @@ def test_reproducer_refuses_an_existing_output_directory(tmp_path):
     assert result.returncode == 2
     assert "already exists" in result.stderr
     assert marker.read_text() == "leave intact"
+
+
+def test_rederive_rejects_a_mismatched_declared_spec(monkeypatch):
+    import pytest
+    from generators.audit_independent import api, spec_pins
+
+    monkeypatch.setattr(spec_pins, "check_spec_pins", lambda: {"vespera_support": {"matches": False}})
+    with pytest.raises(ValueError, match="specification pin mismatch"):
+        api.rederive("support_escalation", {"prompt": "", "target": ""})
