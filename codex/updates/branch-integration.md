@@ -8,7 +8,7 @@ The remaining work includes clean independent review of generated data, governed
 
 The reconciliation rules baseline also now emits the reference field `invoice_id` and gives missing values precedence over mismatches, matching the bundled task contract. Previously the baseline could count correct rules outputs as wrong. The integration worktree began from a clean `6afcb4b` checkout. Full main test verification requires the separately imported Stanford lecture corpus, which is not included in this checkout.
 
-The default reconciliation offer points to structured invoice/payment comparison, although its prior menu title described evidence extraction. The preview now describes the actual default dataset. Its alternate `reconciliation-messy` offers share a model and tier with the default but cannot be independently selected through the current model-only chooser. New reconciliation Pilot contracts now use a prompt matching the structured dataset. Older frozen contracts retain their original prompt and remain verifiable under their original comparison conditions. Their baseline selection should be interpreted in that context.
+The default reconciliation offer points to structured invoice/payment comparison, although its prior menu title described evidence extraction. The preview now describes the actual default dataset. The originally unselectable `reconciliation-messy` offer is now exposed as the separate `reconcile-evidence` task. New reconciliation Pilot contracts now use a prompt matching the structured dataset. Older frozen contracts retain their original prompt and remain verifiable under their original comparison conditions. Their baseline selection should be interpreted in that context.
 
 ## Reproduction and source snapshot safeguards
 
